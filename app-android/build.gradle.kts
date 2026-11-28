@@ -30,6 +30,26 @@ android {
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
+    // Release signing comes from the environment only (CI secrets / your shell); never from the repo.
+    // Without TYPEWRIGHT_KEYSTORE_PATH the release build is left unsigned, as before.
+    val uploadKsPath = System.getenv("TYPEWRIGHT_KEYSTORE_PATH")
+    signingConfigs {
+        if (!uploadKsPath.isNullOrBlank()) {
+            create("upload") {
+                storeFile = file(uploadKsPath)
+                storePassword = System.getenv("TYPEWRIGHT_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("TYPEWRIGHT_KEY_ALIAS")
+                keyPassword = System.getenv("TYPEWRIGHT_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfigs.findByName("upload")?.let { signingConfig = it }
+        }
+    }
+
     compileOptions {
         val java = JavaVersion.toVersion(libs.versions.jvm.target.get())
         sourceCompatibility = java
