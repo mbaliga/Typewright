@@ -1,0 +1,1 @@
+First release, an early build (0.0.1). Learn with four tabs (Lineages, Overlay, Lens, Scrapbook), a 12-task Latin workbook marked SCAFFOLD, and a demonstration drawing sheet. No capture, import, save or export yet. No permissions requested.

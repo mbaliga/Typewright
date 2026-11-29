@@ -1,0 +1,27 @@
+Typewright is an early build, version 0.0.1. You cannot make a font with it on Android yet: this version has no photo capture, no import and no font export. What is in it is the learning half, a workbook, and a demonstration of the drawing sheet.
+
+Where it is going: Typewright is being built to turn hand-made letterforms (a scan, a photo, a drawing) into a font of Google Fonts submission quality, and to teach what quality means. This page describes only what the app does today.
+
+No account, no ads, no analytics, no tracking. The app does not ask Android for any permission and has no network access, so nothing you do in it leaves your phone.
+
+WHAT IS IN THIS BUILD
+
+Learn, four tabs
+• Lineages: step through eras of letterform history with a scrubber, then try an identify-it quiz.
+• Overlay: lay one letter outline over another, with a redline mode that marks where they diverge. Each layer has a colour and a line pattern, so colour is never the only signal.
+• Lens: tap a term of letter anatomy to see its definition on a drawn letter, and a measured value where one exists. A term with no measurement shows its definition only.
+• Scrapbook: a board of pins. "+ note" adds a typed note. "+ photo" adds a placeholder pin and does not read any photo. Nothing you add is saved to a file in this version.
+
+Workbook
+Twelve tasks for drawing a Latin typeface, from choosing a reference to spacing, kerning and shipping. Every task is marked SCAFFOLD: the lessons are still being written, and some checks are not built yet.
+
+The sheet
+A drawing sheet with a Draw room and a Space room. Both show demonstration content, not a font of yours.
+
+NOT IN THIS BUILD
+Camera and photo capture, importing a scan or an existing font, saving a project, compiling a font and shipping it. The Devanagari, other Indic, South East Asian, Arabic and kana scripts are planned; the workbook here is Latin only.
+
+LICENCE
+The app is released under the Functional Source License (FSL-1.1-ALv2). That is a source-available licence, not an open source one: each release becomes Apache-2.0 two years after it is published. The engine code is Apache-2.0.
+
+Needs Android 12 or newer.
