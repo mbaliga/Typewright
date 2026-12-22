@@ -80,7 +80,7 @@ class SystemPythonFontmakeBackendTest {
     fun theBackendSaysItRunsOnThisComputer() {
         val backend = SystemPythonFontmakeBackend()
         assertContains(backend.location.description, "on this computer")
-        assertIs<SystemPythonFontmakeBackend>(platformCompileBackend())
+        assertIs<DesktopCompileBackend>(platformCompileBackend(), "which chooses fontmake wherever a Python has it")
     }
 
     // --- what fontmake is given -------------------------------------------------------------------

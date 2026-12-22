@@ -22,28 +22,11 @@ class OverlapRemovalTest {
 
     private fun List<Contour>.ink(): Double = sumOf { it.signedArea() }
 
-    /** A box as core-font reads one from a `.glif`: each side's controls on its own two ends. */
-    private fun box(
-        x0: Int,
-        y0: Int,
-        x1: Int,
-        y1: Int,
-    ): Contour {
-        val corners = listOf(Point(x0, y0), Point(x1, y0), Point(x1, y1), Point(x0, y1))
-        return Contour(
-            corners.indices.flatMap { i ->
-                val next = corners[(i + 1) % corners.size]
-                listOf(ContourPoint(corners[i], true), ContourPoint(corners[i], false), ContourPoint(next, false))
-            },
-            CurveFormat.CUBIC,
-        )
-    }
-
     @Test
     fun contoursThatDoNotMeetAreLeftAlone() {
         assertEquals(OverlapRemoval.Clean, removeOverlaps(emptyList()))
-        assertEquals(OverlapRemoval.Clean, removeOverlaps(listOf(box(0, 0, 100, 700))))
-        assertEquals(OverlapRemoval.Clean, removeOverlaps(listOf(box(0, 0, 100, 700), box(200, 0, 300, 700))))
+        assertEquals(OverlapRemoval.Clean, removeOverlaps(listOf(boxFromGlif(0, 0, 100, 700))))
+        assertEquals(OverlapRemoval.Clean, removeOverlaps(listOf(boxFromGlif(0, 0, 100, 700), boxFromGlif(200, 0, 300, 700))))
         assertEquals(OverlapRemoval.Clean, removeOverlaps(listOf(circleContour(300.0, 300.0, 250.0))))
     }
 
@@ -54,7 +37,7 @@ class OverlapRemovalTest {
         assertEquals(OverlapRemoval.Clean, removeOverlaps(listOf(outer, counter)))
 
         // And still does when a stem crosses the bowl, as in a b drawn from two shapes.
-        val result = cleaned(outer, counter, box(20, 0, 120, 700))
+        val result = cleaned(outer, counter, boxFromGlif(20, 0, 120, 700))
         assertEquals(2, result.size, "one outer contour and the counter")
         assertTrue(result.any { it.signedArea() < 0 }, "the counter runs the other way")
         val ring = PI * (250.0 * 250.0 - 150.0 * 150.0)
@@ -63,7 +46,7 @@ class OverlapRemovalTest {
 
     @Test
     fun aCrossMadeOfTwoBarsIsOneTwelveSidedOutline() {
-        val result = cleaned(box(0, 300, 700, 400), box(300, 0, 400, 700))
+        val result = cleaned(boxFromGlif(0, 300, 700, 400), boxFromGlif(300, 0, 400, 700))
         assertEquals(1, result.size)
         assertEquals(12, result.single().points.count { it.onCurve })
         assertEquals(700.0 * 100.0 * 2 - 100.0 * 100.0, result.ink(), 1e-6)
@@ -77,12 +60,12 @@ class OverlapRemovalTest {
 
     @Test
     fun aContourInsideAnotherThatRunsTheSameWayIsInkAlready() {
-        assertEquals(500.0 * 500.0, cleaned(box(0, 0, 500, 500), box(100, 100, 200, 200)).ink(), 1e-6)
+        assertEquals(500.0 * 500.0, cleaned(boxFromGlif(0, 0, 500, 500), boxFromGlif(100, 100, 200, 200)).ink(), 1e-6)
     }
 
     @Test
     fun boxesThatShareASideBecomeOne() {
-        val result = cleaned(box(0, 0, 100, 700), box(100, 0, 300, 100))
+        val result = cleaned(boxFromGlif(0, 0, 100, 700), boxFromGlif(100, 0, 300, 100))
         assertEquals(1, result.size)
         assertEquals(100.0 * 700.0 + 200.0 * 100.0, result.ink(), 1e-6)
     }
@@ -106,7 +89,7 @@ class OverlapRemovalTest {
 
     @Test
     fun aContourWoundTheWrongWayIsTurned() {
-        val result = cleaned(box(0, 0, 100, 700).reverse())
+        val result = cleaned(boxFromGlif(0, 0, 100, 700).reverse())
         assertEquals(100.0 * 700.0, result.ink(), 1e-6)
     }
 

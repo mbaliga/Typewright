@@ -131,6 +131,19 @@ val NOTICE_SECTIONS: List<NoticeSection> =
             ),
         ),
         NoticeSection(
+            "Inside the app's own font compiler (fontc)",
+            listOf(
+                "`libtypewright_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, an" +
+                    "d every crate it links, in one library: in the Android app, and in the Linux app for a com" +
+                    "puter with no Python. fontc's own licence is MIT or Apache-2.0; it and every crate below t" +
+                    "hat offers Apache-2.0 are used under it (the text is in `LICENSES/`). For a crate that doe" +
+                    "s not, the last column has the copyright line its MIT, BSD, Unicode or Zlib notice asks to" +
+                    " keep; those licence texts are in `LICENSES/` or named by their SPDX identifier. The list " +
+                    "is generated from Cargo's own resolution (`tools/gen_crate_notices.py`), and CI fails when" +
+                    " it is out of date.",
+            ),
+        ),
+        NoticeSection(
             "Tests only (never shipped)",
             listOf(
                 "Component — Version — Licence — Verified",
@@ -180,6 +193,12 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "se Agreement — accepted in the SDK's `licenses/`",
                 "GitHub Actions: `actions/checkout` v7, `actions/setup-java` v6 — — — MIT — file (`LICENSE`" +
                     ")",
+                "Rust 1.97.0 (rustc, cargo, clippy, rustfmt), installed by rustup, and the Android NDK's li" +
+                    "nker, which build `native/fontc-jni` — 1.97.0; the NDK on the runner — MIT OR Apache-2.0 f" +
+                    "or Rust; the Android SDK licence for the NDK. Rust's standard library is linked into the l" +
+                    "ibrary — file (rust-lang/rust `LICENSE-APACHE`)",
+                "GitHub Actions: `actions/cache` v4, `ReactiveCircus/android-emulator-runner` v2 (`fontc` w" +
+                    "orkflow) — — — MIT; Apache-2.0 — file (each repository's `LICENSE`)",
                 "GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` — — — " +
                     "MIT for the action and basic caching; its default \"enhanced caching\" is a proprietary comp" +
                     "onent, which CI does not enable — file (`LICENSE`, `DISTRIBUTION.md`)",

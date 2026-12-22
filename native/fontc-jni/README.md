@@ -12,7 +12,19 @@ The crates it links are listed in `THIRD_PARTY.md` by `tools/gen_crate_notices.p
 
 ## Size
 
-Filled in from the `fontc library` job's summary (`.github/workflows/fontc.yml`).
+Built by CI on 22 December 2026 with fontc 2.0.1, Rust 1.97.0 and the release profile above (optimised for size, one
+unit, stripped):
+
+| ABI | Library |
+|---|---|
+| arm64-v8a | 13.1 MB |
+| armeabi-v7a | 9.0 MB |
+| x86_64 (emulators, Chromebooks) | 15.6 MB |
+
+The library is stored uncompressed, as Android asks, so that is also what it takes once installed; a phone gets one of
+the three from Play, and compressed for the download it is about 5 MB. The universal release APK, which carries all
+three, went from 9.3 MiB to 45.4 MiB. The `fontc library` job prints the current sizes and what they are made of in its
+summary (`.github/workflows/fontc.yml`).
 
 ## Moving to another fontc
 

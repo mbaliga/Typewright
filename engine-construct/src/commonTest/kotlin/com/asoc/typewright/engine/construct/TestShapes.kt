@@ -36,6 +36,23 @@ fun rectangleContour(
     return Contour(points, CurveFormat.CUBIC)
 }
 
+/** A box as core-font reads one from a `.glif`: each side's controls on its own two ends, not a third of the way along. */
+fun boxFromGlif(
+    x0: Int,
+    y0: Int,
+    x1: Int,
+    y1: Int,
+): Contour {
+    val corners = listOf(Point(x0, y0), Point(x1, y0), Point(x1, y1), Point(x0, y1))
+    return Contour(
+        corners.indices.flatMap { i ->
+            val next = corners[(i + 1) % corners.size]
+            listOf(ContourPoint(corners[i], true), ContourPoint(corners[i], false), ContourPoint(next, false))
+        },
+        CurveFormat.CUBIC,
+    )
+}
+
 /** The well-known 4-arc kappa (~0.55228) cubic Bezier approximation of a circle, CCW, centred at ([cx], [cy]), radius [radius] — an independent fixture (hand-derived from the standard closed-form construction, not from this module's own [hobbyVelocity]/[offsetContour] code under test) accurate to about 0.027% of the radius. */
 fun circleContour(
     cx: Double,

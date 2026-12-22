@@ -8,6 +8,7 @@ import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.CurveSegment
 import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.Vec2
+import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segments
 import kotlin.math.abs
 import kotlin.math.max
@@ -154,7 +155,8 @@ fun booleanOp(
 
     val subjectEdgesRaw = subjectVerts.flatMap { ringEdges(it) }
     val clipEdgesRaw = clipVerts.flatMap { ringEdges(it) }
-    val (subjectEdges, clipEdges) = splitEdgesAtIntersections(subjectEdgesRaw, clipEdgesRaw)
+    val curves = SourceCurves(subject, clip)
+    val (subjectEdges, clipEdges) = splitEdgesAtIntersections(subjectEdgesRaw, clipEdgesRaw, curves)
 
     val subjectPolys = subjectVerts.map { ring -> ring.map { it.point } }
     val clipPolys = clipVerts.map { ring -> ring.map { it.point } }
@@ -367,11 +369,12 @@ internal fun bboxOverlap(
  * `O(n*m)` rather than a sweep line's near-linear cost). Both sides of a shared crossing point
  * reuse the *exact same* [Crossing.point] (never independently re-interpolated per side), so a
  * subject sub-edge and a clip sub-edge that meet there share a bit-identical coordinate, which
- * [traceLoops]' vertex-key adjacency depends on.
+ * [traceLoops]' vertex-key adjacency depends on. [curves] are the outlines the edges were flattened from.
  */
 internal fun splitEdgesAtIntersections(
     subjectEdges: List<PEdge>,
     clipEdges: List<PEdge>,
+    curves: SourceCurves,
 ): Pair<List<PEdge>, List<PEdge>> {
     val subjectSplits = Array(subjectEdges.size) { mutableListOf<Pair<Double, Vec2>>() }
     val clipSplits = Array(clipEdges.size) { mutableListOf<Pair<Double, Vec2>>() }
@@ -388,25 +391,60 @@ internal fun splitEdgesAtIntersections(
             }
         }
     }
-    val newSubject = subjectEdges.indices.flatMap { i -> splitEdge(subjectEdges[i], subjectSplits[i]) }
-    val newClip = clipEdges.indices.flatMap { j -> splitEdge(clipEdges[j], clipSplits[j]) }
+    val newSubject = subjectEdges.indices.flatMap { i -> splitEdge(subjectEdges[i], subjectSplits[i], curves.of(subjectEdges[i])) }
+    val newClip = clipEdges.indices.flatMap { j -> splitEdge(clipEdges[j], clipSplits[j], curves.of(clipEdges[j])) }
     return newSubject to newClip
 }
 
+/** The cubic segment each edge of a flattened outline came from. */
+internal class SourceCurves(
+    subject: List<Contour>,
+    clip: List<Contour>,
+) {
+    private val subjectSegments = subject.map { it.segments() }
+    private val clipSegments = clip.map { it.segments() }
+
+    fun of(edge: PEdge): CurveSegment.Cubic {
+        val segments = if (edge.side == Side.SUBJECT) subjectSegments else clipSegments
+        return segments[edge.ringIndex][edge.segmentIndex] as CurveSegment.Cubic
+    }
+}
+
+/**
+ * Where [curve] is at the fraction [fraction] of the way along its flat piece [edge], as the curve's own parameter. A curve does not run
+ * along its chord at an even pace: a straight side whose controls sit on its own two ends, which is how a `.glif` line reads, is 0.35 of
+ * the way along at a parameter of 0.4. So the parameter is found by halving, not by proportion.
+ */
+private fun parameterAlong(
+    curve: CurveSegment.Cubic,
+    edge: PEdge,
+    fraction: Double,
+): Double {
+    val chord = edge.b - edge.a
+    val length2 = chord.dot(chord)
+    if (length2 <= BOOLEAN_EPSILON) return edge.tA + (edge.tB - edge.tA) * fraction
+    var low = edge.tA
+    var high = edge.tB
+    repeat(PARAMETER_HALVINGS) {
+        val middle = (low + high) / 2.0
+        if ((curve.pointAt(middle) - edge.a).dot(chord) / length2 < fraction) low = middle else high = middle
+    }
+    return (low + high) / 2.0
+}
+
+private const val PARAMETER_HALVINGS = 48
+
+/** [edge], a flat piece of [curve], cut at every one of [splits] (a fraction of its length, and the point there). */
 internal fun splitEdge(
     edge: PEdge,
     splits: List<Pair<Double, Vec2>>,
+    curve: CurveSegment.Cubic,
 ): List<PEdge> {
     if (splits.isEmpty()) return listOf(edge)
     val deduped = splits.sortedBy { it.first }.distinctBy { (it.first / FRAC_TOLERANCE).roundToLong() }
-    val stops = listOf(0.0 to edge.a) + deduped + listOf(1.0 to edge.b)
-    return (0 until stops.size - 1).map { k ->
-        val (f0, p0) = stops[k]
-        val (f1, p1) = stops[k + 1]
-        val t0 = edge.tA + (edge.tB - edge.tA) * f0
-        val t1 = edge.tA + (edge.tB - edge.tA) * f1
-        PEdge(p0, p1, edge.side, edge.ringIndex, edge.segmentIndex, t0, t1)
-    }
+    val cuts = deduped.map { (fraction, point) -> point to parameterAlong(curve, edge, fraction) }
+    val stops = listOf(edge.a to edge.tA) + cuts + listOf(edge.b to edge.tB)
+    return stops.zipWithNext { (p0, t0), (p1, t1) -> PEdge(p0, p1, edge.side, edge.ringIndex, edge.segmentIndex, t0, t1) }
 }
 
 // =================================================================================================
@@ -698,9 +736,17 @@ internal fun runToCubic(
     val forward = run.tStart <= run.tEnd
     val lo = if (forward) run.tStart else run.tEnd
     val hi = if (forward) run.tEnd else run.tStart
-    val piece = if (lo <= WHOLE_SEGMENT_TOLERANCE && hi >= 1.0 - WHOLE_SEGMENT_TOLERANCE) original else subArc(original, lo, hi)
+    val piece =
+        when {
+            lo <= WHOLE_SEGMENT_TOLERANCE && hi >= 1.0 - WHOLE_SEGMENT_TOLERANCE -> original
+            original.isLine() -> subArc(original, lo, hi).let { CurveSegment.Cubic(it.start, it.start, it.end, it.end) }
+            else -> subArc(original, lo, hi)
+        }
     return if (forward) piece else piece.reversed()
 }
+
+/** Whether this is a straight side as a `.glif` `line` reads: its controls on its own two ends. A piece of one is one too. */
+private fun CurveSegment.Cubic.isLine(): Boolean = control1 == start && control2 == end
 
 /**
  * Builds a [CurveFormat.CUBIC] [Contour] from an ordered, closed loop of cubic segments, exactly as `core-geometry`'s own

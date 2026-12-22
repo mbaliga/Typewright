@@ -26,7 +26,8 @@ only" are built and compile-checked and wait for the owner to try them.
   uncertain, traced, fitted to curves and reviewed on a scrubber before you accept each glyph. SVG drawings can be
   imported too. The Android camera is compile-checked only (owner-verified only).
 - **Draw**: pen, knife, tidy with a live node count, tangent and Hobby curves, primitives, measure, boolean,
-  stroke, anchors, metric lines, layers and an economy strip.
+  stroke, anchors, metric lines, layers and an economy strip. Boolean cuts a straight side exactly where another shape
+  crosses it, on sides read from a UFO too.
 - **Space**: sidebearings, kerning, kerning groups and the `.fea` file.
 - **Check**: fourteen checks of the project's own sources (layer two) in a report, with node economy judged
   against a measured distribution; on Linux desktop with Python, Google Fonts' own profile on the compiled font

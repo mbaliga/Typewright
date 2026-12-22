@@ -4,9 +4,7 @@ package com.asoc.typewright.engine.construct
 
 import com.asoc.typewright.core.geometry.Contour
 import com.asoc.typewright.core.geometry.CurveFormat
-import com.asoc.typewright.core.geometry.CurveSegment
 import com.asoc.typewright.core.geometry.Vec2
-import com.asoc.typewright.core.geometry.segments
 import com.asoc.typewright.core.geometry.signedArea
 import kotlin.math.abs
 
@@ -51,7 +49,7 @@ fun removeOverlaps(
     }
     val rings = contours.mapIndexed { i, contour -> flattenRingWithProvenance(contour, Side.SUBJECT, i, params.flattenTolerance) }
     val edges = rings.flatMap(::ringEdges).filter { (it.b - it.a).length() > BOOLEAN_EPSILON }
-    val split = splitEachOther(edges)
+    val split = splitEachOther(edges, SourceCurves(contours, emptyList()))
     val outlines = rings.map { ring -> ring.map { it.point } }
     val kept = classifyEdges(split, outlines, emptyList(), BooleanOp.UNION)
     if (split.size == edges.size && kept.size == edges.size && kept.all { it.t0 <= it.t1 }) return OverlapRemoval.Clean
@@ -59,7 +57,7 @@ fun removeOverlaps(
     val cleaned =
         try {
             traceLoops(kept).mapNotNull { loop ->
-                buildResultContour(mergeIntoRuns(loop).map { it.restoredFrom(contours) }).withoutEmptyPieces()
+                buildResultContour(mergeIntoRuns(loop).map { runToCubic(it, contours, emptyList()) }).withoutEmptyPieces()
             }
         } catch (_: IllegalStateException) {
             return OverlapRemoval.Refused(TOUCHING)
@@ -70,7 +68,10 @@ fun removeOverlaps(
 }
 
 /** [edges] split wherever any two of them cross. Both edges get the very same point, which [traceLoops] relies on. */
-private fun splitEachOther(edges: List<PEdge>): List<PEdge> {
+private fun splitEachOther(
+    edges: List<PEdge>,
+    curves: SourceCurves,
+): List<PEdge> {
     val splits = Array(edges.size) { mutableListOf<Pair<Double, Vec2>>() }
     for (i in edges.indices) {
         val first = edges[i]
@@ -83,25 +84,10 @@ private fun splitEachOther(edges: List<PEdge>): List<PEdge> {
             }
         }
     }
-    return edges.indices.flatMap { splitEdge(edges[it], splits[it]) }
+    return edges.indices.flatMap { splitEdge(edges[it], splits[it], curves.of(edges[it])) }
 }
 
 private fun Double.isInsideEdge(): Boolean = this > FRAC_TOLERANCE && this < 1.0 - FRAC_TOLERANCE
-
-/** The curve this run came from, cut to the run. A piece of a straight side is a straight side: its controls sit on its own two ends. */
-private fun Run.restoredFrom(contours: List<Contour>): CurveSegment.Cubic {
-    val piece = runToCubic(this, contours, emptyList())
-    val original = contours[ringIndex].segments()[segmentIndex] as CurveSegment.Cubic
-    return if (original.isStraight()) CurveSegment.Cubic(piece.start, piece.start, piece.end, piece.end) else piece
-}
-
-/** Whether both controls lie exactly on the chord, between its ends. */
-private fun CurveSegment.Cubic.isStraight(): Boolean {
-    val chord = end - start
-    return listOf(control1 - start, control2 - start).all { control ->
-        chord.cross(control) == 0.0 && chord.dot(control) in 0.0..chord.dot(chord)
-    }
-}
 
 /** This contour without the pieces that rounding to whole units left with no length, or null when it has no area left. */
 private fun Contour.withoutEmptyPieces(): Contour? {
