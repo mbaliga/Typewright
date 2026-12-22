@@ -2,7 +2,7 @@
 
 Status: **nothing here has been run.** This container has no Linux desktop, no Steam Deck and no Termux:X11 (CLAUDE.md law 4). Every row below is an unfilled box. The owner fills it on a real machine, writes what happened, and only then does a row stop being NDV. The evidence labels are PORTING_PLAN section 0's.
 
-Build under test: the app-image directory from `./gradlew :app-desktop:createDistributable`, installed with `packaging/linux/install.sh`. The `.deb`/`.rpm`/AppImage formats are declared but have never been run, and are not covered here.
+Build under test: the app-image directory from `./gradlew :app-desktop:createDistributable`, installed with `packaging/linux/install.sh`. The packages are in section 6.
 
 How to fill a row: replace `[ ]` with `[x]` only for a pass you watched. For a fail write `[F]` and a line of what you saw. Record the date, the machine and the build commit in the table at the end.
 
@@ -12,7 +12,7 @@ How to fill a row: replace `[ ]` with `[x]` only for a pass you watched. For a f
 |---|---|---|---|
 | 1.1 | `packaging/linux/install.sh` into the default prefix (`~/.local`) finishes with the "Installed" message | NEEDS-DEVICE-VALIDATION | [ ] |
 | 1.2 | `~/.local/bin/typewright` starts the app and a window appears | NEEDS-DEVICE-VALIDATION | [ ] |
-| 1.3 | The launcher entry appears in the desktop's application menu (it names no icon; a missing icon is expected, OQ-25) | NEEDS-DEVICE-VALIDATION | [ ] |
+| 1.3 | The launcher entry appears in the desktop's application menu with its icon | NEEDS-DEVICE-VALIDATION | [ ] |
 | 1.4 | `install.sh --uninstall` removes `lib/typewright`, `bin/typewright` and the `.desktop` entry, and leaves your projects alone | NEEDS-DEVICE-VALIDATION | [ ] |
 | 1.5 | Installing twice in a row works (the second run replaces the first) | NEEDS-DEVICE-VALIDATION | [ ] |
 
@@ -29,8 +29,6 @@ Run `tools/device/linux-save-kill-restore.sh PROJECT_DIR`. It snapshots the proj
 | 2.5 | An approved glyph is still locked after the reopen (law 1) | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.6 | The folder opens in FontForge (law 7) | NEEDS-OWNER-VALIDATION | [ ] |
 
-Note: the running app may still be using its in-memory workspace stopgap for parts of the project, so a row 2 failure may be a known gap and not a Linux problem. Say which in the result.
-
 ## 3. Steam Deck
 
 | # | Check | Evidence class | Result |
@@ -43,7 +41,7 @@ Note: the running app may still be using its in-memory workspace stopgap for par
 
 ## 4. Redmagic-Edge under Termux:X11
 
-Software GL, no Vulkan. Whether an arm64 JVM app starts here at all is unknown, and this repo builds only x86_64 Linux binaries today, so a failure at 4.1 is a likely and informative result.
+Software GL, no Vulkan. Whether an arm64 JVM app starts here at all is unknown, so a failure at 4.1 is a likely and informative result. Use the arm64 tarball.
 
 | # | Check | Evidence class | Result |
 |---|---|---|---|
@@ -77,3 +75,4 @@ Software GL, no Vulkan. Whether an arm64 JVM app starts here at all is unknown, 
 | 6.5 | Inside the Flatpak the Swing folder chooser opens and can create and reopen a project under the home folder | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.6 | `kill -TERM` the app after an edit: the edit is on disk (the shutdown hook; `kill -9` is expected to lose it) | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.7 | arm64 tarball starts on a Raspberry Pi 5 or other arm64 desktop | NEEDS-DEVICE-VALIDATION | [ ] |
+| 6.8 | The AppImage starts by double click and from a terminal (say whether it needed `--appimage-extract-and-run`) | NEEDS-DEVICE-VALIDATION | [ ] |
