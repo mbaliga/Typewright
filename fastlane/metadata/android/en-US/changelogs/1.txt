@@ -1,0 +1,1 @@
+First release candidate: photograph a hand-drawn sheet, trace and accept each letter, then draw, space and check your font. Open a TTF or OTF you already have. Projects are plain UFO files. The Workbook is Early; Devanagari, kana and Naskh are Preview. No account, no tracking, no internet permission.

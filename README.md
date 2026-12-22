@@ -4,24 +4,28 @@ Typewright takes hand-made letterforms (a scan, a photo, a drawing on the device
 them into a font of Google Fonts submission quality, while teaching the user what quality
 means. It treats the scripts the incumbents ignore (Devanagari and the other Indic scripts,
 South East Asian scripts, Arabic, kana) as first class, and runs as one Kotlin Multiplatform
-and Compose Multiplatform app on Android, Linux (JVM desktop) and the web (Kotlin/Wasm).
+and Compose Multiplatform app on Android, Linux (JVM desktop), Ubuntu Touch, iPad and the web (Kotlin/Wasm).
 Working name, pending registry clearance. Studio: A System of Cells.
 
-**Status: prompts P0–P9 are built.** The engine is real: geometry, font I/O, the trace chain,
-fitting, construction, qa and the node-economy corpus, and scripts with shaping. Three UI
-surfaces work: the sheet with Draw and Space, Learn, and the Workbook. The web build renders.
-No one can make a font with it end to end yet: the UI has no import, save, capture or compile
-path. The V1 prompts, P10–P19, close that gap. On Android there are also six home-screen
-widgets (`docs/SCREENS_V1.md` §9, `docs/widgets.md`), compiled and unit-tested here. There is no
-phone or emulator in the build environment, so on-device behaviour, the widgets included, is
-verified by the owner only and never claimed here.
+**Status: 1.0.0-rc1, a release candidate that nobody has run on a phone yet.** The golden path of
+`docs/V1_SCOPE.md` runs end to end in CI (`golden-path/`): open a font or photograph a drawn sheet, trace and
+accept the letters, draw, space, check, compile, and write a Google Fonts repository folder. What each target does:
+
+| | Android 12+ | Linux desktop | iPad, Ubuntu Touch | Web |
+|---|---|---|---|---|
+| Capture, Trace, Draw, Space, Check, Learn, Workbook | yes | yes | yes, experimental | yes, Preview |
+| Build the TTF; Google Fonts' own checks | no, the app says so | yes, with your own Python and fontmake | iPad no; Ubuntu Touch only with Python | no |
+| Ship: write the repository folder | yes, without the font | yes | yes, without the font | as a zip, without the font |
+
+The Workbook's lessons are still being written, and Devanagari, kana and Arabic Naskh are Preview. Android also has
+six home-screen widgets (`docs/widgets.md`). The build environment has no phone, tablet or display, so everything
+about a real device is the owner's to verify (`docs/DEVICE_CHECKS.md`) and is not claimed here.
 
 Read `CLAUDE.md` (the laws) before changing anything, then `TYPEWRIGHT_BUILD_BRIEF.md` and
 `UI_SPEC.md`. Open questions live in `docs/OPEN_QUESTIONS.md`, licences in `THIRD_PARTY.md`.
 
-Porting beyond V1's three targets (Ubuntu Touch, iOS, macOS, Windows) is planned: the porting plan (pull request 4).
-Ubuntu Touch, iOS and Linux have unrun, CI-written scaffolding (sections below); macOS and Windows are
-plan only.
+The Linux desktop app ships as an AppImage, `.deb`, `.rpm`, tarball or Flatpak bundle
+(`docs/release/LINUX_PACKAGING.md`). The iPad and Ubuntu Touch builds are unsigned and come from CI (sections below).
 
 ## Licence
 
@@ -67,7 +71,7 @@ build-tools it needs if the SDK licences are accepted.
 | Format the code | `./gradlew spotlessApply` | rewrites files in place |
 | Android debug APK | `./gradlew :app-android:assembleDebug` | `app-android/build/outputs/apk/debug/app-android-debug.apk` (installs on API 31+; on-device behaviour is owner-verified) |
 | Desktop app | `./gradlew :app-desktop:run` | opens the window (seen under Xvfb) |
-| Desktop packages | `./gradlew :app-desktop:packageDeb` (or `packageRpm`); `createDistributable` builds the app-image directory | declared; not run at P0 (they need `jpackage` and the distro's packaging tools) |
+| Desktop packages | `./gradlew :app-desktop:packageDeb` (or `packageRpm`); `createDistributable` builds the app-image directory | built by `desktop-linux.yml`, with the AppImage and Flatpak bundle |
 | Screenshot harness | `./gradlew :ui:desktopTest --rerun` | renders composables headlessly to `ui/build/screenshots/*.png` (e.g. `draw-paper-rest.png`, `app-learn-open.png`) |
 | Web, production | `./gradlew :app-web:wasmJsBrowserDistribution` | `app-web/build/dist/wasmJs/productionExecutable/`; serve it with `python3 -m http.server -d app-web/build/dist/wasmJs/productionExecutable 8080` |
 | Web, development server | `./gradlew :app-web:wasmJsBrowserDevelopmentRun` | not run at P0 |
@@ -106,12 +110,12 @@ Notes:
 | `qa/` | `:qa` | JVM, Wasm | the quality gate's own checks and the Fontbakery result model |
 | `qa/corpus/` | `:qa:corpus` | JVM, Wasm | node-economy distributions and the style detector; `data/node-economy-*.json` is copied into its generated resources |
 | `brief/` | `:brief` | JVM, Wasm | the Brief: doors, questions, measured targets, tensions, drift and the drawing guide (docs/BRIEF.md) |
-| `learn/` | `:learn` | JVM, Wasm | still a P0 placeholder; the overlay, anatomy lens and scrapbook logic lives in `ui` (`ui/src/commonMain/.../ui/learn/`) |
+| `learn/` | `:learn` | JVM, Wasm | a placeholder; the overlay, anatomy lens and scrapbook logic lives in `ui` (`ui/src/commonMain/.../ui/learn/`) |
 | `learn/scenes/` | `:learn:scenes` | JVM, Wasm | lesson scene format and model |
 | `campaign/` | `:campaign` | JVM, Wasm | the workbook engine |
 | `scripts/` | `:scripts` | JVM, Wasm | per-script metrics, inventories, features; `scripts/templates/` holds the capture sheets |
-| `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake via system Python (desktop) and Chaquopy (Android) are both stubs; the hosted-endpoint backend (web) makes a real `fetch()` call but stays a stub result until an endpoint is deployed (`compile/README.md`) |
-| `shape-preview/` | `:shape-preview` | Android, desktop JVM, Wasm | `Shaper`: TextRunShaper and Skiko real (P8), browser `FontFace` still a stub (P9) |
+| `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake through the person's own Python on the desktop; Android and the web say why they cannot compile (`compile/README.md`) |
+| `shape-preview/` | `:shape-preview` | Android, desktop JVM, Wasm | `Shaper`: TextRunShaper on Android, Skiko on the desktop, the browser's `FontFace` on the web |
 | `ui/` | `:ui` | Android, desktop JVM, Wasm | Compose UI; `TypewrightApp()`; the screenshot harness |
 | `app-android/` | `:app-android` | Android | application shell |
 | `app-desktop/` | `:app-desktop` | desktop JVM | application shell, Linux packaging (`docs/LINUX_PORT.md`) |
@@ -137,13 +141,16 @@ Conventions:
 
 ## iPad (experimental, unsigned)
 
-`app-ios/` holds an iPad port in progress: build it with the `iOS` workflow or see `docs/IOS_PORT.md`. Nothing has run on an iPad yet. If you use a TestFlight or App Store build, Apple collects crash reports and tester usage on its side; that is outside Typewright's code and is the only egress this app accepts.
+`app-ios/` holds the iPad app: build it with the `iOS` workflow or see `docs/IOS_PORT.md`. Nothing has run on an iPad yet. If you use a TestFlight or App Store build, Apple collects crash reports and tester usage on its side; that is outside Typewright's code and is the only egress this app accepts.
 
 ## Ubuntu Touch (experimental, unsigned)
 
 `packaging/ubuntu-touch/` holds a native click (the desktop app and a bundled JRE under Lomiri) and a separate, labelled "Typewright Preview" click (the browser build in a web container; not the port). Build them with the `Ubuntu Touch` workflow or see `docs/UBUNTU_TOUCH_PORT.md`. Neither has run on a phone yet.
 
 ## CI
+
+Beside `ci.yml`: `desktop-linux.yml` (Linux packages), `ubuntu-touch.yml` (clicks), `ios.yml` (iPad) and
+`signed-release.yml` (the Play bundle and APK) run when their files change, or by hand.
 
 `.github/workflows/ci.yml`, four jobs on every push to `main` and every pull request; a
 newer run cancels the one it supersedes.
@@ -168,7 +175,8 @@ behaviour himself (CLAUDE.md law 4: this build environment has no phone or emula
 `android` job's debug APK and a tarball of `:app-desktop:createDistributable`'s own Linux
 package, and the `web` job's production Wasm bundle. Every upload step is
 `continue-on-error: true`: the owner's account is at its GitHub Actions storage limit, so an
-upload failure must never fail the build.
+upload failure must never fail the build. The four other workflows do upload from pull requests, for a few days,
+because their files are what a person installs.
 
 ## The build pack
 

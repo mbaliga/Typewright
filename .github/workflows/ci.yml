@@ -38,6 +38,8 @@ jobs:
       # One version file (version.properties) feeds the Android build, the desktop package and About.
       - name: Version file
         run: python3 tools/sync_version.py --check
+      - name: Store listing (Play's length limits, release notes for this version code, icon)
+        run: python3 tools/release/check_store_listing.py
       # The web build's locale guard (docs/OPEN_QUESTIONS.md item 13), tested under the runner's Node.
       - name: Web locale guard
         run: node tools/locale_guard_test.mjs

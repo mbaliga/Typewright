@@ -19,51 +19,25 @@
 - **Tags:** typography, font design, creative tools
 - **Contact:** website and email: _owner to fill in_. **Privacy policy:** the published `docs/release/PRIVACY.md`.
 
-## Short description (80 characters max)
+## The texts themselves
 
-Turn hand-drawn letters into a font, and learn what makes a font good.  _(70)_
+One copy, in the layout the store tools read; edit them there and nowhere else:
 
-Alternatives: "Draw letters on paper, photograph them, build a font." _(54)_ · "A font studio that teaches while you draw." _(42)_
+| Field | File | Limit |
+|---|---|---|
+| App name | `fastlane/metadata/android/en-US/title.txt` | 30 |
+| Short description | `fastlane/metadata/android/en-US/short_description.txt` | 80 |
+| Full description | `fastlane/metadata/android/en-US/full_description.txt` | 4000 |
+| What's new, version code 1 | `fastlane/metadata/android/en-US/changelogs/1.txt` | 500 |
+| Icon, 512 x 512 | `fastlane/metadata/android/en-US/images/icon.png` | |
 
-## Full description (4000 characters max)
+`python3 tools/release/check_store_listing.py` (CI's core job) fails when a text is over its limit, when the
+current version code has no release notes, or when the icon is the wrong size.
 
-Typewright turns letters you draw by hand into a font, and shows you what a font reviewer looks at.
+Alternatives for the short description: "Draw letters on paper, photograph them, build a font." · "A font studio that
+teaches while you draw."
 
-Print a template sheet, draw your alphabet on paper, photograph it. Typewright finds each letter, traces it, fits
-clean curves, and lets you check the result against your drawing before you accept it. The drawing is yours: once
-you accept a letter, Typewright does not redraw it behind your back. Changing it takes an explicit unlock.
-
-What is in this version
-
-- Capture: printable template sheets, camera or file, with uncertain cells flagged for you to relabel.
-- Trace: step through the trace and accept each letter.
-- Draw: pen, knife, curve tools, boolean, stroke, anchors and metric lines, with a live count of the points in each
-  letter compared with how published fonts are built.
-- Space: sidebearings, kerning and kerning groups.
-- Check: fourteen checks of your font's sources, shown with the numbers behind them. Where a check is our own rule
-  of thumb, it says so.
-- Learn: how letterforms are built, with real fonts.
-- Your project is a folder of plain UFO and JSON files that open in FontForge, Glyphs and RoboFont.
-
-Early and preview parts
-
-- The Workbook (a course of drawing tasks) is Early: lessons are still being written.
-- Devanagari, kana and Arabic Naskh are Preview.
-- On Android you can capture, trace, draw, space and check. Building the font file itself, and Google Fonts' own
-  profile check, need the Linux desktop version in this release. On Android, Ship writes the repository folder
-  without the compiled font.
-
-Private by design
-
-- No account, no ads, no analytics, no tracking. Typewright collects nothing.
-- The app has no internet permission. The camera is used only to photograph your sheet, and the photo stays on your
-  device.
-- Fonts you make are yours; Typewright claims nothing over them.
-
-Typewright is fair-source software by A System of Cells. It does not guarantee that a font will be accepted by
-Google Fonts or any foundry; it helps you find the problems a reviewer would find first.
-
-_Not in this version: GitHub push, iOS, Windows, macOS._
+Not on Android in this version, and not to be listed: GitHub push, interpolation between masters, hosted builds.
 
 ## Keywords and search terms
 
@@ -86,13 +60,7 @@ has renders from the test harness in `docs/screenshots/` that are not store scre
 7. Learn's Anatomy Lens.
 8. About, showing licences and the privacy statement (the Play build has no support link).
 
-Also: **icon** 512 x 512 PNG (`docs/branding/app-icon-light.png`, 1100 x 1100, to be exported), **feature graphic**
-1024 x 500 (to be designed).
-
-## Release notes (Play "What's new", 500 characters max)
-
-First release candidate: capture and trace hand-drawn letters, draw, space and check them, and keep your project
-as plain UFO files. The Workbook, Devanagari, kana and Naskh are Early or Preview. No account, no tracking.
+Also: the **feature graphic**, 1024 x 500 (to be designed). The icon is done (table above).
 
 ## Not to say
 

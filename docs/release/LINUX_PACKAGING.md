@@ -1,8 +1,10 @@
 # Linux packaging
 
-## The one format: AppImage
+## The first format: AppImage
 
-Recommendation: ship **AppImage**, one file per release, and nothing else for V1.
+Recommendation: point people at the **AppImage**, one file per release. The same CI run (`desktop-linux.yml`) also
+builds a `.deb`, an `.rpm`, a tarball with `install.sh`, an arm64 tarball and a Flatpak bundle from the same app
+image; they are there for people who ask for them.
 
 | | AppImage | Flatpak | .deb / .rpm |
 |---|---|---|---|
@@ -16,25 +18,26 @@ The deciding fact is that Typewright's compile step (`fontmake`) and layer-one c
 Python on the person's machine (`THIRD_PARTY.md`, "Python tools the desktop app runs (not bundled, not linked)").
 A Flatpak sandbox would cut the app off from exactly that. AppImage keeps the app an ordinary process.
 
-A Flatpak on Flathub, if wanted later, is a separate decision with its own cost; this file does not plan it.
+The Flatpak bundle CI builds has that limit: inside it, Compile and layer one say they cannot find Python. A listing
+on Flathub, if wanted later, is a separate decision with its own cost; this file does not plan it.
 
 ## How it is built
 
-1. `./gradlew :app-desktop:packageAppImage` builds the **jpackage app image** (a directory) with a JRE bundled by
+1. `./gradlew :app-desktop:createDistributable` builds the **jpackage app image** (a directory) with a JRE bundled by
    jpackage's `jlink` step, trimmed to the modules `suggestRuntimeModules` names. In the Compose Gradle plugin,
    `TargetFormat.AppImage` is this directory; it is not the AppImage file. The licence files (`LICENSE`,
    `LICENSES/`, `THIRD_PARTY.md`, `TRADEMARKS.md`, `PRIVACY.md`) are copied into the image's `lib/app/resources`.
 2. `APPIMAGETOOL=/path/to/appimagetool tools/release/build_appimage.sh` wraps the directory into
    `app-desktop/build/release/Typewright-<version>-<arch>.AppImage`, with a `.desktop` file, the icon
-   (`docs/branding/app-icon-light.png`) and an `AppRun` that starts the bundled launcher.
+   (`packaging/linux/icons/typewright.png`) and an `AppRun` that starts the bundled launcher.
 3. The version comes from `version.properties` (`1.0.0-rc1` is packaged as `1.0.0`, because jpackage accepts no suffix).
 
-**What was and was not run where this was written (the build container).** Step 1 runs to the end and produces the
-app image with the JRE and the licence files in it. Step 2 was **not** run: the container has no `appimagetool`, and
-the tool is a download from GitHub that is checked by hand. The resulting file has not been started on a Linux
-desktop by anyone; that is on the release checklist (`RELEASE_CHECKLIST.md`) and is owner-verified.
+**How it is proved.** The `appimage` job of `.github/workflows/desktop-linux.yml` fetches `appimagetool` and the
+AppImage runtime at pinned versions, checks their SHA-256, wraps the app image built by the `x64` job, and starts the
+result once under a virtual display. It uploads the file as the run's `linux-appimage` artifact. Nobody has started it
+on a real desktop yet; that is on the release checklist (`RELEASE_CHECKLIST.md`).
 
-Architecture: x86_64 only. The container builds for its own architecture, and no aarch64 build is planned for V1.
+Architecture: the AppImage is x86_64. For arm64 desktops CI builds a tarball.
 
 ## Python and fontmake: detected, not bundled
 
@@ -58,6 +61,6 @@ export TYPEWRIGHT_PYTHON=~/.typewright-python/bin/python    # add to your shell 
 
 ## Not covered
 
-Windows, macOS and Flatpak/Snap are not in V1. No signing: AppImages are not signed here, so the release notes give
-a SHA-256 checksum for the file. Whether the AppImage opens on a given distribution (FUSE 2 is needed to mount it, or
-`--appimage-extract-and-run`) is verified by running it, not by this document.
+Windows, macOS and Snap are not covered here. No signing: AppImages are not signed here, so the release notes give
+a SHA-256 checksum for the file. Whether the AppImage opens on a given distribution (it mounts itself with FUSE, or
+unpacks with `--appimage-extract-and-run`) is verified by running it, not by this document.

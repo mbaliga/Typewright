@@ -3445,6 +3445,8 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     (`~/Fonts`? an XDG data directory?) and "New project…" still uses the in-memory root; moving it to
     WP3's `DesktopFolderPicker` and a persistent config store is the same decision. Android asks for a
     folder through its folder picker each time. Owner: Madhav.
+    *Release candidate:* the desktop config is now a file under `$XDG_CONFIG_HOME/typewright` (or `~/.config/typewright`),
+    so Recent, settings and themes survive a restart. The default folder is still open.
 
 154. **Script codes: Hrkt, or Hira and Kana (P12).** An import records the scripts its cmap reaches as
     `Latn`, `Hrkt` (kana as one), `Deva` and `Arab`; New project (S02) records Hiragana and Katakana
@@ -3512,6 +3514,8 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     no browser download behind it: that needs a Blob download in `app-web` and a hook for `ui` to reach it,
     neither of which can be tried here (no browser). Wire it, and put it back in the audit's sentence?
     Owner: Madhav.
+    *Release candidate:* "Download project (.zip)" now goes through the export hook each app provides (a Blob
+    download in `app-web`); a real browser has not been tried.
 
 163. **Projects rows have no specimen strip (S01, P12 fix pass).** The board draws each recent project with
     "Hamburgefonstiv" set in its own font; the rows show the name, a mono line and the folder. Recents keep a
@@ -3972,6 +3976,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     web and GitHub-release builds About then shows "Support page: not open yet" and no link; the Play build shows
     no support row at all (`-Ptypewright.channel=play`, tested). No payment code is in any build. Owner: Madhav sets
     the merchant-of-record account (PROMPTS_V1 owner step 2) and the address.
+    *Release candidate:* About now leaves the row out altogether while `SUPPORT_URL` is blank, on every build.
 
 228. **No build makes a network call of its own, so the privacy policy says "none in this version" rather than
     describing the comparison fetch.** The Google Fonts comparison fetch and the web's hosted build are not wired to
@@ -3995,6 +4000,8 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     (`:app-desktop:packageAppImage`; the Compose plugin's `TargetFormat.AppImage` is that directory). The wrapper
     `tools/release/build_appimage.sh` needs `appimagetool`, which is not in the build container and is not downloaded
     by the script. Unsigned, x86_64 only. Whether it starts on any distribution is owner-verified only.
+    *Release candidate:* `desktop-linux.yml`'s `appimage` job builds it with a pinned `appimagetool` and starts it once
+    under a virtual display. A real desktop is still the owner's to try.
 
 232. **Release signing and R8 on a device.** The release APK and AAB are unsigned until signing secrets are given
     through the environment (`app-android/build.gradle.kts`, `RELEASE_CHECKLIST.md`). R8's keep rules are checked
@@ -4015,8 +4022,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     licence or version; and it is not in CI because it needs Gradle to resolve all three apps. Run it before a release.
     Owner: Madhav decides whether to run it in CI.
 
-235. **The README's status paragraph still says "prompts P0 to P9 are built".** It is out of date; updating it is
-    on the release checklist, not done here. Owner: Madhav.
+235. **Closed: the README's status paragraph** now describes the release candidate.
 
 ## Home-screen widgets (owner decision, 4 Nov 2026; outside P10–P19)
 

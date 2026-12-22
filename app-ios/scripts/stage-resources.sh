@@ -20,8 +20,8 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 rm -rf "$dest"
 mkdir -p "$dest/typewright/corpus" "$dest/typewright/learn-faces"
 
-# qa/corpus: generated node-economy packs.
-for f in "$root"/data/node-economy-*.json; do
+# qa/corpus: the generated node-economy packs and the style atlas.
+for f in "$root"/data/node-economy-*.json "$root"/data/style-atlas-*.json; do
   [ -e "$f" ] && cp "$f" "$dest/typewright/corpus/"
 done
 

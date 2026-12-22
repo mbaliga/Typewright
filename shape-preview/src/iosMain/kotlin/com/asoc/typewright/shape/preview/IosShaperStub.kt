@@ -16,9 +16,8 @@ class IosShaperStub : Shaper {
         ShapeResult.NotImplemented(
             stack = stack,
             planned =
-                "Not built on iOS. Planned: Skiko's Shaper (SkShaper over HarfBuzz), if the iOS " +
-                    "build of Skiko exposes it; that is unverified and needs a spike on a Mac. " +
-                    "Conjunct and joining previews (Devanagari, Naskh) wait on it.",
+                "The iPad version does not shape text yet, so conjunct and joining previews " +
+                    "(Devanagari, Naskh) show on Android and on the desktop only.",
         )
 }
 

@@ -63,7 +63,6 @@ import com.asoc.typewright.ui.shell.LocalSectionNav
 import com.asoc.typewright.ui.shell.MapScreen
 import com.asoc.typewright.ui.shell.ProjectsScreen
 import com.asoc.typewright.ui.shell.SectionNav
-import com.asoc.typewright.ui.shell.StubSection
 import com.asoc.typewright.ui.shell.sectionFor
 import com.asoc.typewright.ui.ship.ShipScreen
 import com.asoc.typewright.ui.theme.AppearanceState
@@ -306,10 +305,6 @@ fun TypewrightApp(
 
                 navState.section == DeckSection.SHIP -> {
                     ShipScreen(texture = texture, modifier = Modifier.fillMaxSize())
-                }
-
-                !onSheet -> {
-                    StubSection(texture = texture, section = navState.section, modifier = Modifier.fillMaxSize())
                 }
             }
             // Last, so the import's audit covers whichever screen the person started it from.

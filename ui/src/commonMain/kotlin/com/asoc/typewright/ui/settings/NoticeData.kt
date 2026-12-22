@@ -103,6 +103,12 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "above, so none of them collide. `ui` depends on `qa`, `learn:scenes` and `compile` directl" +
                     "y, all of which reach this artifact, so this reaches the apps' runtime classpath even thou" +
                     "gh no app module names it directly",
+                "AppImage type 2 runtime (`AppImage/type2-runtime`), the small loader at the front of the L" +
+                    "inux `.AppImage` file and in no other download — 20251108 — MIT; it statically links libfu" +
+                    "se (LGPL-2.1), squashfuse (BSD-2-Clause), zstd (BSD-3-Clause), zlib (Zlib) and musl (MIT) " +
+                    "— unverified: none of these licence files was opened here; read them before publishing an " +
+                    "AppImage. Pinned by sha256 in `desktop-linux.yml`; its source is at `github.com/AppImage/t" +
+                    "ype2-runtime`",
                 "### Inside Skiko's native and Wasm binaries",
                 "Skiko's jars and klibs carry no licence or NOTICE files, but `libskiko-linux-x64.so` stati" +
                     "cally contains Skia and Skia's third-party libraries. Presence was checked from symbols in" +
@@ -180,6 +186,8 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "om `app-ios/iosApp/project.yml` (build tooling on macOS runners only; not shipped, not pin" +
                     "ned by version in the workflow) — unverified — MIT — not checked: this container has no Ho" +
                     "mebrew access; confirm at first run",
+                "appimagetool, downloaded by the Linux workflow to wrap the app-image into an `.AppImage` (" +
+                    "pinned by sha256; not shipped) — 1.9.1 — MIT — unverified: licence file not opened",
                 "Clickable (`clickable-ut`), pip-installed in the Ubuntu Touch workflow to build clicks (bu" +
                     "ild tooling only; not shipped) — 8.10.0 — GPL-3.0 (its PyPI metadata; not linked, only run" +
                     " as a tool) — unverified: licence read from the wheel metadata only, file not opened",

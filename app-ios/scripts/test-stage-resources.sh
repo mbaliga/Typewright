@@ -21,6 +21,7 @@ need() {
 }
 
 need typewright/learn-faces/manifest.json
+need typewright/corpus/style-atlas-latin.json
 need campaign/workbook-latin.yaml
 need scenes/craft/a1-tracing-destroys-the-drawing.yaml
 ls "$root"/data/node-economy-*.json > /dev/null

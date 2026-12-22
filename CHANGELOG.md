@@ -38,13 +38,21 @@ only" are built and compile-checked and wait for the owner to try them.
 - **Workbook** (Early, lessons in progress), **scripts** Devanagari, kana and Naskh in Draw and Space with
   shaping preview (Preview), and the **Brief** (partly built).
 - **About and licences** on every target: the version, the licence in one sentence, the privacy statement and a
-  link to the policy, a support link (not on Google Play) and every third-party notice, including those Skiko
+  link to the policy, a support link once there is a page for it (never on Google Play) and every third-party notice, including those Skiko
   needs for Skia, FreeType and libpng. A script and a CI check keep the notices equal to `THIRD_PARTY.md`.
 - **Themes**: five built-in grounds and a theme editor with guardrails (meaning colours stay distinct).
 - **Release engineering**: one version file; R8-minified release build with keep rules, a smoke test of the
   release APK, signing read from environment variables; an AAB for Play and an APK for direct download; a Linux
   app image with a bundled JRE and a script that wraps it into an AppImage; a static web build with a Preview
   banner and a locale guard; a one-page privacy policy; store and landing copy drafts.
+- **iPad and Ubuntu Touch** builds of the same app, unsigned and experimental: an iPad app with the system's own
+  pickers, and a click with a bundled runtime. Neither has run on a device.
+- **Linux packages**: AppImage, `.deb`, `.rpm`, tarballs for x86_64 and arm64, and a Flatpak bundle, built by CI.
+- **Six home-screen widgets** on Android (progress, saves, recent projects, Workbook, Lineages, shortcuts). They never
+  show a project's name.
+- **Android 16**: edge to edge, the back gesture closes what is open before it leaves the app, and large screens.
+- "Open project…" opens a project folder on the desktop and on Android, and the desktop keeps recent projects,
+  settings and themes between runs.
 - Local crash report on Android: kept on the device and shown on the next launch for you to copy. Nothing is sent.
 
 ### Changed
@@ -54,7 +62,7 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Not in this release
 
-GitHub push, iOS, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
+GitHub push, iPhone, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
 tools, Compile on Android, layer one on Android and the web. The web build is a Preview: it cannot compile a font
 or run Google Fonts' own checks.
 

@@ -14,15 +14,17 @@ class IosUnavailableBackend : CompileBackend {
     override val location: CompileLocation =
         CompileLocation.OnThisDevice(runtime = "fontc, linked into the app as a native library")
 
-    override suspend fun availability(): BackendAvailability = BackendAvailability.Unavailable(PLANNED)
+    override suspend fun availability(): BackendAvailability = BackendAvailability.Unavailable(WHY)
 
-    override suspend fun compile(request: CompileRequest): CompileResult = notImplemented(name, PLANNED)
+    override suspend fun compile(
+        request: CompileRequest,
+        onLog: (CompileLogLine) -> Unit,
+    ): CompileResult = notImplemented(name, WHY)
 
     private companion object {
-        const val PLANNED =
-            "Not built yet on iOS. An iPad app cannot run fontmake (no Python, no child processes). " +
-                "Planned: fontc linked in as a native library, so a build runs on the device with " +
-                "no network use. Until then this device cannot compile a font."
+        const val WHY =
+            "This iPad cannot compile a font: an iPad app cannot run fontmake (no Python, no child processes). " +
+                "Export the project and build it with Typewright on a Linux desktop."
     }
 }
 
