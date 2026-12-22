@@ -6,11 +6,13 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draganddrop.DragAndDropEvent
 import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.awtTransferable
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.asoc.typewright.project.FileAppConfigStore
@@ -105,6 +107,12 @@ fun main() {
             },
             title = APP_TITLE,
         ) {
+            // Ubuntu Touch freezes an app soon after another one covers it, with no word that it is ending; and on any desktop,
+            // looking away is a good moment to have the last edit on disk.
+            val focused = LocalWindowInfo.current.isWindowFocused
+            LaunchedEffect(focused) {
+                if (!focused) workspaceScope.launch(Dispatchers.IO) { workspace.flush() }
+            }
             Box(
                 Modifier.fillMaxSize().dragAndDropTarget(
                     shouldStartDragAndDrop = { it.awtTransferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor) },

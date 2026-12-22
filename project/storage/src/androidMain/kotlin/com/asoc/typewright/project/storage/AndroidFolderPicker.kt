@@ -42,6 +42,13 @@ class AndroidFolderPicker(
             launcher.launch(initialUri)
         }
 
+    /** Ends a pick still in flight as "backed out". The host calls it when it is destroyed. */
+    fun release() {
+        val continuation = pending ?: return
+        pending = null
+        continuation.resume(null)
+    }
+
     private fun deliver(uri: Uri?) {
         val continuation = pending ?: return
         pending = null
@@ -49,7 +56,14 @@ class AndroidFolderPicker(
             continuation.resume(null)
             return
         }
-        contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        try {
+            contentResolver.takePersistableUriPermission(
+                uri,
+                Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+        } catch (_: SecurityException) {
+            // A provider that offers no lasting grant: the folder works until the app is closed, and is asked for again then.
+        }
         val documentId = DocumentsContract.getTreeDocumentId(uri)
         continuation.resume(ProjectLocation.SafTree(uri.toString(), documentId))
     }

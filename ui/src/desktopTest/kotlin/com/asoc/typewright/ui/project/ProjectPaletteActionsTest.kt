@@ -215,7 +215,12 @@ class ProjectPaletteActionsTest {
 
             val result = openPickedProject(workspace, pickerFor(first.store.location)) { opened++ }
             assertTrue(result.contains("opened \"Untitled\""), result)
-            assertEquals(first.store.location, workspace.current.value?.store?.location)
+            assertEquals(
+                first.store.location,
+                workspace.current.value
+                    ?.store
+                    ?.location,
+            )
             assertEquals(2, opened)
         }
 

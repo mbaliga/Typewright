@@ -33,6 +33,7 @@ import com.asoc.typewright.ui.deck.SystemBack
 import com.asoc.typewright.ui.imports.PlatformImportSupport
 import com.asoc.typewright.ui.rememberTypewrightAppNavState
 import com.asoc.typewright.ui.ship.AndroidShipSupport
+import com.asoc.typewright.ui.ship.ShipChoice
 import com.asoc.typewright.ui.tokens.CanvasTextures
 import com.asoc.typewright.ui.tokens.toColor
 
@@ -50,6 +51,8 @@ class MainActivity : ComponentActivity() {
     private lateinit var fontPicker: AndroidFontFilePicker
     private lateinit var capturePicker: AndroidCaptureFilePicker
     private lateinit var exporter: AndroidFileExporter
+    private val camera = AndroidCameraProvider()
+    private var chooseShipFolder: (suspend (folderName: String) -> ShipChoice)? = null
     private val systemBack = SystemBack()
 
     /** The section a widget tap asked for, until the app's router has taken it. */
@@ -71,10 +74,11 @@ class MainActivity : ComponentActivity() {
         exporter = AndroidFileExporter(activityResultRegistry, contentResolver)
         PlatformCaptureSupport.picker = capturePicker
         PlatformCaptureSupport.exporter = exporter
-        PlatformCaptureSupport.camera = AndroidCameraProvider()
+        PlatformCaptureSupport.camera = camera
         // Ship writes its repository folder through the same document tree.
         val shipFolder = AndroidShipFolderChooser({ pickProjectParentFolder() }, app.storage)
-        AndroidShipSupport.chooseFolder = shipFolder::choose
+        chooseShipFolder = shipFolder::choose
+        AndroidShipSupport.chooseFolder = chooseShipFolder
         // Enabled only while a screen claims back, so at the app's root the system's own back, with its preview, applies.
         val backCallback =
             object : OnBackPressedCallback(false) {
@@ -137,11 +141,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         // A pick in flight belongs to this activity; end it rather than leave it waiting for a screen that is gone.
+        folderPicker.release()
         fontPicker.release()
         capturePicker.release()
         exporter.release()
-        PlatformCaptureSupport.camera = null
-        AndroidShipSupport.chooseFolder = null
+        // An activity that was left can be destroyed after its successor was created, whose hooks these then are.
+        if (PlatformCaptureSupport.camera === camera) PlatformCaptureSupport.camera = null
+        if (AndroidShipSupport.chooseFolder === chooseShipFolder) AndroidShipSupport.chooseFolder = null
         super.onDestroy()
     }
 

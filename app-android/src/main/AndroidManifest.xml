@@ -21,8 +21,10 @@
         android:label="Typewright"
         android:supportsRtl="true"
         android:theme="@style/Theme.Typewright">
+        <!-- Turning, folding or resizing the window only re-lays out the app: a sheet being read or a trace being reviewed is not lost. -->
         <activity
             android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|density|fontScale|uiMode|keyboard|keyboardHidden|navigation|touchscreen"
             android:exported="true"
             android:resizeableActivity="true"
             android:windowSoftInputMode="adjustResize">

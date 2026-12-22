@@ -59,8 +59,8 @@ private const val NO_UFO_ON_IPAD: String =
 
 private const val NO_SCREEN: String = "There is no window to show the picker in."
 
-/** The largest font or picture read into memory; it only stops a wrong file from filling memory. */
-private const val MAX_FILE_BYTES: ULong = 128uL * 1024uL * 1024uL
+/** The largest font or picture read into memory, 128 MB; it only stops a wrong file from filling memory. */
+private const val MAX_FILE_BYTES: ULong = 134_217_728uL
 private const val JPEG_QUALITY: Double = 0.92
 
 /** "Open a font": the document picker, limited to fonts, answering a copy of the file. */
