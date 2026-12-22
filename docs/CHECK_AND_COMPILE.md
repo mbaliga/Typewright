@@ -193,8 +193,9 @@ and pip install 19 s, the golden path 39 s, `:compile:pythonIntegrationTest` 16 
   a photographed sheet and a drawn font with kerning groups, anchors and features, one difference stays (22 Dec 2026): fontc writes its
   own version after the font's in the version name ("Version 1.024;fontc 2.0.1"). It and its reason are in the `EXPLAINED` table in
   `tools/compare_fonts.py`; anything not in that table fails CI. The outlines agree within a unit but are not the same points: each
-  compiler fits its own quadratic curves, and fontmake's overlap step also drops points along a side that is straight or nearly so. Hyle
-  Deco, which is drawn in short straight sides, has 27,431 points from fontmake and 68,303 from fontc, so the phone's file is larger.
+  compiler fits its own quadratic curves, and fontmake's overlap step also drops points that lie along a straight side. Hyle Deco has many
+  of those: 68,303 points and 126 KB from fontc, 27,431 points and 77 KB from fontmake. For Poppins fontc's file is the smaller, 198 KB to
+  206 KB.
 - **What still needs a computer.** Google Fonts' own profile (layer one): Fontbakery is Python, and Fontspector is a separate Rust program
   that is not built into the app. So on a phone Check's layer two and the build run, Ship writes the folder with the font in it, and the
   page says that the check on the compiled font needs the desktop app. The Google Fonts fix-ups themselves do run on the phone.

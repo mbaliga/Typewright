@@ -118,8 +118,9 @@ impl std::fmt::Display for BuildError {
 }
 
 /// fea-rs prints each thing it found in a feature file as `error: <what>`, then `in <path> at <line>:<column>`, then
-/// the line itself with carets under the place. A message in an app has no fixed-width lines to point into, so this
-/// keeps what and where, for the first few errors.
+/// a gutter, the line itself behind `<line> | `, and carets under the place. A message in an app has no fixed-width
+/// lines to point into, so this keeps what, where and the line, which holds the name fea-rs leaves out of "glyph not
+/// in font", for the first few errors.
 fn feature_errors(printed: &str) -> String {
     const SHOWN: usize = 3;
     let lines: Vec<&str> = printed.lines().collect();
@@ -131,7 +132,15 @@ fn feature_errors(printed: &str) -> String {
             let place = lines.get(i + 1)?.strip_prefix("in ")?;
             let (path, at) = place.rsplit_once(" at ")?;
             let (row, _column) = at.trim().split_once(':')?;
-            Some(format!("{path} line {row}: {what}"))
+            let text = lines
+                .get(i + 3)
+                .and_then(|line| line.split_once(" | "))
+                .map(|(_, text)| text.trim())
+                .filter(|text| !text.is_empty());
+            Some(match text {
+                Some(text) => format!("{path} line {row}: {what} (\u{201c}{text}\u{201d})"),
+                None => format!("{path} line {row}: {what}"),
+            })
         })
         .collect();
     if found.is_empty() {
@@ -263,6 +272,18 @@ mod tests {
             warnings: Vec::new(),
         };
         assert_eq!(written.to_wire(), "ok 12");
+    }
+
+    #[test]
+    fn a_feature_error_keeps_what_where_and_the_line() {
+        let one = "error: glyph not in font\nin features.fea at 2:8\n  | \n2 |     sub x by A;\n  |         ^\n";
+        assert_eq!(
+            feature_errors(one),
+            "features.fea line 2: glyph not in font (\u{201c}sub x by A;\u{201d})"
+        );
+        let four = feature_errors(&one.repeat(4));
+        assert!(four.ends_with("; and 1 more"), "{four}");
+        assert_eq!(feature_errors("something else"), "something else");
     }
 
     #[test]
