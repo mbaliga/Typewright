@@ -2,9 +2,9 @@ name: iOS
 
 # Builds and tests the iPad port on GitHub's macOS runners (docs/IOS_PORT.md). Everything here is
 # UNSIGNED: no secret, certificate or profile is read, and nothing is uploaded except on a version
-# tag. Actions are pinned to commit SHAs (tag in the trailing comment). This workflow has not run
-# yet, so every claim it makes is CI-LANE-WRITTEN until a run is seen. Private repositories bill
-# hosted macOS minutes at a higher rate; the cores job is the cheap one.
+# tag. Actions are pinned to commit SHAs (tag in the trailing comment). Private repositories bill
+# hosted macOS minutes at a higher rate, so the klibs job type-checks every module for iOS on Linux
+# first, and the macOS jobs start only when that passes.
 on:
   push:
     branches: [main]
@@ -26,8 +26,30 @@ permissions:
   contents: read
 
 jobs:
+  # Kotlin/Native can compile (not link or run) Apple klibs on Linux, against the real platform.* bindings.
+  klibs:
+    name: every module compiles for iOS (on Linux, no link)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+      - name: Android SDK packages the platform modules need
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: compileKotlinIosArm64 and the iOS test sources
+        run: >
+          ./gradlew --continue compileKotlinIosArm64 compileTestKotlinIosArm64
+          -Ptypewright.ios=true -Pkotlin.native.enableKlibsCrossCompilation=true
+
   cores:
     name: pure modules on the iOS simulator
+    needs: klibs
     runs-on: macos-latest
     timeout-minutes: 60
     steps:
@@ -68,6 +90,7 @@ jobs:
           :campaign:iosSimulatorArm64Test
           :scripts:iosSimulatorArm64Test
           :project:iosSimulatorArm64Test
+          :brief:iosSimulatorArm64Test
 
   app:
     name: unsigned iPad app (simulator and device slices)
