@@ -45,11 +45,13 @@ compose.desktop {
     application {
         mainClass = "com.asoc.typewright.app.desktop.MainKt"
         nativeDistributions {
-            // Linux is the v1 desktop. Its one released format is an AppImage (docs/release/LINUX_PACKAGING.md): one file,
+            // Linux is the v1 desktop. The main released format is an AppImage (docs/release/LINUX_PACKAGING.md): one file,
             // no root, no sandbox between the app and the Python on the person's machine that runs fontmake. Gradle builds
             // the jpackage "app-image" directory with the JRE bundled (TargetFormat.AppImage is that directory, not the
-            // AppImage file); tools/release/build_appimage.sh wraps it into the single file. Windows and macOS are not in V1.
-            targetFormats(TargetFormat.AppImage)
+            // AppImage file); tools/release/build_appimage.sh wraps it into the single file. packaging/linux/install.sh
+            // installs the same directory from a tarball. Deb and Rpm are the same app for people who want a package. Windows and
+            // macOS are not in V1.
+            targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
             packageName = "typewright"
             packageVersion = versionName.substringBefore('-')
             description = "Hand-made letterforms to fonts of Google Fonts quality"

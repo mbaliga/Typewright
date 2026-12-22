@@ -24,11 +24,14 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import java.awt.datatransfer.DataFlavor
 import java.io.File
 
 /** The window title. */
 const val APP_TITLE: String = "Typewright"
+
+private const val SHUTDOWN_FLUSH_MILLIS: Long = 3_000L
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 fun main() {
@@ -73,6 +76,17 @@ fun main() {
                 return dropped.isNotEmpty()
             }
         }
+
+    // The window's close button is not the only way out on Linux: a logout, `kill` or a system
+    // shutdown sends SIGTERM/SIGHUP, which skips onCloseRequest and runs only JVM shutdown hooks.
+    // Flush there too, bounded so a stuck write cannot hang the shutdown. SIGKILL and a crash still
+    // lose the last debounced edit; the swap-protocol store keeps what was already written intact.
+    val shutdownFlush =
+        Thread(
+            { runBlocking { withTimeoutOrNull(SHUTDOWN_FLUSH_MILLIS) { workspace.flush() } } },
+            "typewright-shutdown-flush",
+        )
+    Runtime.getRuntime().addShutdownHook(shutdownFlush)
 
     application {
         Window(

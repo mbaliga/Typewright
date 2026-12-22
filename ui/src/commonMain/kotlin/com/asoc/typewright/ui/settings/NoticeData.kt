@@ -176,8 +176,28 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "oaders, 415 packages — pinned by KGP — MIT 330, ISC 32, Apache-2.0 28, BSD-3-Clause 12, BS" +
                     "D-2-Clause 6, BlueOak-1.0.0 4, 0BSD 1, Python-2.0 1 (`argparse`), CC-BY-4.0 1 (`caniuse-li" +
                     "te`, data) — each package's `package.json`",
+                "XcodeGen, installed by `brew install` in the iOS workflow to generate the Xcode project fr" +
+                    "om `app-ios/iosApp/project.yml` (build tooling on macOS runners only; not shipped, not pin" +
+                    "ned by version in the workflow) — unverified — MIT — not checked: this container has no Ho" +
+                    "mebrew access; confirm at first run",
+                "Clickable (`clickable-ut`), pip-installed in the Ubuntu Touch workflow to build clicks (bu" +
+                    "ild tooling only; not shipped) — 8.10.0 — GPL-3.0 (its PyPI metadata; not linked, only run" +
+                    " as a tool) — unverified: licence read from the wheel metadata only, file not opened",
+                "Clickable CI Docker images `clickable/ci-ut24.04-1.x-arm64` and `-amd64`, used by that wor" +
+                    "kflow to build and click-review (pinned by digest; not shipped) — digest of 2026-11-17 — u" +
+                    "nverified (image contents not inspected) — unverified",
+                "Skiko arm64 native runtime `skiko-awt-runtime-linux-arm64` (same pin as the x64 one; bundl" +
+                    "ed in the Ubuntu Touch click's app-image on an arm64 host) — 0.150.1 — Apache-2.0 — POM (H" +
+                    "TTP 200 on Maven Central; licence not re-read)",
+                "Android command-line tools zip, downloaded by the Ubuntu Touch workflow on the arm64 runne" +
+                    "r (sha256 pinned) — 11076708 — Android Software Development Kit License Agreement — not re" +
+                    "-read",
+                "GitHub Actions: `actions/setup-python` v6.3.0 (Ubuntu Touch workflow) — — — MIT — unverifi" +
+                    "ed (SHA read from the tag with `git ls-remote`)",
                 "Android SDK platform 37.0, build-tools 36.0.0 — — — Android Software Development Kit Licen" +
                     "se Agreement — accepted in the SDK's `licenses/`",
+                "GitHub Actions: `actions/upload-artifact` v4.6.2 (iOS workflow, tags only) — — — MIT — unv" +
+                    "erified (SHA read from the tag with `git ls-remote`; licence file not opened)",
                 "GitHub Actions: `actions/checkout` v7, `actions/setup-java` v6 — — — MIT — file (`LICENSE`" +
                     ")",
                 "GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` — — — " +

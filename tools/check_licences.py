@@ -35,6 +35,7 @@ LICENCE_BY_DIR = {
     "app-android": FSL,
     "app-desktop": FSL,
     "app-web": FSL,
+    "app-ios": FSL,  # SwiftUI shell, Xcode spec and the Kotlin framework module
     "core-geometry": APACHE,
     "core-font": APACHE,
     "engine-trace": APACHE,
@@ -52,6 +53,7 @@ LICENCE_BY_DIR = {
     "golden-path": FSL,
     "build-logic": APACHE,
     "tools": APACHE,
+    "packaging": APACHE,  # distribution scripts (packaging/linux)
     "data/scripts": APACHE,
 }
 ROOT_BUILD_FILES = {"settings.gradle.kts": APACHE, "build.gradle.kts": APACHE}
@@ -78,7 +80,7 @@ LICENCE_BY_FILE = {
     "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlyphFileNames.kt": UFO_PORT,
 }
 
-COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#"}
+COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//"}
 
 
 def spdx_line(comment: str, licence: str) -> str:
