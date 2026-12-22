@@ -12,6 +12,7 @@ import com.asoc.typewright.qa.report.CheckInputs
 import com.asoc.typewright.qa.report.CheckReport
 import com.asoc.typewright.qa.report.ReviewOrder
 import com.asoc.typewright.qa.report.familyNamesCompared
+import com.asoc.typewright.qa.ship.DEFAULT_COMPILER
 import com.asoc.typewright.qa.ship.GfCategory
 import com.asoc.typewright.qa.ship.ShipBuilt
 import com.asoc.typewright.qa.ship.ShipCapability
@@ -83,12 +84,13 @@ class ShipPageState(
 
 /**
  * What this platform can do for Ship: how the folder leaves ([exit]), whether it can compile ([compile] is the backend's own sentence either
- * way) and where the compiling happens ([location], null when it does not).
+ * way), where the compiling happens ([location], null when it does not) and what it is done with ([compiler]).
  */
 data class ShipPlatform(
     val exit: ShipExit,
     val compile: ShipCapability,
     val location: CompileLocation?,
+    val compiler: String = DEFAULT_COMPILER,
 ) {
     /** Whether a build can run here: a compiler, or a place that takes a folder without a font. */
     val canBuild: Boolean get() = compile.available || exit == ShipExit.ZIP || exit == ShipExit.DOCUMENT_TREE
@@ -150,7 +152,14 @@ class ShipSheet(
     /** The lines after [result] was written: what the write did is done, and what the project still does not state still needs the person. */
     fun checklistAfter(result: ShipResult): List<ShipItem> =
         shipChecklist(
-            situation(ShipBuilt(result.compileMillis?.let { (it / MILLIS_PER_SECOND).toInt() }, result.checkLine, result.withFont)),
+            situation(
+                ShipBuilt(
+                    compileSeconds = result.compileMillis?.let { (it / MILLIS_PER_SECOND).toInt() },
+                    layerOneLine = result.checkLine,
+                    withFont = result.withFont,
+                    compiler = result.compiler,
+                ),
+            ),
         )
 
     /** The deck's right circle on this page. */

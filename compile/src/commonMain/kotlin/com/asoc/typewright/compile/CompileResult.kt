@@ -21,10 +21,11 @@ data class CompileLogLine(
 sealed interface CompileResult {
     val log: List<CompileLogLine>
 
-    /** The build ran and produced [binaries]. */
+    /** The build ran and produced [binaries]; [compiler] is what made them ("fontmake", "fontc 2.0.1"), when the backend knows. */
     class Success(
         val binaries: List<FontBinary>,
         override val log: List<CompileLogLine>,
+        val compiler: String? = null,
     ) : CompileResult
 
     /** The build ran and failed; [reason] is one plain sentence for the UI. */

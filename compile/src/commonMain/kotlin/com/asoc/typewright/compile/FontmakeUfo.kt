@@ -36,10 +36,7 @@ internal class FontmakeUfo(
  * Throws [IllegalArgumentException] when core-font cannot read the UFO.
  */
 internal fun prepareUfoForFontmake(ufoFiles: Map<String, ByteArray>): FontmakeUfo {
-    val texts =
-        ufoFiles
-            .filterKeys { path -> TEXT_SUFFIXES.any { path.endsWith(it) } }
-            .mapValues { (_, bytes) -> bytes.decodeToString() }
+    val texts = ufoTexts(ufoFiles)
     val project =
         try {
             readUfoProject(texts)
@@ -71,6 +68,12 @@ internal fun prepareUfoForFontmake(ufoFiles: Map<String, ByteArray>): FontmakeUf
     for ((path, text) in rewritten) files[path] = text.encodeToByteArray()
     return FontmakeUfo(files, quadratic.map { it.name })
 }
+
+/** The files of a UFO that core-font reads, as text. */
+internal fun ufoTexts(ufoFiles: Map<String, ByteArray>): Map<String, String> =
+    ufoFiles
+        .filterKeys { path -> TEXT_SUFFIXES.any { path.endsWith(it) } }
+        .mapValues { (_, bytes) -> bytes.decodeToString() }
 
 private val TEXT_SUFFIXES = listOf(".plist", ".glif", ".fea")
 

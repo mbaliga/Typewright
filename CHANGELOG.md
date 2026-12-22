@@ -31,9 +31,11 @@ only" are built and compile-checked and wait for the owner to try them.
 - **Check**: fourteen checks of the project's own sources (layer two) in a report, with node economy judged
   against a measured distribution; on Linux desktop with Python, Google Fonts' own profile on the compiled font
   (layer one). A check with no measurement behind it says "our heuristic".
-- **Compile and Ship** (Linux desktop): build a TTF with fontmake and write a Google Fonts repository folder
+- **Compile and Ship** (Linux desktop and Android): build a TTF with fontmake, or with fontc inside the app on a phone
+  and on a computer with no Python, and write a Google Fonts repository folder
   (OFL text, METADATA, description draft, sources, a ready-to-paste request). Ship stays blocked while Check has
-  any fail. On Android the folder is written without the font; the page says so. On the web the folder is a zip.
+  any fail. The page names the compiler. On the web the folder is a zip without the font. Compiling on Android is
+  proven on an emulator; on a phone it is owner-verified only.
 - **Learn**: Lineages, the Anatomy Lens and the Scrapbook, with real fonts and real data.
 - **Workbook** (Early, lessons in progress), **scripts** Devanagari, kana and Naskh in Draw and Space with
   shaping preview (Preview), and the **Brief** (partly built).
@@ -55,7 +57,7 @@ only" are built and compile-checked and wait for the owner to try them.
 ### Not in this release
 
 GitHub push, iOS, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
-tools, Compile on Android, layer one on Android and the web. The web build is a Preview: it cannot compile a font
+tools, layer one on Android and the web. The web build is a Preview: it cannot compile a font
 or run Google Fonts' own checks.
 
 ### Known

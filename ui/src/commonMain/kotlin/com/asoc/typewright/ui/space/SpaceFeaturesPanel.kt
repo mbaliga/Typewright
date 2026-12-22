@@ -140,7 +140,7 @@ internal fun SpaceFeaturesPanel(
         if (FEA_OWN_KERN.containsMatchIn(text)) {
             SpaceSentence(
                 text =
-                    "This file writes its own kern feature. fontmake, which builds the font, then leaves out the pairs you set on " +
+                    "This file writes its own kern feature. The build then leaves out the pairs you set on " +
                         "the Kerning page. Put # Automatic Code inside the feature where they should go to keep both.",
                 texture = texture,
             )

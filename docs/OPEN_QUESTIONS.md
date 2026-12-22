@@ -4017,3 +4017,22 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 235. **The README's status paragraph still says "prompts P0 to P9 are built".** It is out of date; updating it is
     on the release checklist, not done here. Owner: Madhav.
+
+## fontc on Android (22 Dec 2026, P14/D5)
+
+240. **V1-D5 was taken by default: fontc over JNI.** Decision and reason in `docs/DECISIONS.md` D21. Madhav's to
+    overturn. The version is pinned at 2.0.1, the newest on crates.io that day; 3.0.0 was tagged in fontc's repository
+    on the same day and was not taken. Moving to it is one line in `native/fontc-jni/Cargo.toml`, a new `Cargo.lock` and
+    a green `fontc` workflow. Owner: Madhav.
+
+241. **Fonts built on a phone are not hinted.** ttfautohint is a separate program and does not run there. The font gets
+    the `gasp` and `prep` tables Google Fonts asks of an unhinted font. The same is true of a desktop build with no
+    `ttfautohint` on the PATH. Owner: Madhav, with the reviewers' question already filed in `docs/CHECK_AND_COMPILE.md`.
+
+242. **What fontc has not been shown to do.** The ARM libraries are built and their alignment checked in CI, but only the
+    x86_64 one has run on Android (an emulator). Time and memory on a real phone are not measured. Owner-verified only.
+    fontc could also read `features.fea` for Space's editor on the phone, which today checks the text by shape only;
+    not built. Owner: lead.
+
+243. **iOS could take the same crate.** The Rust half (`compile` in `native/fontc-jni/src/lib.rs`) knows nothing of Java; an
+    iOS build would need a C function beside the JNI ones and a static library. Not built. Owner: lead.

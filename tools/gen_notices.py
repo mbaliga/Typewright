@@ -38,7 +38,7 @@ def sections():
             out.append(current)
         elif line.startswith("# ") or current is None:
             continue
-        elif not line.strip():
+        elif not line.strip() or line.startswith("<!--"):
             flush()
         elif re.fullmatch(r"\|[\s\-:|]+\|", line.strip()):
             continue

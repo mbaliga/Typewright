@@ -7,11 +7,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 /**
- * What the platform's backend answers on a phone and in a browser, where it is a stub: nothing was compiled, it
- * says so and why, it produces no font and it reports itself unavailable. On a computer the backend is the real
- * compiler, which suspends on real processes and so cannot be driven from common code; its answers are tested in
- * `desktopTest` ([SystemPythonFontmakeBackendTest]). Each platform's exact message is pinned where it can run:
- * `ChaquopyBackendTest` on Android and `HostedEndpointStubTest` in the browser.
+ * What the platform's backend answers in a browser, where it is a stub: nothing was compiled, it says so and why, it
+ * produces no font and it reports itself unavailable. On a computer and on a phone the backend is a real compiler,
+ * which suspends on real work and so cannot be driven from common code; its answers are tested in `desktopTest`
+ * (`SystemPythonFontmakeBackendTest`) and, on both, in `FontcBackendTest`. The stub's exact message is pinned in
+ * `HostedEndpointStubTest`.
  */
 class CompileBackendStubTest {
     private val emptyProject =
@@ -28,8 +28,8 @@ class CompileBackendStubTest {
         val backend = platformCompileBackend()
         assertTrue(backend.name.isNotBlank())
         assertTrue(backend.location.description.isNotBlank())
-        // A computer compiles for real; that is not a stub, and its tests are the desktop ones.
-        if (backend.location is CompileLocation.OnThisComputer) return
+        // A computer and a phone compile for real; that is not a stub, and each has its own tests.
+        if (backend.location !is CompileLocation.HostedEndpoint) return
 
         val request = CompileRequest(emptyProject, CompileSource.Ufo("Font-Regular.ufo"))
         val result = runSuspend { backend.compile(request) }

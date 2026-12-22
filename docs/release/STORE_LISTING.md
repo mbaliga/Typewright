@@ -40,6 +40,7 @@ What is in this version
 - Draw: pen, knife, curve tools, boolean, stroke, anchors and metric lines, with a live count of the points in each
   letter compared with how published fonts are built.
 - Space: sidebearings, kerning and kerning groups.
+- Build: a TrueType font file, made on your phone, and a repository folder for Google Fonts with everything it needs.
 - Check: fourteen checks of your font's sources, shown with the numbers behind them. Where a check is our own rule
   of thumb, it says so.
 - Learn: how letterforms are built, with real fonts.
@@ -49,9 +50,8 @@ Early and preview parts
 
 - The Workbook (a course of drawing tasks) is Early: lessons are still being written.
 - Devanagari, kana and Arabic Naskh are Preview.
-- On Android you can capture, trace, draw, space and check. Building the font file itself, and Google Fonts' own
-  profile check, need the Linux desktop version in this release. On Android, Ship writes the repository folder
-  without the compiled font.
+- Google Fonts' own profile check on the finished font needs the Linux desktop version. On Android, Ship builds the
+  font and writes the repository folder with it, and says that this one check did not run.
 
 Private by design
 
@@ -91,8 +91,8 @@ Also: **icon** 512 x 512 PNG (`docs/branding/app-icon-light.png`, 1100 x 1100, t
 
 ## Release notes (Play "What's new", 500 characters max)
 
-First release candidate: capture and trace hand-drawn letters, draw, space and check them, and keep your project
-as plain UFO files. The Workbook, Devanagari, kana and Naskh are Early or Preview. No account, no tracking.
+First release candidate: capture and trace hand-drawn letters, draw, space and check them, build the font on your
+phone, and keep your project as plain UFO files. The Workbook, Devanagari, kana and Naskh are Early or Preview. No account, no tracking.
 
 ## Not to say
 

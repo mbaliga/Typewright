@@ -50,7 +50,26 @@ val goldenPathTest =
         doNotTrackState("depends on python3/fontmake/fontspector on PATH")
         systemProperty("typewright.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
         systemProperty("java.awt.headless", "true")
+        // Its own task, below: it is a comparison of two compilers, not a step of the golden path.
+        filter { excludeTestsMatching("*FontcParityTest") }
     }
+
+// fontc's fonts against fontmake's, from the same projects (FontcParityTest). Needs TYPEWRIGHT_PYTHON and TYPEWRIGHT_FONTC_LIBRARY and
+// fails, never skips, without them; .github/workflows/fontc.yml runs it.
+tasks.register<Test>("fontcParity") {
+    description = "Builds the same projects with fontc and with fontmake and compares the fonts."
+    group = "verification"
+    val tests = sourceSets.test.get()
+    testClassesDirs = tests.output.classesDirs
+    classpath = tests.runtimeClasspath
+    maxHeapSize = "2g"
+    doNotTrackState("runs fontmake from the Python on this machine and a native library built outside Gradle")
+    systemProperty("typewright.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
+    systemProperty("typewright.parityOutput", layout.buildDirectory.dir("fontc-parity").get().asFile.absolutePath)
+    systemProperty("java.awt.headless", "true")
+    testLogging.showStandardStreams = true
+    filter { includeTestsMatching("*FontcParityTest") }
+}
 
 // The "test" task's own junitXml output location: `build/test-results/test/` is Gradle's default
 // for a task of that name, and nothing in this build overrides it, so this is read as a plain

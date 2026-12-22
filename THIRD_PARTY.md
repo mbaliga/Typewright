@@ -66,6 +66,18 @@ The BSD-style licences and the FTL require their notices in the documentation of
 distributions. About & licences (S23) shows every entry in this file, these nine included, in
 the Android, desktop and web builds alike; it is generated from this file (`tools/gen_notices.py`).
 
+## Inside the app's own font compiler (fontc)
+
+`libtypewright_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, and every crate it links, in one
+library: in the Android app, and in the Linux app for a computer with no Python. fontc's own licence is MIT or
+Apache-2.0; it and every crate below that offers Apache-2.0 are used under it (the text is in `LICENSES/`). For a crate
+that does not, the last column has the copyright line its MIT, BSD, Unicode or Zlib notice asks to keep; those licence
+texts are in `LICENSES/` or named by their SPDX identifier. The list is generated from Cargo's own resolution
+(`tools/gen_crate_notices.py`), and CI fails when it is out of date.
+
+<!-- crates:begin (tools/gen_crate_notices.py) -->
+<!-- crates:end -->
+
 ## Tests only (never shipped)
 
 | Component | Version | Licence | Verified |
@@ -95,6 +107,8 @@ the Android, desktop and web builds alike; it is generated from this file (`tool
 | KGP's npm tooling in `~/.kotlin/kotlin-npm-tooling`: webpack 5, webpack-cli, webpack-dev-server, Karma (JetBrains' fork, `github:Kotlin/karma#6.4.5`), mocha, TypeScript, sass and loaders, 415 packages | pinned by KGP | MIT 330, ISC 32, Apache-2.0 28, BSD-3-Clause 12, BSD-2-Clause 6, BlueOak-1.0.0 4, 0BSD 1, Python-2.0 1 (`argparse`), CC-BY-4.0 1 (`caniuse-lite`, data) | each package's `package.json` |
 | Android SDK platform 37.0, build-tools 36.0.0 | — | Android Software Development Kit License Agreement | accepted in the SDK's `licenses/` |
 | GitHub Actions: `actions/checkout` v7, `actions/setup-java` v6 | — | MIT | file (`LICENSE`) |
+| Rust 1.97.0 (rustc, cargo, clippy, rustfmt), installed by rustup, and the Android NDK's linker, which build `native/fontc-jni` | 1.97.0; the NDK on the runner | MIT OR Apache-2.0 for Rust; the Android SDK licence for the NDK. Rust's standard library is linked into the library | file (rust-lang/rust `LICENSE-APACHE`) |
+| GitHub Actions: `actions/cache` v4, `ReactiveCircus/android-emulator-runner` v2 (`fontc` workflow) | — | MIT; Apache-2.0 | file (each repository's `LICENSE`) |
 | GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` | — | MIT for the action and basic caching; its default "enhanced caching" is a proprietary component, which CI does not enable | file (`LICENSE`, `DISTRIBUTION.md`) |
 
 Webpack writes its MIT-licensed runtime bootstrap into `typewright.js`. The production bundle

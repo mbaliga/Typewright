@@ -4,6 +4,7 @@ package com.asoc.typewright.ui.ship
 
 import com.asoc.typewright.compile.CompileLocation
 import com.asoc.typewright.project.TreeReplacement
+import com.asoc.typewright.qa.ship.DEFAULT_COMPILER
 import com.asoc.typewright.qa.ship.ShipGate
 import com.asoc.typewright.qa.ship.ShipMode
 
@@ -71,8 +72,8 @@ object ShipText {
     const val WEB_WHY: String =
         "Builds need the desktop or Android app for now. This exports your UFO and the rest of the folder as a zip; the font is not in it."
 
-    /** The one line a phone says about why the folder has no font. */
-    const val PHONE_WHY: String = "Building the font on a phone is not available in this version, so the folder is written without it."
+    /** The one line a phone says about why the folder has no font, which only an app built without its compiler has to. */
+    const val PHONE_WHY: String = "This copy of the app was built without its font compiler, so the folder is written without the font."
 
     /** The line a page that cannot compile says about it, or null where the font is compiled here. */
     fun withoutFontWhy(
@@ -117,7 +118,16 @@ object ShipText {
     }
 
     /** The heading of a build that stopped: `Ship stopped while compiling the project with fontmake`. */
-    fun failureHeading(step: ShipStep): String = "Ship stopped while ${step.activity}"
+    fun failureHeading(
+        step: ShipStep,
+        compiler: String = DEFAULT_COMPILER,
+    ): String = "Ship stopped while ${step.activity(compiler)}"
+
+    /** The link that shows and hides what the compiler printed. */
+    fun outputLink(
+        compiler: String,
+        shown: Boolean,
+    ): String = if (shown) "Hide $compiler output" else "Show $compiler output"
 
     /** What a cancelled build says: it was stopped before anything was written. */
     const val CANCELLED: String = "Cancelled. Your project and the folder are as they were."

@@ -5,10 +5,10 @@ package com.asoc.typewright.compile
 /**
  * Turns a Typewright project (UFO 3 masters, optionally a designspace) into font binaries.
  *
- * v1 backends are fontmake + fontTools in a Python runtime (system Python on Linux, Chaquopy
- * on Android) and a hosted build endpoint on the web; the planned v2 backend is fontc as a
- * native library (brief §3). Nothing outside a backend may assume Python exists: callers
- * see only this interface, ask [availability] first, and show [location] to the user.
+ * The backends are fontmake + fontTools in the computer's own Python (the desktop's default), fontc as
+ * a native library (the phone, and a computer with no Python) and a hosted build endpoint on the web.
+ * Nothing outside a backend may assume Python exists: callers see only this interface, ask
+ * [availability] first, and show [location] and [compilerName] to the user.
  */
 interface CompileBackend {
     /** Short name for the UI and logs, for example "fontmake (system Python)". */
@@ -16,6 +16,12 @@ interface CompileBackend {
 
     /** Where the compilation runs. The UI names it every time it is used (CLAUDE.md law 3). */
     val location: CompileLocation
+
+    /**
+     * The compiler a build started now would run, in the words a sentence can carry: "fontmake", "fontc 2.0.1". A finished
+     * build says which one made its font in [CompileResult.Success.compiler].
+     */
+    suspend fun compilerName(): String = name
 
     /** Whether this backend can compile here, now. Never throws and never installs anything. */
     suspend fun availability(): BackendAvailability

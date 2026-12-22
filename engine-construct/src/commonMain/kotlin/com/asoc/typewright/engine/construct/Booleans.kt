@@ -343,9 +343,9 @@ internal fun intersectSegments(
  * rather
  * than a genuine interior split point.
  */
-private const val FRAC_TOLERANCE = 1e-7
+internal const val FRAC_TOLERANCE = 1e-7
 
-private fun bboxOverlap(
+internal fun bboxOverlap(
     e1: PEdge,
     e2: PEdge,
     slack: Double,
@@ -393,7 +393,7 @@ internal fun splitEdgesAtIntersections(
     return newSubject to newClip
 }
 
-private fun splitEdge(
+internal fun splitEdge(
     edge: PEdge,
     splits: List<Pair<Double, Vec2>>,
 ): List<PEdge> {
@@ -688,7 +688,7 @@ private fun subArc(
 
 private fun CurveSegment.Cubic.reversed(): CurveSegment.Cubic = CurveSegment.Cubic(end, control2, control1, start)
 
-private fun runToCubic(
+internal fun runToCubic(
     run: Run,
     subject: List<Contour>,
     clip: List<Contour>,
@@ -707,7 +707,7 @@ private fun runToCubic(
  * (module-`internal`, so not directly reusable here) `buildCubicContour` does: each segment contributes its own start (rounded to the
  * nearest integer font unit) plus its two control points.
  */
-private fun buildResultContour(segments: List<CurveSegment.Cubic>): Contour {
+internal fun buildResultContour(segments: List<CurveSegment.Cubic>): Contour {
     require(segments.isNotEmpty()) { "a traced boolean loop produced no segments" }
     val points =
         segments.flatMap { segment ->
