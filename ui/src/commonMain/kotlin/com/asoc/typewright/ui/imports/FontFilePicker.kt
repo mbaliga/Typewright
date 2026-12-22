@@ -101,8 +101,7 @@ object InMemoryImportDestination : ImportDestination {
 
 /**
  * The destination of the browser build: the project lives in the memory of the tab and nowhere else.
- * The audit says exactly that, in plain words, including that this build has no way yet to save the
- * project out to the person's computer, so nothing here points them at a command that does not exist.
+ * The audit says exactly that, in plain words, and names the palette's command that saves a copy out.
  */
 object BrowserTabImportDestination : ImportDestination {
     override val persists: Boolean get() = false
@@ -114,7 +113,7 @@ object BrowserTabImportDestination : ImportDestination {
         folderName: String,
     ): String =
         "Nothing is written to disk. The browser keeps this project in this tab's memory only, so it is gone when the tab is closed " +
-            "or reloaded, and this build can't yet save it to your computer."
+            "or reloaded. Download project (.zip), in the command palette, saves a copy to your computer."
 }
 
 /**
@@ -125,6 +124,12 @@ object BrowserTabImportDestination : ImportDestination {
 object PlatformImportSupport {
     var filePicker: FontFilePicker = UnavailableFontFilePicker("This build has no file picker yet, so it cannot open a font.")
     var destination: ImportDestination = InMemoryImportDestination
+
+    /**
+     * Asks the person for the folder of a project they already have ("Open project…"), or answers null when they
+     * decline. Null itself where the platform has no folder picker, and "Open project…" then reopens the last one.
+     */
+    var chooseProjectFolder: (suspend () -> ProjectLocation?)? = null
 }
 
 /**

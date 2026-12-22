@@ -21,15 +21,13 @@ import kotlin.test.assertTrue
 /** What the audit tells a person about where their project will live, for the destinations that keep it in memory. */
 class ImportDestinationsTest {
     @Test
-    fun theBrowserBuildSaysTheProjectLivesInThisTabAndThatItCannotYetSaveItOut() {
+    fun theBrowserBuildSaysTheProjectLivesInThisTabAndNamesTheCommandThatSavesACopy() {
         val text = BrowserTabImportDestination.describe(IN_MEMORY_WORKSPACE_ROOT, "Poppins")
         assertTrue("Nothing is written to disk" in text, text)
         assertTrue("this tab's memory" in text, text)
         assertTrue("closed or reloaded" in text, text)
-        assertTrue("can't yet save it to your computer" in text, text)
-        // The old wording sent people to a palette command that only reports that no download is wired up.
-        assertFalse("Download project" in text, text)
-        assertFalse("download it first" in text, text)
+        // The command it names hands the zip to the browser as a download (ProjectPaletteActionsTest).
+        assertTrue("Download project (.zip)" in text, text)
         assertFalse(BrowserTabImportDestination.persists)
     }
 

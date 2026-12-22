@@ -13,6 +13,8 @@ import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.awtTransferable
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.asoc.typewright.project.FileAppConfigStore
+import com.asoc.typewright.project.storage.xdgConfigDir
 import com.asoc.typewright.ui.TypewrightApp
 import com.asoc.typewright.ui.capture.PlatformCaptureSupport
 import com.asoc.typewright.ui.imports.PlatformImportSupport
@@ -44,7 +46,10 @@ fun main() {
     // "Open a font…": the desktop's file dialogs, and a folder on disk for the project (docs/PROJECT_MODEL.md §13).
     PlatformImportSupport.filePicker = DesktopFontFilePicker()
     PlatformImportSupport.destination = DesktopImportDestination()
-    val workspace = createProjectWorkspace(workspaceScope, storage = DesktopImportStorage())
+    PlatformImportSupport.chooseProjectFolder = ::chooseProjectFolder
+    // Recent projects, settings and themes live in the XDG config folder, so the app opens where it was left.
+    val workspace =
+        createProjectWorkspace(workspaceScope, storage = DesktopImportStorage(), config = FileAppConfigStore(xdgConfigDir()))
     // Capture: pictures and SVG drawings from a file dialog or dropped on the window, and the sheets saved with a save dialog.
     PlatformCaptureSupport.picker = DesktopCaptureFilePicker()
     PlatformCaptureSupport.exporter = DesktopFileExporter()

@@ -20,6 +20,7 @@ enum class DistributionChannel(
     PLAY("play", "Google Play", showsSupportLink = false),
     GITHUB_RELEASE("github", "GitHub release", showsSupportLink = true),
     DESKTOP("desktop", "Linux desktop", showsSupportLink = true),
+    APP_STORE("appstore", "iPad", showsSupportLink = false),
     WEB("web", "Web preview", showsSupportLink = true, isPreview = true),
     ;
 
@@ -40,7 +41,7 @@ object BuildChannel {
 /**
  * The support page, as soon as the owner has one (docs/LICENSING.md section 3: a merchant of
  * record's page, linked from About and never built into the app). Blank until then, and About
- * then says the page is not open yet instead of showing a link that goes nowhere.
+ * then shows no support row: a page that is not open is not something to offer.
  */
 const val SUPPORT_URL: String = ""
 
@@ -55,19 +56,19 @@ const val WEB_PREVIEW_NOTICE: String =
     "Preview. This web version cannot compile a font or run Google Fonts' own checks (layer one); " +
         "it exports your project as UFO and a zip, and the desktop app builds it."
 
-/** One line of About's support section: whether it is shown, what it says and where it goes (null when there is no page yet). */
+/** One line of About's support section: what it says and where it goes. */
 data class SupportRow(
     val text: String,
-    val url: String?,
+    val url: String,
 )
 
-/** The support row for [channel], or null where the build shows none (the Play build, and a build that has not said which it is). */
+/** The support row for [channel], or null where the build shows none: a store's build, one that has not said which it is, and any while there is no page. */
 fun supportRow(
     channel: DistributionChannel,
     supportUrl: String = SUPPORT_URL,
 ): SupportRow? =
     when {
         !channel.showsSupportLink -> null
-        supportUrl.isBlank() -> SupportRow("Support page: not open yet. Supporting will never unlock anything.", null)
+        supportUrl.isBlank() -> null
         else -> SupportRow("Support Typewright", supportUrl)
     }

@@ -7,7 +7,12 @@ import com.asoc.typewright.project.ProjectWorkspace
 import com.asoc.typewright.project.storage.IosAppConfigStore
 import com.asoc.typewright.project.storage.IosStorageProvider
 import com.asoc.typewright.ui.TypewrightApp
+import com.asoc.typewright.ui.capture.PlatformCaptureSupport
+import com.asoc.typewright.ui.imports.PlatformImportSupport
 import com.asoc.typewright.ui.project.createProjectWorkspace
+import com.asoc.typewright.ui.settings.BuildChannel
+import com.asoc.typewright.ui.settings.DistributionChannel
+import com.asoc.typewright.ui.ship.IosShipSupport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -19,16 +24,26 @@ import platform.UIKit.UIViewController
 // on exit; iOS never sends a "closing" signal, only scene-phase changes).
 private val workspaceScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
+private val storage: IosStorageProvider by lazy { IosStorageProvider() }
+
 private val workspace: ProjectWorkspace by lazy {
     createProjectWorkspace(
         scope = workspaceScope,
-        storage = IosStorageProvider(),
+        storage = storage,
         config = IosAppConfigStore(),
     )
 }
 
-/** The root view controller for the SwiftUI shell: the existing Typewright app, unchanged. */
-fun mainViewController(): UIViewController = ComposeUIViewController { TypewrightApp(workspace = workspace) }
+/** The root view controller for the SwiftUI shell: the existing Typewright app, unchanged, with the iPad's own pickers behind it. */
+fun mainViewController(): UIViewController {
+    BuildChannel.current = DistributionChannel.APP_STORE
+    PlatformImportSupport.filePicker = IosFontFilePicker()
+    PlatformImportSupport.destination = IosImportDestination(storage)
+    PlatformCaptureSupport.picker = IosCaptureFilePicker()
+    PlatformCaptureSupport.exporter = IosFileExporter()
+    IosShipSupport.folderFor = IosShipFolder(storage)::folderFor
+    return ComposeUIViewController { TypewrightApp(workspace = workspace) }
+}
 
 /** Writes any pending edit to disk now. The shell calls it when the scene goes inactive or to the background. */
 fun flushWorkspace() {

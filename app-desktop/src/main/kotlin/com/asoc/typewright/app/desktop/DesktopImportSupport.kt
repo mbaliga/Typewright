@@ -53,6 +53,18 @@ class DesktopImportDestination(
         }
 }
 
+/** "Open project…": asks for the folder of a project the person already has, or null when they decline or no dialog can be shown. */
+suspend fun chooseProjectFolder(): ProjectLocation? =
+    withContext(Dispatchers.IO) {
+        try {
+            chooseFolder("Choose the project's folder")?.let { ProjectLocation.FileSystem(it.absolutePath) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: java.awt.HeadlessException) {
+            null
+        }
+    }
+
 /**
  * The desktop app's storage: a [ProjectLocation.FileSystem] is a real folder on disk
  * ([DesktopStorageProvider]), which is where an imported font's project goes and where an adopted

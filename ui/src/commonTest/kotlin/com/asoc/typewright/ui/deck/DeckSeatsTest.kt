@@ -103,7 +103,7 @@ class DeckSeatsTest {
         assertEquals(DeckRight.CHECK, brief.right)
         val metrics = brief.seats.last()
         assertFalse(metrics.enabled)
-        assertEquals("Metrics isn't built yet", metrics.why)
+        assertEquals("Metrics are set in Font info, on Home's menu, once the project is made", metrics.why)
         val source = s02.first { it.first == NewProjectStage.SOURCE }.second
         assertEquals(DeckAction.NEXT, source.action)
     }

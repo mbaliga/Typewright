@@ -62,9 +62,8 @@ import com.asoc.typewright.ui.tokens.toColor
  * **With a project open** (P11 WP5, docs/PROJECT_MODEL.md §10.1 -- [LocalProjectWorkspace]'s
  * current [ProjectSession], non-null), the board is the real one: [scrapbookBoard] of
  * `session.state.value.meta.scrapbook`'s own pins plus every workbook's reflection pins, and
- * "+ photo"/"+ note" call `session.update(`[MetaChange.AddPin]`(...))`, so a pin actually persists
- * with the project. **With none open** (still the only state reachable before P13's Home screen
- * exists, OPEN_QUESTIONS 123), this tab behaves exactly as it did before P11: its own `remember`ed
+ * "+ note" calls `session.update(`[MetaChange.AddPin]`(...))`, so a pin actually persists
+ * with the project. **With none open** this tab shows a sample: its own `remember`ed
  * pin list, seeded from [SampleScrapbook.MANIFEST] and never anything real, with the same
  * disclosure line.
  *
@@ -73,13 +72,11 @@ import com.asoc.typewright.ui.tokens.toColor
  * tested data model with a real JSON codec; [stablePinRotationDegrees] is a real, tested,
  * deterministic function, not a stand-in.
  *
- * **"+ photo" / "+ note" never open a real image/file picker.** Neither this container has a
- * device nor a filesystem picker to call (CLAUDE.md law 4), so "+ photo" always adds an honestly
- * labelled placeholder pin ("Untitled photo") rather than faking a captured photo, whether or not
- * a project is open. "+ note" opens a real single-line [BasicTextField] (the same pattern
- * `ui.glass`'s own `CommandPalette` already uses); confirming appends a new [ScrapbookPinKind.NOTE]
- * pin carrying the typed text -- to the open project when there is one, or to this composable's
- * own `remember`ed sample list when there is not.
+ * **The explorer's "+ photo" is left out.** Nothing here can show a pinned picture yet, and an affordance that adds an empty
+ * "Untitled photo" is worse than none; [MetaChange.AddPin] already stores a picture's bytes for when it can. "+ note" opens a
+ * single-line [BasicTextField] (the same pattern `ui.glass`'s own `CommandPalette` uses); confirming appends a new
+ * [ScrapbookPinKind.NOTE] pin carrying the typed text -- to the open project when there is one, or to this composable's own
+ * `remember`ed sample list when there is not.
  *
  * **One deliberate departure from `#ln-scrap`'s own literal CSS: a small per-pin rotation.**
  * The explorer's own `.pin`/`.im` rules carry no `transform: rotate(...)` at all -- its board is
@@ -143,19 +140,6 @@ private fun SampleScrapbookBoard(
         ScrapbookHeader(
             manifest = manifest,
             texture = texture,
-            onAddPhoto = {
-                val id = "added-photo-$nextPinSeq"
-                pins =
-                    pins +
-                    ScrapbookPin(
-                        id = id,
-                        kind = ScrapbookPinKind.PHOTO,
-                        captionTitle = "Untitled photo",
-                        captionSource = "photo",
-                        rotationDegrees = stablePinRotationDegrees(id),
-                    )
-                nextPinSeq += 1
-            },
             onToggleNoteDraft = { noteDraftOpen = !noteDraftOpen },
         )
         if (noteDraftOpen) {
@@ -197,7 +181,7 @@ private fun SampleScrapbookBoard(
  * A project is open: the real board (docs/PROJECT_MODEL.md §10.1). [pins] is [scrapbookBoard] of
  * the session's own manifest pins plus every workbook's reflection pins, recomputed whenever
  * [ProjectSession.state] changes (a reflection saved on the Workbook screen shows up here too,
- * with no separate fetch). "+ photo"/"+ note" call [ProjectSession.update] with
+ * with no separate fetch). "+ note" calls [ProjectSession.update] with
  * [MetaChange.AddPin] -- a real pin, persisted with the project, not a local `remember` append.
  */
 @Composable
@@ -224,22 +208,6 @@ private fun LiveScrapbookBoard(
         ScrapbookHeader(
             manifest = manifest,
             texture = texture,
-            onAddPhoto = {
-                val id = state.meta.scrapbook.nextPinId()
-                session.update(
-                    MetaChange.AddPin(
-                        ScrapbookPin(
-                            id = id,
-                            kind = ScrapbookPinKind.PHOTO,
-                            captionTitle = "Untitled photo",
-                            captionSource = "photo",
-                            rotationDegrees = stablePinRotationDegrees(id),
-                        ),
-                        image = null,
-                        imageExtension = null,
-                    ),
-                )
-            },
             onToggleNoteDraft = { noteDraftOpen = !noteDraftOpen },
         )
         if (noteDraftOpen) {
@@ -283,12 +251,11 @@ private fun LiveScrapbookBoard(
     }
 }
 
-/** `#ln-scrap`'s own top `.row`: the pin-count/driving-count `.lbl` on the left, the real "+ photo · + note" affordances on the right. */
+/** `#ln-scrap`'s own top `.row`: the pin-count/driving-count `.lbl` on the left, the "+ note" affordance on the right. */
 @Composable
 internal fun ScrapbookHeader(
     manifest: ScrapbookManifest,
     texture: CanvasTexture,
-    onAddPhoto: () -> Unit,
     onToggleNoteDraft: () -> Unit,
 ) {
     val muted = texture.muted.toColor()
@@ -302,7 +269,7 @@ internal fun ScrapbookHeader(
         // squeeze it once this label's own text needs to wrap -- Compose's Row gives unweighted
         // siblings the *remaining* main-axis space in declaration order, not a fresh full-width
         // budget each, so without this weight this label's own wrap would consume nearly all of
-        // it before "+ photo · + note" is ever measured (a real bug this task's own screenshot
+        // it before "+ note" is ever measured (a real bug this task's own screenshot
         // step caught and fixed, not a hypothetical -- see docs/OPEN_QUESTIONS.md's Scrapbook
         // entry for the exact before/after).
         BasicText(
@@ -310,11 +277,7 @@ internal fun ScrapbookHeader(
             style = Typography.mono(sizeSp = 10.0).copy(color = muted),
             modifier = Modifier.weight(1f, fill = false).padding(end = 8.dp),
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            AddAffordance(text = "+ photo", color = muted, onClick = onAddPhoto)
-            BasicText(text = "·", style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.sp, color = muted))
-            AddAffordance(text = "+ note", color = muted, onClick = onToggleNoteDraft)
-        }
+        AddAffordance(text = "+ note", color = muted, onClick = onToggleNoteDraft)
     }
 }
 
@@ -585,7 +548,4 @@ internal fun PinCaption(
 }
 
 private const val SCRAPBOOK_SAMPLE_DISCLOSURE =
-    "Sample scrapbook -- 4 pins reusing the explorer's own worked example. No current project is wired into ui yet, " +
-        "so nothing here reads or writes real project files. \"+ photo\" appends a real, honestly placeholder pin " +
-        "(no image picker exists in this container); \"+ note\" opens a real text field and appends what you type -- " +
-        "both stay in memory only, for this session."
+    "Sample pins. With a project open this board is the project's own and is saved with it; a note added here is not kept."

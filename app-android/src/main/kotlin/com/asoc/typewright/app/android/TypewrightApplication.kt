@@ -116,11 +116,8 @@ class TypewrightApplication : Application() {
             StoreLookup.Missing -> return getString(R.string.widget_open_missing, entry.name)
             StoreLookup.PermissionNeeded -> return getString(R.string.widget_open_no_access, entry.name)
         }
-        // ProjectWorkspace.open leaves the session it replaces for its caller to close.
-        val previous = workspace.current.value
         return when (val result = workspace.open(entry.location)) {
             is OpenResult.Opened, is OpenResult.NewerFormat -> {
-                previous?.close()
                 null
             }
 

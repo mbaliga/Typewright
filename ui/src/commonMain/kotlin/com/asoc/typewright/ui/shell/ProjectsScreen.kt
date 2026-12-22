@@ -38,10 +38,12 @@ import com.asoc.typewright.ui.imports.BundledSampleFont
 import com.asoc.typewright.ui.imports.FontImportController
 import com.asoc.typewright.ui.imports.FontImportHost
 import com.asoc.typewright.ui.imports.LocalFontImport
+import com.asoc.typewright.ui.imports.PlatformImportSupport
 import com.asoc.typewright.ui.imports.rememberFontImportController
 import com.asoc.typewright.ui.project.LocalProjectWorkspace
 import com.asoc.typewright.ui.project.PlatformProjectFolderPicker
 import com.asoc.typewright.ui.project.createUntitledProject
+import com.asoc.typewright.ui.project.openPickedProject
 import com.asoc.typewright.ui.settings.APP_VERSION
 import com.asoc.typewright.ui.tokens.CanvasTexture
 import com.asoc.typewright.ui.tokens.accent
@@ -95,7 +97,8 @@ fun summaryLine(
  * The empty state (SCREENS_V1 S01) offers three ink-text choices, and only there: Start from
  * drawings, Open a font and Try the sample. Once there are projects the list stands alone, and the
  * + and the command palette's "Open a font…" are the ways in. A UFO folder is opened from under
- * Open a font, where the platform offers it, and a line says why not where it does not. Open a font
+ * Open a font, where the platform offers it, and a line says why not where it does not; a project this list has lost
+ * (a new phone, a reinstall) is opened by its folder from the same place. Open a font
  * and Try the sample run the import flow, whose audit (S03) draws over this screen: the app's own
  * import flow when the router provides one ([LocalFontImport]), else one this screen hosts itself.
  */
@@ -123,6 +126,18 @@ fun ProjectsScreen(
     var all by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<ProjectLocation?>(null) }
+    // Under "Open a font": the way back to a project this list does not hold, where the platform has a folder picker.
+    val openFolder: (() -> Unit)? =
+        if (workspace == null || PlatformImportSupport.chooseProjectFolder == null) {
+            null
+        } else {
+            {
+                scope.launch {
+                    message =
+                        openPickedProject(workspace, PlatformProjectFolderPicker(workspace), onOpened = { onOpened(DeckSection.HOME) })
+                }
+            }
+        }
     val now = remember { Clock.System.now() }
     val shown = if (all) recents else recents.take(RECENT_COUNT)
     val fg = texture.fg.toColor()
@@ -161,7 +176,7 @@ fun ProjectsScreen(
                 if (message != null) BasicText(text = message.orEmpty(), style = monoStyle(muted))
                 if (shown.isEmpty()) {
                     BasicText(text = "No projects yet.", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
-                    if (workspace != null) ProjectChoices(texture, fontImport, onStartFromDrawings = ::create)
+                    if (workspace != null) ProjectChoices(texture, fontImport, openFolder, onStartFromDrawings = ::create)
                 }
                 for (project in shown) {
                     ProjectRow(
@@ -255,6 +270,7 @@ internal fun ufoFolderOption(fontImport: FontImportController): UfoFolderOption 
 private fun ProjectChoices(
     texture: CanvasTexture,
     fontImport: FontImportController?,
+    onOpenProjectFolder: (() -> Unit)?,
     onStartFromDrawings: () -> Unit,
 ) {
     val fg = texture.fg.toColor()
@@ -293,6 +309,13 @@ private fun ProjectChoices(
                                         style = bodyStyle(muted, sizeSp = 11.0),
                                     )
                                 }
+                            }
+                            if (onOpenProjectFolder != null) {
+                                BasicText(
+                                    text = "or a Typewright project's folder ›",
+                                    style = bodyStyle(fg, sizeSp = 12.5, weight = FontWeight.SemiBold),
+                                    modifier = Modifier.clickable(onClick = onOpenProjectFolder).padding(vertical = 2.dp),
+                                )
                             }
                         }
                     }

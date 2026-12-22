@@ -121,12 +121,8 @@ fun AboutScreen(
             Link(PRIVACY_POLICY_LINK_TEXT, PRIVACY_POLICY_URL)
             supportRow(channel)?.let { row ->
                 Label("Support")
-                if (row.url != null) {
-                    BasicText(text = "It is free for everyone. Supporting unlocks nothing.", style = bodyStyle(fg))
-                    Link(row.text, row.url)
-                } else {
-                    BasicText(text = row.text, style = bodyStyle(fg))
-                }
+                BasicText(text = "It is free for everyone. Supporting unlocks nothing.", style = bodyStyle(fg))
+                Link(row.text, row.url)
             }
             Label("Built with")
             for ((name, licence) in BUILT_WITH) {

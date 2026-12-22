@@ -67,13 +67,14 @@ enum class BriefDeckPage {
     GUIDE_TAB,
 }
 
-/** The three steps of S02, new project. */
+/** The three steps of S02, new project. [elsewhere] says where a step that has no screen here is done instead. */
 enum class NewProjectStage(
     val label: String,
+    val elsewhere: String,
 ) {
-    SOURCE("Source"),
-    BRIEF("Brief"),
-    METRICS("Metrics"),
+    SOURCE("Source", "Source was chosen when the project was made"),
+    BRIEF("Brief", "The Brief is on Home's menu"),
+    METRICS("Metrics", "Metrics are set in Font info, on Home's menu, once the project is made"),
 }
 
 object DeckSeats {
@@ -150,8 +151,7 @@ object DeckSeats {
                     why =
                         when {
                             step == stage || reachable -> null
-                            step !in built && step in valid -> "${step.label} was chosen when the project was made"
-                            step !in built -> "${step.label} isn't built yet"
+                            step !in built -> step.elsewhere
                             else -> "Finish the earlier steps first"
                         },
                 )

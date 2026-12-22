@@ -7,6 +7,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.asoc.typewright.project.AppConfigStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -81,7 +82,15 @@ class AppearanceState(
         text: String,
     ) {
         val config = store ?: return
-        scope?.launch { config.writeAtomic(name, text.encodeToByteArray()) }
+        scope?.launch {
+            try {
+                config.writeAtomic(name, text.encodeToByteArray())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // The choice holds for this run; a folder that cannot be written is no reason to stop the app.
+            }
+        }
     }
 
     companion object {

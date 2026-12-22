@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.typewright.project.ProjectWorkspace
 import com.asoc.typewright.ui.brief.LocalOpenNewProjectBrief
+import com.asoc.typewright.ui.capture.FileExporter
+import com.asoc.typewright.ui.capture.LocalFileExporter
 import com.asoc.typewright.ui.deck.DeckSection
 import com.asoc.typewright.ui.draw.GlyphDirectory
 import com.asoc.typewright.ui.imports.rememberFontImportPaletteEntries
@@ -72,8 +74,7 @@ import kotlinx.coroutines.launch
  * [directory] and [onGoToGlyph] it also offers "Go to glyph…" and lists glyphs: first when the query is
  * one character or the person chose go-to, after the commands otherwise ([PaletteRanking]). Enter runs
  * the highlighted row, a glyph row goes to that glyph, and the highlight returns to the first row
- * whenever the query changes ([PaletteState]). The rows that need a feature this build does not have
- * (the gate, a comparison font) are shown with the explorer's copy and say so when run.
+ * whenever the query changes ([PaletteState]). A feature this build does not have (a comparison font) has no row.
  */
 @Composable
 fun CommandPalette(
@@ -95,14 +96,22 @@ fun CommandPalette(
     val zipTransferSupported = LocalZipTransferSupported.current
     val openNewProject = LocalOpenNewProjectBrief.current
     val sectionNav = LocalSectionNav.current
+    val exporter = LocalFileExporter.current
     val scope = rememberCoroutineScope()
     val fontImportEntries = rememberFontImportPaletteEntries(onDismiss)
     val canGoTo = directory != null && onGoToGlyph != null && directory.glyphs.isNotEmpty()
     val entries =
-        remember(workspace, zipTransferSupported, openNewProject, extraCommands, canGoTo, fontImportEntries, sectionNav) {
+        remember(workspace, zipTransferSupported, openNewProject, extraCommands, canGoTo, fontImportEntries, sectionNav, exporter) {
             extraCommands +
                 listOfNotNull(if (canGoTo) goToGlyphEntry() else null) +
-                projectPaletteEntries(workspace, zipTransferSupported, openNewProject, scope) { lastResult = it } +
+                projectPaletteEntries(
+                    workspace,
+                    zipTransferSupported,
+                    openNewProject,
+                    exporter,
+                    goHome = { sectionNav?.goTo?.invoke(DeckSection.HOME) },
+                    scope = scope,
+                ) { lastResult = it } +
                 fontImportEntries +
                 checkEntry(sectionNav?.goTo)
         }
@@ -339,11 +348,10 @@ private fun checkEntry(goTo: ((DeckSection) -> Unit)?): List<PaletteEntry> =
     }
 
 /**
- * The P11 WP5 stopgap project entries (docs/PROJECT_MODEL.md §13's palette table): "New
- * project…"/"Open project…"/"Save now"/"Close project" always, and the two `.zip` rows only when
- * [zipTransferSupported] (web in-memory mode). Empty when [workspace] is null -- no
- * [LocalProjectWorkspace] was provided at all (Android's real entry waits on P13's deck, per that
- * table's own last row; every existing screenshot test, which never provides one either). Each
+ * The project entries (docs/PROJECT_MODEL.md §13's palette table): "New project…"/"Open
+ * project…"/"Save now"/"Close project" always, and "Download project (.zip)" only when
+ * [zipTransferSupported] (the browser, which keeps projects in memory). Empty when [workspace] is null -- no
+ * [LocalProjectWorkspace] was provided at all, as in most screenshot tests. Each
  * `run` launches the real, `suspend` [ProjectWorkspace] call on [scope] and reports through
  * [setResult] once it finishes, returning a "working…" line immediately so [CommandPalette]'s own
  * synchronous result line has something honest to show meanwhile. "New project…" also opens the
@@ -353,6 +361,8 @@ private fun projectPaletteEntries(
     workspace: ProjectWorkspace?,
     zipTransferSupported: Boolean,
     openNewProject: (() -> Unit)?,
+    exporter: FileExporter,
+    goHome: () -> Unit,
     scope: CoroutineScope,
     setResult: (String) -> Unit,
 ): List<PaletteEntry> {
@@ -374,7 +384,7 @@ private fun projectPaletteEntries(
                 label = "Open project…",
                 description = "choose an existing project's folder",
                 run = {
-                    scope.launch { setResult(openPickedProject(workspace, picker)) }
+                    scope.launch { setResult(openPickedProject(workspace, picker, onOpened = goHome)) }
                     "Open project…: working…"
                 },
             ),
@@ -402,18 +412,11 @@ private fun projectPaletteEntries(
             PaletteEntry(
                 id = "project-zip-download",
                 label = "Download project (.zip)",
-                description = "web in-memory mode only",
+                description = "saves the whole project folder to your computer",
                 run = {
-                    scope.launch { setResult(downloadProjectZip(workspace)) }
+                    scope.launch { setResult(downloadProjectZip(workspace, exporter)) }
                     "Download project (.zip): working…"
                 },
-            )
-        entries +=
-            PaletteEntry(
-                id = "project-zip-open",
-                label = "Open project (.zip)…",
-                description = "web in-memory mode only",
-                run = { "Open project (.zip)…: not available in this build (no file picker is wired yet)." },
             )
     }
     return entries

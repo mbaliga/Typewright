@@ -65,6 +65,7 @@ class MainActivity : ComponentActivity() {
         fontPicker = AndroidFontFilePicker(activityResultRegistry, contentResolver)
         PlatformImportSupport.filePicker = fontPicker
         PlatformImportSupport.destination = AndroidImportDestination { pickProjectParentFolder() }
+        PlatformImportSupport.chooseProjectFolder = { pickProjectParentFolder() }
         // Capture: the gallery and Files for pictures, the system save screen for the sheets, and the camera.
         capturePicker = AndroidCaptureFilePicker(activityResultRegistry, contentResolver)
         exporter = AndroidFileExporter(activityResultRegistry, contentResolver)

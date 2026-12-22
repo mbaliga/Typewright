@@ -54,6 +54,7 @@ import com.asoc.typewright.qa.corpus.NodeEconomyVerdict
 import com.asoc.typewright.ui.brief.LocalOpenBrief
 import com.asoc.typewright.ui.deck.DeckSection
 import com.asoc.typewright.ui.deck.DeckToggle
+import com.asoc.typewright.ui.deck.StationStatus
 import com.asoc.typewright.ui.glass.projectStatusText
 import com.asoc.typewright.ui.project.GlyphCell
 import com.asoc.typewright.ui.project.GlyphFilter
@@ -341,14 +342,36 @@ private fun SpecimenView(
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
             Label(texture, "Pipeline")
+            val statusOf: (DeckSection) -> StationStatus? = LocalSectionNav.current?.statusOf ?: { null }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (step in listOf("Capture · not built", "Trace · ${traceStatusWords(economy)}", "Check · not built")) {
+                for (step in pipelineSteps(economy, statusOf)) {
                     BasicText(text = step, style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.sp))
                 }
             }
         }
     }
 }
+
+/** The pipeline line's steps, each with where it stands: the same statuses the deck's section arc draws as shapes. */
+internal fun pipelineSteps(
+    economy: ProjectEconomy?,
+    statusOf: (DeckSection) -> StationStatus?,
+): List<String> =
+    listOf(
+        "Capture · " +
+            when (statusOf(DeckSection.CAPTURE)) {
+                StationStatus.DONE -> "captured"
+                StationStatus.TO_REFIT -> "sheets to come"
+                StationStatus.NOT_STARTED, null -> "not started"
+            },
+        "Trace · ${traceStatusWords(economy)}",
+        "Check · " +
+            when (statusOf(DeckSection.CHECK)) {
+                StationStatus.DONE -> "no fails"
+                StationStatus.TO_REFIT -> "has fails"
+                StationStatus.NOT_STARTED, null -> "not measured"
+            },
+    )
 
 private fun traceStatusWords(economy: ProjectEconomy?): String =
     when {

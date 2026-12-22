@@ -13,6 +13,7 @@ class BuildChannelTest {
     fun thePlayBuildShowsNoSupportRowWhateverTheSupportPageIs() {
         assertNull(supportRow(DistributionChannel.PLAY))
         assertNull(supportRow(DistributionChannel.PLAY, supportUrl = "https://example.invalid/support"))
+        assertNull(supportRow(DistributionChannel.APP_STORE, supportUrl = "https://example.invalid/support"))
     }
 
     @Test
@@ -30,10 +31,8 @@ class BuildChannelTest {
     }
 
     @Test
-    fun withoutASupportPageTheRowSaysSoInsteadOfLinkingNowhere() {
-        val row = assertNotNull(supportRow(DistributionChannel.DESKTOP, supportUrl = ""))
-        assertNull(row.url)
-        assertTrue("not open yet" in row.text)
+    fun withoutASupportPageThereIsNoRow() {
+        for (channel in DistributionChannel.entries) assertNull(supportRow(channel, supportUrl = ""), channel.id)
         assertEquals("", SUPPORT_URL, "the owner sets the address when the merchant-of-record page exists")
     }
 

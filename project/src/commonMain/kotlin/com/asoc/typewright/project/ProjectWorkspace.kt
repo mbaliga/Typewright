@@ -2,6 +2,7 @@
 
 package com.asoc.typewright.project
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,8 +70,13 @@ class ProjectWorkspace(
         return open(entry.location)
     }
 
-    /** Opens the project at [location]; on success it becomes [current] and its recents entry is updated. */
+    /**
+     * Opens the project at [location]; on success it becomes [current], its recents entry is updated, and the project it
+     * replaces is saved and closed. A project that is open already is answered as it is, undo history and all: opening it
+     * a second time would find its own write lease and come back read-only.
+     */
     suspend fun open(location: ProjectLocation): OpenResult {
+        currentFlow.value?.takeIf { it.store.location == location }?.let { return OpenResult.Opened(it) }
         val store =
             when (val lookup = storage.storeFor(location)) {
                 is StoreLookup.Available -> lookup.store
@@ -84,7 +90,7 @@ class ProjectWorkspace(
             }
         val result = ProjectSession.open(store, env())
         sessionOf(result)?.let { session ->
-            currentFlow.value = session
+            replaceCurrent(session)
             rememberOpened(location, session)
         }
         return result
@@ -116,7 +122,7 @@ class ProjectWorkspace(
         return open(location)
     }
 
-    /** Creates `<spec.name>/` inside [parent] and opens it; on success it becomes [current] and is added to recents. */
+    /** Creates `<spec.name>/` inside [parent] and opens it; on success it becomes [current], is added to recents, and the project it replaces is saved and closed. */
     suspend fun create(
         parent: ProjectLocation,
         spec: NewProjectSpec,
@@ -129,7 +135,7 @@ class ProjectWorkspace(
             }
         val result = ProjectSession.create(store, spec, env())
         if (result is CreateResult.Created) {
-            currentFlow.value = result.session
+            replaceCurrent(result.session)
             rememberOpened(childLocation, result.session)
         }
         return result
@@ -142,7 +148,7 @@ class ProjectWorkspace(
     ): OpenResult {
         val store = InMemoryProjectStore(name, files)
         val result = ProjectSession.open(store, env())
-        sessionOf(result)?.let { currentFlow.value = it }
+        sessionOf(result)?.let { replaceCurrent(it) }
         return result
     }
 
@@ -178,6 +184,15 @@ class ProjectWorkspace(
     }
 
     // ---- internals -------------------------------------------------------------------------------
+
+    /** Makes [session] the current one, then saves and closes the one it replaces, so its last edits reach the disk and its write lease is free. */
+    private suspend fun replaceCurrent(session: ProjectSession) {
+        val previous = currentFlow.value
+        currentFlow.value = session
+        if (previous == null || previous === session) return
+        if (recentsFlow.value.any { it.location == previous.store.location }) rememberEdited(previous)
+        previous.close()
+    }
 
     private fun sessionOf(result: OpenResult): ProjectSession? =
         when (result) {
@@ -262,11 +277,19 @@ class ProjectWorkspace(
         return list
     }
 
+    // The list is a convenience: when it cannot be written (a full disk, a read-only home folder) the project still opens and
+    // the list holds for this run.
     private suspend fun updateRecents(transform: (RecentProjectsFile) -> RecentProjectsFile) {
         recentsMutex.withLock {
             val updated = transform(loadRecents())
-            config.writeAtomic(RecentProjectsCodec.FILE_NAME, RecentProjectsCodec.encode(updated).encodeToByteArray())
             recentsFlow.value = updated.projects
+            try {
+                config.writeAtomic(RecentProjectsCodec.FILE_NAME, RecentProjectsCodec.encode(updated).encodeToByteArray())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return
+            }
         }
     }
 

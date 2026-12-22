@@ -25,7 +25,7 @@ enum class CaptureSource(
     val label: String,
     val note: String,
 ) {
-    CAMERA("Camera", "photograph a printed sheet · not yet tried on a phone"),
+    CAMERA("Camera", "photograph a printed sheet"),
     GALLERY("Gallery", "pick a photo or a scan"),
     FILE("File", "an image, a scan or an SVG drawing"),
 }

@@ -5,6 +5,7 @@ package com.asoc.typewright.project
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -51,6 +52,40 @@ class ProjectWorkspaceTest {
             assertIs<OpenResult.Opened>(reopened)
             assertEquals(reopened.session, workspace.current.value)
             assertEquals(1, workspace.recents.value.size)
+        }
+
+    @Test
+    fun openingOrCreatingAnotherProjectSavesAndClosesTheOneItReplaces() =
+        runTest {
+            val (workspace, _) = workspace(backgroundScope)
+            val first = (workspace.create(root, spec("First")) as CreateResult.Created).session
+            first.execute(SetAdvance(GlyphRef("regular", "A"), 900))
+
+            val second = (workspace.create(root, spec("Second")) as CreateResult.Created).session
+            assertEquals(second, workspace.current.value)
+
+            // The edit reached the store and the lease is free, so First opens writable with it.
+            val reopened = assertIs<OpenResult.Opened>(workspace.open(first.store.location)).session
+            assertFalse(reopened.saveStatus.value is SaveStatus.ReadOnly)
+            val glyph =
+                reopened.state.value.font.masters
+                    .single()
+                    .ufo.glyphs
+                    .single { it.name == "A" }
+            assertEquals(900, glyph.advanceWidth)
+            assertEquals(listOf("First", "Second"), workspace.recents.value.map { it.name })
+        }
+
+    @Test
+    fun openingTheProjectThatIsOpenKeepsItsSession() =
+        runTest {
+            val (workspace, _) = workspace(backgroundScope)
+            val session = (workspace.create(root, spec()) as CreateResult.Created).session
+
+            val again = assertIs<OpenResult.Opened>(workspace.open(session.store.location))
+
+            assertEquals(session, again.session)
+            assertEquals(session, workspace.current.value)
         }
 
     @Test
