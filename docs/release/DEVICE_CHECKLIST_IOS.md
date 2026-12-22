@@ -39,7 +39,6 @@ Note: the desktop build still uses its in-memory workspace for parts of the proj
 |---|---|---|---|
 | 3.1 | Anything that would compile a font says it cannot on this device and why; nothing pretends to build | NEEDS-DEVICE-VALIDATION | [ ] |
 | 3.2 | The layer-one (Fontspector) panel says it is unavailable on iOS | NEEDS-DEVICE-VALIDATION | [ ] |
-| 3.3 | The shaping preview says it is not built on iOS | NEEDS-DEVICE-VALIDATION | [ ] |
 
 ## 4. Input
 

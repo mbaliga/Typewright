@@ -16,8 +16,7 @@ class IosShaperStub : Shaper {
         ShapeResult.NotImplemented(
             stack = stack,
             planned =
-                "The iPad version does not shape text yet, so conjunct and joining previews " +
-                    "(Devanagari, Naskh) show on Android and on the desktop only.",
+                "The iPad version does not shape text yet. Planned: Skiko's Shaper, the one the desktop uses.",
         )
 }
 

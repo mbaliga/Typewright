@@ -35,8 +35,8 @@ only" are built and compile-checked and wait for the owner to try them.
   (OFL text, METADATA, description draft, sources, a ready-to-paste request). Ship stays blocked while Check has
   any fail. On Android the folder is written without the font; the page says so. On the web the folder is a zip.
 - **Learn**: Lineages, the Anatomy Lens and the Scrapbook, with real fonts and real data.
-- **Workbook** (Early, lessons in progress), **scripts** Devanagari, kana and Naskh in Draw and Space with
-  shaping preview (Preview), and the **Brief** (partly built).
+- **Workbook** (Early, lessons in progress), **scripts** Devanagari, kana and Naskh in Draw and Space
+  (Preview; there is no conjunct or joining preview yet), and the **Brief** (partly built).
 - **About and licences** on every target: the version, the licence in one sentence, the privacy statement and a
   link to the policy, a support link once there is a page for it (never on Google Play) and every third-party notice, including those Skiko
   needs for Skia, FreeType and libpng. A script and a CI check keep the notices equal to `THIRD_PARTY.md`.
@@ -62,7 +62,7 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Not in this release
 
-GitHub push, iPhone, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
+GitHub push, shaping previews, iPhone, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
 tools, Compile on Android, layer one on Android and the web. The web build is a Preview: it cannot compile a font
 or run Google Fonts' own checks.
 
