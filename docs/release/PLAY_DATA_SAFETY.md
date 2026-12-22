@@ -19,7 +19,7 @@ declared in `THIRD_PARTY.md`.
 | Data types collected | none | The camera picture is processed on the device only and never transmitted. |
 | Data types shared | none | |
 | Is all of the user data collected by your app encrypted in transit? | Not applicable (no data is transmitted). Play shows this only if data is collected. | |
-| Do you provide a way for users to request that their data be deleted? | Not applicable: no data is collected. The person's files are on their device and are deleted with the app or by them. | |
+| Do you provide a way for users to request that their data be deleted? | Not applicable: no data is collected. The person's projects are folders on their device, which they delete themselves; settings go with the app. | |
 
 ## Other declarations
 

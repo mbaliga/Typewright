@@ -15,6 +15,9 @@ Your projects (UFO and JSON files), the photographs you take of a sheet, the fon
 settings and your themes are files on your own device, in the places you chose. On the web preview they live in
 the browser tab, and a project you do not download is gone when the tab closes. We never see any of it.
 
+Android's home-screen widgets show counts, times and lesson titles from the project you have open. They never show
+its name, its letters or where it is kept, and what they show is held in the app's own private storage.
+
 ## Network
 
 - **This version makes no network connections of its own.** The Android app does not even ask the system for
@@ -27,6 +30,8 @@ the browser tab, and a project you do not download is gone when the tab closes. 
   your own repository, and only when you ask.
 - Tapping a link in About (this policy, the source, a support page) opens it in your browser. That visit is
   between you and that website.
+- If you install an iPad version through TestFlight or the App Store, Apple collects crash reports and usage on its
+  side, under Apple's own terms. That is not part of the app.
 - The web preview is a set of static files. The host that serves them sees an ordinary request for those
   files, the way any web server does; the app adds nothing to it.
 
