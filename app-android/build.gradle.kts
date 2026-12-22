@@ -120,6 +120,9 @@ dependencies {
     // storage, and MainActivity's picker is AndroidFolderPicker.
     implementation(project(":project"))
     implementation(project(":project:storage"))
+    // The home-screen widgets (docs/SCREENS_V1.md §9): W4 runs the Workbook's gates on the open
+    // project (campaign, which brings qa and qa:corpus), and W5 reads Learn's Lineages scenes.
+    implementation(project(":campaign"))
     implementation(libs.androidx.activity.compose)
     // Capture's Camera (S09): CameraX preview, analysis and still capture. Compile-verified only: no phone here (CLAUDE.md law 4).
     implementation(libs.androidx.camera.core)

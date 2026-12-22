@@ -4017,3 +4017,36 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 235. **The README's status paragraph still says "prompts P0 to P9 are built".** It is out of date; updating it is
     on the release checklist, not done here. Owner: Madhav.
+
+## Home-screen widgets (owner decision, 4 Nov 2026; outside P10–P19)
+
+236. **A project's name on the home screen.** A home screen is public, a font's working name
+    can say who made it, and a project's name is also its folder's name (`ProjectWorkspace.create`
+    makes `<name>/`; the palette's new project is `Untitled/`). So the widgets ship with names
+    **withheld**: W1, W2 and W6 say "Your font", and W3 shows each recent project as its glyph
+    count and the time it was opened. Never a folder path, file, outline, reflection or note.
+    Say whether names may show; if yes, `WidgetPrivacy.projectNames` becomes `SHOWN` (one value;
+    the widgets are tested both ways) and SCREENS_V1 §9.1 "Privacy" changes with it (§8 item 5).
+    A per-widget choice would need a configure screen §9 doesn't have yet.
+
+    *Madhav.*
+
+237. **Closed: W4 and the Workbook screen read the same project.** Since P12 the Workbook screen runs
+    its gates on the open project, as W4 does, so a tap on W4 opens the same progress.
+
+238. **A widget can open a recent project.** A W3 row opens its project through
+    `TypewrightApplication.openRecentFromWidget`: it checks the folder is reachable, opens the
+    tapped project, and only once that has worked closes the one it replaces, so a project that
+    won't open leaves the app as it was, undo history included. It holds `MainActivity`'s UI on the
+    plain canvas until then, so `TypewrightApp`'s reopen-last can't open a second session beside it.
+    On this path the replaced project's recent-list summary isn't refreshed (`ProjectWorkspace`
+    updates it only in `closeCurrent`, which would have to run first). `ProjectWorkspace` may want a
+    "switch to" that does both in order, for S01 and the widget alike.
+
+    *lead.*
+
+239. **No mockup boards for the widgets.** SCREENS_V1 §9 is text only, built from §2–§3, UI_SPEC
+    §2 and the explorer's marks, because `ui/v1-screens/` has no
+    widget boards. If the widgets should look different, edit the Design canvas and §9 together.
+
+    *Madhav.*

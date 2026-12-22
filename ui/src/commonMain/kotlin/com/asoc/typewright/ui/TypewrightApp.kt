@@ -2,9 +2,15 @@
 
 package com.asoc.typewright.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -63,6 +69,7 @@ import com.asoc.typewright.ui.ship.ShipScreen
 import com.asoc.typewright.ui.theme.AppearanceState
 import com.asoc.typewright.ui.theme.LocalAppearance
 import com.asoc.typewright.ui.theme.Theme
+import com.asoc.typewright.ui.tokens.toColor
 import com.asoc.typewright.ui.trace.TraceScreen
 import com.asoc.typewright.ui.workbook.WorkbookScreen
 import com.asoc.typewright.ui.workbook.rememberWorkbookScreenUiState
@@ -82,7 +89,9 @@ import com.asoc.typewright.ui.workbook.rememberWorkbookScreenUiState
  * [workspace] is the app-wide project holder, reachable everywhere through [LocalProjectWorkspace];
  * its own default is an in-memory stopgap, and each platform's `main()` passes its own so its
  * lifecycle hooks can reach the same instance. [supportsZipTransfer] is passed by the web app only.
- * [systemBack] lets the platform's back reach whichever screen is on top.
+ * [systemBack] lets the platform's back reach whichever screen is on top. [onDarkGround] is told
+ * whether the theme's ground is dark, now and whenever it changes, so a platform that draws its own
+ * marks over the app (Android's status bar) can keep them readable.
  */
 @Composable
 fun TypewrightApp(
@@ -91,6 +100,7 @@ fun TypewrightApp(
     workspace: ProjectWorkspace = rememberProjectWorkspace(),
     supportsZipTransfer: Boolean = false,
     systemBack: SystemBack? = null,
+    onDarkGround: (Boolean) -> Unit = {},
 ) {
     // Guarded: a caller that already holds a live session across this composable's own recreate
     // must not have it silently replaced by whatever the workspace would reopen from disk.
@@ -106,6 +116,15 @@ fun TypewrightApp(
                 .firstOrNull { it.location == reopened.store.location }
                 ?.let { navState.goToSection(sectionFor(it)) }
         }
+        navState.settled = true
+    }
+    // A section asked for from outside the app waits for that, or reopening the last project would override it.
+    LaunchedEffect(navState.requestedSection, navState.settled) {
+        val requested = navState.requestedSection
+        if (requested != null && navState.settled) {
+            navState.goToSection(requested)
+            navState.requestedSection = null
+        }
     }
     val fontImport = rememberFontImportController(inWorkspace = workspace) { navState.goToSection(DeckSection.HOME) }
     val briefKeeper = rememberBriefStateKeeper()
@@ -113,6 +132,7 @@ fun TypewrightApp(
     val appearance = remember(workspace) { AppearanceState(workspace.appConfig, scope) }
     LaunchedEffect(appearance) { appearance.load() }
     val texture = appearance.resolve(isSystemInDarkTheme()).toTexture()
+    LaunchedEffect(texture.dark) { onDarkGround(texture.dark) }
     val density = LocalDensity.current
     val nav =
         SectionNav(
@@ -142,7 +162,15 @@ fun TypewrightApp(
         LocalDensity provides Density(density.density, density.fontScale * appearance.settings.textScale.toFloat()),
     ) {
         ProjectResumeEffect(section = navState.section, glyph = navState.currentGlyph) { navState.currentGlyph = it }
-        Box(modifier = modifier.fillMaxSize()) {
+        // The ground runs under the system's bars; the glass stays clear of the gesture bar, a cutout and the keyboard.
+        // The status bar is left to each header, which draws under it.
+        Box(
+            modifier =
+                modifier
+                    .fillMaxSize()
+                    .background(texture.canvas.toColor())
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
+        ) {
             val onSheet = navState.section == DeckSection.DRAW || navState.section == DeckSection.SPACE
             TypewrightSheet(
                 modifier = Modifier.fillMaxSize(),
@@ -336,6 +364,12 @@ class TypewrightAppNavState(
         pendingTemplates = true
         goToSection(DeckSection.CAPTURE)
     }
+
+    /** A section something outside the app asked for (a home-screen widget's tap); taken once the app has [settled]. */
+    var requestedSection: DeckSection? by mutableStateOf(null)
+
+    /** True once the last project has been reopened, or there was none; until then the router has not chosen its first section. */
+    internal var settled: Boolean by mutableStateOf(false)
 
     /** True while the Map (S24) covers the screen. */
     var mapOpen: Boolean by mutableStateOf(false)
