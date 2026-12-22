@@ -22,7 +22,8 @@ log = "0.4"
 
 [profile.release]
 # fontc turns a panicking job into an error by unwinding, and so does this crate, so panic must stay "unwind" (the default).
-opt-level = "s"
+# Smallest: the library is most of what the app gains in size, and a build takes a second or so either way.
+opt-level = "z"
 lto = "fat"
 codegen-units = 1
 strip = "symbols"
