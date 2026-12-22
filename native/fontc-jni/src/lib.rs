@@ -1,0 +1,237 @@
+// SPDX-License-Identifier: Apache-2.0
+
+//! One UFO in, one TrueType font out, for `FontcNative.kt` in Typewright's `:compile` module.
+//!
+//! [`compile`] is the whole of it and knows nothing of Java; the functions at the end put it behind JNI. A build
+//! never panics across the boundary: fontc's own jobs report a panic as an error, and everything else runs under
+//! [`std::panic::catch_unwind`]. The answer is a [`Report`], written as lines of text ([`Report::to_wire`]) so the
+//! boundary carries one string and no Java objects.
+//!
+//! **A running build cannot be interrupted.** fontc 2.0.1 has no cancel: its job scheduler is private and only stops
+//! on an error. The Kotlin side therefore stops waiting when the person cancels, and throws the result away when it
+//! arrives; the build works on a temporary copy, so nothing of the person's is touched either way.
+
+use std::{
+    fs,
+    panic::{AssertUnwindSafe, catch_unwind},
+    path::Path,
+    sync::{Mutex, Once, PoisonError},
+};
+
+use fontc::{Input, Options, SourceOptions};
+use jni::{
+    JNIEnv,
+    objects::{JObject, JString},
+    sys::jstring,
+};
+use log::{Level, LevelFilter, Log, Metadata, Record};
+
+/// How a build ended.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Outcome {
+    /// The font was written, and is this many bytes long.
+    Written(u64),
+    /// The build stopped; the words are fontc's own, with the causes it gives.
+    Failed(String),
+    /// Something in fontc or here panicked. That is a fault in the compiler, not in the font, and is said apart.
+    Panicked(String),
+}
+
+/// How a build ended and the warnings fontc logged on the way, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Report {
+    pub outcome: Outcome,
+    pub warnings: Vec<String>,
+}
+
+impl Report {
+    /// The report as lines of `<word> <text>`: any number of `warn`, then exactly one `ok`, `error` or `panic`.
+    /// A backslash or a line break in the text is written `\\`, `\n` or `\r`, so a line is always one record.
+    pub fn to_wire(&self) -> String {
+        let mut lines: Vec<String> = self
+            .warnings
+            .iter()
+            .map(|w| format!("warn {}", escape(w)))
+            .collect();
+        lines.push(match &self.outcome {
+            Outcome::Written(bytes) => format!("ok {bytes}"),
+            Outcome::Failed(message) => format!("error {}", escape(message)),
+            Outcome::Panicked(message) => format!("panic {}", escape(message)),
+        });
+        lines.join("\n")
+    }
+}
+
+fn escape(text: &str) -> String {
+    text.replace('\\', "\\\\")
+        .replace('\n', "\\n")
+        .replace('\r', "\\r")
+}
+
+/// One build at a time, so the warnings collected during a build are that build's.
+static BUILD: Mutex<()> = Mutex::new(());
+
+/// Compiles the UFO (or designspace) at `source` and writes the font to `output`, whose folder must exist.
+///
+/// The settings are fontc's defaults, which are fontmake's: contours are turned to TrueType's direction, cubic curves
+/// become quadratic within a thousandth of an em, a glyph that mixes contours and components becomes contours, and
+/// production names are used when the UFO asks for them. `output` is written only when the build succeeded.
+pub fn compile(source: &Path, output: &Path) -> Report {
+    let _one_at_a_time = BUILD.lock().unwrap_or_else(PoisonError::into_inner);
+    collector::install();
+    collector::drain();
+    let outcome = match catch_unwind(AssertUnwindSafe(|| build(source, output))) {
+        Ok(Ok(bytes)) => Outcome::Written(bytes),
+        Ok(Err(BuildError::Compiler(fontc::Error::Panic(message)))) => Outcome::Panicked(message),
+        Ok(Err(error)) => Outcome::Failed(error.to_string()),
+        Err(panic) => Outcome::Panicked(panic_message(panic.as_ref())),
+    };
+    Report {
+        outcome,
+        warnings: collector::drain(),
+    }
+}
+
+enum BuildError {
+    Compiler(fontc::Error),
+    Write(std::io::Error),
+}
+
+impl std::fmt::Display for BuildError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            BuildError::Compiler(error) => write!(f, "{}", error.display_with_causes()),
+            BuildError::Write(error) => {
+                write!(f, "the compiled font could not be written: {error}")
+            }
+        }
+    }
+}
+
+fn build(source: &Path, output: &Path) -> Result<u64, BuildError> {
+    let source = Input::new(source)
+        .and_then(|input| input.create_source(&SourceOptions::default()))
+        .map_err(BuildError::Compiler)?;
+    let font = fontc::generate_font(source, Options::default()).map_err(BuildError::Compiler)?;
+    fs::write(output, &font).map_err(BuildError::Write)?;
+    Ok(font.len() as u64)
+}
+
+fn panic_message(panic: &(dyn std::any::Any + Send)) -> String {
+    if let Some(text) = panic.downcast_ref::<&'static str>() {
+        (*text).to_string()
+    } else if let Some(text) = panic.downcast_ref::<String>() {
+        text.clone()
+    } else {
+        "no message".to_string()
+    }
+}
+
+/// Keeps what fontc logs at warning level or above, from whichever of its threads says it.
+mod collector {
+    use super::*;
+
+    struct Collector;
+
+    static COLLECTOR: Collector = Collector;
+    static LINES: Mutex<Vec<String>> = Mutex::new(Vec::new());
+    static INSTALL: Once = Once::new();
+
+    impl Log for Collector {
+        fn enabled(&self, metadata: &Metadata<'_>) -> bool {
+            metadata.level() <= Level::Warn
+        }
+
+        fn log(&self, record: &Record<'_>) {
+            if self.enabled(record.metadata()) {
+                LINES
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(record.args().to_string());
+            }
+        }
+
+        fn flush(&self) {}
+    }
+
+    pub(super) fn install() {
+        INSTALL.call_once(|| {
+            if log::set_logger(&COLLECTOR).is_ok() {
+                log::set_max_level(LevelFilter::Warn);
+            }
+        });
+    }
+
+    pub(super) fn drain() -> Vec<String> {
+        std::mem::take(&mut *LINES.lock().unwrap_or_else(PoisonError::into_inner))
+    }
+}
+
+/// `external fun compile(source: String, output: String): String` of `com.asoc.typewright.compile.FontcNative`.
+/// Answers [`Report::to_wire`]; null only when Java could not make the string, with its exception pending.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_compile<'local>(
+    mut env: JNIEnv<'local>,
+    _this: JObject<'local>,
+    source: JString<'local>,
+    output: JString<'local>,
+) -> jstring {
+    let paths = env
+        .get_string(&source)
+        .map(String::from)
+        .and_then(|source| {
+            env.get_string(&output)
+                .map(|output| (source, String::from(output)))
+        });
+    let report = match paths {
+        Ok((source, output)) => compile(Path::new(&source), Path::new(&output)),
+        Err(error) => Report {
+            outcome: Outcome::Failed(format!("the paths could not be read: {error}")),
+            warnings: Vec::new(),
+        },
+    };
+    new_string(&env, &report.to_wire())
+}
+
+/// `external fun version(): String`: fontc's own version, which it also writes in the font's version string.
+#[unsafe(no_mangle)]
+pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_version<'local>(
+    env: JNIEnv<'local>,
+    _this: JObject<'local>,
+) -> jstring {
+    new_string(&env, &fontc::version())
+}
+
+fn new_string(env: &JNIEnv<'_>, text: &str) -> jstring {
+    env.new_string(text)
+        .map(|s| s.into_raw())
+        .unwrap_or(std::ptr::null_mut())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_report_is_one_record_a_line_whatever_the_text_holds() {
+        let report = Report {
+            outcome: Outcome::Failed("glyph A\nC:\\fonts\r".to_string()),
+            warnings: vec!["one\ntwo".to_string(), "three".to_string()],
+        };
+        assert_eq!(
+            report.to_wire(),
+            "warn one\\ntwo\nwarn three\nerror glyph A\\nC:\\\\fonts\\r"
+        );
+        let written = Report {
+            outcome: Outcome::Written(12),
+            warnings: Vec::new(),
+        };
+        assert_eq!(written.to_wire(), "ok 12");
+    }
+
+    #[test]
+    fn a_panic_keeps_its_words() {
+        let caught = catch_unwind(|| panic!("glyph {}", "A")).unwrap_err();
+        assert_eq!(panic_message(caught.as_ref()), "glyph A");
+    }
+}

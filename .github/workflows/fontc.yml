@@ -1,0 +1,51 @@
+name: fontc
+
+# The font compiler the phone uses (native/fontc-jni): its own checks, the libraries for every phone, the comparison
+# with fontmake on real fonts, and a build on an emulator.
+on:
+  push:
+    branches: [main, claude/rc-fontc-android]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: fontc-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  library:
+    name: fontc library (tests, licences, phones)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            native/fontc-jni/target
+          key: fontc-library-${{ hashFiles('native/fontc-jni/Cargo.lock', 'native/fontc-jni/rust-toolchain.toml', 'native/fontc-jni/Cargo.toml', 'native/fontc-jni/build.sh') }}
+          restore-keys: fontc-library-
+      - name: Format, lint and tests
+        working-directory: native/fontc-jni
+        run: |
+          rustc --version
+          cargo fmt --check
+          cargo clippy --locked --all-targets -- -D warnings
+          cargo test --locked
+      - name: Libraries for every phone, aligned to 16 KB pages
+        run: |
+          ls "$ANDROID_HOME/ndk"; echo "ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-}"
+          native/fontc-jni/build.sh android
+          native/fontc-jni/build.sh desktop
+          {
+            echo "### libtypewright_fontc.so"
+            find native/fontc-jni/out -name '*.so' -printf '%s bytes  %P\n'
+            for f in $(find native/fontc-jni/out -name '*.so'); do echo "$f deflated: $(gzip -9c "$f" | wc -c)"; done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Every crate in the library is credited
+        run: python3 tools/gen_crate_notices.py --check
