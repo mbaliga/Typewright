@@ -4,7 +4,7 @@ name: fontc
 # with fontmake on real fonts, and a build on an emulator.
 on:
   push:
-    branches: [main, claude/rc-fontc-android]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
