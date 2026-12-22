@@ -30,7 +30,10 @@ jobs:
             native/fontc-jni/target
           key: fontc-library-${{ hashFiles('native/fontc-jni/Cargo.lock', 'native/fontc-jni/rust-toolchain.toml', 'native/fontc-jni/Cargo.toml', 'native/fontc-jni/build.sh') }}
           restore-keys: fontc-library-
+      - name: Every crate in the library is credited
+        run: python3 tools/gen_crate_notices.py --check
       - name: Format, lint and tests
+        if: ${{ !cancelled() }}
         working-directory: native/fontc-jni
         run: |
           rustc --version
@@ -38,6 +41,7 @@ jobs:
           cargo clippy --locked --all-targets -- -D warnings
           cargo test --locked
       - name: Libraries for every phone, aligned to 16 KB pages
+        if: ${{ !cancelled() }}
         run: |
           ls "$ANDROID_HOME/ndk"; echo "ANDROID_NDK_HOME=${ANDROID_NDK_HOME:-}"
           native/fontc-jni/build.sh android
@@ -48,9 +52,6 @@ jobs:
             for f in $(find native/fontc-jni/out -name '*.so'); do echo "$f deflated: $(gzip -9c "$f" | wc -c)"; done
           } | tee -a "$GITHUB_STEP_SUMMARY"
           size -A -d native/fontc-jni/out/android/x86_64/libtypewright_fontc.so
-      - name: Every crate in the library is credited
-        if: always()
-        run: python3 tools/gen_crate_notices.py --check
 
   parity:
     name: fontc against fontmake (real fonts, fontTools)
@@ -128,6 +129,4 @@ jobs:
           arch: x86_64
           disable-animations: true
           script: |
-            adb shell getconf PAGE_SIZE
-            ./gradlew :app-android:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.asoc.typewright.app.android.FontcDeviceTest
-            adb logcat -d -s FontcDeviceTest:I
+            bash native/fontc-jni/emulator_test.sh

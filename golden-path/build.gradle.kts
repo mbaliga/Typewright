@@ -65,7 +65,8 @@ tasks.register<Test>("fontcParity") {
     maxHeapSize = "2g"
     doNotTrackState("runs fontmake from the Python on this machine and a native library built outside Gradle")
     systemProperty("typewright.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
-    systemProperty("typewright.parityOutput", layout.buildDirectory.dir("fontc-parity").get().asFile.absolutePath)
+    val fonts = layout.buildDirectory.dir("fontc-parity").get()
+    systemProperty("typewright.parityOutput", fonts.asFile.absolutePath)
     systemProperty("java.awt.headless", "true")
     testLogging.showStandardStreams = true
     filter { includeTestsMatching("*FontcParityTest") }

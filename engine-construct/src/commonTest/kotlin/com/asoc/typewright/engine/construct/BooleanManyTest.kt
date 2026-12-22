@@ -116,7 +116,8 @@ class BooleanManyTest {
         assertAreaIs(2 * 70_000.0 - 10_000.0, union)
         assertAreaIs(10_000.0, done(booleanMany(listOf(bar, stem), BooleanOp.INTERSECT)))
         assertAreaIs(60_000.0, done(booleanMany(listOf(bar, stem), BooleanOp.SUBTRACT)))
-        val corners = union.single().points.filter { it.onCurve }.map { it.point }
+        val points = union.single().points
+        val corners = points.filter { it.onCurve }.map { it.point }
         assertTrue(Point(200, 300) in corners && Point(300, 400) in corners, "cut where they cross, not near it: $corners")
     }
 

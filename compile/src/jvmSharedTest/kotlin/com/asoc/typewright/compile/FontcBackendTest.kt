@@ -116,7 +116,8 @@ class FontcBackendTest {
         val before = project.listFiles().associateWith { project.readBytes(it).toList() }
         val result = build(fontc, project)
         val read = readUfoProject(fontc.read)
-        assertEquals(1, read.glyphs.single { it.name == "plus" }.contours.size, "two crossing bars are one outline")
+        val plus = read.glyphs.single { it.name == "plus" }
+        assertEquals(1, plus.contours.size, "two crossing bars are one outline")
         assertEquals(stem, read.glyphs.single { it.name == "I" }, "a glyph with nothing to join goes in as it is")
         assertTrue(result.log.any { it.message.startsWith("Joined overlapping contours in 1 glyph") })
         assertEquals(before, project.listFiles().associateWith { project.readBytes(it).toList() }, "the project is not changed")
