@@ -17,6 +17,8 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 # No "cli": the library entry point only. "rayon" compiles the glyphs on every core the phone has.
 fontc = { version = "=2.0.1", default-features = false, features = ["rayon"] }
+# Named only to tell an error in the feature file from the rest; it is the one fontc itself links.
+fontbe = "=2.0.0"
 jni = { version = "=0.21.1", default-features = false }
 log = "0.4"
 

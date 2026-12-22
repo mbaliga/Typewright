@@ -111,6 +111,24 @@ fn a_broken_glyph_is_named_and_nothing_is_written() {
 }
 
 #[test]
+fn an_error_in_the_feature_file_says_what_and_where() {
+    let folder = Folder::new("features");
+    let ufo = write_ufo(&folder.0);
+    fs::write(
+        ufo.join("features.fea"),
+        "feature liga {\n    sub nosuchglyph by A;\n} liga;\n",
+    )
+    .unwrap();
+    match compile(&ufo, &folder.0.join("font.ttf")).outcome {
+        Outcome::Failed(message) => {
+            assert!(message.contains("nosuchglyph"), "{message}");
+            assert!(message.contains("features.fea line 2"), "{message}");
+        }
+        other => panic!("{other:?}"),
+    }
+}
+
+#[test]
 fn a_ufo_that_is_not_there_is_an_error() {
     let folder = Folder::new("missing");
     match compile(&folder.0.join("none.ufo"), &folder.0.join("font.ttf")).outcome {

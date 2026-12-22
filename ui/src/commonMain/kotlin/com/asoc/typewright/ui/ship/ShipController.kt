@@ -270,7 +270,10 @@ class ShipController(
             val id = ++runId
             mutable.value =
                 ShipRunState.Building(initialSteps(compiler is BackendAvailability.Available), TimeSource.Monotonic.markNow(), emptyList())
-            job = scope.launch { run(id, request, compiler) }
+            val started = scope.launch { run(id, request, compiler) }
+            // A run cancelled before its first line never gets to say so itself. After any other end this changes nothing.
+            started.invokeOnCompletion { finish(id, ShipRunState.Cancelled) }
+            job = started
         }
         return ShipStart.Started
     }

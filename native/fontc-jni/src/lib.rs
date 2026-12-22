@@ -100,12 +100,48 @@ enum BuildError {
 impl std::fmt::Display for BuildError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            BuildError::Compiler(error) => write!(f, "{}", error.display_with_causes()),
+            BuildError::Compiler(error) => {
+                if let fontc::Error::Backend(fontbe::error::Error::FeaCompileError(features)) =
+                    error
+                    && let Some(found) = features.diagnostics()
+                {
+                    // The error itself says only how many there are. The set's Debug is its printed form, uncoloured.
+                    return write!(f, "{}", feature_errors(&format!("{found:?}")));
+                }
+                write!(f, "{}", error.display_with_causes())
+            }
             BuildError::Write(error) => {
                 write!(f, "the compiled font could not be written: {error}")
             }
         }
     }
+}
+
+/// fea-rs prints each thing it found in a feature file as `error: <what>`, then `in <path> at <line>:<column>`, then
+/// the line itself with carets under the place. A message in an app has no fixed-width lines to point into, so this
+/// keeps what and where, for the first few errors.
+fn feature_errors(printed: &str) -> String {
+    const SHOWN: usize = 3;
+    let lines: Vec<&str> = printed.lines().collect();
+    let found: Vec<String> = lines
+        .iter()
+        .enumerate()
+        .filter_map(|(i, line)| {
+            let (_, what) = line.split_once("error: ")?;
+            let place = lines.get(i + 1)?.strip_prefix("in ")?;
+            let (path, at) = place.rsplit_once(" at ")?;
+            let (row, _column) = at.trim().split_once(':')?;
+            Some(format!("{path} line {row}: {what}"))
+        })
+        .collect();
+    if found.is_empty() {
+        return printed.to_string();
+    }
+    let more = match found.len().saturating_sub(SHOWN) {
+        0 => String::new(),
+        more => format!("; and {more} more"),
+    };
+    format!("{}{more}", found[..found.len().min(SHOWN)].join("; "))
 }
 
 fn build(source: &Path, output: &Path) -> Result<u64, BuildError> {

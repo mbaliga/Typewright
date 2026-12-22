@@ -77,12 +77,16 @@ class FontcDeviceTest {
                 val backend = platformCompileBackend()
                 assertEquals(BackendAvailability.Available, backend.availability())
                 val started = System.nanoTime()
-                val result = backend.compile(CompileRequest(snapshot, CompileSource.Ufo(master.path)))
-                val millis = (System.nanoTime() - started) / 1_000_000
+
+                fun elapsed() = (System.nanoTime() - started) / 1_000_000
+                val result =
+                    backend.compile(CompileRequest(snapshot, CompileSource.Ufo(master.path))) { line ->
+                        Log.i("FontcDeviceTest", "at ${elapsed()} ms: ${line.level} ${line.message}")
+                    }
+                val millis = elapsed()
                 val success = assertIs<CompileResult.Success>(result, (result as? CompileResult.Failure)?.reason)
                 val bytes = success.binaries.single().bytes
                 Log.i("FontcDeviceTest", "${success.compiler} made ${bytes.size} bytes in $millis ms")
-                success.log.forEach { Log.i("FontcDeviceTest", "${it.level} ${it.message}") }
                 assertTrue(success.compiler.orEmpty().startsWith("fontc "), "made by ${success.compiler}")
 
                 val font = readSfntFont(bytes)

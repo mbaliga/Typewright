@@ -11,6 +11,7 @@ each glyph's outline (its box, and the area it fills). A difference that is know
 reason; any other is printed and fails the run (exit 1). Needs fontTools only.
 """
 import argparse
+import os
 import sys
 
 from fontTools.pens.areaPen import AreaPen
@@ -20,7 +21,7 @@ from fontTools.ttLib import TTFont
 # Font units. Both compilers round the points of a converted curve to whole units, each in its own way.
 BOX_TOLERANCE = 1
 # Share of the em square. Each curve may be fitted with its own points within a thousandth of an em of the drawing.
-AREA_TOLERANCE = 0.002
+AREA_TOLERANCE = 0.0005
 
 # table.field -> why the two may differ there. Nothing else may.
 EXPLAINED = {
@@ -150,6 +151,20 @@ def features(font: TTFont, tag: str) -> set[tuple[str, str, str]]:
     return found
 
 
+def on_a_straight_side(coordinates, ends, flags) -> int:
+    """How many on-curve points lie exactly on the line between two on-curve neighbours, where they draw nothing."""
+    count, start = 0, 0
+    for end in ends:
+        ring = range(start, end + 1)
+        for k in ring:
+            before, after = ring[(k - start) - 1], ring[(k - start + 1) % len(ring)]
+            if flags[before] & flags[k] & flags[after] & 1:
+                (x0, y0), (x1, y1), (x2, y2) = coordinates[before], coordinates[k], coordinates[after]
+                count += (x1 - x0) * (y2 - y1) == (x2 - x1) * (y1 - y0)
+        start = end + 1
+    return count
+
+
 def first_differences(left: dict, right: dict, count: int = 5) -> str:
     keys = [k for k in {**left, **right} if left.get(k) != right.get(k)]
     shown = "; ".join(f"{k}: {left.get(k)} / {right.get(k)}" for k in sorted(keys, key=str)[:count])
@@ -203,7 +218,7 @@ def main() -> int:
     em = left["head"].unitsPerEm
     sets = left.getGlyphSet(), right.getGlyphSet()
     worst_box = worst_area = 0.0
-    points = [0, 0]
+    points, idle = [0, 0], [0, 0]
     same = 0
     for glyph in order:
         found.compare(f"advance of {glyph}", left["hmtx"][glyph][0], right["hmtx"][glyph][0])
@@ -216,7 +231,10 @@ def main() -> int:
             areas.append(area.value)
         for i, font in enumerate((left, right)):
             outline = font["glyf"][glyph]
-            points[i] += len(outline.getCoordinates(font["glyf"])[0]) if outline.numberOfContours else 0
+            if outline.numberOfContours:
+                coordinates, ends, flags = outline.getCoordinates(font["glyf"])
+                points[i] += len(coordinates)
+                idle[i] += on_a_straight_side(coordinates, ends, flags)
         same += left["glyf"][glyph] == right["glyf"][glyph]
         if (boxes[0] is None) != (boxes[1] is None):
             found.differ(f"outline of {glyph}", boxes[0], boxes[1])
@@ -233,7 +251,8 @@ def main() -> int:
             found.differ(f"area of {glyph}", areas[0], areas[1])
 
     print(f"{args.name}: {len(order)} glyphs, {same} with the very same points; the largest box difference is {worst_box:g} units, "
-          f"the largest area difference {worst_area:.6f} of an em square; {points[0]} points in fontmake's font, {points[1]} in fontc's")
+          f"the largest area difference {worst_area:.6f} of an em square; {points[0]} points in fontmake's font, {points[1]} in fontc's, "
+          f"of which {idle[0]} and {idle[1]} lie on a straight side; {os.path.getsize(args.fontmake)} and {os.path.getsize(args.fontc)} bytes")
     for text in found.explained.values():
         print("explained", text)
     for text in found.unexplained:
