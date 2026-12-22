@@ -2,7 +2,7 @@
 """Static checks for the Ubuntu Touch click sources under packaging/ubuntu-touch.
 
 Machine-checkable only: JSON shape, cross-file references, the version pin against
-app-desktop/build.gradle.kts, and the honesty rules (the Preview click is labelled a preview and
+version.properties (the version file app-desktop's package reads too), and the honesty rules (the Preview click is labelled a preview and
 the native click never is; the Preview click gets no `unconfined` template and no `networking`
 group). It cannot say a click installs or runs; that is click-review in CI and a device.
 
@@ -29,9 +29,10 @@ def read_desktop(path: Path) -> dict[str, str]:
     return entries
 
 
-def gradle_package_version(root: Path) -> str | None:
-    text = (root / "app-desktop/build.gradle.kts").read_text(encoding="utf-8")
-    match = re.search(r'packageVersion\s*=\s*"([^"]+)"', text)
+def package_version(root: Path) -> str | None:
+    """VERSION_NAME without its -rcN, which is what app-desktop packages (jpackage takes no suffix)."""
+    text = (root / "version.properties").read_text(encoding="utf-8")
+    match = re.search(r"^VERSION_NAME=(\d+\.\d+\.\d+)(-rc\d+)?$", text, re.MULTILINE)
     return match.group(1) if match else None
 
 
@@ -142,10 +143,10 @@ def main() -> int:
     parser.add_argument("--root", default=".", help="repository root (default: cwd)")
     root = Path(parser.parse_args().root)
     base = root / "packaging/ubuntu-touch"
-    version = gradle_package_version(root)
+    version = package_version(root)
     problems: list[str] = []
     if version is None:
-        problems.append("app-desktop/build.gradle.kts: packageVersion not found")
+        problems.append("version.properties: VERSION_NAME not found")
     problems += check_click(base, preview=False, version=version)
     problems += check_click(base / "preview", preview=True, version=version)
     native = json.loads((base / "manifest.json").read_text(encoding="utf-8"))["name"]

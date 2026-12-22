@@ -26,11 +26,11 @@ modules:
     buildsystem: simple
     build-commands:
       # /app starts empty: /app/lib must exist before the app-image is copied into it.
-      - mkdir -p /app/lib /app/bin /app/share/applications /app/share/icons/hicolor/scalable/apps /app/share/metainfo
+      - mkdir -p /app/lib /app/bin /app/share/applications /app/share/icons/hicolor/512x512/apps /app/share/metainfo
       - cp -a typewright /app/lib/typewright
       - ln -s ../lib/typewright/bin/typewright /app/bin/typewright
       - install -Dm644 com.asoc.Typewright.desktop /app/share/applications/com.asoc.Typewright.desktop
-      - install -Dm644 typewright.svg /app/share/icons/hicolor/scalable/apps/com.asoc.Typewright.svg
+      - install -Dm644 typewright.png /app/share/icons/hicolor/512x512/apps/com.asoc.Typewright.png
       - install -Dm644 com.asoc.Typewright.metainfo.xml /app/share/metainfo/com.asoc.Typewright.metainfo.xml
     sources:
       - type: dir
@@ -40,4 +40,4 @@ modules:
       - type: file
         path: com.asoc.Typewright.metainfo.xml
       - type: file
-        path: ../icons/typewright.svg
+        path: ../icons/typewright.png

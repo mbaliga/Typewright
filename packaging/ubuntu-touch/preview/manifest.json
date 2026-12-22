@@ -2,7 +2,7 @@
     "name": "typewright-preview.asoc",
     "title": "Typewright Preview",
     "description": "PREVIEW, not the Typewright app: the browser build in a web container. No compile, no layer-one check.",
-    "version": "0.0.1",
+    "version": "1.0.0",
     "framework": "@CLICK_FRAMEWORK@",
     "architecture": "@CLICK_ARCH@",
     "maintainer": "A System of Cells <typewright@invalid.example>",

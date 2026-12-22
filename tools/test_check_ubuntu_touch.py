@@ -18,12 +18,11 @@ class CheckUbuntuTouchTest(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.tmp)
         shutil.copytree(REPO / "packaging/ubuntu-touch", self.tmp / "packaging/ubuntu-touch")
-        (self.tmp / "app-desktop").mkdir()
-        shutil.copy(REPO / "app-desktop/build.gradle.kts", self.tmp / "app-desktop/build.gradle.kts")
+        shutil.copy(REPO / "version.properties", self.tmp / "version.properties")
         self.base = self.tmp / "packaging/ubuntu-touch"
 
     def problems(self):
-        version = c.gradle_package_version(self.tmp)
+        version = c.package_version(self.tmp)
         return c.check_click(self.base, False, version) + c.check_click(self.base / "preview", True, version)
 
     def edit_json(self, path, fn):

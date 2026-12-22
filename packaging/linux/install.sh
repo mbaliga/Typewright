@@ -30,8 +30,8 @@ done
 dest="${prefix}/lib/typewright"
 link="${prefix}/bin/typewright"
 entry="${prefix}/share/applications/typewright.desktop"
-icon_src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/icons/typewright.svg"
-icon="${prefix}/share/icons/hicolor/scalable/apps/typewright.svg"
+icon_src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/icons/typewright.png"
+icon="${prefix}/share/icons/hicolor/512x512/apps/typewright.png"
 
 if [ "$uninstall" -eq 1 ]; then
   rm -rf "$dest"

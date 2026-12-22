@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Write the app's version constant from version.properties, the one version file.
+"""Write the app's version everywhere it is stated from version.properties, the one version file.
 
 Gradle reads version.properties itself (app-android's versionName and versionCode, app-desktop's
 package version). Common Kotlin cannot read a file at run time on every target, so About's
-`APP_VERSION` is generated into ui/src/commonMain/.../settings/AppVersion.kt. `--check` exits 1 when
-the checked-in file is out of date; CI runs it.
+`APP_VERSION` is generated into ui/src/commonMain/.../settings/AppVersion.kt. The packages Gradle does
+not write (the Ubuntu Touch clicks, the iPad app, the Flatpak's metadata) take no `-rcN`, so they carry
+MAJOR.MINOR.PATCH, as the desktop package does. `--check` exits 1 when any of them is out of date; CI runs it.
 """
 import re
 import sys
@@ -14,6 +15,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "version.properties"
 OUT = ROOT / "ui/src/commonMain/kotlin/com/asoc/typewright/ui/settings/AppVersion.kt"
+
+# A file, the one place in it that states a version, and which version: "name" is MAJOR.MINOR.PATCH, "code" the integer.
+STATED = [
+    ("packaging/ubuntu-touch/manifest.json", r'("version": ")[^"]*(")', "name"),
+    ("packaging/ubuntu-touch/preview/manifest.json", r'("version": ")[^"]*(")', "name"),
+    ("app-ios/iosApp/project.yml", r'(MARKETING_VERSION: ")[^"]*(")', "name"),
+    ("app-ios/iosApp/project.yml", r'(CURRENT_PROJECT_VERSION: ")[^"]*(")', "code"),
+    ("packaging/linux/flatpak/com.asoc.Typewright.metainfo.xml", r'(<release version=")[^"]*(")', "name"),
+]
 
 
 def read_properties() -> dict:
@@ -48,16 +58,32 @@ def render(values: dict) -> str:
     )
 
 
+def stated(values: dict) -> dict:
+    """Each packaging file's text with its version replaced; a file that states none, or several, is an error."""
+    version = {"name": values["VERSION_NAME"].split("-")[0], "code": values["VERSION_CODE"]}
+    texts = {}
+    for name, pattern, which in STATED:
+        path = ROOT / name
+        text, count = re.subn(pattern, lambda m: m.group(1) + version[which] + m.group(2), texts.get(path) or path.read_text())
+        if count != 1:
+            sys.exit(f"{name}: expected one version matching {pattern}, found {count}")
+        texts[path] = text
+    return texts
+
+
 def main() -> None:
-    wanted = render(read_properties())
+    values = read_properties()
+    wanted = {OUT: render(values), **stated(values)}
     if "--check" in sys.argv:
-        if not OUT.exists() or OUT.read_text() != wanted:
-            print("AppVersion.kt is out of date: run python3 tools/sync_version.py")
+        stale = [str(path.relative_to(ROOT)) for path, text in wanted.items() if not path.exists() or path.read_text() != text]
+        if stale:
+            print(f"Out of date: {', '.join(stale)}. Run python3 tools/sync_version.py")
             sys.exit(1)
-        print("AppVersion.kt matches version.properties.")
+        print("AppVersion.kt and the packaging files match version.properties.")
         return
-    OUT.write_text(wanted)
-    print(f"Wrote {OUT.relative_to(ROOT)}")
+    for path, text in wanted.items():
+        path.write_text(text)
+        print(f"Wrote {path.relative_to(ROOT)}")
 
 
 main()

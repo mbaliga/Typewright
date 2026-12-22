@@ -48,7 +48,7 @@ out="$(env -i PATH="$PATH" HOME="$HOME" XDG_CACHE_HOME="$XDG_CACHE_HOME" TYPEWRI
 
 # Staging layout.
 "$here/stage.sh" --app-image "$fake" --out "$scratch/stage" > /dev/null
-for f in manifest.json typewright.apparmor.json typewright.desktop typewright-launch.sh clickable.yaml assets/icon.svg typewright/bin/typewright; do
+for f in manifest.json typewright.apparmor.json typewright.desktop typewright-launch.sh clickable.yaml assets/icon.png typewright/bin/typewright; do
   [ -e "$scratch/stage/$f" ] || fail "stage missing $f"
 done
 if "$here/stage.sh" --app-image "$scratch/nope" --out "$scratch/s2" > /dev/null 2>&1; then fail "stage accepted a missing app-image"; fi
