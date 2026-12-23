@@ -55,8 +55,8 @@ why not in a sentence the UI shows as it is. `availability()` never throws and n
 
 | Platform | Backend | What it says when it cannot compile |
 |---|---|---|
-| Linux desktop | `SystemPythonFontmakeBackend` | `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
-| Android | `ChaquopyBackend` | "Compiling on this phone is not built in this version (the Android route is an owner decision, D5); build in the desktop app" |
+| Linux desktop | `SystemPythonFontmakeBackend`; where there is no Python with fontmake, `FontcBackend` (the app's own compiler) | with neither: `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
+| Android | `FontcBackend`: fontc 2.0.1 over JNI | only in an app built without its library, which a release build refuses to be: "This copy of Typewright was built without its font compiler, so it cannot make a font here; build in the desktop app." |
 | Web | `HostedEndpointBackend` | "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app" (it is real only if an endpoint is configured; none is deployed) |
 
 **Which Python.** `TYPEWRIGHT_PYTHON` (a path to an interpreter) first, then `python3` on the PATH. A path with a directory
@@ -66,7 +66,10 @@ optionally, `pathops` (skia-pathops). One command installs
 all of it into a virtualenv: `pip install -r tools/requirements-golden-path.txt` (fontmake with pathops, and Fontbakery
 with the `googlefonts` extras, versions pinned there).
 
-**What a build does.** The request's project snapshot (a `ProjectFiles` map from `ProjectSession.buildSnapshot`, so an
+**Which compiler made the font.** Every page that builds names it ("fontc 2.0.1 runs here when you build · nothing is sent",
+"Compile the project with fontmake"), and so do the finished page and the request text for Google Fonts.
+
+**What a fontmake build does.** The request's project snapshot (a `ProjectFiles` map from `ProjectSession.buildSnapshot`, so an
 autosave can never race a build) is written to a fresh temporary directory and fontmake is run on the chosen UFO
 (`-o ttf`, overlaps removed with pathops when it imports, otherwise kept with a logged warning that says so). The copy and
 the font fontmake writes have plain ASCII names (`source/source.ufo`, `out/font.ttf`, glyph files that are not ASCII renamed
@@ -81,6 +84,9 @@ everything it started and deletes the temporary directory: **cancel leaves the p
 project's own files are never written to. A failure is one plain sentence in `CompileResult.Failure.reason` (Python
 missing, a package missing, a glyph or segment fontmake cannot read, a timeout, or fontmake's own last error line); the
 raw log is kept next to it.
+
+**What a fontc build does** is in `compile/README.md`: the same copy, overlaps joined by Typewright's own geometry, fontc, then the same
+Google Fonts fix-ups made in Kotlin.
 
 **Quadratic outlines.** A font opened from a TTF keeps its outlines as quadratic `qcurve` points (OQ 125). fontmake's
 default overlap remover cannot read them, so the *copy sent to fontmake* is rewritten as cubic by exact degree
@@ -179,11 +185,20 @@ and pip install 19 s, the golden path 39 s, `:compile:pythonIntegrationTest` 16 
 
 ## Owner decisions and what only a device can show
 
-- **D5, the Android compile route (not spiked here).** Chaquopy is MIT since 12.0.1. The risk is native wheels: it must
-  install `fontmake`, `ufo2ft`, `cffsubr` and `skia-pathops` (or accept a pure-Python overlap remover) for `arm64-v8a`.
-  What to measure on a device: the APK size added, a cold compile of Hyle Deco, peak memory during it, and whether
-  Fontbakery's `googlefonts` profile imports at all. The alternative is `fontc` (Rust, Apache-2.0) over JNI with
-  `cargo-ndk`. Until then `ChaquopyBackend` says what it says above, and layer one on a phone says it needs the desktop app.
+- **D5, the Android compile route: fontc over JNI, taken by default (docs/DECISIONS.md, D21).** The first choice, Chaquopy, needs Android
+  builds of the native Python packages fontmake uses, and there are none (`docs/ARCHITECTURE_REVIEW.md`, section 3). What only a phone can show:
+  that the ARM libraries load and build on it, how long Hyle Deco takes there, and how much memory it uses.
+- **fontc against fontmake.** `:golden-path:fontcParity` builds the same projects with both and compares them (glyph order, advances, cmap,
+  kerning pairs, mark positions, substitutions, names, metrics, every outline's box and area). On Hyle Deco, Poppins, a font traced from
+  a photographed sheet and a drawn font with kerning groups, anchors and features, one difference stays (22 Dec 2026): fontc writes its
+  own version after the font's in the version name ("Version 1.024;fontc 2.0.1"). It and its reason are in the `EXPLAINED` table in
+  `tools/compare_fonts.py`; anything not in that table fails CI. The outlines agree within a unit but are not the same points: each
+  compiler fits its own quadratic curves, and fontmake's overlap step also drops points that lie along a straight side. Hyle Deco has many
+  of those: 68,303 points and 126 KB from fontc, 27,431 points and 77 KB from fontmake. For Poppins fontc's file is the smaller, 198 KB to
+  206 KB.
+- **What still needs a computer.** Google Fonts' own profile (layer one): Fontbakery is Python, and Fontspector is a separate Rust program
+  that is not built into the app. So on a phone Check's layer two and the build run, Ship writes the folder with the font in it, and the
+  page says that the check on the compiled font needs the desktop app. The Google Fonts fix-ups themselves do run on the phone.
 - **Fontspector.** The binary could not be built or run in the development environment, so the Fontspector path is tested
   only against a fake `fontspector` script and its JSON shape is unverified. Fontbakery is what ran for real. If
   Fontspector's profile differs from Fontbakery's on the same file, the two layers would disagree by tool.

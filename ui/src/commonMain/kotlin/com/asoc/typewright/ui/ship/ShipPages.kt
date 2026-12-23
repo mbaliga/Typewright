@@ -348,13 +348,14 @@ private fun treeRank(path: String): String =
 
 // ---- S17: building ------------------------------------------------------------------------------------
 
-/** The building page (S17): the project's own word at the top, the streamed steps, the bar, the elapsed time, and the fontmake output on request. */
+/** The building page (S17): the project's own word at the top, the streamed steps, the bar, the elapsed time, and the compiler's output on request. */
 @Composable
 internal fun BuildingPage(
     texture: CanvasTexture,
     font: ProjectFont?,
     word: String,
     steps: List<ShipStepStatus>,
+    compiler: String,
     startedAt: TimeMark,
     log: List<CompileLogLine>,
     cancelling: Boolean,
@@ -380,7 +381,7 @@ internal fun BuildingPage(
             )
         }
         Column(verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 4.dp)) {
-            for (status in steps) StepRow(texture, status)
+            for (status in steps) StepRow(texture, status, compiler)
         }
         Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 6.dp)) {
             val done = steps.count { it.state == StepState.DONE || it.state == StepState.SKIPPED }
@@ -395,7 +396,7 @@ internal fun BuildingPage(
                 )
             }
             if (log.isNotEmpty()) {
-                ActionLink(if (showOutput) "Hide fontmake output" else "Show fontmake output", texture, onClick = actions.onToggleOutput)
+                ActionLink(ShipText.outputLink(compiler, showOutput), texture, onClick = actions.onToggleOutput)
             }
             if (showOutput) RawPanel(texture, logText(log))
         }
@@ -410,6 +411,7 @@ private const val WORD_ALPHA = 0.9f
 private fun StepRow(
     texture: CanvasTexture,
     status: ShipStepStatus,
+    compiler: String,
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
@@ -420,14 +422,14 @@ private fun StepRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .semantics(mergeDescendants = true) { contentDescription = "${status.step.title}: ${stateWord(status.state)}" },
+                .semantics(mergeDescendants = true) { contentDescription = "${status.step.title(compiler)}: ${stateWord(status.state)}" },
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.Bottom,
     ) {
         BasicText(text = status.state.shape, style = sentenceStyle(color, size = 13.0))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             BasicText(
-                text = status.step.title,
+                text = status.step.title(compiler),
                 style =
                     sentenceStyle(
                         color,
@@ -585,6 +587,7 @@ private fun ChecklistLine(
 internal fun FailedPage(
     texture: CanvasTexture,
     step: ShipStep,
+    compiler: String,
     cause: String,
     log: List<CompileLogLine>,
     showOutput: Boolean,
@@ -594,7 +597,7 @@ internal fun FailedPage(
     val muted = texture.muted.toColor()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         BasicText(
-            text = "${ShipMark.FAIL.shape} ${ShipText.failureHeading(step)}",
+            text = "${ShipMark.FAIL.shape} ${ShipText.failureHeading(step, compiler)}",
             style = sentenceStyle(fg, size = 13.0, weight = FontWeight.SemiBold),
         )
         BasicText(text = cause, style = sentenceStyle(fg))
@@ -603,7 +606,7 @@ internal fun FailedPage(
             ActionLink("Try again", texture, onClick = actions.onTryAgain)
             if (log.isNotEmpty()) {
                 ActionLink(
-                    if (showOutput) "Hide output" else "Show fontmake output",
+                    if (showOutput) "Hide output" else ShipText.outputLink(compiler, shown = false),
                     texture,
                     onClick = actions.onToggleOutput,
                 )
@@ -619,6 +622,7 @@ internal fun FailedPage(
 internal fun StoppedPage(
     texture: CanvasTexture,
     blockers: List<ShipBlocker>,
+    compiler: String,
     log: List<CompileLogLine>,
     showOutput: Boolean,
     actions: ShipPageActions,
@@ -641,7 +645,7 @@ internal fun StoppedPage(
             ActionLink("Open Check", texture, onClick = { actions.onRoute(ShipRoute.Check) })
             if (log.isNotEmpty()) {
                 ActionLink(
-                    if (showOutput) "Hide output" else "Show fontmake output",
+                    if (showOutput) "Hide output" else ShipText.outputLink(compiler, shown = false),
                     texture,
                     onClick = actions.onToggleOutput,
                 )

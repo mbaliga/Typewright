@@ -214,24 +214,38 @@ internal object ScanSteps {
         TraceParameters(metricLines = TraceTargets.metricLines, edgeSoftnessUnits = cell.edgeSoftnessUnits)
 
     /** T, H, o and n traced from every photograph of the trace library. */
-    private fun traceLibrary(): List<Traced> =
-        PhotoLibrary.trace.flatMap { photo ->
-            val sheets = mutableMapOf<Int, CapturedSheet>()
-            TraceTargets.all.map { target ->
-                val sheet =
-                    sheets.getOrPut(target.sheet) {
-                        val spec = PrintSheets.forScript(PrintScript.LATIN).sheets[target.sheet]
-                        val shot = SyntheticPhotos.make(spec, PaperSize.A4, GuideStyle.LIGHT, photo.spec, HyleArt)
-                        when (val result = SheetCapture.read(shot.gray)) {
-                            is CaptureResult.Success -> result.sheet
-                            is CaptureResult.Failure -> error("${photo.label}: ${result.failure.sentence}")
-                        }
+    private fun traceLibrary(): List<Traced> = PhotoLibrary.trace.flatMap(::tracePhotograph)
+
+    private fun tracePhotograph(photo: PhotoLibrary.TracePhoto): List<Traced> {
+        val sheets = mutableMapOf<Int, CapturedSheet>()
+        return TraceTargets.all.map { target ->
+            val sheet =
+                sheets.getOrPut(target.sheet) {
+                    val spec = PrintSheets.forScript(PrintScript.LATIN).sheets[target.sheet]
+                    val shot = SyntheticPhotos.make(spec, PaperSize.A4, GuideStyle.LIGHT, photo.spec, HyleArt)
+                    when (val result = SheetCapture.read(shot.gray)) {
+                        is CaptureResult.Success -> result.sheet
+                        is CaptureResult.Failure -> error("${photo.label}: ${result.failure.sentence}")
                     }
-                val cell = sheet.cells[target.cell]
-                assertTrue(cell.status !is CellStatus.Empty, "${photo.label} ${target.char}: read as empty")
-                Traced(photo, target, cell, traceCell(cell.raster!!, cell.frame!!, traceParams(cell)))
-            }
+                }
+            val cell = sheet.cells[target.cell]
+            assertTrue(cell.status !is CellStatus.Empty, "${photo.label} ${target.char}: read as empty")
+            Traced(photo, target, cell, traceCell(cell.raster!!, cell.frame!!, traceParams(cell)))
         }
+    }
+
+    /** The scan's project with the four letters of the first straight-on photograph traced into it: a font drawn on paper and nowhere else. */
+    fun tracedProject(): UfoProject {
+        val traced = tracePhotograph(PhotoLibrary.trace.first { it.traceClass == PhotoLibrary.TraceClass.EXACT }).associateBy { it.name }
+        val project = scanProject()
+        return project.copy(
+            glyphs =
+                project.glyphs.map { glyph ->
+                    val trace = traced[glyph.name]?.trace ?: return@map glyph
+                    glyph.copy(contours = trace.contours, advanceWidth = trace.suggestedAdvanceWidth)
+                },
+        )
+    }
 
     fun step2() =
         runBlocking {

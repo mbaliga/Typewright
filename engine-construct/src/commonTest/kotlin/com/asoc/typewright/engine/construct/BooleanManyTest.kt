@@ -107,6 +107,21 @@ class BooleanManyTest {
     }
 
     @Test
+    fun boxesReadFromAGlifAreCutWhereTheyCross() {
+        // The crossings are at 200 and 300 of 700, away from the middle, where the old even pace was right by luck.
+        val bar = boxFromGlif(0, 300, 700, 400)
+        val stem = boxFromGlif(200, 0, 300, 700)
+        val union = done(booleanMany(listOf(bar, stem), BooleanOp.UNION))
+        assertEquals(1, union.size)
+        assertAreaIs(2 * 70_000.0 - 10_000.0, union)
+        assertAreaIs(10_000.0, done(booleanMany(listOf(bar, stem), BooleanOp.INTERSECT)))
+        assertAreaIs(60_000.0, done(booleanMany(listOf(bar, stem), BooleanOp.SUBTRACT)))
+        val points = union.single().points
+        val corners = points.filter { it.onCurve }.map { it.point }
+        assertTrue(Point(200, 300) in corners && Point(300, 400) in corners, "cut where they cross, not near it: $corners")
+    }
+
+    @Test
     fun aQuadraticContourIsRefused() {
         val quadratic =
             Contour(

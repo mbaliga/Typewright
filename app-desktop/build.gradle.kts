@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import com.asoc.typewright.buildlogic.BuildFontcTask
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -76,5 +77,22 @@ val prepareLegalResources =
         from(root.dir("LICENSES")) { into("LICENSES") }
         into(layout.buildDirectory.dir("legal-resources/common"))
     }
-tasks.withType<AbstractJPackageTask>().configureEach { dependsOn(prepareLegalResources) }
-tasks.matching { it.name.startsWith("prepareAppResources") }.configureEach { dependsOn(prepareLegalResources) }
+
+// The app's own font compiler, fontc behind JNI (native/fontc-jni), beside the notices, where DesktopCompileBackend looks for it: what makes a
+// font on a computer that has no Python. A machine without Rust packages the app without it, and says so.
+val buildFontc =
+    tasks.register<BuildFontcTask>("buildFontc") {
+        val crateDirectory = isolated.rootProject.projectDirectory.dir("native/fontc-jni")
+        crate = crateDirectory
+        sources.from(crateDirectory.asFileTree.matching { exclude("target/**", "out/**", "__pycache__/**") })
+        kind = "desktop"
+        required = false
+        libraries = layout.buildDirectory.dir("fontc")
+    }
+val prepareFontcResources =
+    tasks.register<Copy>("prepareFontcResources") {
+        from(buildFontc)
+        into(layout.buildDirectory.dir("legal-resources/linux"))
+    }
+tasks.withType<AbstractJPackageTask>().configureEach { dependsOn(prepareLegalResources, prepareFontcResources) }
+tasks.matching { it.name.startsWith("prepareAppResources") }.configureEach { dependsOn(prepareLegalResources, prepareFontcResources) }

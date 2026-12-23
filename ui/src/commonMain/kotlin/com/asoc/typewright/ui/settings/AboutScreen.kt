@@ -43,6 +43,7 @@ val BUILT_WITH: List<Pair<String, String>> =
         "FreeType" to "FTL",
         "libpng, zlib, Expat, libjpeg-turbo, libwebp, ICU" to "their own notices below",
         "The sample font and the Brief's cue faces" to "OFL-1.1",
+        "fontc and the Rust crates it is built from (the font compiler on the phone)" to "Apache-2.0, MIT, their notices below",
         "fontmake, fontTools, Fontbakery (run from your own Python, not bundled)" to "Apache-2.0, MIT",
     )
 

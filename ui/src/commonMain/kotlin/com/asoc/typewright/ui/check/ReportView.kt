@@ -298,7 +298,7 @@ private fun LayerOneNotice(
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 12.dp)) {
                 BasicText(text = "LAYER ONE · STOPPED", style = labelStyle(muted))
                 BasicText(
-                    text = "${Severity.FAIL.shape} ${CheckText.failureHeading(state.stage)}",
+                    text = "${Severity.FAIL.shape} ${CheckText.failureHeading(state.stage, state.compiler)}",
                     style = sentenceStyle(fg, size = 12.5, weight = FontWeight.SemiBold),
                 )
                 BasicText(text = state.cause, style = sentenceStyle(fg))
@@ -526,7 +526,7 @@ private fun LayerOneRunning(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         StageRow(
             texture,
-            LayerOneStage.COMPILE.title,
+            LayerOneStage.COMPILE.title(state.compiler),
             if (compileDone) "✓" else "◐",
             !compileDone,
             state.compileSeconds?.let(CheckText::duration) ?: "running",
@@ -556,7 +556,7 @@ private fun LayerOneRunning(
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
         ActionLink("Cancel", texture, onClick = actions.onCancel)
-        ActionLink(if (showOutput) "Hide fontmake output" else "Show fontmake output", texture, onClick = actions.onToggleOutput)
+        ActionLink((if (showOutput) "Hide " else "Show ") + "${state.compiler} output", texture, onClick = actions.onToggleOutput)
     }
     if (showOutput) RawPanel(texture, logText(state.log))
 }

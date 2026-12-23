@@ -14,11 +14,19 @@ kotlin {
         nodejs()
     }
     sourceSets {
+        // What the phone and a computer share: files, threads and the native library (fontc over JNI). Added to both source sets as a
+        // folder, not as a source set between them, because the Android and JVM targets have no common one in the default hierarchy.
+        androidMain { kotlin.srcDir("src/jvmSharedMain/kotlin") }
+        named("desktopMain") { kotlin.srcDir("src/jvmSharedMain/kotlin") }
+        named("androidHostTest") { kotlin.srcDir("src/jvmSharedTest/kotlin") }
+        named("desktopTest") { kotlin.srcDir("src/jvmSharedTest/kotlin") }
         commonMain {
             dependencies {
                 api(project(":core-font"))
                 // ProjectDirectory is now a typealias of com.asoc.typewright.project.ProjectFiles (docs/PROJECT_MODEL.md §2).
                 api(project(":project"))
+                // fontc has no step that removes overlaps; the copy it reads has them joined here (FontcUfo.kt).
+                implementation(project(":engine-construct"))
                 // HostedBuildProtocol's request/response wire encoding (docs/HOSTED_BUILD_ENDPOINT.md).
                 // Already a build-wide dependency (qa:corpus's node-economy loader; see its own
                 // build.gradle.kts comment); same version, so nothing new resolves.

@@ -5,12 +5,14 @@ package com.asoc.typewright.compile
 import com.asoc.typewright.core.font.ufo.parsePlistDict
 
 /**
- * The fix-ups a compiled font needs to pass Google Fonts' own checker that belong to the build and not to the drawing, run by the same Python
+ * The fix-ups a compiled font needs to pass Google Fonts' own checker that belong to the build and not to the drawing, run by the same
+ * Python
  * that ran fontmake, with fontTools only. They are what `gftools fix-nonhinting` and `gftools fix-font` do to a font from a UFO:
  *
  * - OS/2 `fsType` becomes 0, installable embedding (ufo2ft writes 4, preview and print, when the UFO says nothing);
  * - OS/2 `fsSelection` bit 7, `USE_TYPO_METRICS`, is set;
- * - a font that is not hinted (no `fpgm`) gets the `gasp` table that asks for grid-fitting and smoothing at every size, and the `prep` program
+ * - a font that is not hinted (no `fpgm`) gets the `gasp` table that asks for grid-fitting and smoothing at every size, and the `prep`
+ * program
  *   that turns on smart dropout control: `PUSHW 0x01FF SCANCTRL PUSHB 0x04 SCANTYPE`, which the checker looks for byte for byte.
  *
  * **A value the project states is never changed.** The embedding bits (`openTypeOS2Type`) are a licence setting, and `openTypeOS2Selection`
@@ -37,7 +39,8 @@ internal object GoogleFontsFixes {
     const val DONE: String = "done"
 
     /**
-     * Run as `python -c SCRIPT <font file> <stated>...`, where each `<stated>` is [STATED_FS_TYPE] or [STATED_FS_SELECTION]; it rewrites the
+     * Run as `python -c SCRIPT <font file> <stated>...`, where each `<stated>` is [STATED_FS_TYPE] or [STATED_FS_SELECTION]; it rewrites
+     * the
      * file in place and keeps the timestamps fontmake wrote.
      */
     val SCRIPT: String =
@@ -106,7 +109,8 @@ internal object GoogleFontsFixes {
 
     /**
      * What the project states that the script must not change, by the names the script knows: [STATED_FS_TYPE] when the UFO's
-     * `fontinfo.plist` has `openTypeOS2Type` and [STATED_FS_SELECTION] when it has `openTypeOS2Selection`. A `fontinfo.plist` that cannot be
+     * `fontinfo.plist` has `openTypeOS2Type` and [STATED_FS_SELECTION] when it has `openTypeOS2Selection`. A `fontinfo.plist` that cannot
+     * be
      * read states nothing here (fontmake refuses such a UFO before the script runs).
      */
     fun statedBy(ufoFiles: Map<String, ByteArray>): List<String> {

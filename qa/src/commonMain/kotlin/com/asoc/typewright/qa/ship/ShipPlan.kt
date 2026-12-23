@@ -96,7 +96,7 @@ class ShipInputs(
     val brief: ShipBrief,
     val ufoFolderName: String,
     val ufo: Map<String, ByteArray>,
-    /** The compiled font, or null where nothing was compiled (a phone or a browser): then only the files that do not describe a binary are written. */
+    /** The compiled font, or null where nothing was compiled (a browser, or an app built without a compiler): then only the files that do not describe a binary are written. */
     val binary: ByteArray?,
     val category: GfCategory?,
     val layerOne: LayerOneSummary?,
@@ -112,7 +112,12 @@ class ShipInputs(
      * to a branch that may not exist.
      */
     val branch: String? = null,
+    /** What compiled [binary], for the request text: "fontmake", "fontc 2.0.1". */
+    val compiler: String = DEFAULT_COMPILER,
 )
+
+/** The compiler a font is taken to be made with where nothing says otherwise: the one Google Fonts' own pipeline runs. */
+const val DEFAULT_COMPILER: String = "fontmake"
 
 /** A file the plan leaves out and the reason, in a sentence the screen can show. */
 data class Omission(

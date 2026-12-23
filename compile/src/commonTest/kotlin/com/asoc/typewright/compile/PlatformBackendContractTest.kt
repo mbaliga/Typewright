@@ -10,8 +10,8 @@ import kotlin.test.assertTrue
 /**
  * What every platform's backend promises without being run: it names itself, says in a sentence where
  * it compiles, and the shared stub result says plainly that nothing was compiled. The real work of each
- * backend is tested where it can run: the desktop backend in `desktopTest`, the Android and web stubs in
- * their own source sets.
+ * backend is tested where it can run: the desktop backend in `desktopTest`, the phone's in `androidHostTest`
+ * and the web stub in its own source set.
  */
 class PlatformBackendContractTest {
     @Test

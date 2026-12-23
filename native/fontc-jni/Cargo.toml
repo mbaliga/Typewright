@@ -1,0 +1,33 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# fontc (Google's font compiler) behind one JNI call, for the phone and for a computer with no Python.
+# Every version is pinned: Cargo.lock is checked in and build.sh builds with --locked.
+[package]
+name = "typewright-fontc"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Compiles a Typewright project's UFO to a TrueType font with fontc, for the app's Kotlin code."
+publish = false
+
+[lib]
+name = "typewright_fontc"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# No "cli": the library entry point only. "rayon" compiles the glyphs on every core the phone has.
+fontc = { version = "=2.0.1", default-features = false, features = ["rayon"] }
+# Named only to tell an error in the feature file from the rest; it is the one fontc itself links.
+fontbe = "=2.0.0"
+jni = { version = "=0.21.1", default-features = false }
+log = "0.4"
+
+[profile.release]
+# fontc turns a panicking job into an error by unwinding, and so does this crate, so panic must stay "unwind" (the default).
+# Smallest: the library is most of what the app gains in size, and a build takes a second or so either way.
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+
+[workspace]

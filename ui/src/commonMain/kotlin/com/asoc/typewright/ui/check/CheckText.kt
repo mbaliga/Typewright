@@ -3,6 +3,7 @@
 package com.asoc.typewright.ui.check
 
 import com.asoc.typewright.qa.report.EconomySort
+import com.asoc.typewright.qa.ship.DEFAULT_COMPILER
 import com.asoc.typewright.ui.deck.DeckRight
 import com.asoc.typewright.ui.deck.DeckToggle
 
@@ -38,7 +39,10 @@ object CheckText {
     }
 
     /** The heading of a layer-one run that stopped: `Layer one stopped while compiling the project with fontmake`. */
-    fun failureHeading(stage: LayerOneStage): String = "Layer one stopped while ${stage.activity}"
+    fun failureHeading(
+        stage: LayerOneStage,
+        compiler: String = DEFAULT_COMPILER,
+    ): String = "Layer one stopped while ${stage.activity(compiler)}"
 
     /** What Check says when one of Typewright's own checks threw: `Check stopped: <cause>.` */
     fun layerTwoStopped(cause: String): String = "Check stopped: ${cause.trim().trimEnd('.')}."

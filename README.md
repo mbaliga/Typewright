@@ -104,7 +104,7 @@ Notes:
 | `learn/scenes/` | `:learn:scenes` | JVM, Wasm | lesson scene format and model |
 | `campaign/` | `:campaign` | JVM, Wasm | the workbook engine |
 | `scripts/` | `:scripts` | JVM, Wasm | per-script metrics, inventories, features; `scripts/templates/` holds the capture sheets |
-| `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake via system Python (desktop) and Chaquopy (Android) are both stubs; the hosted-endpoint backend (web) makes a real `fetch()` call but stays a stub result until an endpoint is deployed (`compile/README.md`) |
+| `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake via system Python (desktop) and fontc over JNI (Android, and a desktop with no Python) are real; the hosted-endpoint backend (web) makes a real `fetch()` call but stays a stub result until an endpoint is deployed (`compile/README.md`) |
 | `shape-preview/` | `:shape-preview` | Android, desktop JVM, Wasm | `Shaper`: TextRunShaper and Skiko real (P8), browser `FontFace` still a stub (P9) |
 | `ui/` | `:ui` | Android, desktop JVM, Wasm | Compose UI; `TypewrightApp()`; the screenshot harness |
 | `app-android/` | `:app-android` | Android | application shell |

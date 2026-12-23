@@ -38,7 +38,9 @@ App Signing for the AAB; the key above is then the upload key.
 - [x] `./gradlew :app-android:releaseSmokeTest` builds the minified release APK and checks it with
       `tools/release/android_smoke.py`: package, version equals the version file, minSdk 31, targetSdk 36, not
       debuggable, no backup, only the camera permission, no network permission, launcher icon present, R8 ran, size in
-      bounds. With no secrets it prints that the APK is UNSIGNED and still passes. Done here.
+      bounds, and the font compiler present for each kind of phone and aligned to 16 KB pages. With no secrets it prints that the APK is UNSIGNED and still passes. Done here.
+- [ ] A release build needs Rust (rustup) and the Android NDK as well as the SDK: Gradle builds the app's font compiler
+      with `native/fontc-jni/build.sh` and refuses a release without it. GitHub's Ubuntu runners have both.
 - [ ] Direct download (GitHub Release): `./gradlew :app-android:assembleRelease` with the secrets set. Output:
       `app-android/build/outputs/apk/release/app-android-release.apk`. `apksigner verify --print-certs` on it.
 - [ ] Play: `./gradlew :app-android:bundleRelease -Ptypewright.channel=play`. Output:
@@ -47,6 +49,8 @@ App Signing for the AAB; the key above is then the upload key.
       Play. Keep `app-android/build/outputs/mapping/release/mapping.txt` with the release for reading crash reports.
 - [ ] **Owner, on the phone**: install the release APK; open, create a project, take a sheet photo, relaunch.
       Not verified anywhere else.
+- [ ] **Owner, on the phone**: open the sample font, Ship, Own licence, build: the page names fontc, the folder has a
+      `.ttf` in it, and the font installs or opens in another app. CI does this much on an x86_64 emulator only.
 - [ ] Play Console (owner): store listing from `STORE_LISTING.md`, privacy policy URL, data-safety form from
       `PLAY_DATA_SAFETY.md`, content rating, target audience, app access (none needed), internal testing track first.
 - [ ] `targetSdk` stays 36 unless the owner has verified 37 on the device (`OPEN_QUESTIONS.md` item 12). Do not change
