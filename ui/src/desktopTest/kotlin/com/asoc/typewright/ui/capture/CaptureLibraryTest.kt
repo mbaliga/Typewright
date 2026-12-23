@@ -140,8 +140,11 @@ class CaptureLibraryTest {
             val workspace = SampleProject.workspace()
             val library = library(workspace)
             library.add(listOf(PickedFile("a.png", sheetPicture()), PickedFile("b.png", sheetPicture(degrees = -2.0))), CaptureSource.FILE)
-            val sheets = library.items.first { it.size == 1 && (it.single() as CaptureItem.Sheet).state is SheetState.Ready }
-            assertEquals("b.png", (sheets.single() as CaptureItem.Sheet).record.name)
+            // The first sheet can be read before the second is looked at, so this waits for the second, which must end up alone.
+            library.items.first { items ->
+                val sheet = items.singleOrNull() as? CaptureItem.Sheet
+                sheet != null && sheet.record.name == "b.png" && sheet.state is SheetState.Ready
+            }
             assertEquals(
                 1,
                 checkNotNull(workspace.current.value)
