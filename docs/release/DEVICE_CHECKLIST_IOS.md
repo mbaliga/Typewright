@@ -1,8 +1,8 @@
-# Device checklist: iPad
+# Device checklist: iPhone and iPad
 
-Status: **nothing here has been run.** The build container had no Mac, no Xcode, no simulator and no iPad (CLAUDE.md law 4). Every row is an unfilled box. The owner fills it on the iPad Pro M4 (or a simulator, and says which), writes what happened, and only then does a row stop being NDV. Evidence labels are the porting plan (pull request 4) section 0's.
+Status: **nothing here has been run on a device** (CLAUDE.md law 4). CI has done 1.1 and 1.2, and starts the app on a simulated iPad and iPhone. Every row is an unfilled box. The owner fills it on the iPad Pro M4 (or a simulator, and says which), writes what happened, and only then does a row stop being NDV. Evidence labels are the porting plan (pull request 4) section 0's.
 
-Build under test: the `iOS` workflow's unsigned simulator app, or `app-ios/iosApp` generated with `xcodegen generate` and run from Xcode with your own team. Installing on a real iPad needs your signing; the repository ships none.
+Build under test: the `iOS` workflow's unsigned simulator app, or `app-ios/iosApp` generated with `xcodegen generate` and run from Xcode with your own team. Installing on a real iPhone or iPad needs your signing; the repository ships none.
 
 How to fill a row: `[x]` only for a pass you watched, `[F]` plus a line for a fail. Record date, device, iPadOS version and build commit at the end.
 
@@ -21,7 +21,7 @@ How to fill a row: `[x]` only for a pass you watched, `[F]` plus a line for a fa
 
 | # | Check | Evidence class | Result |
 |---|---|---|---|
-| 2.1 | New project creates `Typewright Projects/<name>` and it shows in Files under "On My iPad" | NEEDS-DEVICE-VALIDATION | [ ] |
+| 2.1 | New project creates `Typewright Projects/<name>` and it shows in Files under "On My iPhone" or "On My iPad" | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.2 | An edit is on disk after the autosave delay | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.3 | Swipe the app away during autosave; reopen: the project opens and is wholly old or wholly new | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.4 | Send the app to the background: the pending edit is flushed (`flushWorkspace`) | NEEDS-DEVICE-VALIDATION | [ ] |
@@ -33,11 +33,11 @@ How to fill a row: `[x]` only for a pass you watched, `[F]` plus a line for a fa
 
 Note: the desktop build still uses its in-memory workspace for parts of the project model, so a row 2 failure may be a known gap shared with the other platforms. Say which.
 
-## 3. Honest stubs
+## 3. The font, and one honest stub
 
 | # | Check | Evidence class | Result |
 |---|---|---|---|
-| 3.1 | Anything that would compile a font says it cannot on this device and why; nothing pretends to build | NEEDS-DEVICE-VALIDATION | [ ] |
+| 3.1 | On the sample, Ship builds: the page names fontc, and `Typewright Ship/<name>` in Files holds a `.ttf` that installs or opens in another app | NEEDS-DEVICE-VALIDATION | [ ] |
 | 3.2 | The layer-one (Fontspector) panel says it is unavailable on iOS | NEEDS-DEVICE-VALIDATION | [ ] |
 
 ## 4. Input
@@ -47,7 +47,7 @@ Note: the desktop build still uses its in-memory workspace for parts of the proj
 | 4.1 | Finger drawing and the puck work | NEEDS-DEVICE-VALIDATION | [ ] |
 | 4.2 | Apple Pencil draws (pressure and tilt are not wired; hover is not designed) | NEEDS-DEVICE-VALIDATION | [ ] |
 | 4.3 | Hardware keyboard shortcuts and the command palette open | NEEDS-DEVICE-VALIDATION | [ ] |
-| 4.4 | No haptic is expected on an iPad (it has no motor); nothing errors where one was planned | NEEDS-DEVICE-VALIDATION | [ ] |
+| 4.4 | An iPhone may buzz where haptics are planned; an iPad has no motor; nothing errors where one was planned | NEEDS-DEVICE-VALIDATION | [ ] |
 
 ## 5. Privacy
 
@@ -58,6 +58,6 @@ Note: the desktop build still uses its in-memory workspace for parts of the proj
 
 ## Record
 
-| Date | Device | iPadOS | Build commit | Notes |
+| Date | Device | iOS or iPadOS | Build commit | Notes |
 |---|---|---|---|---|
 |  |  |  |  |  |
