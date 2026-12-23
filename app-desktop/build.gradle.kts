@@ -53,7 +53,8 @@ compose.desktop {
             // installs the same directory from a tarball. Deb and Rpm are the same app for people who want a package. Dmg and Msi
             // are the Mac's and Windows' installers, unsigned (docs/release/MAC_AND_WINDOWS.md); each is made on its own system.
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Dmg, TargetFormat.Msi)
-            packageName = "typewright"
+            // A Linux package and its command are lower case; a Mac and Windows show this name to the person. Windows has no setting of its own.
+            packageName = if (System.getProperty("os.name").startsWith("Linux")) "typewright" else "Typewright"
             packageVersion = versionName.substringBefore('-')
             description = "Hand-made letterforms to fonts of Google Fonts quality"
             vendor = "A System of Cells"
@@ -67,7 +68,6 @@ compose.desktop {
                 menuGroup = "Graphics"
             }
             macOS {
-                packageName = "Typewright"
                 bundleID = "com.asoc.typewright"
                 dockName = "Typewright"
                 appCategory = "public.app-category.graphics-design"
@@ -75,7 +75,6 @@ compose.desktop {
                 iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/typewright.icns"))
             }
             windows {
-                packageName = "Typewright"
                 menuGroup = "Typewright"
                 menu = true
                 shortcut = true
