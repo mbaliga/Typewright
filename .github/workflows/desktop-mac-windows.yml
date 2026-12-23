@@ -45,12 +45,26 @@ jobs:
         run: |
           native/fontc-jni/build.sh desktop
           echo "TYPEWRIGHT_FONTC_LIBRARY=$PWD/native/fontc-jni/out/desktop/libtypewright_fontc.dylib" >> "$GITHUB_ENV"
+      # UnifiedDiffGnuCrossCheckTest compares with GNU's diff and patch; a Mac comes with Apple's, which treat an emptied file differently.
+      - name: GNU diff and patch for the tests
+        run: |
+          brew install --quiet diffutils gpatch
+          for f in diffutils gpatch; do
+            p="$(brew --prefix "$f")"
+            echo "$p/bin" >> "$GITHUB_PATH"
+            if [ -d "$p/libexec/gnubin" ]; then echo "$p/libexec/gnubin" >> "$GITHUB_PATH"; fi
+          done
+      - name: They are GNU's
+        run: |
+          diff --version | grep "GNU diffutils"
+          patch --version | grep "GNU patch"
       - name: A project becomes a font, and the desktop tests
         run: >
           ./gradlew --continue :compile:fontcIntegrationTest :compile:desktopTest :project:jvmTest :project:storage:desktopTest
           :shape-preview:desktopTest :app-desktop:test
       # hdiutil's "Resource busy" comes and goes on hosted Macs, hence the retry.
       - name: The .dmg
+        if: ${{ !cancelled() }} # still tried after a failed test, which fails the job by itself
         run: |
           for attempt in 1 2 3; do
             if ./gradlew :app-desktop:packageDmg; then break; fi
@@ -59,6 +73,7 @@ jobs:
             sleep 20
           done
       - name: Install from the .dmg and keep it running for 30 s
+        if: ${{ !cancelled() }} # still tried after a failed test, which fails the job by itself
         run: |
           mkdir -p build/mac
           cp app-desktop/build/compose/binaries/main/dmg/*.dmg build/mac/Typewright-mac-arm64-UNSIGNED.dmg
