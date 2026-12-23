@@ -57,7 +57,8 @@ def copyright_of(package: dict) -> str:
             for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
                 if re.match(r"\s*(\(c\)|copyright)\s.*(\d{4}|©|\(c\))", line, re.I):
                     return re.sub(r"\s+", " ", line).strip().replace("|", "\\|")
-    return "no copyright line in the crate; " + (", ".join(package["authors"]) or "no author named")
+    authors = [re.sub(r"\s*<[^>]*>", "", author) for author in package["authors"]]
+    return "no copyright line in the crate; by " + (", ".join(authors) or "an author it does not name")
 
 
 def render() -> str:

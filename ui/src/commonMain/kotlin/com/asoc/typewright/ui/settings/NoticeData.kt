@@ -137,10 +137,182 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "d every crate it links, in one library: in the Android app, and in the Linux app for a com" +
                     "puter with no Python. fontc's own licence is MIT or Apache-2.0; it and every crate below t" +
                     "hat offers Apache-2.0 are used under it (the text is in `LICENSES/`). For a crate that doe" +
-                    "s not, the last column has the copyright line its MIT, BSD, Unicode or Zlib notice asks to" +
-                    " keep; those licence texts are in `LICENSES/` or named by their SPDX identifier. The list " +
-                    "is generated from Cargo's own resolution (`tools/gen_crate_notices.py`), and CI fails when" +
-                    " it is out of date.",
+                    "s not, the last column has the copyright line its MIT, Unicode or Zlib notice asks to keep" +
+                    "; those three licence texts follow the list, so the app shows them too, and are in `LICENS" +
+                    "ES/`. The list is generated from Cargo's own resolution (`tools/gen_crate_notices.py`), an" +
+                    "d CI fails when it is out of date.",
+                "Crate — Version — Licence — Copyright, where Apache-2.0 is not on offer",
+                "`aho-corasick` — 1.1.5 — Unlicense OR MIT — Copyright (c) 2015 Andrew Gallant",
+                "`android_system_properties` — 0.1.7 — MIT OR Apache-2.0",
+                "`ansi_term` — 0.12.1 — MIT — Copyright (c) 2014 Benjamin Sago",
+                "`arrayvec` — 0.7.9 — MIT OR Apache-2.0",
+                "`base64` — 0.23.1 — MIT OR Apache-2.0",
+                "`bitflags` — 2.13.2 — MIT OR Apache-2.0",
+                "`borsh` — 1.9.0 — MIT OR Apache-2.0",
+                "`bumpalo` — 3.20.4 — MIT OR Apache-2.0",
+                "`bytemuck` — 1.25.2 — Zlib OR Apache-2.0 OR MIT",
+                "`bytes` — 1.12.2 — MIT — Copyright (c) 2018 Carl Lerche",
+                "`cesu8` — 1.1.0 — Apache-2.0 OR MIT",
+                "`cfg-if` — 1.0.5 — MIT OR Apache-2.0",
+                "`chrono` — 0.4.46 — MIT OR Apache-2.0",
+                "`close_already` — 0.3.5 — MIT OR Apache-2.0",
+                "`combine` — 4.6.10 — MIT — Copyright (c) 2015 Markus Westerlind",
+                "`constant_time_eq` — 0.6.2 — CC0-1.0 OR MIT-0 OR Apache-2.0",
+                "`crc32fast` — 1.5.6 — MIT OR Apache-2.0",
+                "`crossbeam-channel` — 0.5.17 — MIT OR Apache-2.0",
+                "`crossbeam-deque` — 0.8.8 — MIT OR Apache-2.0",
+                "`crossbeam-epoch` — 0.9.21 — MIT OR Apache-2.0",
+                "`crossbeam-utils` — 0.8.23 — MIT OR Apache-2.0",
+                "`deranged` — 0.5.9 — MIT OR Apache-2.0",
+                "`either` — 1.19.0 — MIT OR Apache-2.0",
+                "`equivalent` — 1.0.3 — Apache-2.0 OR MIT",
+                "`euclid` — 0.22.14 — MIT OR Apache-2.0",
+                "`fea-rs` — 2.0.0 — MIT OR Apache-2.0",
+                "`flate2` — 1.1.11 — MIT OR Apache-2.0",
+                "`foldhash` — 0.2.0 — Zlib — Copyright (c) 2024 Orson Peters",
+                "`font-types` — 0.12.7 — MIT OR Apache-2.0",
+                "`fontbe` — 2.0.0 — MIT OR Apache-2.0",
+                "`fontc` — 2.0.1 — MIT OR Apache-2.0",
+                "`fontdrasil` — 2.0.0 — MIT OR Apache-2.0",
+                "`fontir` — 2.0.0 — MIT OR Apache-2.0",
+                "`fontra2fontir` — 0.6.0 — MIT OR Apache-2.0",
+                "`getrandom` — 0.4.4 — MIT OR Apache-2.0",
+                "`glyphs-reader` — 2.0.0 — MIT OR Apache-2.0",
+                "`glyphs2fontir` — 2.0.0 — MIT OR Apache-2.0",
+                "`hashbrown` — 0.17.2 — MIT OR Apache-2.0",
+                "`iana-time-zone` — 0.1.65 — MIT OR Apache-2.0",
+                "`icu_collections` — 2.1.1 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`icu_locale_core` — 2.4.0 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`icu_properties` — 2.1.2 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`icu_properties_data` — 2.1.2 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`icu_provider` — 2.4.0 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`indexmap` — 2.15.0 — Apache-2.0 OR MIT",
+                "`itoa` — 1.0.19 — MIT OR Apache-2.0",
+                "`jni` — 0.21.1 — MIT OR Apache-2.0",
+                "`jni-sys` — 0.3.1 — MIT OR Apache-2.0",
+                "`jni-sys` — 0.4.1 — MIT OR Apache-2.0",
+                "`kurbo` — 0.13.2 — Apache-2.0 OR MIT",
+                "`lazy_static` — 1.5.1 — MIT OR Apache-2.0",
+                "`libc` — 0.2.192 — MIT OR Apache-2.0",
+                "`litemap` — 0.8.3 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`lock_api` — 0.4.14 — MIT OR Apache-2.0",
+                "`log` — 0.4.35 — MIT OR Apache-2.0",
+                "`matchers` — 0.2.0 — MIT — Copyright (c) 2019 Eliza Weisman",
+                "`memchr` — 2.8.4 — Unlicense OR MIT — Copyright (c) 2015 Andrew Gallant",
+                "`mutually_exclusive_features` — 0.1.0 — MIT OR Apache-2.0",
+                "`norad` — 0.19.2 — MIT OR Apache-2.0",
+                "`nu-ansi-term` — 0.50.3 — MIT — Copyright (c) 2014 Benjamin Sago",
+                "`num-conv` — 0.2.2 — MIT OR Apache-2.0",
+                "`num-traits` — 0.2.19 — MIT OR Apache-2.0",
+                "`num_threads` — 0.1.8 — MIT OR Apache-2.0",
+                "`once_cell` — 1.21.4 — MIT OR Apache-2.0",
+                "`ordered-float` — 5.5.1 — MIT — Copyright (c) 2015 Jonathan Reem",
+                "`parking_lot` — 0.12.5 — MIT OR Apache-2.0",
+                "`parking_lot_core` — 0.9.12 — MIT OR Apache-2.0",
+                "`pin-project-lite` — 0.2.19 — Apache-2.0 OR MIT",
+                "`plist` — 1.11.0 — MIT — Copyright (c) 2015 Edward Barnard",
+                "`polycool` — 0.4.0 — MIT OR Apache-2.0",
+                "`potential_utf` — 0.1.6 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`powerfmt` — 0.2.1 — MIT OR Apache-2.0",
+                "`quick-xml` — 0.42.0 — MIT — Copyright (c) 2016 Johann Tuffe",
+                "`rand` — 0.8.8 — MIT OR Apache-2.0",
+                "`rand_core` — 0.6.4 — MIT OR Apache-2.0",
+                "`rayon` — 1.12.0 — MIT OR Apache-2.0",
+                "`rayon-core` — 1.13.0 — MIT OR Apache-2.0",
+                "`read-fonts` — 0.46.0 — MIT OR Apache-2.0",
+                "`regex` — 1.13.2 — MIT OR Apache-2.0",
+                "`regex-automata` — 0.4.19 — MIT OR Apache-2.0",
+                "`regex-syntax` — 0.8.12 — MIT OR Apache-2.0",
+                "`ryu` — 1.0.23 — Apache-2.0 OR BSL-1.0",
+                "`scopeguard` — 1.2.0 — MIT OR Apache-2.0",
+                "`serde` — 1.0.230 — MIT OR Apache-2.0",
+                "`serde_core` — 1.0.230 — MIT OR Apache-2.0",
+                "`serde_ignored` — 0.1.14 — MIT OR Apache-2.0",
+                "`serde_json` — 1.0.157 — MIT OR Apache-2.0",
+                "`serde_yaml` — 0.9.34+deprecated — MIT OR Apache-2.0",
+                "`sharded-slab` — 0.1.7 — MIT — Copyright (c) 2019 Eliza Weisman",
+                "`simd-adler32` — 0.3.10 — MIT — Copyright (c) [2021] [Marvin Countryman]",
+                "`smallvec` — 1.16.7 — MIT OR Apache-2.0",
+                "`smol_str` — 0.3.7 — MIT OR Apache-2.0",
+                "`stable_deref_trait` — 1.2.1 — MIT OR Apache-2.0",
+                "`thiserror` — 1.0.69 — MIT OR Apache-2.0",
+                "`thiserror` — 2.0.21 — MIT OR Apache-2.0",
+                "`thread_local` — 1.1.10 — MIT OR Apache-2.0",
+                "`time` — 0.3.55 — MIT OR Apache-2.0",
+                "`time-core` — 0.1.9 — MIT OR Apache-2.0",
+                "`tinystr` — 0.8.5 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`tracing` — 0.1.45 — MIT — Copyright (c) 2019 Tokio Contributors",
+                "`tracing-chrome` — 0.7.2 — MIT — Copyright (c) 2020 Thoren Paulson",
+                "`tracing-core` — 0.1.37 — MIT — Copyright (c) 2019 Tokio Contributors",
+                "`tracing-log` — 0.2.0 — MIT — Copyright (c) 2019 Tokio Contributors",
+                "`tracing-subscriber` — 0.3.24 — MIT — Copyright (c) 2019 Tokio Contributors",
+                "`typed-path` — 0.13.0 — MIT OR Apache-2.0",
+                "`ufo2fontir` — 2.0.0 — MIT OR Apache-2.0",
+                "`unsafe-libyaml` — 0.2.11 — MIT — no copyright line in the crate; by David Tolnay",
+                "`write-fonts` — 0.55.0 — MIT OR Apache-2.0",
+                "`writeable` — 0.6.4 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`yoke` — 0.8.4 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`zerofrom` — 0.1.8 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`zeroize` — 1.9.2 — Apache-2.0 OR MIT",
+                "`zerotrie` — 0.2.5 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`zerovec` — 0.11.9 — Unicode-3.0 — Copyright © 2020-2024 Unicode, Inc.",
+                "`zip` — 9.10.1 — MIT — Copyright (c) 2014 Mathijs van de Nes",
+                "`zlib-rs` — 0.6.10 — Zlib — (C) 2024 Trifecta Tech Foundation",
+                "`zmij` — 1.0.23 — MIT — no copyright line in the crate; by David Tolnay",
+                "`zopfli` — 0.8.4 — Apache-2.0",
+                "The MIT License, which each crate above that says so is used under, with its own copyright" +
+                    " line:",
+                "Permission is hereby granted, free of charge, to any person obtaining a copy of this softw" +
+                    "are and associated documentation files (the \"Software\"), to deal in the Software without r" +
+                    "estriction, including without limitation the rights to use, copy, modify, merge, publish, " +
+                    "distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom " +
+                    "the Software is furnished to do so, subject to the following conditions:",
+                "The above copyright notice and this permission notice shall be included in all copies or s" +
+                    "ubstantial portions of the Software.",
+                "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUD" +
+                    "ING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE" +
+                    " AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY" +
+                    " CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, A" +
+                    "RISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE" +
+                    " SOFTWARE.",
+                "The zlib License, for `foldhash` and `zlib-rs`:",
+                "This software is provided 'as-is', without any express or implied warranty. In no event wi" +
+                    "ll the authors be held liable for any damages arising from the use of this software.",
+                "Permission is granted to anyone to use this software for any purpose, including commercial" +
+                    " applications, and to alter it and redistribute it freely, subject to the following restri" +
+                    "ctions:",
+                "1. The origin of this software must not be misrepresented; you must not claim that you wro" +
+                    "te the original software. If you use this software in a product, an acknowledgment in the " +
+                    "product documentation would be appreciated but is not required.",
+                "2. Altered source versions must be plainly marked as such, and must not be misrepresented " +
+                    "as being the original software.",
+                "3. This notice may not be removed or altered from any source distribution.",
+                "The Unicode License V3, for the crates whose line names Unicode, Inc.:",
+                "COPYRIGHT AND PERMISSION NOTICE",
+                "Copyright © 1991-2023 Unicode, Inc.",
+                "NOTICE TO USER: Carefully read the following legal agreement. BY DOWNLOADING, INSTALLING, " +
+                    "COPYING OR OTHERWISE USING DATA FILES, AND/OR SOFTWARE, YOU UNEQUIVOCALLY ACCEPT, AND AGRE" +
+                    "E TO BE BOUND BY, ALL OF THE TERMS AND CONDITIONS OF THIS AGREEMENT. IF YOU DO NOT AGREE, " +
+                    "DO NOT DOWNLOAD, INSTALL, COPY, DISTRIBUTE OR USE THE DATA FILES OR SOFTWARE.",
+                "Permission is hereby granted, free of charge, to any person obtaining a copy of data files" +
+                    " and any associated documentation (the \"Data Files\") or software and any associated docume" +
+                    "ntation (the \"Software\") to deal in the Data Files or Software without restriction, includ" +
+                    "ing without limitation the rights to use, copy, modify, merge, publish, distribute, and/or" +
+                    " sell copies of the Data Files or Software, and to permit persons to whom the Data Files o" +
+                    "r Software are furnished to do so, provided that either (a) this copyright and permission " +
+                    "notice appear with all copies of the Data Files or Software, or (b) this copyright and per" +
+                    "mission notice appear in associated Documentation.",
+                "THE DATA FILES AND SOFTWARE ARE PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR" +
+                    " IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PA" +
+                    "RTICULAR PURPOSE AND NONINFRINGEMENT OF THIRD PARTY RIGHTS.",
+                "IN NO EVENT SHALL THE COPYRIGHT HOLDER OR HOLDERS INCLUDED IN THIS NOTICE BE LIABLE FOR AN" +
+                    "Y CLAIM, OR ANY SPECIAL INDIRECT OR CONSEQUENTIAL DAMAGES, OR ANY DAMAGES WHATSOEVER RESUL" +
+                    "TING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN ACTION OF CONTRACT, NEGLIGENCE OR OT" +
+                    "HER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THE DA" +
+                    "TA FILES OR SOFTWARE.",
+                "Except as contained in this notice, the name of a copyright holder shall not be used in ad" +
+                    "vertising or otherwise to promote the sale, use or other dealings in these Data Files or S" +
+                    "oftware without prior written authorization of the copyright holder.",
             ),
         ),
         NoticeSection(
