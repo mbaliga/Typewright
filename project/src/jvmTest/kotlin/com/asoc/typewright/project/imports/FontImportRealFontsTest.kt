@@ -99,7 +99,7 @@ class FontImportRealFontsTest {
         val faces = File(repoRoot, "data/learn-faces").walkTopDown().filter { it.extension == "ttf" }.toList()
         assertEquals(17, faces.size)
         for (file in faces) {
-            val relative = file.relativeTo(File(repoRoot, "data/learn-faces")).path
+            val relative = file.relativeTo(File(repoRoot, "data/learn-faces")).invariantSeparatorsPath
             val review = reviewFontFile(file.name, file.readBytes())
             assertIs<ImportReview.Ready>(review, "$relative: $review")
             val audit = review.candidate.audit

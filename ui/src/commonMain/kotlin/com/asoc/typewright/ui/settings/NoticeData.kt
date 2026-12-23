@@ -382,6 +382,9 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                 "Skiko arm64 native runtime `skiko-awt-runtime-linux-arm64` (same pin as the x64 one; bundl" +
                     "ed in the Ubuntu Touch click's app-image on an arm64 host) — 0.150.1 — Apache-2.0 — POM (H" +
                     "TTP 200 on Maven Central; licence not re-read)",
+                "Skiko native runtimes for a Mac and Windows, `skiko-awt-runtime-macos-arm64` and `skiko-aw" +
+                    "t-runtime-windows-x64` (same pin; each bundled in that system's installer) — 0.150.1 — Apa" +
+                    "che-2.0 — POM (read on Maven Central, 23 December 2026)",
                 "Android command-line tools zip, downloaded by the Ubuntu Touch workflow on the arm64 runne" +
                     "r (sha256 pinned) — 11076708 — Android Software Development Kit License Agreement — not re" +
                     "-read",
