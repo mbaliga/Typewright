@@ -127,6 +127,9 @@ jobs:
           api-level: 35
           target: google_apis_ps16k
           arch: x86_64
+          # The image's default memory is not enough for the Google apps and a test: Android's low-memory killer
+          # has stopped the app under test one second in, before any assertion.
+          ram-size: 4096M
           disable-animations: true
           script: |
             bash native/fontc-jni/emulator_test.sh
