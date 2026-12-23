@@ -1,0 +1,148 @@
+name: Desktop Mac and Windows
+
+# Builds and tests the desktop app on a Mac (Apple silicon) and on Windows, makes the installer, installs it and starts
+# it (docs/release/MAC_AND_WINDOWS.md). Everything is UNSIGNED and no secret is read; nothing is published.
+# Actions are pinned to commit SHAs (tag in the trailing comment).
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "app-desktop/**"
+      - "build-logic/**"
+      - "compile/**"
+      - "native/fontc-jni/**"
+      - "project/**"
+      - "docs/branding/**"
+      - ".github/workflows/desktop-mac-windows.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: desktop-mac-windows-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mac:
+    name: Mac · tests, .dmg built, installed, started
+    runs-on: macos-15
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+      - name: Android SDK packages the build needs
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: The app's own font compiler, for this Mac
+        run: |
+          native/fontc-jni/build.sh desktop
+          echo "TYPEWRIGHT_FONTC_LIBRARY=$PWD/native/fontc-jni/out/desktop/libtypewright_fontc.dylib" >> "$GITHUB_ENV"
+      - name: A project becomes a font, and the desktop tests
+        run: >
+          ./gradlew --continue :compile:fontcIntegrationTest :compile:desktopTest :project:jvmTest :project:storage:desktopTest
+          :shape-preview:desktopTest :app-desktop:test
+      # hdiutil's "Resource busy" comes and goes on hosted Macs, hence the retry.
+      - name: The .dmg
+        run: |
+          for attempt in 1 2 3; do
+            if ./gradlew :app-desktop:packageDmg; then break; fi
+            find app-desktop/build/compose/logs -name '*-err.txt' -size +0 -exec tail -n 20 {} + || true
+            if [ "$attempt" = 3 ]; then exit 1; fi
+            sleep 20
+          done
+      - name: Install from the .dmg and keep it running for 30 s
+        run: |
+          mkdir -p build/mac
+          cp app-desktop/build/compose/binaries/main/dmg/*.dmg build/mac/Typewright-mac-arm64-UNSIGNED.dmg
+          mnt="$(mktemp -d)"
+          hdiutil attach build/mac/Typewright-mac-arm64-UNSIGNED.dmg -nobrowse -readonly -mountpoint "$mnt"
+          cp -R "$mnt/Typewright.app" /Applications/
+          hdiutil detach "$mnt"
+          plutil -p /Applications/Typewright.app/Contents/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+          find /Applications/Typewright.app -name libtypewright_fontc.dylib | grep .
+          find /Applications/Typewright.app -name THIRD_PARTY.md | grep .
+          /Applications/Typewright.app/Contents/MacOS/Typewright > app.log 2>&1 &
+          pid=$!
+          sleep 30
+          screencapture -x build/mac/mac-home.png || true
+          if ! kill -0 "$pid" 2> /dev/null; then echo "Typewright stopped within 30 s"; tail -40 app.log; exit 1; fi
+          kill "$pid"
+          cat app.log
+          if grep -E 'NoClassDefFoundError|ClassNotFoundException|UnsatisfiedLinkError' app.log; then exit 1; fi
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: mac-arm64-UNSIGNED
+          path: build/mac/*
+          retention-days: 7
+          if-no-files-found: error
+
+  windows:
+    name: Windows · tests, .msi built, installed, started, removed
+    runs-on: windows-2025
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The sources are Unix text; Git for Windows would otherwise rewrite the line ends that tests compare byte for byte.
+      - name: Keep line ends as they are
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad # v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6
+        with:
+          cache-provider: basic
+      - name: Android SDK packages the build needs
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - name: The app's own font compiler, for Windows
+        run: |
+          native/fontc-jni/build.sh desktop
+          echo "TYPEWRIGHT_FONTC_LIBRARY=$(cygpath -w "$PWD/native/fontc-jni/out/desktop/typewright_fontc.dll")" >> "$GITHUB_ENV"
+      - name: A project becomes a font, and the desktop tests
+        run: >
+          ./gradlew --continue :compile:fontcIntegrationTest :project:jvmTest :project:storage:desktopTest
+          :shape-preview:desktopTest :app-desktop:test
+      - name: The .msi
+        run: |
+          ./gradlew :app-desktop:packageMsi || {
+            find app-desktop/build/compose/logs -name '*-err.txt' -size +0 -exec tail -n 20 {} +
+            exit 1
+          }
+      - name: Install, keep it running for 30 s, remove
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force build/windows | Out-Null
+          Copy-Item app-desktop/build/compose/binaries/main/msi/*.msi build/windows/Typewright-windows-x64-UNSIGNED.msi
+          $msi = (Resolve-Path build/windows/Typewright-windows-x64-UNSIGNED.msi).Path
+          $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /l*v install.log" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 40; throw "install: $($p.ExitCode)" }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA", "$env:ProgramFiles" -Recurse -Filter Typewright.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { Get-Content install.log -Tail 60; throw "Typewright.exe was not installed" }
+          $exe.FullName
+          if (-not (Get-ChildItem $exe.DirectoryName -Recurse -Filter typewright_fontc.dll)) { throw "the font compiler is not in the app" }
+          if (-not (Get-ChildItem $exe.DirectoryName -Recurse -Filter THIRD_PARTY.md)) { throw "the notices are not in the app" }
+          $app = Start-Process $exe.FullName -PassThru -RedirectStandardError app-err.log -RedirectStandardOutput app-out.log
+          Start-Sleep 30
+          if ($app.HasExited) { Get-Content app-err.log, app-out.log; throw "Typewright stopped within 30 s: $($app.ExitCode)" }
+          Get-Content app-err.log, app-out.log
+          Get-Process Typewright | Stop-Process -Force
+          $p = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn" -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "uninstall: $($p.ExitCode)" }
+          if (Test-Path $exe.FullName) { throw "Typewright.exe is still there" }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: windows-x64-UNSIGNED
+          path: build/windows/*
+          retention-days: 7
+          if-no-files-found: error

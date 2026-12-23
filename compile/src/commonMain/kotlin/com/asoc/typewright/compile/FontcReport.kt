@@ -77,7 +77,7 @@ internal fun inProjectWords(
     val glyphs = glyphsByPath(files)
     return BUILD_PATH
         .replace(message) { match ->
-            val path = match.groupValues[1]
+            val path = match.groupValues[1].replace(SEPARATORS, "/")
             glyphs[path]?.let { "glyph \"$it\"" } ?: path.ifEmpty { "the UFO" }
         }.replace(WHITESPACE, " ")
         .trim()
@@ -108,7 +108,10 @@ private fun glyphsByPath(files: Map<String, ByteArray>): Map<String, String> =
     }
 
 /** A path into the build copy, quoted or not, up to and into its UFO ([BUILD_UFO_NAME]); the group is what follows, a file of the UFO. */
-private val BUILD_PATH = Regex("""['"]?[^\s'"]*/source\.ufo/?([^\s'",:;)]*)['"]?""")
+private val BUILD_PATH = Regex("""['"]?[^\s'"]*[/\\]source\.ufo[/\\]*([^\s'",:;)]*)['"]?""")
+
+/** A file separator as fontc prints it: one slash, or on Windows a backslash, doubled where a path is quoted. */
+private val SEPARATORS = Regex("""[/\\]+""")
 private val WHITESPACE = Regex("""\s+""")
 private const val MAX_MESSAGE = 400
 

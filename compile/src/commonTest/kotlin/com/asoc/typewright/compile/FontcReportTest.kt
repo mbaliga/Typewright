@@ -32,5 +32,9 @@ class FontcReportTest {
         assertEquals("cannot read glyph \"A\": it ends early", inProjectWords("cannot read '$path/glyphs/A_.glif': it ends early", files))
         assertEquals("features.fea:3:4 no such glyph", inProjectWords("$path/features.fea:3:4\n  no such glyph", files))
         assertEquals("cannot open the UFO", inProjectWords("cannot open $path", files))
+
+        val windows = "C:\\\\Users\\\\ANA~1\\\\Temp\\\\typewright-build-1\\\\source\\\\source.ufo"
+        assertEquals("cannot read glyph \"A\": bad", inProjectWords("cannot read \"$windows\\\\glyphs\\\\A_.glif\": bad", files))
+        assertEquals("cannot open the UFO", inProjectWords("cannot open ${windows.replace("\\\\", "\\")}", files))
     }
 }

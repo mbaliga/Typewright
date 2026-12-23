@@ -80,15 +80,35 @@ class DesktopFontFilePicker(
     }
 }
 
-/** Shows a Swing folder chooser on the event thread and answers the chosen folder, or null on cancel. Throws where there is no display. */
+/**
+ * Shows a folder chooser on the event thread and answers the chosen folder, or null on cancel: a Mac's own, and a Swing one elsewhere.
+ * Throws where there is no display.
+ */
 internal fun chooseFolder(title: String): File? =
     onEventThread {
+        if (System.getProperty("os.name").startsWith("Mac")) return@onEventThread macFolder(title)
         val chooser = JFileChooser()
         chooser.fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
         chooser.isAcceptAllFileFilterUsed = false
         chooser.dialogTitle = title
         if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) chooser.selectedFile else null
     }
+
+/** A Mac's `FileDialog` picks folders while this property says so; it is put back at once, because it changes every file dialog. */
+private fun macFolder(title: String): File? {
+    System.setProperty(MAC_FOLDERS, "true")
+    try {
+        val dialog = FileDialog(null as Frame?, title, FileDialog.LOAD)
+        dialog.isVisible = true
+        val chosen = dialog.file?.let { File(dialog.directory.orEmpty(), it) }
+        dialog.dispose()
+        return chosen
+    } finally {
+        System.clearProperty(MAC_FOLDERS)
+    }
+}
+
+private const val MAC_FOLDERS = "apple.awt.fileDialogForDirectories"
 
 /** Runs [block] on the AWT event thread and answers its result; a failure inside it is rethrown as itself. Throws [java.awt.HeadlessException] where there is no display. */
 internal fun <T> onEventThread(block: () -> T): T {
