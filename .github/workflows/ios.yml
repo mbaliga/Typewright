@@ -150,12 +150,13 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid"
           xcrun simctl install "$udid" "$app"
-          xcrun simctl launch "$udid" "$id"
+          xcrun simctl launch --stderr="$RUNNER_TEMP/typewright-stderr.txt" "$udid" "$id"
           sleep 30
           mkdir -p build/ipad
           xcrun simctl io "$udid" screenshot build/ipad/home.png
           if ! xcrun simctl spawn "$udid" launchctl list | grep "$id"; then
-            echo "Typewright is not running any more; its crash report, if any:" >&2
+            echo "Typewright is not running any more; what it printed, then its crash report, if any:" >&2
+            head -c 6000 "$RUNNER_TEMP/typewright-stderr.txt" >&2 || true
             find ~/Library/Logs/DiagnosticReports -name 'Typewright*' -exec head -c 6000 {} \; >&2
             exit 1
           fi

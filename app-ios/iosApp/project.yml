@@ -44,6 +44,8 @@ targets:
         UIFileSharingEnabled: true
         LSSupportsOpeningDocumentsInPlace: true
         ITSAppUsesNonExemptEncryption: false
+        # Compose checks for this key as it starts, on every device, and stops the app without it.
+        CADisableMinimumFrameDurationOnPhone: true
     preBuildScripts:
       - name: Build TypewrightKit (Gradle)
         basedOnDependencyAnalysis: false
