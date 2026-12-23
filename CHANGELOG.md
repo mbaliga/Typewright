@@ -48,8 +48,8 @@ only" are built and compile-checked and wait for the owner to try them.
   release APK, signing read from environment variables; an AAB for Play and an APK for direct download; a Linux
   app image with a bundled JRE and a script that wraps it into an AppImage; a static web build with a Preview
   banner and a locale guard; a one-page privacy policy; store and landing copy drafts.
-- **iPad and Ubuntu Touch** builds of the same app, unsigned and experimental: an iPad app with the system's own
-  pickers, and a click with a bundled runtime. Neither has run on a device.
+- **iPhone, iPad and Ubuntu Touch** builds of the same app, unsigned and experimental: one iPhone and iPad app with the
+  system's own pickers that builds the font itself (fontc), and a click with a bundled runtime. None has run on a device.
 - **Linux packages**: AppImage, `.deb`, `.rpm`, tarballs for x86_64 and arm64, and a Flatpak bundle, built by CI.
 - **Six home-screen widgets** on Android (progress, saves, recent projects, Workbook, Lineages, shortcuts). They never
   show a project's name.
@@ -65,8 +65,8 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Not in this release
 
-GitHub push, shaping previews, iPhone, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
-tools, layer one on Android and the web. The web build is a Preview: it cannot compile a font
+GitHub push, shaping previews, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
+tools, layer one on Android, iOS and the web. The web build is a Preview: it cannot compile a font
 or run Google Fonts' own checks.
 
 ### Known

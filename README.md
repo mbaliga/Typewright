@@ -4,18 +4,18 @@ Typewright takes hand-made letterforms (a scan, a photo, a drawing on the device
 them into a font of Google Fonts submission quality, while teaching the user what quality
 means. It treats the scripts the incumbents ignore (Devanagari and the other Indic scripts,
 South East Asian scripts, Arabic, kana) as first class, and runs as one Kotlin Multiplatform
-and Compose Multiplatform app on Android, Linux (JVM desktop), Ubuntu Touch, iPad and the web (Kotlin/Wasm).
+and Compose Multiplatform app on Android, Linux (JVM desktop), Ubuntu Touch, iPhone, iPad and the web (Kotlin/Wasm).
 Working name, pending registry clearance. Studio: A System of Cells.
 
 **Status: 1.0.0-rc1, a release candidate that nobody has run on a phone yet.** The golden path of
 `docs/V1_SCOPE.md` runs end to end in CI (`golden-path/`): open a font or photograph a drawn sheet, trace and
 accept the letters, draw, space, check, compile, and write a Google Fonts repository folder. What each target does:
 
-| | Android 12+ | Linux desktop | iPad, Ubuntu Touch | Web |
+| | Android 12+ | Linux desktop | iPhone, iPad, Ubuntu Touch | Web |
 |---|---|---|---|---|
 | Capture, Trace, Draw, Space, Check, Learn, Workbook | yes | yes | yes, experimental | yes, Preview |
-| Build the TTF; Google Fonts' own checks | builds it (fontc, in the app); the checks need a computer | yes: fontmake with your own Python, fontc in the app without it; the checks need Python | iPad no; Ubuntu Touch as Linux | no |
-| Ship: write the repository folder | yes | yes | yes, without the font | as a zip, without the font |
+| Build the TTF; Google Fonts' own checks | builds it (fontc, in the app); the checks need a computer | yes: fontmake with your own Python, fontc in the app without it; the checks need Python | iPhone and iPad as Android; Ubuntu Touch as Linux | no |
+| Ship: write the repository folder | yes | yes | yes | as a zip, without the font |
 
 The Workbook's lessons are still being written, and Devanagari, kana and Arabic Naskh are Preview. Android also has
 six home-screen widgets (`docs/widgets.md`). The build environment has no phone, tablet or display, so everything
@@ -25,7 +25,7 @@ Read `CLAUDE.md` (the laws) before changing anything, then `TYPEWRIGHT_BUILD_BRI
 `UI_SPEC.md`. Open questions live in `docs/OPEN_QUESTIONS.md`, licences in `THIRD_PARTY.md`.
 
 The Linux desktop app ships as an AppImage, `.deb`, `.rpm`, tarball or Flatpak bundle
-(`docs/release/LINUX_PACKAGING.md`). The iPad and Ubuntu Touch builds are unsigned and come from CI (sections below).
+(`docs/release/LINUX_PACKAGING.md`). The iPhone, iPad and Ubuntu Touch builds are unsigned and come from CI (sections below).
 
 ## Licence
 
@@ -139,9 +139,9 @@ Conventions:
 - Wasm tests run under Node except where Compose is involved (Skiko loads only in a
   browser); see `docs/OPEN_QUESTIONS.md`.
 
-## iPad (experimental, unsigned)
+## iPhone and iPad (experimental, unsigned)
 
-`app-ios/` holds the iPad app: build it with the `iOS` workflow or see `docs/IOS_PORT.md`. Nothing has run on an iPad yet. If you use a TestFlight or App Store build, Apple collects crash reports and tester usage on its side; that is outside Typewright's code and is the only egress this app accepts.
+`app-ios/` holds one app for both: build it with the `iOS` workflow or see `docs/IOS_PORT.md`. It makes the font itself, with fontc. CI starts it on a simulated iPad and iPhone; nothing has run on a real one. If you use a TestFlight or App Store build, Apple collects crash reports and tester usage on its side; that is outside Typewright's code and is the only egress this app accepts.
 
 ## Ubuntu Touch (experimental, unsigned)
 
@@ -149,7 +149,7 @@ Conventions:
 
 ## CI
 
-Beside `ci.yml`: `desktop-linux.yml` (Linux packages), `ubuntu-touch.yml` (clicks), `ios.yml` (iPad) and
+Beside `ci.yml`: `desktop-linux.yml` (Linux packages), `ubuntu-touch.yml` (clicks), `ios.yml` (iPhone and iPad) and
 `signed-release.yml` (the Play bundle and APK) run when their files change, or by hand.
 
 `.github/workflows/ci.yml`, four jobs on every push to `main` and every pull request; a

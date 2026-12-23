@@ -1,5 +1,10 @@
 # iOS and iPadOS port: what exists, how it is proved, what is the owner's
 
+**Since 2026-12-23** the `iOS` workflow has run on GitHub's Macs: the pure modules' tests pass on a simulator, a project
+becomes a font there with the real fontc, the simulator and device builds link, and the app starts on a simulated iPad and
+iPhone and stays up. The app now covers iPhone and builds fonts itself. No real iPhone or iPad has run it. The rows below
+that say CI-LANE-WRITTEN are from before those runs.
+
 Status as of 2026-11-17. Written in a Linux container with no Mac, no Xcode, no simulator and no iPad.
 Evidence labels follow the porting plan (pull request 4) section 0: **BUILT-HERE** (run here, passed), **CI-LANE-WRITTEN**
 (a workflow exists, no run seen), **CODE-ONLY** (written, never executed), **NEEDS-DEVICE-VALIDATION** (only the
@@ -16,7 +21,8 @@ frame.
 |---|---|---|
 | Flag-gated `iosArm64` and `iosSimulatorArm64` targets in both convention plugins | `build-logic/convention/.../KmpPureConventionPlugin.kt`, `KmpPlatformConventionPlugin.kt`, `ProjectExtensions.kt` | BUILT-HERE: configures and compiles on Linux with the flag; default build unchanged (jvmTest and spotlessCheck green, below) |
 | iOS actuals for the four resource readers (corpus, campaign, scenes, learn faces) | `qa/corpus`, `campaign`, `learn/scenes` `src/iosMain` | BUILT-HERE as klibs (compile only); CODE-ONLY at run time |
-| Honest stubs: compile backend, layer-one checker, shaper (each says so in the UI text) | `compile`, `qa`, `shape-preview` `src/iosMain` | BUILT-HERE as klibs; stubs by design |
+| fontc as a static library, handed from Swift to Kotlin | `native/fontc-jni`, `IosFontc.kt`, `TypewrightIosApp.swift` | runs on a simulator in CI (`RealFontcContract`) |
+| Honest stubs: layer-one checker, shaper (each says so in the UI text) | `qa`, `shape-preview` `src/iosMain` | BUILT-HERE as klibs; stubs by design |
 | Learn-face font actuals | `ui/src/iosMain` | BUILT-HERE as a klib (compiled with all of `ui` commonMain); CODE-ONLY at run time |
 | Sandbox storage: `IosDocumentOps` (NSFileManager plus stdio `fsync`), `IosStorageProvider`, `IosAppConfigStore`, all over the shared `SwapProtocolStore` | `project/storage/src/iosMain` | BUILT-HERE as klibs; CODE-ONLY at run time |
 | Pure path logic for a container that moves between launches (`SandboxPaths`) with 6 tests | `project/.../SandboxPaths.kt`, `SandboxPathsTest.kt` | BUILT-HERE (JVM) |
@@ -31,16 +37,17 @@ frame.
 
 - **Compose Multiplatform on iOS, SwiftUI only as the host.** The plan's CMP-iOS route; the app's UI is one Compose
   codebase and law 6 forbids a second one. The Swift is about 40 lines.
-- **iPad only (`TARGETED_DEVICE_FAMILY = 2`).** The plan lists iPad first and iPhone as no-port. Changing it is one line
-  in `app-ios/iosApp/project.yml`.
+- **iPhone and iPad, one app (`TARGETED_DEVICE_FAMILY = 1,2`).** Madhav asked for iOS as well as iPadOS on 8 December 2026,
+  which overrides the plan's iPad-only line. The screens were designed for a phone.
 - **Storage is the app's own `Documents/Typewright Projects`**, visible in Files through `UIFileSharingEnabled`. It
   reuses `SwapProtocolStore`, whose crash-injection tests already run on the JVM, instead of porting
   `FileSystemProjectStore`. Not built: a folder picker for locations outside the sandbox and the security-scoped
   bookmark `ProjectLocation` it needs (plan section 8 item 7, owner decision). A saved path is re-rooted onto the
   current `Documents` folder (`SandboxPaths`) because the container UUID can change.
-- **Compile and layer-one checks are unavailable on iOS** and the actuals say so. fontmake and Fontspector are
-  processes; an iOS app cannot start one. The plan's real route (fontc and Fontspector as Rust static libraries behind a
-  C ABI, IOS-6) is a separate, later step gated on decision V1-D5 and is not started here.
+- **The font is made by fontc, linked into the app** (docs/DECISIONS.md, D21). An iOS app cannot start another program, so
+  fontmake is out. `native/fontc-jni/build.sh ios` makes a static library before Xcode compiles anything; the app links it, not
+  `TypewrightKit`, and Swift hands its functions to `IosFontc`, so Gradle needs no Apple library to compile the Kotlin.
+- **Layer-one checks are unavailable on iOS** and the screen says so. Fontspector the same way is a separate, later step.
 - **Shaping is a stub** until a Mac run answers whether Skiko-iOS exposes `SkShaper` (a one-day spike, plan IOS-3).
   Devanagari and Naskh previews wait on it.
 - **Bundle id `com.asoc.typewright`** lives in exactly one file, `app-ios/iosApp/Config/Identity.xcconfig`, marked
@@ -83,5 +90,5 @@ committed.
 4. Decide TestFlight use: plan OQ-2's note says it waits on the approved I-1 exception; this task's brief names Apple's
    own crash reports as that exception. Name it in the README and the app's about text.
 5. Run `docs/release/DEVICE_CHECKLIST_IOS.md` on the iPad and write down what you saw.
-6. Rulings still open: the Skiko-iOS `SkShaper` spike, the fontc native lane (V1-D5), the folder-picker and bookmark
+6. Rulings still open: the Skiko-iOS `SkShaper` spike, the folder-picker and bookmark
    design, iCloud Backup behaviour for `Documents`, and iPad screen design (law 6).

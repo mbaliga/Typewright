@@ -30,7 +30,7 @@ its name, its letters or where it is kept, and what they show is held in the app
   your own repository, and only when you ask.
 - Tapping a link in About (this policy, the source, a support page) opens it in your browser. That visit is
   between you and that website.
-- If you install an iPad version through TestFlight or the App Store, Apple collects crash reports and usage on its
+- If you install an iPhone or iPad version through TestFlight or the App Store, Apple collects crash reports and usage on its
   side, under Apple's own terms. That is not part of the app.
 - The web preview is a set of static files. The host that serves them sees an ordinary request for those
   files, the way any web server does; the app adds nothing to it.
