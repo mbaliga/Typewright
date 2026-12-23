@@ -1,15 +1,17 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Builds libtypewright_fontc.so, fontc behind JNI.
+# Builds the app's own font compiler, fontc: a JNI library for Android and the desktop, and for iOS a static library
+# with the C functions of include/typewright_fontc.h.
 #
 #   native/fontc-jni/build.sh android [--optional]   out/android/<abi>/, for every phone the app supports
 #   native/fontc-jni/build.sh desktop [--optional]   out/desktop/, for this computer
+#   native/fontc-jni/build.sh ios                    out/ios/<sdk>/, for iphoneos and iphonesimulator (Apple silicon)
 #
 # Needs Rust (rustup reads rust-toolchain.toml) and, for android, the Android NDK (ANDROID_NDK_HOME, or the newest one
 # under ANDROID_HOME/ndk). With --optional a machine without them gets a warning and no library, and the app says it
 # has no compiler; without it that is an error. A build that starts and fails is always an error.
-# TYPEWRIGHT_FONTC_ABIS narrows the phones ("x86_64" for an emulator).
+# TYPEWRIGHT_FONTC_ABIS narrows the phones ("x86_64" for an emulator) and TYPEWRIGHT_FONTC_SDKS the Apple SDKs.
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -64,8 +66,26 @@ case "$kind" in
     done
     python3 -I "$here/check_elf.py" $(find out/android -name "$lib" | sort)
     ;;
+  ios)
+    command -v rustup >/dev/null || cannot "rustup was not found, which adds the iPhone targets"
+    # Xcode points these at the iPhone SDK, and Cargo's own build scripts are programs for the computer it runs on.
+    unset SDKROOT LIBRARY_PATH
+    export IPHONEOS_DEPLOYMENT_TARGET=16.0 # app-ios/iosApp/project.yml
+    for sdk in ${TYPEWRIGHT_FONTC_SDKS:-iphoneos iphonesimulator}; do
+      case "$sdk" in
+        iphoneos) target=aarch64-apple-ios ;;
+        iphonesimulator) target=aarch64-apple-ios-sim ;;
+        *) echo "error: unknown SDK $sdk" >&2; exit 1 ;;
+      esac
+      rustup target add "$target"
+      cargo rustc --release --locked --lib --crate-type staticlib --target "$target"
+      mkdir -p "out/ios/$sdk"
+      cp "${CARGO_TARGET_DIR:-target}/$target/release/libtypewright_fontc.a" "out/ios/$sdk/"
+      ls -l "out/ios/$sdk"
+    done
+    ;;
   *)
-    echo "usage: $0 android|desktop [--optional]" >&2
+    echo "usage: $0 android|desktop [--optional] | ios" >&2
     exit 2
     ;;
 esac

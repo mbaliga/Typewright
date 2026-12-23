@@ -21,19 +21,6 @@ internal object FontcNative {
     external fun version(): String?
 }
 
-/** fontc as the backend sees it, so its tests need no native code. */
-internal interface FontcLibrary {
-    /** Loads the library if it is not loaded yet. Null when it can be used, else why not, in a sentence for the person. Never throws. */
-    fun ready(): String?
-
-    fun version(): String?
-
-    fun compile(
-        source: String,
-        output: String,
-    ): String?
-}
-
 /**
  * The real library. [load] loads it, or throws an [UnsatisfiedLinkError]; [missing] is the sentence for a build of the app that has none.
  */

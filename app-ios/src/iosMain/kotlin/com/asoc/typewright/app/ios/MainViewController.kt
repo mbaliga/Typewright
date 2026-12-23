@@ -3,6 +3,7 @@
 package com.asoc.typewright.app.ios
 
 import androidx.compose.ui.window.ComposeUIViewController
+import com.asoc.typewright.compile.IosFontc
 import com.asoc.typewright.project.ProjectWorkspace
 import com.asoc.typewright.project.storage.IosAppConfigStore
 import com.asoc.typewright.project.storage.IosStorageProvider
@@ -34,7 +35,18 @@ private val workspace: ProjectWorkspace by lazy {
     )
 }
 
-/** The root view controller for the SwiftUI shell: the existing Typewright app, unchanged, with the iPad's own pickers behind it. */
+/**
+ * Gives the app its font compiler: Xcode links fontc into the app, not into this framework, so Swift hands its calls over before
+ * [mainViewController]. [compile] takes the UFO's path and the font's, and answers the library's report.
+ */
+fun connectFontCompiler(
+    version: () -> String?,
+    compile: (source: String, output: String) -> String?,
+) {
+    IosFontc.connect(version, compile)
+}
+
+/** The root view controller for the SwiftUI shell: the existing Typewright app, unchanged, with the system's own pickers behind it. */
 fun mainViewController(): UIViewController {
     BuildChannel.current = DistributionChannel.APP_STORE
     PlatformImportSupport.filePicker = IosFontFilePicker()

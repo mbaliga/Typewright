@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! One UFO in, one TrueType font out, for `FontcNative.kt` in Typewright's `:compile` module.
+//! One UFO in, one TrueType font out, for `FontcNative.kt` in Typewright's `:compile` module and the iPhone and iPad app.
 //!
-//! [`compile`] is the whole of it and knows nothing of Java; the functions at the end put it behind JNI. A build
+//! [`compile`] is the whole of it and knows nothing of Java or Swift; the modules at the end put it behind JNI, for
+//! Android and the desktop, and behind three C functions, for iOS (`include/typewright_fontc.h`). A build
 //! never panics across the boundary: fontc's own jobs report a panic as an error, and everything else runs under
 //! [`std::panic::catch_unwind`]. The answer is a [`Report`], written as lines of text ([`Report::to_wire`]) so the
 //! boundary carries one string and no Java objects.
@@ -19,11 +20,6 @@ use std::{
 };
 
 use fontc::{Input, Options, SourceOptions};
-use jni::{
-    JNIEnv,
-    objects::{JObject, JString},
-    sys::jstring,
-};
 use log::{Level, LevelFilter, Log, Metadata, Record};
 
 /// How a build ended.
@@ -212,45 +208,117 @@ mod collector {
     }
 }
 
-/// `external fun compile(source: String, output: String): String` of `com.asoc.typewright.compile.FontcNative`.
-/// Answers [`Report::to_wire`]; null only when Java could not make the string, with its exception pending.
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_compile<'local>(
-    mut env: JNIEnv<'local>,
-    _this: JObject<'local>,
-    source: JString<'local>,
-    output: JString<'local>,
-) -> jstring {
-    let paths = env
-        .get_string(&source)
-        .map(String::from)
-        .and_then(|source| {
-            env.get_string(&output)
-                .map(|output| (source, String::from(output)))
-        });
-    let report = match paths {
-        Ok((source, output)) => compile(Path::new(&source), Path::new(&output)),
-        Err(error) => Report {
-            outcome: Outcome::Failed(format!("the paths could not be read: {error}")),
-            warnings: Vec::new(),
-        },
+/// The functions `FontcNative.kt` declares.
+#[cfg(not(target_os = "ios"))]
+mod java {
+    use super::*;
+    use jni::{
+        JNIEnv,
+        objects::{JObject, JString},
+        sys::jstring,
     };
-    new_string(&env, &report.to_wire())
+
+    /// `external fun compile(source: String, output: String): String` of `com.asoc.typewright.compile.FontcNative`.
+    /// Answers [`Report::to_wire`]; null only when Java could not make the string, with its exception pending.
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_compile<'local>(
+        mut env: JNIEnv<'local>,
+        _this: JObject<'local>,
+        source: JString<'local>,
+        output: JString<'local>,
+    ) -> jstring {
+        let paths = env
+            .get_string(&source)
+            .map(String::from)
+            .and_then(|source| {
+                env.get_string(&output)
+                    .map(|output| (source, String::from(output)))
+            });
+        let report = match paths {
+            Ok((source, output)) => compile(Path::new(&source), Path::new(&output)),
+            Err(error) => Report {
+                outcome: Outcome::Failed(format!("the paths could not be read: {error}")),
+                warnings: Vec::new(),
+            },
+        };
+        new_string(&env, &report.to_wire())
+    }
+
+    /// `external fun version(): String`: fontc's own version, which it also writes in the font's version string.
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_version<'local>(
+        env: JNIEnv<'local>,
+        _this: JObject<'local>,
+    ) -> jstring {
+        new_string(&env, &fontc::version())
+    }
+
+    fn new_string(env: &JNIEnv<'_>, text: &str) -> jstring {
+        env.new_string(text)
+            .map(|s| s.into_raw())
+            .unwrap_or(std::ptr::null_mut())
+    }
 }
 
-/// `external fun version(): String`: fontc's own version, which it also writes in the font's version string.
-#[unsafe(no_mangle)]
-pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_version<'local>(
-    env: JNIEnv<'local>,
-    _this: JObject<'local>,
-) -> jstring {
-    new_string(&env, &fontc::version())
-}
+/// The functions `include/typewright_fontc.h` declares, which the iPhone and iPad app calls from Swift. Built for the
+/// tests as well, so they are tried on every machine.
+#[cfg(any(target_os = "ios", test))]
+mod c {
+    use super::*;
+    use std::ffi::{CStr, CString, c_char};
 
-fn new_string(env: &JNIEnv<'_>, text: &str) -> jstring {
-    env.new_string(text)
-        .map(|s| s.into_raw())
-        .unwrap_or(std::ptr::null_mut())
+    /// Compiles the UFO at `source` and writes the font to `output`, both UTF-8 paths. Answers [`Report::to_wire`],
+    /// which the caller gives back to [`typewright_fontc_free`]; null only when the answer could not be made.
+    ///
+    /// # Safety
+    /// `source` and `output` must each be null or a NUL-terminated string that lives until this returns.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn typewright_fontc_compile(
+        source: *const c_char,
+        output: *const c_char,
+    ) -> *mut c_char {
+        let path = |text: *const c_char| {
+            if text.is_null() {
+                return Err("a path is missing".to_string());
+            }
+            // SAFETY: not null, and NUL-terminated as the caller promises.
+            let text = unsafe { CStr::from_ptr(text) };
+            text.to_str()
+                .map(str::to_string)
+                .map_err(|error| error.to_string())
+        };
+        let report = match path(source).and_then(|source| Ok((source, path(output)?))) {
+            Ok((source, output)) => compile(Path::new(&source), Path::new(&output)),
+            Err(error) => Report {
+                outcome: Outcome::Failed(format!("the paths could not be read: {error}")),
+                warnings: Vec::new(),
+            },
+        };
+        give(report.to_wire())
+    }
+
+    /// fontc's own version, to be given back to [`typewright_fontc_free`].
+    #[unsafe(no_mangle)]
+    pub extern "C" fn typewright_fontc_version() -> *mut c_char {
+        give(fontc::version())
+    }
+
+    /// Frees what the other two answered. Null is allowed.
+    ///
+    /// # Safety
+    /// `text` must be null or come from one of the other two functions, and be given back once.
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn typewright_fontc_free(text: *mut c_char) {
+        if !text.is_null() {
+            // SAFETY: made by `CString::into_raw` in `give`, and not freed before.
+            drop(unsafe { CString::from_raw(text) });
+        }
+    }
+
+    /// C text ends at its first NUL, so one inside the text, which no message of fontc's has, is written as a space.
+    fn give(text: String) -> *mut c_char {
+        CString::new(text.replace('\0', " ")).map_or(std::ptr::null_mut(), CString::into_raw)
+    }
 }
 
 #[cfg(test)]
@@ -284,6 +352,36 @@ mod tests {
         let four = feature_errors(&one.repeat(4));
         assert!(four.ends_with("; and 1 more"), "{four}");
         assert_eq!(feature_errors("something else"), "something else");
+    }
+
+    #[test]
+    fn the_c_functions_answer_text_and_take_it_back() {
+        use std::ffi::{CStr, CString};
+        let read = |text: *mut std::ffi::c_char| {
+            assert!(!text.is_null());
+            // SAFETY: from one of the functions under test, read once and then given back.
+            unsafe {
+                let owned = CStr::from_ptr(text).to_str().unwrap().to_string();
+                c::typewright_fontc_free(text);
+                owned
+            }
+        };
+        assert_eq!(read(c::typewright_fontc_version()), fontc::version());
+        let nowhere = CString::new("/nowhere/at/all.ufo").unwrap();
+        // SAFETY: a NUL-terminated string that outlives the calls, and null, which is allowed.
+        let (missing, null) = unsafe {
+            (
+                c::typewright_fontc_compile(nowhere.as_ptr(), nowhere.as_ptr()),
+                c::typewright_fontc_compile(std::ptr::null(), nowhere.as_ptr()),
+            )
+        };
+        assert!(read(missing).starts_with("error "));
+        assert_eq!(
+            read(null),
+            "error the paths could not be read: a path is missing"
+        );
+        // SAFETY: null is allowed.
+        unsafe { c::typewright_fontc_free(std::ptr::null_mut()) };
     }
 
     #[test]
