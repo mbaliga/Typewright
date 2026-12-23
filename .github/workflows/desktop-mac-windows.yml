@@ -104,7 +104,9 @@ jobs:
         with:
           cache-provider: basic
       - name: Android SDK packages the build needs
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+        run: |
+          set +o pipefail # `yes` is cut off when sdkmanager is done, which this shell would call a failure
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
       - name: The app's own font compiler, for Windows
         run: |
           native/fontc-jni/build.sh desktop
