@@ -127,6 +127,6 @@ internal object IosFontcRunner : FontcRunner {
         return bytes
     }
 
-    /** What Rust gives a program's main thread; a thread started by the system gets half a megabyte. */
-    private const val STACK_BYTES = 8UL * 1024UL * 1024UL
+    /** 8 MB, what Rust gives a program's main thread; a thread started by the system gets half a megabyte. */
+    private const val STACK_BYTES = 8_388_608UL
 }
