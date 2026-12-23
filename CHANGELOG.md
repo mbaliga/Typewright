@@ -51,6 +51,8 @@ only" are built and compile-checked and wait for the owner to try them.
 - **iPhone, iPad and Ubuntu Touch** builds of the same app, unsigned and experimental: one iPhone and iPad app with the
   system's own pickers that builds the font itself (fontc), and a click with a bundled runtime. None has run on a device.
 - **Linux packages**: AppImage, `.deb`, `.rpm`, tarballs for x86_64 and arm64, and a Flatpak bundle, built by CI.
+- **Mac and Windows**: a `.dmg` for Apple silicon and an `.msi`, unsigned and experimental, both with fontc built in. CI
+  installs and starts them; nobody has used them on a real computer.
 - **Six home-screen widgets** on Android (progress, saves, recent projects, Workbook, Lineages, shortcuts). They never
   show a project's name.
 - **Android 16**: edge to edge, the back gesture closes what is open before it leaves the app, and large screens.
@@ -65,7 +67,7 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Not in this release
 
-GitHub push, shaping previews, Windows, macOS, hosted builds, interpolation and masters, derived weights and obliques, nib
+GitHub push, shaping previews, hosted builds, interpolation and masters, derived weights and obliques, nib
 tools, layer one on Android, iOS and the web. The web build is a Preview: it cannot compile a font
 or run Google Fonts' own checks.
 
