@@ -33,7 +33,7 @@ desktop version, build the TTF and write the Google Fonts repository folder.
 - **Devanagari, kana and Arabic Naskh** are Preview.
 - The **web version** is a Preview: it cannot compile a font or run Google Fonts' own checks. It exports your
   project and the repository folder as a zip, and the desktop app builds it.
-- On **Android**, building the font file and Google Fonts' own profile are not available in this release.
+- On **Android** you can build the font file on the phone; Google Fonts' own profile check needs the Linux desktop version.
 
 ## Not yet
 

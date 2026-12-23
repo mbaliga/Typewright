@@ -8,6 +8,7 @@ WHAT IS IN THIS VERSION
 • Trace: step through the trace and accept each letter.
 • Draw: pen, knife, curve tools, boolean, stroke, anchors and metric lines, with a live count of the points in each letter compared with how published fonts are built.
 • Space: sidebearings, kerning and kerning groups.
+• Build: a TrueType font file, made on your phone, and a repository folder for Google Fonts with everything it needs.
 • Check: fourteen checks of your font's sources, shown with the numbers behind them. Where a check is our own rule of thumb, it says so.
 • Learn: how letterforms are built, with real fonts.
 • Open a font you already have (TTF or OTF) and work on it.
@@ -18,7 +19,7 @@ EARLY AND PREVIEW PARTS
 
 • The Workbook (a course of drawing tasks) is Early: lessons are still being written.
 • Devanagari, kana and Arabic Naskh are Preview.
-• On Android you can capture, trace, draw, space and check. Building the font file itself, and Google Fonts' own profile check, need the Linux desktop version in this release. On Android, Ship writes the repository folder without the compiled font.
+• Google Fonts' own profile check on the finished font needs the Linux desktop version. On Android, Ship builds the font and writes the repository folder with it, and says that this one check did not run.
 
 PRIVATE BY DESIGN
 

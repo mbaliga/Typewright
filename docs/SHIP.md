@@ -48,7 +48,7 @@ expect them. The names inside the files (`METADATA.pb`, the copyright line, the 
 | `sources/<Family>-<Style>.ufo/` | The project's UFO, byte for byte as the session wrote it (read from the same consistent snapshot the compiler reads). |
 | `documentation/GOOGLE_FONTS_REQUEST.md` | The text to paste into a new issue on the Google Fonts repository: the family, the facts above, what the build found (the tally of the check on the binary) and what is still unmet. |
 
-On a phone and in a browser there is no compiler, so the font, `METADATA.pb` and `upstream.yaml` (which describe the font file) are
+In a browser there is no compiler (nor in an Android app built without its library), so the font, `METADATA.pb` and `upstream.yaml` (which describe the font file) are
 left out, each with its reason, and the page says why in one line.
 
 **Own licence mode** (the second toggle) drops everything that is only for Google Fonts. It writes the font, the sources and the licence
@@ -93,14 +93,15 @@ stop that move half-way, and then the page says what happened: "The folder was a
 
 The first run of Google Fonts' profile on a plain fontmake build of Hyle Deco found four binary-level fails that are ours to fix, not the
 owner's: `fstype` (ufo2ft writes `fsType` 4 unless the UFO says otherwise), `gasp` (no table), `os2/use_typo_metrics` (bit 7 of
-`fsSelection` not set) and `smart_dropout` (no `prep` program). The desktop backend (`compile/GoogleFontsFixes.kt`, on by default,
+`fsSelection` not set) and `smart_dropout` (no `prep` program). The fontc backend makes the same changes in Kotlin (`SfntFixes.kt`), so they
+are made on a phone too. The desktop's fontmake backend (`compile/GoogleFontsFixes.kt`, on by default,
 `CompileOptions.googleFontsFixes`, which Ship turns off under Own licence) opens the compiled font with fontTools and sets `fsType` to 0
 (installable embedding), sets `USE_TYPO_METRICS`, and, for a font that is not hinted, adds the `gasp` table (grid-fit and smooth at every size) and the standard
 unhinted `prep` (`SCANCTRL`, `SCANTYPE`). **A value the project states is never changed**: when `fontinfo.plist` has `openTypeOS2Type` (an embedding restriction is a licence
 setting) or `openTypeOS2Selection`, the script leaves it, the log says so, and Google Fonts' profile fails on the compiled font with a
 sentence that names the project's own setting and a link to Font info. Check's own layer-one compile uses the same default, so it judges
 the font Ship would write, not a plain fontmake binary; the fails that remain are the ones the project itself states. Each change is one INFO line in the build log ("Google Fonts fix-up: …") so the compile page
-and the "Show fontmake output" link say what was done; the project's UFO is never touched. Builds are unhinted unless `ttfautohint` is on
+and the "Show fontmake output" (or "Show fontc 2.0.1 output") link say what was done; the project's UFO is never touched. Builds are unhinted unless `ttfautohint` is on
 the `PATH`, and the log says "not hinted".
 
 ## Platforms
@@ -108,7 +109,7 @@ the `PATH`, and the log says "not hinted".
 | Platform | The right circle | Where the folder goes |
 |---|---|---|
 | Desktop | **↑ Build** | A folder, chosen with the project folder's own picker (`DesktopFolderPicker`: `zenity`, then `kdialog`, then a Swing chooser with the system look; owner-verified only). The last choice is remembered for the session. |
-| Android | **↑ Build** | A folder the person grants through the system's document tree. `MainActivity` connects `AndroidShipSupport.chooseFolder` to `AndroidShipFolderChooser`, which uses the same `AndroidFolderPicker` and `AndroidStorageProvider` as the project folder and writes through `StoreTreeWriter` into the chosen folder itself. Compile-verified (`:app-android:compileDebugKotlin`, `:ui:compileAndroidMain`), and the part that decides the target and the write through a store run in unit tests with an in-memory store; the system picker, the persisted grant and the document-tree writes are **owner-verified only** (no phone here). The page says building the font on a phone is not available in this version, and the folder is written without it. |
+| Android | **↑ Build** | A folder the person grants through the system's document tree. `MainActivity` connects `AndroidShipSupport.chooseFolder` to `AndroidShipFolderChooser`, which uses the same `AndroidFolderPicker` and `AndroidStorageProvider` as the project folder and writes through `StoreTreeWriter` into the chosen folder itself. Compile-verified (`:app-android:compileDebugKotlin`, `:ui:compileAndroidMain`), and the part that decides the target and the write through a store run in unit tests with an in-memory store; the system picker, the persisted grant and the document-tree writes are **owner-verified only** (no phone here). The font is built by fontc inside the app and is in the folder; the page names the compiler, and says that Google Fonts' own profile on the compiled font needs the desktop app. |
 | Web | **↓ Download** | A zip the browser downloads (`hyle-deco-gf.zip` for Hyle Deco), with the page's line "Builds need the desktop or Android app for now. This exports your UFO and the rest of the folder as a zip; the font is not in it." Browser behaviour is owner-verified only. |
 
 ## Acceptance against Google Fonts' own profile

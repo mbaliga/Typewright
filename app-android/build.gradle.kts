@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
+import com.asoc.typewright.buildlogic.BuildFontcTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
@@ -85,6 +86,9 @@ android {
         }
     }
 
+    // FontcDeviceTest opens Hyle Deco, the repository's own fixture; it goes into the test's APK and never into the app's.
+    sourceSets.getByName("androidTest").assets.srcDir(isolated.rootProject.projectDirectory.dir("fonts"))
+
     compileOptions {
         val java = JavaVersion.toVersion(libs.versions.jvm.target.get())
         sourceCompatibility = java
@@ -95,6 +99,23 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.fromTarget(libs.versions.jvm.target.get())
+    }
+}
+
+// The app's own font compiler, fontc behind JNI (native/fontc-jni): one library per kind of phone, built by Cargo with the Android NDK. A debug
+// build on a machine without Rust goes on without it and the app says it has no compiler; a release without it is refused.
+androidComponents {
+    onVariants { variant ->
+        val crateDirectory = isolated.rootProject.projectDirectory.dir("native/fontc-jni")
+        val buildFontc =
+            tasks.register<BuildFontcTask>("buildFontc${variant.name.replaceFirstChar(Char::uppercase)}") {
+                crate = crateDirectory
+                sources.from(crateDirectory.asFileTree.matching { exclude("target/**", "out/**", "__pycache__/**") })
+                kind = "android"
+                abis = providers.environmentVariable("TYPEWRIGHT_FONTC_ABIS")
+                required = variant.buildType == "release"
+            }
+        variant.sources.jniLibs?.addGeneratedSourceDirectory(buildFontc) { it.libraries }
     }
 }
 
@@ -136,6 +157,9 @@ dependencies {
     // ProjectRestoreDeviceTest drive ProjectSession/ProjectWorkspace and the SAF storage actuals
     // for real, on device.
     androidTestImplementation(project(":project"))
+    // FontcDeviceTest: a project compiled on the device by the app's own compiler, read back with core-font.
+    androidTestImplementation(project(":compile"))
+    androidTestImplementation(project(":core-font"))
     androidTestImplementation(project(":project:storage"))
     androidTestImplementation(libs.kotlin.test.junit)
     androidTestImplementation(libs.kotlinx.coroutines.test)

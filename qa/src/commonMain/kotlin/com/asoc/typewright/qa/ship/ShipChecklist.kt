@@ -128,6 +128,8 @@ data class ShipBuilt(
     val compileSeconds: Int?,
     val layerOneLine: String?,
     val withFont: Boolean = true,
+    /** What compiled the font, as the line names it: "fontmake", "fontc 2.0.1". */
+    val compiler: String = DEFAULT_COMPILER,
 )
 
 /**
@@ -543,7 +545,7 @@ private fun filesLine(
 private fun compiledLine(s: ShipSituation): ShipItem =
     when {
         s.built != null && s.built.withFont -> {
-            val took = s.built.compileSeconds?.let { "fontmake took ${if (it < 1) "under 1 s" else "$it s"}" }
+            val took = s.built.compileSeconds?.let { "${s.built.compiler} took ${if (it < 1) "under 1 s" else "$it s"}" }
             ShipItem(
                 ShipItemId.COMPILED,
                 ShipMark.DONE,

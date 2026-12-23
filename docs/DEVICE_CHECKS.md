@@ -19,8 +19,8 @@ The longer, per-platform lists are in `docs/release/DEVICE_CHECKLIST_*.md`.
 6. **Trace (stop).** Accept three letters from that photo. They appear in Draw, locked.
 7. **Open a font.** Open a TTF of yours through the file picker. Turn the phone while the picker is open.
 8. **Check.** Run it on the sample. The report fills in, and layer one says why it can or cannot run on a phone.
-9. **Ship (stop).** Choose a folder and write the repository folder. Read the files in the Files app: the text is
-   right, and what the page says about the font file is what you find there.
+9. **Ship (stop).** On the sample, choose Own licence and a folder, and build. The page names fontc and says how it
+   went; the folder has the text files and a `.ttf`, and that font opens or installs in another app.
 10. **Large screen and rotation.** Rotate in Draw with a glyph open; if you have a tablet or a foldable, use split
     screen. The project stays open and the deck stays reachable.
 11. **Widgets.** Place Approved, Saved and Recent. They match the app, show no project name, and a tap opens the

@@ -206,7 +206,7 @@ internal fun requestText(
     lines += "- Licence: SIL Open Font License 1.1, in `OFL.txt`"
     facts.repositoryUrl?.let { lines += "- Upstream repository: $it" }
     lines += "- Sources: `sources/$stem.ufo` (UFO 3)"
-    if (inputs.binary != null) lines += "- Font file: `fonts/ttf/$stem.ttf`, built from those sources with fontmake"
+    if (inputs.binary != null) lines += "- Font file: `fonts/ttf/$stem.ttf`, built from those sources with ${inputs.compiler}"
     inputs.layerOne?.let {
         lines +=
             "- Checked with ${it.tool}'s Google Fonts profile on the compiled font: " +

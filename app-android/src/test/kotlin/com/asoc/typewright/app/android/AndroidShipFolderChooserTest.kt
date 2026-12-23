@@ -31,7 +31,7 @@ class AndroidShipFolderChooserTest {
     }
 
     @Test
-    fun aChosenFolderBecomesATargetThatWritesThroughTheStoreAndTakesNoFont() =
+    fun aChosenFolderBecomesATargetThatWritesThroughTheStoreAndDoesNotInsistOnAFont() =
         runBlocking {
             val store = InMemoryProjectStore("hyle-deco-gf", mapOf("README.md" to "mine".encodeToByteArray()))
             val chooser = AndroidShipFolderChooser({ tree }, Storage(StoreLookup.Available(store)))
@@ -39,7 +39,7 @@ class AndroidShipFolderChooserTest {
             val chosen = assertIs<ShipChoice.Chosen>(chooser.choose("hyle-deco-gf"))
 
             assertEquals("hyle-deco-gf", chosen.target.label)
-            assertTrue(chosen.target.withoutFontOk, "a phone cannot compile, so the folder is written without a font")
+            assertTrue(chosen.target.withoutFontOk, "a copy built without its compiler still writes the folder")
             val report = chosen.target.writer.write(mapOf("OFL.txt" to "licence".encodeToByteArray()), emptyList())
             assertEquals(1, report.files)
             assertContentEquals("licence".encodeToByteArray(), assertNotNull(store.read("OFL.txt")))

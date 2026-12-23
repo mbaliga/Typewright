@@ -54,6 +54,7 @@ LICENCE_BY_DIR = {
     "build-logic": APACHE,
     "tools": APACHE,
     "packaging": APACHE,  # distribution scripts (packaging/linux)
+    "native": APACHE,  # native/fontc-jni: fontc, the font compiler, behind JNI for :compile
     "data/scripts": APACHE,
 }
 ROOT_BUILD_FILES = {"settings.gradle.kts": APACHE, "build.gradle.kts": APACHE}
@@ -80,7 +81,7 @@ LICENCE_BY_FILE = {
     "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlyphFileNames.kt": UFO_PORT,
 }
 
-COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//"}
+COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//", ".rs": "//"}
 
 
 def spdx_line(comment: str, licence: str) -> str:

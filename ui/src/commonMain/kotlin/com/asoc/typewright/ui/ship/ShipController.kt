@@ -18,6 +18,7 @@ import com.asoc.typewright.qa.LayerOneChecker
 import com.asoc.typewright.qa.LayerOneInput
 import com.asoc.typewright.qa.LayerOneReport
 import com.asoc.typewright.qa.report.CheckReport
+import com.asoc.typewright.qa.ship.DEFAULT_COMPILER
 import com.asoc.typewright.qa.ship.GfCategory
 import com.asoc.typewright.qa.ship.LayerOneSummary
 import com.asoc.typewright.qa.ship.Omission
@@ -55,6 +56,13 @@ enum class ShipStep(
     COMPILE("fontmake · UFO to TTF", "compiling the project with fontmake"),
     CHECK("Check the compiled binary", "checking the compiled binary"),
     WRITE("Write the repository folder", "writing the repository folder"),
+    ;
+
+    /** [title] with [compiler], the one that runs here, in fontmake's place. */
+    fun title(compiler: String): String = title.replace(DEFAULT_COMPILER, compiler)
+
+    /** [activity] with [compiler], the one that runs here, in fontmake's place. */
+    fun activity(compiler: String): String = activity.replace(DEFAULT_COMPILER, compiler)
 }
 
 /** Where one step is: not yet, running, done, left out on this device (with why), or stopped by an error. */
@@ -105,6 +113,8 @@ data class ShipResult(
      * written whole; the page says so and does not say it was left as it was.
      */
     val closedDuringWrite: Boolean = false,
+    /** What compiled the font ("fontmake", "fontc 2.0.1"). */
+    val compiler: String = DEFAULT_COMPILER,
 )
 
 /** Where a ship stands. */
@@ -149,8 +159,8 @@ sealed interface ShipRunState {
 
 /**
  * Where the repository goes: [label] in words, and the writer that puts the files there. [withoutFontOk] says the place takes a folder with
- * no font in it when there is no compiler: a zip a browser downloads, or a document tree on a phone. A computer's folder does not: there,
- * a missing compiler is something to fix, not something to write around.
+ * no font in it when there is no compiler: a zip a browser downloads, or a document tree on a phone whose app was built without one. A
+ * computer's folder does not: there, a missing compiler is something to fix, not something to write around.
  */
 class ShipTarget(
     val label: String,
@@ -210,9 +220,10 @@ class ShipMemory {
 }
 
 /**
- * Runs Ship: the block rule, then the build (the project's files, fontmake, the check on the compiled binary), then the write. It holds no
- * Compose and no platform code: the compiler, the checker and the writer come in as interfaces, so the same class builds on a computer, where
- * all three are real, and on a phone or in a browser, where there is no compiler and it writes the folder without a font.
+ * Runs Ship: the block rule, then the build (the project's files, the compiler, the check on the compiled binary), then the write. It holds
+ * no Compose and no platform code: the compiler, the checker and the writer come in as interfaces, so the same class builds on a computer,
+ * where all three are real, on a phone, where the compiler is real and the check on the binary says it needs a computer, and in a browser,
+ * where there is no compiler and it writes the folder without a font.
  *
  * **Nothing is written until everything before it has passed.** [ship] refuses while Check has fails and never starts; the build reads a
  * snapshot of the project and writes only to the compiler's temporary directory; the check on the binary stops the ship when it finds a
@@ -259,7 +270,10 @@ class ShipController(
             val id = ++runId
             mutable.value =
                 ShipRunState.Building(initialSteps(compiler is BackendAvailability.Available), TimeSource.Monotonic.markNow(), emptyList())
-            job = scope.launch { run(id, request, compiler) }
+            val started = scope.launch { run(id, request, compiler) }
+            // A run cancelled before its first line never gets to say so itself. After any other end this changes nothing.
+            started.invokeOnCompletion { finish(id, ShipRunState.Cancelled) }
+            job = started
         }
         return ShipStart.Started
     }
@@ -367,6 +381,7 @@ class ShipController(
             // 2 and 3. The font, and Google Fonts' own profile run on it, when this device can compile.
             var binary: ByteArray? = null
             var compileMillis: Long? = null
+            var compiledWith = DEFAULT_COMPILER
             var checkLine: String? = null
             var checkSkipped: String? = null
             var layerOneReport: LayerOneReport? = null
@@ -406,6 +421,7 @@ class ShipController(
                             return
                         }
                         log.update { result.log }
+                        compiledWith = result.compiler ?: DEFAULT_COMPILER
                         compileMillis = compileStart.elapsedNow().inWholeMilliseconds
                         set(ShipStep.COMPILE, StepState.DONE, compileMillis)
                         binary = compiled.bytes
@@ -468,6 +484,7 @@ class ShipController(
                             layerOne = layerOneReport?.let(::summaryOf),
                             dateAdded = request.dateAdded,
                             branch = request.branch,
+                            compiler = compiledWith,
                         ),
                     )
                 }
@@ -496,6 +513,7 @@ class ShipController(
                     steps = steps.toList(),
                     replaced = report.replacements,
                     closedDuringWrite = (mutable.value as? ShipRunState.Building)?.cancelling == true,
+                    compiler = compiledWith,
                 )
             // The folder is written whatever became of the person's Close, so this is what the page says.
             memory.remember(request.subject.version, result)

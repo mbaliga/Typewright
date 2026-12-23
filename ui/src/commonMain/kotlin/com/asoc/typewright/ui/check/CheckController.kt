@@ -17,6 +17,7 @@ import com.asoc.typewright.qa.LayerOneRuntime
 import com.asoc.typewright.qa.report.CheckInputs
 import com.asoc.typewright.qa.report.CheckReport
 import com.asoc.typewright.qa.report.buildCheckReport
+import com.asoc.typewright.qa.ship.DEFAULT_COMPILER
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +42,13 @@ enum class LayerOneStage(
 ) {
     COMPILE("Compile the project with fontmake", "compiling the project with fontmake"),
     CHECK("Check the compiled binary", "checking the compiled binary"),
+    ;
+
+    /** [title] with [compiler], the one that runs here, in fontmake's place. */
+    fun title(compiler: String): String = title.replace(DEFAULT_COMPILER, compiler)
+
+    /** [activity] with [compiler], the one that runs here, in fontmake's place. */
+    fun activity(compiler: String): String = activity.replace(DEFAULT_COMPILER, compiler)
 }
 
 /** Where layer two stands. It is quick, but it is still kept off the screen's thread. */
@@ -69,13 +77,14 @@ sealed interface LayerOneState {
 
     /**
      * It is running at [stage]. [startedAt] is when the whole run began and [compileSeconds] how long the compile took once
-     * that stage is over; [log] is what the compiler has printed so far.
+     * that stage is over; [log] is what the compiler, [compiler], has printed so far.
      */
     data class Running(
         val stage: LayerOneStage,
         val startedAt: TimeMark,
         val compileSeconds: Int?,
         val log: List<CompileLogLine>,
+        val compiler: String = DEFAULT_COMPILER,
     ) : LayerOneState
 
     /** It finished: [report] is the tool's own, and [version] names the drawing it ran on. */
@@ -89,6 +98,7 @@ sealed interface LayerOneState {
         val stage: LayerOneStage,
         val cause: String,
         val log: List<CompileLogLine>,
+        val compiler: String = DEFAULT_COMPILER,
     ) : LayerOneState
 
     /** The person cancelled it. Nothing was written to the project. */
@@ -224,13 +234,14 @@ class CheckController(
             return
         }
         mutable.update { it.copy(runtime = runtime, probed = true) }
+        val compiler = runCatching { compile.compilerName() }.getOrDefault(DEFAULT_COMPILER)
         val startedAt = TimeSource.Monotonic.markNow()
         val log = MutableStateFlow(emptyList<CompileLogLine>())
 
         fun running(
             stage: LayerOneStage,
             compileSeconds: Int? = null,
-        ) = LayerOneState.Running(stage, startedAt, compileSeconds, log.value.takeLast(LOG_KEPT))
+        ) = LayerOneState.Running(stage, startedAt, compileSeconds, log.value.takeLast(LOG_KEPT), compiler)
 
         mutable.update { it.copy(layerOne = running(LayerOneStage.COMPILE)) }
         try {
@@ -253,7 +264,7 @@ class CheckController(
                 }
 
                 is CompileResult.Failure -> {
-                    mutable.update { it.copy(layerOne = LayerOneState.Failed(LayerOneStage.COMPILE, result.reason, result.log)) }
+                    mutable.update { it.copy(layerOne = LayerOneState.Failed(LayerOneStage.COMPILE, result.reason, result.log, compiler)) }
                 }
 
                 is CompileResult.Success -> {
@@ -266,6 +277,7 @@ class CheckController(
                                         LayerOneStage.COMPILE,
                                         "The compiler finished but wrote no font file, so there was nothing to check.",
                                         result.log,
+                                        compiler,
                                     ),
                             )
                         }
@@ -289,7 +301,7 @@ class CheckController(
         } catch (failure: Throwable) {
             val stage = (mutable.value.layerOne as? LayerOneState.Running)?.stage ?: LayerOneStage.COMPILE
             val cause = "Layer one stopped: ${failure.message ?: failure::class.simpleName}."
-            mutable.update { it.copy(layerOne = LayerOneState.Failed(stage, cause, log.value)) }
+            mutable.update { it.copy(layerOne = LayerOneState.Failed(stage, cause, log.value, compiler)) }
         }
     }
 

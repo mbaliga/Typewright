@@ -7,7 +7,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withContext
 import java.io.File
-import java.nio.charset.Charset
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -44,6 +43,8 @@ class SystemPythonFontmakeBackend internal constructor(
 
     override val location: CompileLocation =
         CompileLocation.OnThisComputer(runtime = "fontmake and fontTools in this computer's Python 3")
+
+    override suspend fun compilerName(): String = COMPILER
 
     override suspend fun availability(): BackendAvailability =
         withContext(Dispatchers.IO) {
@@ -146,10 +147,10 @@ class SystemPythonFontmakeBackend internal constructor(
                 exit.timedOut -> failure(log, "fontmake did not finish within ${describeDuration(timeoutMillis)} and was stopped.")
                 exit.code != 0 -> CompileResult.Failure(explainFailure(log.lineTexts(), exit.code), log.lines())
                 binaries.isEmpty() -> failure(log, "fontmake finished but wrote no font file, so there is nothing to use.")
-                else -> CompileResult.Success(binaries, log.lines())
+                else -> CompileResult.Success(binaries, log.lines(), COMPILER)
             }
         } finally {
-            removeWorkFolder(work)
+            removeBuildFolder(work)
         }
     }
 
@@ -261,14 +262,6 @@ class SystemPythonFontmakeBackend internal constructor(
         }
     }
 
-    /** Removes the build folder, trying again briefly: a just-killed process may still be closing a file inside it. */
-    private fun removeWorkFolder(work: File) {
-        repeat(REMOVE_ATTEMPTS) {
-            if (work.deleteRecursively() || !work.exists()) return
-            Thread.sleep(REMOVE_RETRY_MILLIS)
-        }
-    }
-
     private class StreamedExit(
         val code: Int?,
         val timedOut: Boolean,
@@ -282,90 +275,13 @@ class SystemPythonFontmakeBackend internal constructor(
         return CompileResult.Failure(reason, log.lines())
     }
 
-    private fun describeDuration(millis: Long): String {
-        if (millis >= MILLIS_PER_MINUTE) return "${millis / MILLIS_PER_MINUTE} minutes"
-        val seconds = (millis + MILLIS_PER_SECOND - 1) / MILLIS_PER_SECOND
-        return if (seconds == 1L) "1 second" else "$seconds seconds"
-    }
-
     private fun unexpected(e: Throwable): String = "The build could not run: ${e.message ?: e.toString()}"
 
     private companion object {
+        const val COMPILER = "fontmake"
         const val DEFAULT_TIMEOUT_MILLIS = 20L * 60L * 1000L
         const val FIXES_TIMEOUT_MILLIS = 2L * 60L * 1000L
-        const val MILLIS_PER_MINUTE = 60_000L
-        const val MILLIS_PER_SECOND = 1_000L
         const val READER_JOIN_MILLIS = 5_000L
-        const val REMOVE_ATTEMPTS = 10
-        const val REMOVE_RETRY_MILLIS = 100L
-    }
-}
-
-/** The build's log: every line is kept for the result and handed to the caller's callback as it happens. */
-private class BuildLog(
-    private val sink: (CompileLogLine) -> Unit,
-) {
-    private val entries = mutableListOf<CompileLogLine>()
-
-    fun lines(): List<CompileLogLine> = synchronized(entries) { entries.toList() }
-
-    fun lineTexts(): List<String> = lines().map { it.message }
-
-    fun info(message: String) = add(CompileLogLine.Level.INFO, message)
-
-    fun warn(message: String) = add(CompileLogLine.Level.WARNING, message)
-
-    fun error(message: String) = add(CompileLogLine.Level.ERROR, message)
-
-    /** One line of fontmake's own output; Python's logging prefixes (`WARNING:`, `ERROR:`) set the level. */
-    fun fromTool(line: String) {
-        if (line.isBlank()) return
-        val level =
-            when {
-                line.startsWith("WARNING:") -> CompileLogLine.Level.WARNING
-
-                line.startsWith("ERROR:") || line.startsWith("CRITICAL:") || line.startsWith("Traceback") ||
-                    line.startsWith("fontmake: Error") -> CompileLogLine.Level.ERROR
-
-                else -> CompileLogLine.Level.INFO
-            }
-        add(level, line)
-    }
-
-    private fun add(
-        level: CompileLogLine.Level,
-        message: String,
-    ) {
-        val line = CompileLogLine(level, message)
-        synchronized(entries) { entries += line }
-        sink(line)
-    }
-}
-
-/** The files of the UFO at [ufoPath] in [project], by path relative to the UFO. */
-private fun readUfo(
-    project: ProjectDirectory,
-    ufoPath: String,
-): Map<String, ByteArray> {
-    val prefix = "$ufoPath/"
-    return project
-        .listFiles()
-        .filter { it.startsWith(prefix) }
-        .associate { it.removePrefix(prefix) to project.readBytes(it) }
-}
-
-/** Writes [files] under [root], refusing any path that would land outside it. */
-private fun writeFiles(
-    root: File,
-    files: Map<String, ByteArray>,
-) {
-    root.mkdirs()
-    val base = root.canonicalFile
-    for ((path, bytes) in files) {
-        val target = File(base, path).canonicalFile
-        require(target.path.startsWith(base.path + File.separator)) { "\"$path\" is outside the UFO" }
-        target.parentFile.mkdirs()
-        target.writeBytes(bytes)
     }
 }
 
@@ -375,17 +291,5 @@ private fun collectBinaries(
     name: String,
 ): List<FontBinary> = if (outFile.isFile) listOf(FontBinary(name, OutputFormat.TTF, outFile.readBytes())) else emptyList()
 
-/** What the project calls the font fontmake builds: the name of its UFO folder with `.ttf` in place of `.ufo`. */
-private fun projectBinaryName(ufoPath: String): String = ufoPath.substringAfterLast('/').removeSuffix(".ufo").ifEmpty { "font" } + ".ttf"
-
-/** Whether this Java's file-name encoding can write [path], which it cannot when it is ASCII and the path is not. */
-private fun canNameFile(path: String): Boolean {
-    val encoding = System.getProperty("sun.jnu.encoding") ?: return isPlainAscii(path)
-    return runCatching { Charset.forName(encoding).newEncoder().canEncode(path) }.getOrDefault(isPlainAscii(path))
-}
-
-/** The names the build's own files get, whatever the project is called. */
-private const val BUILD_UFO_NAME = "source.ufo"
-private const val BUILD_FONT_NAME = "font.ttf"
-
-actual fun platformCompileBackend(): CompileBackend = SystemPythonFontmakeBackend()
+/** fontmake in this computer's Python where there is one, and fontc, which the app brings itself, where there is not. */
+actual fun platformCompileBackend(): CompileBackend = DesktopCompileBackend()

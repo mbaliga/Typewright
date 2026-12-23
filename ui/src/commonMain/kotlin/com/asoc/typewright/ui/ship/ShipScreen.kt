@@ -117,13 +117,14 @@ fun ShipScreen(
         backend,
     ) {
         val availability = backend.availability()
+        val compiler = backend.compilerName()
         value =
             ShipPlatform(
                 exit = where.exit,
                 compile =
                     when (availability) {
                         BackendAvailability.Available -> {
-                            ShipCapability(true, compileTitle(backend.location), "fontmake runs here when you build · nothing is sent")
+                            ShipCapability(true, compileTitle(backend.location), "$compiler runs here when you build · nothing is sent")
                         }
 
                         is BackendAvailability.Unavailable -> {
@@ -131,6 +132,7 @@ fun ShipScreen(
                         }
                     },
                 location = backend.location,
+                compiler = compiler,
             )
     }
     val run by runner.state.collectAsState()
@@ -386,7 +388,7 @@ internal fun ShipFrame(
             }
 
             run is ShipRunState.Failed -> {
-                afterChrome(title, "Stopped at: ${run.step.title}", platform, primary, "Try again")
+                afterChrome(title, "Stopped at: ${run.step.title(platform.compiler)}", platform, primary, "Try again")
             }
 
             run is ShipRunState.Stopped -> {
@@ -452,6 +454,7 @@ internal fun ShipFrame(
                                 font = project.font,
                                 word = buildWord(project.font, title),
                                 steps = run.steps,
+                                compiler = platform.compiler,
                                 startedAt = run.startedAt,
                                 log = run.log,
                                 cancelling = run.cancelling,
@@ -474,11 +477,11 @@ internal fun ShipFrame(
                     }
 
                     run is ShipRunState.Failed -> {
-                        Box(body) { FailedPage(texture, run.step, run.cause, run.log, page.showOutput, pageActions) }
+                        Box(body) { FailedPage(texture, run.step, platform.compiler, run.cause, run.log, page.showOutput, pageActions) }
                     }
 
                     run is ShipRunState.Stopped -> {
-                        Box(body) { StoppedPage(texture, run.blockers, run.log, page.showOutput, pageActions) }
+                        Box(body) { StoppedPage(texture, run.blockers, platform.compiler, run.log, page.showOutput, pageActions) }
                     }
 
                     else -> {

@@ -15,6 +15,8 @@ build-tools (ANDROID_HOME, or ANDROID_SDK_ROOT, or --aapt2):
   * a launcher icon (and a round one) is declared and the files are in the APK;
   * R8 ran: the dex does not hold readable names for the app's own private classes, and the APK is
     inside the size bounds (a size that falls off a cliff means R8 or resource shrinking removed something);
+  * the app's own font compiler is there for every kind of phone it installs on, aligned to 16 KB pages in itself
+    and in the APK, as Google Play requires;
   * whether it is signed is reported, not required: with no signing secrets the build is unsigned, and
     this script says so instead of failing.
 
@@ -39,6 +41,10 @@ FORBIDDEN_PERMISSIONS = {"android.permission.INTERNET", "android.permission.ACCE
 # a debug-sized build or an accidental fixture. Both are loose on purpose: they are alarms, not targets.
 MIN_APK_BYTES = 2 * 1024 * 1024
 MAX_APK_BYTES = 60 * 1024 * 1024
+FONTC_ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64")
+PAGE = 16384
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "native" / "fontc-jni"))
+from check_elf import load_alignments  # noqa: E402
 
 
 def find_aapt2(explicit: str | None) -> str:
@@ -139,6 +145,25 @@ def main() -> None:
         round_icon = re.search(r"roundIcon='([^']*)'", badging)
         if round_icon and round_icon.group(1) and round_icon.group(1) not in names:
             problems.append(f"the round icon {round_icon.group(1)} is not in the APK")
+        for abi in FONTC_ABIS:
+            library = f"lib/{abi}/libtypewright_fontc.so"
+            if library not in names:
+                problems.append(f"{library} is not in the APK: the app would have no font compiler on such a phone")
+        native = 0
+        for entry in archive.infolist():
+            if not (entry.filename.startswith("lib/") and entry.filename.endswith(".so")):
+                continue
+            native += entry.compress_size
+            if min(load_alignments(archive.read(entry)), default=0) < PAGE:
+                problems.append(f"{entry.filename} is not aligned to 16 KB pages; Google Play refuses it")
+            if entry.compress_type == zipfile.ZIP_STORED:
+                with open(apk, "rb") as raw:
+                    raw.seek(entry.header_offset + 26)
+                    lengths = raw.read(4)
+                start = entry.header_offset + 30 + int.from_bytes(lengths[:2], "little") + int.from_bytes(lengths[2:], "little")
+                if start % PAGE:
+                    problems.append(f"{entry.filename} does not start on a 16 KB boundary in the APK")
+        notes.append(f"native libraries take {native / 1024 / 1024:.1f} MiB of the APK")
         dex = b"".join(archive.read(n) for n in names if re.fullmatch(r"classes\d*\.dex", n))
         if not dex:
             problems.append("the APK has no classes.dex")

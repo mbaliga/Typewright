@@ -40,7 +40,9 @@ in a password manager, and add four repository secrets for `.github/workflows/si
 - [x] `./gradlew :app-android:releaseSmokeTest` builds the minified release APK and checks it with
       `tools/release/android_smoke.py`: package, version equals the version file, minSdk 31, targetSdk 36, not
       debuggable, no backup, only the camera permission, no network permission, launcher icon present, R8 ran, size in
-      bounds. With no secrets it prints that the APK is UNSIGNED and still passes. Done here.
+      bounds, and the font compiler present for each kind of phone and aligned to 16 KB pages. With no secrets it prints that the APK is UNSIGNED and still passes. Done here.
+- [ ] A release build needs Rust (rustup) and the Android NDK as well as the SDK: Gradle builds the app's font compiler
+      with `native/fontc-jni/build.sh` and refuses a release without it. GitHub's Ubuntu runners have both.
 - [ ] To build by hand instead, set `TYPEWRIGHT_KEYSTORE_FILE` (a path), `TYPEWRIGHT_KEYSTORE_PASSWORD`,
       `TYPEWRIGHT_KEY_ALIAS` and `TYPEWRIGHT_KEY_PASSWORD` in the environment, then run `./gradlew
       :app-android:bundleRelease -Ptypewright.channel=play` for Play and `./gradlew :app-android:assembleRelease` for the
