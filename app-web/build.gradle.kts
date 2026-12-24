@@ -3,6 +3,7 @@
 @file:OptIn(ExperimentalWasmDsl::class)
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.targets.js.webpack.KotlinWebpack
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenEnvSpec
 import org.jetbrains.kotlin.gradle.targets.wasm.binaryen.BinaryenPlugin
 
@@ -56,6 +57,28 @@ providers.gradleProperty("typewright.wasmOpt").orNull?.let { wasmOpt ->
             download.set(false)
             command.set(wasmOpt)
         }
+    }
+}
+
+// Safari 27.2 loses whole numbers handed to a WebAssembly function that JavaScript calls as the last thing it does (a tail call), and
+// Skiko's wrappers call every drawing function that way: 10 and 5 arrive as 0 and 0, and the first dashed line stops the page
+// (docs/OPEN_QUESTIONS.md item 249). So each wrapper keeps the answer and then returns it. This is done to the finished file, because the
+// minifier would fold it back. A Skiko whose wrappers look different fails the build here instead of leaving Safari with a blank page.
+tasks.named<KotlinWebpack>("wasmJsBrowserProductionWebpack") {
+    val script = outputDirectory.file("typewright.js")
+    doLast {
+        val file = script.get().asFile
+        val wrapper = Regex("""\(\.\.\.([\w$]+)\)=>\([\w$]+=([\w$]+\.[\w$]+\.[\w$]+)\)\(\.\.\.\1\)""")
+        var count = 0
+        val text =
+            wrapper.replace(file.readText()) { match ->
+                count++
+                val (args, function) = match.destructured
+                "(...$args)=>{const __r=$function(...$args);return __r}"
+            }
+        check(count > 500) { "Only $count of Skiko's wrappers were found in ${file.name}: see the comment above this in app-web/build.gradle.kts." }
+        file.writeText(text)
+        logger.lifecycle("Kept $count Skiko calls out of tail position for Safari 27.2.")
     }
 }
 

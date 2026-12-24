@@ -4097,3 +4097,9 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     library beside fontc (`native/fontc-jni`, feature `check`). The library for one kind of phone grows to about 32 MB unpacked, 11 MB
     compressed (measured on the Linux build). If that is too much for a download, the feature can be switched off or the checks moved to a
     library of their own. Owner: lead.
+
+249. **Safari 27.2 loses whole numbers in one kind of call, and the web build works round it.** Watched on 24 Dec 2026 in the real Safari
+    27.2 on a Mac: a number such as 10 handed to a WebAssembly function by a JavaScript wrapper that calls it as its last act arrives as 0.
+    Every drawing call of Skiko goes through such a wrapper, so the app stopped on its first page at the first dashed line. The same build
+    ran in the same version of WebKit on Linux. `app-web/build.gradle.kts` rewrites the wrappers in the finished file, and the Web studio
+    workflow opens the app in the real Safari. Take it out when Safari or Skiko has a fix. Owner: lead.

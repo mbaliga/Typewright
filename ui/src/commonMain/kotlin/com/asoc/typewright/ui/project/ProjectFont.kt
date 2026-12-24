@@ -99,14 +99,15 @@ class ProjectFont(
         return SetLine(placed, pen)
     }
 
-    /** [text] broken into lines no wider than [maxWidthUnits] (font units) at word boundaries; a word wider than the line stays whole. */
+    /** [text] broken into lines no wider than [maxWidthUnits] (font units) at word boundaries, and between letters where one word is wider than the line. */
     fun setLines(
         text: String,
         maxWidthUnits: Double,
     ): List<SetLine> {
         val lines = ArrayList<SetLine>()
         var current = ""
-        for (word in text.split(' ').filter { it.isNotEmpty() }) {
+        val words = text.split(' ').filter { it.isNotEmpty() }.flatMap { piecesOf(it, maxWidthUnits) }
+        for (word in words) {
             val candidate = if (current.isEmpty()) word else "$current $word"
             if (current.isNotEmpty() && setLine(candidate).width > maxWidthUnits) {
                 lines += setLine(current)
@@ -117,6 +118,28 @@ class ProjectFont(
         }
         if (current.isNotEmpty()) lines += setLine(current)
         return lines
+    }
+
+    /** [word] as it is when it fits the line, and otherwise in pieces that do, each at least a letter long. */
+    private fun piecesOf(
+        word: String,
+        maxWidthUnits: Double,
+    ): List<String> {
+        if (setLine(word).width <= maxWidthUnits) return listOf(word)
+        val pieces = ArrayList<String>()
+        var from = 0
+        for (to in 1..word.length) {
+            // A pair of surrogates is one letter.
+            if (to < word.length && word[to].isLowSurrogate()) continue
+            if (setLine(word.substring(from, to)).width > maxWidthUnits) {
+                val before = if (word[to - 1].isLowSurrogate()) to - 2 else to - 1
+                if (before > from) {
+                    pieces += word.substring(from, before)
+                    from = before
+                }
+            }
+        }
+        return pieces + word.substring(from)
     }
 
     /** The width of a space in font units: the project's `space` glyph, else the glyph mapped from U+0020, else a quarter of the em. */

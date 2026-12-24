@@ -113,12 +113,13 @@ class ProjectFontTest {
     }
 
     @Test
-    fun wrappingBreaksAtWordsAndKeepsAnOverlongWordWhole() {
+    fun wrappingBreaksAtWordsAndBetweenLettersOnlyInAWordTooWideForTheLine() {
         val f = font()
         // "AAA BBB" is 3 x 600 + 250 + 3 x 580 = 3790 wide.
         assertEquals(listOf(3790.0, 1800.0), f.setLines("AAA BBB AAA", maxWidthUnits = 4000.0).map { it.width })
         assertEquals(listOf(1800.0, 1740.0, 1800.0), f.setLines("AAA BBB AAA", maxWidthUnits = 2400.0).map { it.width })
-        assertEquals(1, f.setLines("AAAAAAAAAA", maxWidthUnits = 100.0).size, "a word wider than the line is not broken")
+        assertEquals(listOf(1800.0, 1800.0, 600.0), f.setLines("AAAAAAA", maxWidthUnits = 1900.0).map { it.width })
+        assertEquals(3, f.setLines("AAA", maxWidthUnits = 100.0).size, "never less than a letter to a line")
     }
 
     @Test
