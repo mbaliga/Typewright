@@ -106,7 +106,8 @@ internal fun jsonDouble(value: Double): JsonPrimitive = JsonUnquotedLiteral(form
  * falls back to the format's own double.
  */
 internal object ProjectDoubleSerializer : KSerializer<Double> {
-    override val descriptor: SerialDescriptor = PrimitiveSerialDescriptor("com.asoc.candlepunch.project.ProjectDouble", PrimitiveKind.DOUBLE)
+    override val descriptor: SerialDescriptor =
+        PrimitiveSerialDescriptor("com.asoc.candlepunch.project.ProjectDouble", PrimitiveKind.DOUBLE)
 
     override fun serialize(
         encoder: Encoder,

@@ -20,7 +20,8 @@ fun desktopConfigDir(): Path =
  * exist yet. Where the renaming is refused the former folder goes on being used, so nothing is lost either way.
  */
 internal fun takeOverFormerDir(dir: Path): Path {
-    val former = dir.resolveSibling(if (dir.fileName.toString().first().isUpperCase()) "Typewright" else "typewright")
+    val inWords = dir.fileName.toString() == "Candlepunch"
+    val former = dir.resolveSibling(if (inWords) "Typewright" else "typewright")
     if (Files.exists(dir) || !Files.isDirectory(former)) return dir
     return try {
         Files.move(former, dir)

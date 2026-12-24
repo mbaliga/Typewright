@@ -10,9 +10,9 @@ import android.util.SizeF
 import android.view.Gravity
 import android.view.View
 import android.widget.RemoteViews
+import com.asoc.candlepunch.app.android.CandlepunchApplication
 import com.asoc.candlepunch.app.android.MainActivity
 import com.asoc.candlepunch.app.android.R
-import com.asoc.candlepunch.app.android.CandlepunchApplication
 import com.asoc.candlepunch.learn.scenes.LineagesResources
 import com.asoc.candlepunch.learn.scenes.Scene
 import com.asoc.candlepunch.project.ProjectLocation

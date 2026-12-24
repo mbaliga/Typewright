@@ -13,7 +13,8 @@ import kotlin.js.Promise
 // cross as base64 like the rest of this module's (FsaInterop.kt), and several files as "path NUL base64 NUL path NUL base64".
 
 /** Runs [work] with the open database. */
-private fun withDatabase(work: JsAny): Promise<JsAny?> = whenOpen(openDatabase("candlepunch-projects", "typewright-projects", "files"), work)
+private fun withDatabase(work: JsAny): Promise<JsAny?> =
+    whenOpen(openDatabase("candlepunch-projects", "typewright-projects", "files"), work)
 
 private fun whenOpen(
     database: Promise<JsAny>,

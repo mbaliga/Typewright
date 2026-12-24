@@ -243,7 +243,10 @@ class SystemPythonFontmakeBackend internal constructor(
         val process = builder.start()
         process.outputStream.close()
         val reader =
-            thread(isDaemon = true, name = "candlepunch-fontmake-output") { process.inputStream.bufferedReader().forEachLine(log::fromTool) }
+            thread(
+                isDaemon = true,
+                name = "candlepunch-fontmake-output",
+            ) { process.inputStream.bufferedReader().forEachLine(log::fromTool) }
         try {
             val finished = process.waitFor(timeoutMillis, TimeUnit.MILLISECONDS)
             if (!finished) {
