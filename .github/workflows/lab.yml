@@ -1,0 +1,24 @@
+name: Web lab
+# Tries the browser build that is already on web-studio-preview, without building it again. Temporary.
+on:
+  push:
+    branches: ["claude/typewright-web-lab"]
+permissions:
+  contents: write
+jobs:
+  lab:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          git clone -q --depth 1 --branch web-studio-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/preview"
+          git clone -q --depth 1 --filter=blob:none --sparse --branch claude/hone-typewright "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/repo"
+          cd "$RUNNER_TEMP/repo" && git sparse-checkout set fonts data/learn-faces/poppins tools
+          mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w" && npm init -y >/dev/null && npm install --silent playwright@1.56.1
+          npx playwright install --with-deps chromium webkit >/dev/null
+          mkdir -p "$RUNNER_TEMP/out"
+          REPO="$RUNNER_TEMP/repo" NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/lab.cjs" "$RUNNER_TEMP/preview/site" "$RUNNER_TEMP/out"
+          cd "$RUNNER_TEMP/out" && git init -q -b web-lab-out && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "lab ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" web-lab-out
