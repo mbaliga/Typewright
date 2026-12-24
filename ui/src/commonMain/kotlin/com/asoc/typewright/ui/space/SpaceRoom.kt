@@ -449,7 +449,7 @@ private fun SpaceContent(
                 SpaceNoticeLine(
                     notice = notice,
                     texture = texture,
-                    modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp),
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp).padding(bottom = 10.dp),
                     onUnlock = { locked -> say(editor.unlock(locked)) },
                 )
             }
