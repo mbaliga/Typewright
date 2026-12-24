@@ -96,13 +96,31 @@ class Walk {
   }
 }
 
-const SECTIONS = ['Capture', 'Prepare', 'Draw', 'Space', 'Features', 'Check', 'Ship', 'Learn', 'Brief']
+const SECTIONS = ['Capture', 'Trace', 'Draw', 'Space', 'Check', 'Ship', 'Learn', 'Workbook']
 
 async function walkThrough(walk) {
   await walk.step('opened', async () => {
-    if (!(await walk.find(/Projects|Try the sample|New project/, 60000))) throw new Error('the app did not open')
+    if (!(await walk.find(/Projects|Try the sample|New project/, 90000))) throw new Error('the app did not open')
   })
-  await walk.step('sample-audit', () => walk.press(/Try the sample/))
+  if (!(await walk.step('font-opened', () => openFont(walk)))) return
+  await walk.step('home', async () => {
+    if (await walk.find(/^Open |Go to Home|Done/, 1500)) await walk.press(/^Open |Go to Home|Done/)
+  })
+  await walk.step('character-set', () => walk.press(/Latin Core: /))
+  await walk.step('built', () => walk.press(/^Build all/, 15000))
+  await walk.step('back-home', () => walk.press('Back'))
+  await walk.step('glyphs', () => walk.press('Glyphs'))
+  for (const section of SECTIONS) await walk.step(section.toLowerCase(), () => walk.press(section))
+}
+
+/** Opens the font given in WALK_FONT through the app's own file picker, or its sample where there is none. */
+async function openFont(walk) {
+  const font = process.env.WALK_FONT
+  if (!font) return walk.press(/Try the sample/)
+  const chosen = walk.page.waitForEvent('filechooser', { timeout: 15000 })
+  await walk.press(/Import a font|Open a font|Import/)
+  await (await chosen).setFiles(font)
+  await walk.find(/glyphs|Audit/, 30000)
 }
 
 ;(async () => {
