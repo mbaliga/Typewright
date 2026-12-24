@@ -718,6 +718,8 @@ class GlifCodecTest {
         val quadraticXml = writeGlif(quadraticGlyph, lineContourDefault = CurveFormat.CUBIC)
         assertTrue(quadraticXml.contains("<string>quadratic</string>"))
         assertEquals(quadraticGlyph, parseGlif(quadraticXml))
+        // As the app wrote it while it was called Typewright.
+        assertEquals(quadraticGlyph, parseGlif(quadraticXml.replace("com.asoc.candlepunch.", "com.asoc.typewright.")))
     }
 
     @Test

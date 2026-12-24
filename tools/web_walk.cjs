@@ -15,6 +15,7 @@ mkdirSync(out, { recursive: true })
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
 const server = createServer((request, response) => {
   const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/\/$/, '/index.html')
+  if (path === '/empty.html') return response.writeHead(200, { 'content-type': 'text/html' }).end('<title>empty</title>')
   const file = join(site, path)
   if (!file.startsWith(site) || !existsSync(file)) return response.writeHead(404).end()
   const body = readFileSync(file)
@@ -143,6 +144,42 @@ async function walkThrough(walk) {
   }
 }
 
+/**
+ * Puts everything the browser keeps back as it stood when the app was called Typewright, from a page of the same site on which the
+ * app does not run, and opens the app again: the project has to be there.
+ */
+async function openWhatTheFormerNameKept(walk, address) {
+  await walk.page.goto(`${address}empty.html`)
+  await walk.page.evaluate(async () => {
+    const done = (request) => new Promise((resolve, reject) => {
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const now = await done(indexedDB.open('candlepunch-projects', 1))
+    const files = now.transaction('files').objectStore('files')
+    const [keys, values] = await Promise.all([done(files.getAllKeys()), done(files.getAll())])
+    now.close()
+    const request = indexedDB.open('typewright-projects', 1)
+    request.onupgradeneeded = () => request.result.createObjectStore('files')
+    const former = await done(request)
+    const writing = former.transaction('files', 'readwrite')
+    keys.forEach(([project, path], i) => {
+      const record = path === 'candlepunch.json'
+      const text = () => new TextDecoder().decode(values[i]).replace('candlepunch-project', 'typewright-project')
+      writing.objectStore('files').put(record ? new TextEncoder().encode(text()) : values[i], [project, record ? 'typewright.json' : path])
+    })
+    await new Promise((resolve, reject) => { writing.oncomplete = resolve; writing.onerror = () => reject(writing.error) })
+    former.close()
+    await done(indexedDB.deleteDatabase('candlepunch-projects'))
+    for (const key of Object.keys(localStorage).filter((name) => name.startsWith('candlepunch.'))) {
+      localStorage.setItem(key.replace('candlepunch.', 'typewright.'), localStorage.getItem(key).replaceAll('"candlepunch-', '"typewright-'))
+      localStorage.removeItem(key)
+    }
+  })
+  await walk.page.goto(address)
+  if (!(await walk.find(/Hyle Deco/, 90000))) throw new Error('the project kept under the former name is not listed')
+}
+
 /** What each section says once it is up, in words no other section has. */
 const SAYS = {
   Capture: /^No sheets yet$/,
@@ -204,6 +241,7 @@ async function openFont(walk) {
           const began = Date.now()
           await page.goto(address)
           await walkThrough(walk)
+          if (['desktop', 'phone'].includes(name)) await walk.step('kept-under-the-former-name', () => openWhatTheFormerNameKept(walk, address))
           log.push(`walked in ${Date.now() - began} ms`)
         } catch (error) {
           walk.problems.push(error.message)

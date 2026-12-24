@@ -4081,7 +4081,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 244. **The name.** A free, open source font editor for the browser and desktop already goes by TypeWright
     (github.com/OliverLeenders/TypeWright, typewright.io), and two App Store apps use the word. Seen by web search and on
     those pages on 24 Dec 2026; the trademark registers themselves were not searched. The application id is permanent after
-    the first upload. Owner: Madhav.
+    the first upload. **Settled by Madhav on 24 Dec 2026: the app is called Candlepunch** (item 250). Owner: Madhav.
 
 245. **Names of anchors read from a font file are ours.** A compiled font keeps where accents attach and not what the places are
     called, so `GposToUfo.kt` names each set by the marks in it (`top`, `bottom`, `ogonek`, `horn`, else a number). Glyphs with
@@ -4105,3 +4105,19 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     329421 and JetBrains CMP-10986; WebKit is said to have fixed it on its main branch in November. `app-web/build.gradle.kts` rewrites
     the wrappers in the finished file, and the Web studio workflow opens the app in the real Safari. Take it out when the Safari people
     have carries the fix. Owner: lead.
+
+## The name Candlepunch (24 Dec 2026)
+
+250. **Typewright became Candlepunch everywhere but in this repository's own name.** A punchcutter blackened a punch over a candle and
+    pressed it on paper to see the letter: the smoke proof. Nothing had been uploaded to a store, so the application id changed with the
+    name, from `com.asoc.typewright` to `com.asoc.candlepunch` (Android, iPhone, Mac), from `com.asoc.Typewright` to
+    `com.asoc.Candlepunch` (Flatpak) and from `typewright.asoc` to `candlepunch.asoc` (Ubuntu Touch). It is permanent after the first
+    upload. A web search found nobody else using the name; the trademark registers still need their own search before that upload.
+    Documents written before that day say Candlepunch too, although the app was called Typewright when they were written. Owner: Madhav.
+
+251. **What was saved under the old name still opens.** `FormerName.kt` lists it: a project's `typewright.json`, recent projects, lessons
+    and themes, the line format in a UFO's lib, the browser's own databases and settings (copied across the first time), and the desktop
+    app's settings folder (renamed the first time). A test Android or iPhone build is a different app now, so it is installed beside the
+    old one and starts empty; projects in a folder the person chose open from there. Owner: lead.
+
+252. **The icon is still the Doric column that reads as a T.** It was drawn for the old name. Owner: Madhav.

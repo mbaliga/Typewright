@@ -2,6 +2,8 @@
 
 package com.asoc.candlepunch.project.storage
 
+import java.io.IOException
+import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -9,7 +11,23 @@ import java.nio.file.Path
  * `~/Library/Application Support/Candlepunch` on a Mac, and [xdgConfigDir] everywhere else.
  */
 fun desktopConfigDir(): Path =
-    resolveDesktopConfigDir(System.getProperty("os.name").orEmpty(), getenv = System::getenv, home = System.getProperty("user.home"))
+    takeOverFormerDir(
+        resolveDesktopConfigDir(System.getProperty("os.name").orEmpty(), getenv = System::getenv, home = System.getProperty("user.home")),
+    )
+
+/**
+ * [dir], after the folder the app kept beside it while it was called Typewright has been renamed to it: only where [dir] does not
+ * exist yet. Where the renaming is refused the former folder goes on being used, so nothing is lost either way.
+ */
+internal fun takeOverFormerDir(dir: Path): Path {
+    val former = dir.resolveSibling(if (dir.fileName.toString().first().isUpperCase()) "Typewright" else "typewright")
+    if (Files.exists(dir) || !Files.isDirectory(former)) return dir
+    return try {
+        Files.move(former, dir)
+    } catch (_: IOException) {
+        former
+    }
+}
 
 /** The pure rule behind [desktopConfigDir]; [osName] is Java's `os.name`. */
 internal fun resolveDesktopConfigDir(

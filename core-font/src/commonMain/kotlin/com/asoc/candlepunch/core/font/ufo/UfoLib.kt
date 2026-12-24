@@ -20,6 +20,9 @@ import com.asoc.candlepunch.core.geometry.CurveFormat
  */
 const val LINE_CONTOUR_FORMAT_LIB_KEY = "com.asoc.candlepunch.lineContourFormat"
 
+/** [LINE_CONTOUR_FORMAT_LIB_KEY] as the app wrote it while it was called Typewright: read where the key itself is absent, never written. */
+const val FORMER_LINE_CONTOUR_FORMAT_LIB_KEY = "com.asoc.typewright.lineContourFormat"
+
 /** The UFO 3 font lib key holding the font's glyph order (unifiedfontobject.org/versions/ufo3/lib.plist). */
 internal const val GLYPH_ORDER_LIB_KEY = "public.glyphOrder"
 
@@ -76,6 +79,7 @@ internal fun libToPlist(
     val written = HashMap<String, PlistValue>()
     for ((key, value) in lib.other.entries) written[key] = value
     written.remove(LINE_CONTOUR_FORMAT_LIB_KEY)
+    written.remove(FORMER_LINE_CONTOUR_FORMAT_LIB_KEY)
     if (lib.lineContourFormat == CurveFormat.QUADRATIC) {
         written[LINE_CONTOUR_FORMAT_LIB_KEY] = PlistValue.PString(lib.lineContourFormat.libValue())
     }
@@ -103,13 +107,15 @@ internal fun libFromPlist(dict: PlistValue.PDict): ReadLib {
     var lineContourFormat = CurveFormat.CUBIC
     var glyphOrder: List<String>? = null
     val other = mutableListOf<Pair<String, PlistValue>>()
-    for ((key, value) in dict.entries.toMap()) {
+    val entries = dict.entries.toMap()
+    for ((key, value) in entries) {
+        if (key == FORMER_LINE_CONTOUR_FORMAT_LIB_KEY && LINE_CONTOUR_FORMAT_LIB_KEY in entries) continue
         when (key) {
-            LINE_CONTOUR_FORMAT_LIB_KEY -> {
+            LINE_CONTOUR_FORMAT_LIB_KEY, FORMER_LINE_CONTOUR_FORMAT_LIB_KEY -> {
                 val text =
                     (value as? PlistValue.PString)?.value
                         ?: throw IllegalArgumentException(
-                            "lib.plist '$LINE_CONTOUR_FORMAT_LIB_KEY' must be a <string>, found <${value.elementName()}>",
+                            "lib.plist '$key' must be a <string>, found <${value.elementName()}>",
                         )
                 lineContourFormat = parseLineContourFormat(text, "lib.plist")
             }

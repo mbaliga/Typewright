@@ -15,6 +15,7 @@ class LocalStorageAppConfigStoreTest {
     @AfterTest
     fun cleanUp() {
         localStorage.removeItem("candlepunch.recent-projects")
+        localStorage.removeItem("typewright.recent-projects")
     }
 
     @Test
@@ -32,5 +33,15 @@ class LocalStorageAppConfigStoreTest {
             assertEquals(json, store.read("recent-projects.json")!!.decodeToString())
             // docs/PROJECT_MODEL.md §5.4's exact key: readable in devtools, not base64.
             assertEquals(json, localStorage.getItem("candlepunch.recent-projects"))
+        }
+
+    @Test
+    fun whatWasKeptUnderTheFormerNameIsReadUntilSomethingIsWritten() =
+        runTest {
+            localStorage.setItem("typewright.recent-projects", "before")
+            assertEquals("before", store.read("recent-projects.json")!!.decodeToString())
+            store.writeAtomic("recent-projects.json", "after".encodeToByteArray())
+            assertEquals("after", store.read("recent-projects.json")!!.decodeToString())
+            assertEquals("before", localStorage.getItem("typewright.recent-projects"))
         }
 }

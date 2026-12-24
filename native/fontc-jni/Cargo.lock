@@ -185,6 +185,27 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c"
 
 [[package]]
+name = "candlepunch-fontc"
+version = "1.0.0"
+dependencies = [
+ "candlepunch-gf-check",
+ "fontbe",
+ "fontc",
+ "jni",
+ "log",
+]
+
+[[package]]
+name = "candlepunch-gf-check"
+version = "1.0.0"
+dependencies = [
+ "fontspector-checkapi",
+ "fontspector-profile-googlefonts",
+ "fontspector-profile-opentype",
+ "fontspector-profile-universal",
+]
+
+[[package]]
 name = "cc"
 version = "1.15.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2574,27 +2595,6 @@ name = "typed-path"
 version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
-
-[[package]]
-name = "candlepunch-fontc"
-version = "1.0.0"
-dependencies = [
- "fontbe",
- "fontc",
- "jni",
- "log",
- "candlepunch-gf-check",
-]
-
-[[package]]
-name = "candlepunch-gf-check"
-version = "1.0.0"
-dependencies = [
- "fontspector-checkapi",
- "fontspector-profile-googlefonts",
- "fontspector-profile-opentype",
- "fontspector-profile-universal",
-]
 
 [[package]]
 name = "ufo2fontir"

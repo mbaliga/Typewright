@@ -91,7 +91,7 @@ object ProjectPath {
  * The files a project's format writes (docs/PROJECT_MODEL.md §3), which are the only files whose
  * leftover temp files recovery may delete or roll forward:
  *
- * - `candlepunch.json`;
+ * - `candlepunch.json`, or the record under its [FormerName];
  * - in each top-level `.ufo` directory: `metainfo.plist`, `fontinfo.plist`,
  *   `layercontents.plist`, `lib.plist`, `groups.plist`, `kerning.plist`, `features.fea`,
  *   `glyphs/contents.plist` and the `.glif` files in `glyphs/`;
@@ -112,7 +112,7 @@ object ProjectLayout {
         val segments = path.split('/')
         val name = segments.last()
         return when (segments[0]) {
-            PROJECT_RECORD -> segments.size == 1
+            PROJECT_RECORD, FormerName.PROJECT_RECORD -> segments.size == 1
             "locks" -> segments.size == 3 && (hasStemAndSuffix(name, ".glif") || hasStemAndSuffix(name, ".diff"))
             "scrapbook" -> segments.size == 2 && (name == "manifest.json" || PIN_IMAGE_SUFFIXES.any { hasStemAndSuffix(name, it) })
             "captures" -> segments.size == 2 && (name == "manifest.json" || CAPTURE_SUFFIXES.any { hasStemAndSuffix(name, it) })

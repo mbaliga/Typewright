@@ -170,9 +170,9 @@ private fun readGlyphLib(reader: XmlReader): CurveFormat? {
         val key = reader.readSimpleElement()
         event = skipToStartOrEnd(reader, reader.next())
         require(event == EventType.START_ELEMENT) { "expected a value after <key>$key</key> in a glyph <lib>" }
-        if (key == LINE_CONTOUR_FORMAT_LIB_KEY) {
+        if (key == LINE_CONTOUR_FORMAT_LIB_KEY || (key == FORMER_LINE_CONTOUR_FORMAT_LIB_KEY && format == null)) {
             require(reader.localName == "string") {
-                "glyph <lib> '$LINE_CONTOUR_FORMAT_LIB_KEY' must be a <string>, found <${reader.localName}>"
+                "glyph <lib> '$key' must be a <string>, found <${reader.localName}>"
             }
             format = parseLineContourFormat(reader.readSimpleElement().trim(), "glyph <lib>")
         } else {

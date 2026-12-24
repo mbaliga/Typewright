@@ -2,9 +2,12 @@
 
 package com.asoc.candlepunch.project.storage
 
+import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class XdgConfigDirTest {
     @Test
@@ -32,6 +35,22 @@ class XdgConfigDirTest {
     fun fallsBackToDotConfigWhenBlank() {
         val resolved = resolveXdgConfigDir(getenv = { name -> if (name == "XDG_CONFIG_HOME") "   " else null }, home = "/home/owner")
         assertEquals(Path.of("/home/owner/.config/candlepunch"), resolved)
+    }
+
+    @Test
+    fun theFolderKeptUnderTheFormerNameIsTakenOverOnce() {
+        for ((now, former) in listOf("candlepunch" to "typewright", "Candlepunch" to "Typewright")) {
+            val base = Files.createTempDirectory("candlepunch-config-")
+            Files.writeString(Files.createDirectory(base.resolve(former)).resolve("recent-projects.json"), "{}")
+            assertEquals(base.resolve(now), takeOverFormerDir(base.resolve(now)))
+            assertEquals("{}", Files.readString(base.resolve(now).resolve("recent-projects.json")))
+            assertFalse(Files.exists(base.resolve(former)))
+            // Once there is a folder under the new name, one that turns up under the old name is left alone.
+            Files.createDirectory(base.resolve(former))
+            assertEquals(base.resolve(now), takeOverFormerDir(base.resolve(now)))
+            assertTrue(Files.exists(base.resolve(former)))
+            base.toFile().deleteRecursively()
+        }
     }
 
     @Test

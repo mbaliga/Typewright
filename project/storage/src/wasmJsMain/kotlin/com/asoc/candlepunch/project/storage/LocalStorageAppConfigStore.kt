@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.project.storage
 
 import com.asoc.candlepunch.project.AppConfigStore
+import com.asoc.candlepunch.project.FormerName
 import kotlinx.browser.localStorage
 
 /**
@@ -14,7 +15,9 @@ import kotlinx.browser.localStorage
  * hand-bound interop.
  */
 class LocalStorageAppConfigStore : AppConfigStore {
-    override suspend fun read(name: String): ByteArray? = localStorage.getItem(configKey(name))?.encodeToByteArray()
+    /** What was kept while the app was called Typewright is read where nothing has been written since. */
+    override suspend fun read(name: String): ByteArray? =
+        (localStorage.getItem(configKey(name)) ?: localStorage.getItem(configKey(name, FormerName.SLUG)))?.encodeToByteArray()
 
     override suspend fun writeAtomic(
         name: String,
@@ -25,5 +28,8 @@ class LocalStorageAppConfigStore : AppConfigStore {
         localStorage.setItem(configKey(name), bytes.decodeToString())
     }
 
-    private fun configKey(name: String): String = "candlepunch.${name.removeSuffix(".json")}"
+    private fun configKey(
+        name: String,
+        app: String = "candlepunch",
+    ): String = "$app.${name.removeSuffix(".json")}"
 }

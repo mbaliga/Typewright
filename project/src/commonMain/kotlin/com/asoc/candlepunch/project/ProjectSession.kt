@@ -726,7 +726,9 @@ private suspend fun loadProject(
     recovery: RecoveryReport = RecoveryReport.NONE,
 ): LoadOutcome {
     val allPaths = runCatching { store.list() }.getOrElse { return LoadOutcome.Damaged("", it.message ?: "cannot list the project") }
-    val manifestBytes = store.read(ProjectManifestCodec.PATH)
+    val current = store.read(ProjectManifestCodec.PATH)
+    val manifestPath = if (current != null) ProjectManifestCodec.PATH else FormerName.PROJECT_RECORD
+    val manifestBytes = current ?: store.read(manifestPath)
     if (manifestBytes == null) {
         val ufoDirs =
             allPaths
@@ -761,10 +763,11 @@ private suspend fun loadProject(
                 )
             return LoadOutcome.NewerFormat(newer.found, bareState)
         } catch (invalid: IllegalArgumentException) {
-            return LoadOutcome.Damaged(ProjectManifestCodec.PATH, invalid.message ?: "invalid candlepunch.json")
+            return LoadOutcome.Damaged(manifestPath, invalid.message ?: "invalid $manifestPath")
         }
 
-    val lastWritten = mutableMapOf<String, ByteArray>(ProjectManifestCodec.PATH to manifestBytes)
+    // Under its former name, the record is one of the files the next save no longer writes, so it goes once candlepunch.json is there.
+    val lastWritten = mutableMapOf<String, ByteArray>(manifestPath to manifestBytes)
     val glyphFiles = mutableMapOf<String, Pair<Glyph, ByteArray>>()
     val fileNameHints = mutableMapOf<String, Map<String, String>>()
     val masters = mutableListOf<Master>()
@@ -797,7 +800,7 @@ private suspend fun loadProject(
     for ((ref, decodedLock) in decoded.locks) {
         val master =
             masters.find { it.id == ref.master }
-                ?: return LoadOutcome.Damaged(ProjectManifestCodec.PATH, "lock master \"${ref.master}\" not found")
+                ?: return LoadOutcome.Damaged(manifestPath, "lock master \"${ref.master}\" not found")
         val approvedBytes =
             store.read(decodedLock.approvedPath) ?: return LoadOutcome.Damaged(decodedLock.approvedPath, "missing approved snapshot")
         lastWritten[decodedLock.approvedPath] = approvedBytes

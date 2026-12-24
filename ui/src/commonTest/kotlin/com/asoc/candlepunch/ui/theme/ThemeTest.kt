@@ -65,6 +65,14 @@ class ThemeTest {
     }
 
     @Test
+    fun aThemeSavedUnderTheAppsFormerNameStillReads() {
+        val theme = custom.with(ThemeRole.ACCENT, Argb.rgb(0x2255CC))
+        val read = ThemeCodec.decode(ThemeCodec.encode(theme).replace("candlepunch-theme", "typewright-theme"))
+        assertIs<ThemeRead.Ok>(read)
+        assertEquals(theme, read.theme)
+    }
+
+    @Test
     fun aMissingRoleTakesTheDefaultAndAnUnknownRoleIsIgnored() {
         val text =
             """{"format":"candlepunch-theme","version":1,"id":"x","name":"X","dark":true,"grain":0,"gridOpacity":0.09,

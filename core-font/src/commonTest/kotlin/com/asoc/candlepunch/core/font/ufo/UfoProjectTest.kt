@@ -539,6 +539,17 @@ class UfoProjectTest {
     }
 
     @Test
+    fun theLineFormatSavedUnderTheAppsFormerNameIsReadAndMovesToTheNewKey() {
+        val project = UfoProject(UfoFontInfo(), listOf(Glyph("A", 500, emptyList())), lib = UfoLib(CurveFormat.QUADRATIC))
+        val files = writeUfoProject(project).toMutableMap()
+        files["lib.plist"] = files.getValue("lib.plist").replace("com.asoc.candlepunch.", "com.asoc.typewright.")
+        val read = readUfoProject(files)
+        assertEquals(project, read)
+        val written = parsePlistDict(writeUfoProject(read).getValue("lib.plist"))
+        assertEquals(listOf("com.asoc.candlepunch.lineContourFormat", "public.glyphOrder"), written.entries.map { it.first })
+    }
+
+    @Test
     fun aLibPlistHoldingDataAndDateValuesOpensAndSurvivesASave() {
         val files = writeUfoProject(UfoProject(UfoFontInfo(), listOf(Glyph("A", 500, emptyList())))).toMutableMap()
         files["lib.plist"] =

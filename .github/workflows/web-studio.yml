@@ -5,7 +5,7 @@ name: Web studio
 # pictures and the built site go to the branch web-studio-preview, for looking at; nothing is deployed.
 on:
   push:
-    branches: ["claude/hone-candlepunch**"]
+    branches: ["claude/*candlepunch**"]
   workflow_dispatch:
 
 concurrency:

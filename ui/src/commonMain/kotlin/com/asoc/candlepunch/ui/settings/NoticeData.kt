@@ -122,8 +122,8 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                 "Skia — BSD-3-Clause — file (google/skia `LICENSE`)",
                 "HarfBuzz — \"Old MIT\" — file (harfbuzz `COPYING`)",
                 "ICU — Unicode License v3 — file (unicode-org/icu `LICENSE`)",
-                "FreeType — FreeType License (FTL) or GPL-2.0, at the user's choice; Candlepunch uses it und" +
-                    "er the FTL — file (freetype `LICENSE.TXT`)",
+                "FreeType — FreeType License (FTL) or GPL-2.0, at the user's choice; Candlepunch uses it un" +
+                    "der the FTL — file (freetype `LICENSE.TXT`)",
                 "libpng — PNG Reference Library License v2 — file (libpng `LICENSE`)",
                 "zlib — Zlib — file (zlib `LICENSE`)",
                 "Expat — MIT — file (libexpat `COPYING`)",
@@ -139,16 +139,16 @@ val NOTICE_SECTIONS: List<NoticeSection> =
         NoticeSection(
             "Inside the app's own font compiler (fontc) and checker (Fontspector)",
             listOf(
-                "`libcandlepunch_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, an" +
-                    "d Fontspector, Google Fonts' own checks, with every crate they link, in one library: in th" +
-                    "e Android app, and in the Linux app for a computer with no Python. The web app carries the" +
-                    " same compiler as `engine/compile.wasm`, and Google Fonts' own checks, Fontspector, as `en" +
-                    "gine/check.wasm` (`native/web-engine`). fontc's own licence is MIT or Apache-2.0 and Fonts" +
-                    "pector's is Apache-2.0; they and every crate below that offers Apache-2.0 are used under i" +
-                    "t (the text is in `LICENSES/`). For a crate that does not, the last column has the copyrig" +
-                    "ht line its MIT, Unicode or Zlib notice asks to keep; those three licence texts follow the" +
-                    " list, so the app shows them too, and are in `LICENSES/`. The list is generated from Cargo" +
-                    "'s own resolution (`tools/gen_crate_notices.py`), and CI fails when it is out of date.",
+                "`libcandlepunch_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, a" +
+                    "nd Fontspector, Google Fonts' own checks, with every crate they link, in one library: in t" +
+                    "he Android app, and in the Linux app for a computer with no Python. The web app carries th" +
+                    "e same compiler as `engine/compile.wasm`, and Google Fonts' own checks, Fontspector, as `e" +
+                    "ngine/check.wasm` (`native/web-engine`). fontc's own licence is MIT or Apache-2.0 and Font" +
+                    "spector's is Apache-2.0; they and every crate below that offers Apache-2.0 are used under " +
+                    "it (the text is in `LICENSES/`). For a crate that does not, the last column has the copyri" +
+                    "ght line its MIT, Unicode or Zlib notice asks to keep; those three licence texts follow th" +
+                    "e list, so the app shows them too, and are in `LICENSES/`. The list is generated from Carg" +
+                    "o's own resolution (`tools/gen_crate_notices.py`), and CI fails when it is out of date.",
                 "Crate — Version — Licence — Copyright, where Apache-2.0 is not on offer",
                 "`adler2` — 2.0.1 — 0BSD OR MIT OR Apache-2.0",
                 "`aho-corasick` — 1.1.5 — Unlicense OR MIT — Copyright (c) 2015 Andrew Gallant",
@@ -458,8 +458,8 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     " 26.2.0 — MIT (plus the notices of its bundled components in the same file) — file (`LICEN" +
                     "SE` in the Node distribution)",
                 "Binaryen (`wasm-opt`), downloaded by KGP from Binaryen's GitHub releases, or the npm packa" +
-                    "ge `binaryen` when `-Pcandlepunch.wasmOpt` points at it — version_130 — Apache-2.0 — file (" +
-                    "WebAssembly/binaryen `LICENSE`)",
+                    "ge `binaryen` when `-Pcandlepunch.wasmOpt` points at it — version_130 — Apache-2.0 — file " +
+                    "(WebAssembly/binaryen `LICENSE`)",
                 "KGP's npm tooling in `~/.kotlin/kotlin-npm-tooling`: webpack 5, webpack-cli, webpack-dev-s" +
                     "erver, Karma (JetBrains' fork, `github:Kotlin/karma#6.4.5`), mocha, TypeScript, sass and l" +
                     "oaders, 415 packages — pinned by KGP — MIT 330, ISC 32, Apache-2.0 28, BSD-3-Clause 12, BS" +
@@ -504,20 +504,20 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                 "GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` — — — " +
                     "MIT for the action and basic caching; its default \"enhanced caching\" is a proprietary comp" +
                     "onent, which CI does not enable — file (`LICENSE`, `DISTRIBUTION.md`)",
-                "Webpack writes its MIT-licensed runtime bootstrap into `candlepunch.js`. The production bun" +
-                    "dle carries no licence banners, which is one more reason the web app needs a licences page" +
-                    ".",
+                "Webpack writes its MIT-licensed runtime bootstrap into `candlepunch.js`. The production bu" +
+                    "ndle carries no licence banners, which is one more reason the web app needs a licences pag" +
+                    "e.",
             ),
         ),
         NoticeSection(
             "Python tools the desktop app runs (not bundled, not linked)",
             listOf(
                 "Check's layer one and the desktop compile run these as separate programs in the Python on " +
-                    "the person's own computer (`CANDLEPUNCH_PYTHON`, else `python3` on the PATH). Candlepunch in" +
-                    "stalls none of them, ships none of them in any app and links none of them; the apps only s" +
-                    "tart them and read what they print. The versions below are the ones `tools/requirements-go" +
-                    "lden-path.txt` pins, which CI installs into a virtualenv and the golden path runs. Licence" +
-                    "s were read from each distribution's own metadata and licence file in that virtualenv.",
+                    "the person's own computer (`CANDLEPUNCH_PYTHON`, else `python3` on the PATH). Candlepunch " +
+                    "installs none of them, ships none of them in any app and links none of them; the apps only" +
+                    " start them and read what they print. The versions below are the ones `tools/requirements-" +
+                    "golden-path.txt` pins, which CI installs into a virtualenv and the golden path runs. Licen" +
+                    "ces were read from each distribution's own metadata and licence file in that virtualenv.",
                 "Component — Version — Licence — Verified",
                 "fontmake (`fontmake[pathops]`): compiles a UFO to a TTF — 3.12.2 — Apache-2.0 — package me" +
                     "tadata",
@@ -544,15 +544,15 @@ val NOTICE_SECTIONS: List<NoticeSection> =
             "Ported (reimplemented in Kotlin; not linked as a binary dependency)",
             listOf(
                 "Component — Source — Licence — Notes",
-                "UFO glyph-name-to-file-name algorithm (`core-font`'s `com.asoc.candlepunch.core.font.ufo.us" +
-                    "erNameToFileName`, `handleFileNameClash1/2`) — `fontTools.ufoLib.filenames` (`fontTools` 4" +
-                    ".66.0), itself copied from `ufoLib` (`unified-font-object/ufoLib`, commit `8747da7`) — MIT" +
-                    " (fontTools) and BSD-3-Clause (ufoLib) — Ported line-for-line so `core-font`'s UFO writer " +
-                    "produces exactly the `.glif` file names a real UFO tool (RoboFont, FontForge) would; both " +
-                    "licences' notices (fontTools' MIT notice, copyright 2017 Just van Rossum, and ufoLib's BSD" +
-                    "-3-Clause notice, copyright 2005-2016 the RoboFab developers: Erik van Blokland, Tal Lemin" +
-                    "g, Just van Rossum) are reproduced in full in `GlyphFileNames.kt`'s own header, above its " +
-                    "`package` line.",
+                "UFO glyph-name-to-file-name algorithm (`core-font`'s `com.asoc.candlepunch.core.font.ufo.u" +
+                    "serNameToFileName`, `handleFileNameClash1/2`) — `fontTools.ufoLib.filenames` (`fontTools` " +
+                    "4.66.0), itself copied from `ufoLib` (`unified-font-object/ufoLib`, commit `8747da7`) — MI" +
+                    "T (fontTools) and BSD-3-Clause (ufoLib) — Ported line-for-line so `core-font`'s UFO writer" +
+                    " produces exactly the `.glif` file names a real UFO tool (RoboFont, FontForge) would; both" +
+                    " licences' notices (fontTools' MIT notice, copyright 2017 Just van Rossum, and ufoLib's BS" +
+                    "D-3-Clause notice, copyright 2005-2016 the RoboFab developers: Erik van Blokland, Tal Lemi" +
+                    "ng, Just van Rossum) are reproduced in full in `GlyphFileNames.kt`'s own header, above its" +
+                    " `package` line.",
             ),
         ),
         NoticeSection(
@@ -560,20 +560,20 @@ val NOTICE_SECTIONS: List<NoticeSection> =
             listOf(
                 "Real webfonts, not code, so they get their own section rather than a row in \"Shipped insid" +
                     "e the apps\": the seventeen faces `data/scripts/fetch_learn_faces.py` fetches from `google/" +
-                    "fonts` for the Learn strand's scenes (CANDLEPUNCH_BUILD_BRIEF.md §9, docs/LESSONS_SCAFFOLD." +
-                    "md §1 — \"every example is a real font loaded at build time\", never bundled as an image of " +
-                    "type). Ten are the Lineages on-stage faces (one per era, crossfaded live on the scrubber);" +
-                    " seven are the \"identify-it\" exercise-bank faces (docs/LESSONS_SCAFFOLD.md §2's own list)," +
-                    " never shown on stage before the learner is quizzed on them. Files live under `data/learn-" +
-                    "faces/<slug>/`, one directory per family, each with the Regular-weight font file (static o" +
-                    "r variable — `METADATA.pb`'s own listed file, no static instancing needed for lesson rende" +
-                    "ring) and that family's licence text (`OFL.txt`/`LICENSE.txt`, whichever `METADATA.pb`'s `" +
-                    "license:` field names). The exact filename, copyright string, designer and source URL for " +
-                    "every face are in `data/learn-faces/manifest.json`, generated by the same script and never" +
-                    " hand-edited (this repository's `data/` convention). Fetched from **google/fonts commit `2" +
-                    "3e54b51ddffbc7713c583748e3bd86f62b1fa4a`** (pinned via `git ls-remote`, the same method `b" +
-                    "uild_node_economy_corpus.py` uses — see that script's own `resolve_source_commit`), 24 Sep" +
-                    "tember 2026.",
+                    "fonts` for the Learn strand's scenes (CANDLEPUNCH_BUILD_BRIEF.md §9, docs/LESSONS_SCAFFOLD" +
+                    ".md §1 — \"every example is a real font loaded at build time\", never bundled as an image of" +
+                    " type). Ten are the Lineages on-stage faces (one per era, crossfaded live on the scrubber)" +
+                    "; seven are the \"identify-it\" exercise-bank faces (docs/LESSONS_SCAFFOLD.md §2's own list)" +
+                    ", never shown on stage before the learner is quizzed on them. Files live under `data/learn" +
+                    "-faces/<slug>/`, one directory per family, each with the Regular-weight font file (static " +
+                    "or variable — `METADATA.pb`'s own listed file, no static instancing needed for lesson rend" +
+                    "ering) and that family's licence text (`OFL.txt`/`LICENSE.txt`, whichever `METADATA.pb`'s " +
+                    "`license:` field names). The exact filename, copyright string, designer and source URL for" +
+                    " every face are in `data/learn-faces/manifest.json`, generated by the same script and neve" +
+                    "r hand-edited (this repository's `data/` convention). Fetched from **google/fonts commit `" +
+                    "23e54b51ddffbc7713c583748e3bd86f62b1fa4a`** (pinned via `git ls-remote`, the same method `" +
+                    "build_node_economy_corpus.py` uses — see that script's own `resolve_source_commit`), 24 Se" +
+                    "ptember 2026.",
                 "Family — Copyright — Licence",
                 "EB Garamond — Copyright 2017 The EB Garamond Project Authors — OFL-1.1",
                 "Libre Baskerville — Copyright 2012 The Libre Baskerville Project Authors — OFL-1.1",
@@ -612,11 +612,11 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                 "The Brief shows each answer in a real typeface (docs/BRIEF.md). `data/scripts/build_brief_" +
                     "cues.py` subsets the families fetched from `google/fonts` (the commit pinned in `data/brie" +
                     "f-cues/manifest.json`) to Basic Latin, instances variable fonts at the weight shown, and r" +
-                    "enames each \"Candlepunch Cue <Key>\", a Modified Version under the SIL Open Font License 1.1" +
-                    " that keeps any Reserved Font Name off it. The bytes ship as base64 in `ui/.../ui/brief/Br" +
-                    "iefCueFontData.kt` (classified OFL-1.1 in `tools/check_licences.py`); each family's licenc" +
-                    "e text is in `data/brief-cues/<family>-OFL.txt`. The generator uses `fontTools`/`skia-path" +
-                    "ops` as build tooling only, never shipped.",
+                    "enames each \"Candlepunch Cue <Key>\", a Modified Version under the SIL Open Font License 1." +
+                    "1 that keeps any Reserved Font Name off it. The bytes ship as base64 in `ui/.../ui/brief/B" +
+                    "riefCueFontData.kt` (classified OFL-1.1 in `tools/check_licences.py`); each family's licen" +
+                    "ce text is in `data/brief-cues/<family>-OFL.txt`. The generator uses `fontTools`/`skia-pat" +
+                    "hops` as build tooling only, never shipped.",
                 "Family — Copyright — Licence",
                 "Jost — Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jos" +
                     "t) — OFL-1.1",
@@ -680,15 +680,15 @@ val NOTICE_SECTIONS: List<NoticeSection> =
         NoticeSection(
             "Embedded in the explorer",
             listOf(
-                "`ui/candlepunch-explorer.html` embeds 11 real fonts as base64 `@font-face` rules (licensing" +
-                    " pass, 25 Sep 2026): Hyle Deco, this project's own font, and ten subsets of Google Fonts f" +
-                    "amilies (20-22 glyphs each), subsetted to the explorer's own sample glyphs. Copyright line" +
-                    "s are exactly as each font's own name ID 0 states them; the full licence text for all 11 i" +
-                    "s `ui/OFL-explorer-fonts.txt`, pointed to from an HTML comment at the top of the explorer " +
-                    "file itself. Four of the ten subsets started with a Reserved Font Name, which OFL-1.1 cond" +
-                    "ition 3 forbids a Modified Version (a subset is one) from keeping — each was renamed insid" +
-                    "e its own `name` table (only that table touched; every other table, and `head` apart from " +
-                    "its `checksumAdjustment`, verified byte-identical to the original subset).",
+                "`ui/candlepunch-explorer.html` embeds 11 real fonts as base64 `@font-face` rules (licensin" +
+                    "g pass, 25 Sep 2026): Hyle Deco, this project's own font, and ten subsets of Google Fonts " +
+                    "families (20-22 glyphs each), subsetted to the explorer's own sample glyphs. Copyright lin" +
+                    "es are exactly as each font's own name ID 0 states them; the full licence text for all 11 " +
+                    "is `ui/OFL-explorer-fonts.txt`, pointed to from an HTML comment at the top of the explorer" +
+                    " file itself. Four of the ten subsets started with a Reserved Font Name, which OFL-1.1 con" +
+                    "dition 3 forbids a Modified Version (a subset is one) from keeping — each was renamed insi" +
+                    "de its own `name` table (only that table touched; every other table, and `head` apart from" +
+                    " its `checksumAdjustment`, verified byte-identical to the original subset).",
                 "CSS alias — Family — Copyright — Licence — Notes",
                 "`HyleDeco` — Hyle Deco — Copyright 2026 The Hyle Deco Project Authors — OFL-1.1 — This pro" +
                     "ject's own font (`fonts/OFL.txt`), not a Google Fonts subset.",
@@ -756,9 +756,9 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "fonts/symbols.ttf` (Copyright 2022 The Noto Project Authors, `github.com/notofonts/symbols" +
                     "` and `github.com/notofonts/math`) — OFL-1.1 — Fetched from `google/fonts` (`ofl/notosanss" +
                     "ymbols2`, `ofl/notosansmath`, main branch, 24 Dec 2026) and drawn into one small font by `" +
-                    "tools/gen_symbols_font.py`, renamed Candlepunch Signs; no Reserved Font Name is declared. T" +
-                    "he licence text is in `fonts/OFL.txt`. The web build shows them where its bundled Roboto h" +
-                    "as none.",
+                    "tools/gen_symbols_font.py`, renamed Candlepunch Signs; no Reserved Font Name is declared. " +
+                    "The licence text is in `fonts/OFL.txt`. The web build shows them where its bundled Roboto " +
+                    "has none.",
                 "Noto Sans Devanagari Regular and Noto Naskh Arabic Regular in `fonts/` (Copyright 2022 The" +
                     " Noto Project Authors, `github.com/notofonts/devanagari` and `github.com/notofonts/arabic`" +
                     ") — OFL-1.1 — Verified from the fonts' name table (IDs 0 and 13), same method as Hyle Deco" +

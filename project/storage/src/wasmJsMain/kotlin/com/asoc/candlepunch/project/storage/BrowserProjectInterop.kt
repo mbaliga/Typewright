@@ -12,27 +12,13 @@ import kotlin.js.Promise
 // IndexedDB behind BrowserProjectStore: database "candlepunch-projects", one store "files", key [project, path], value the bytes. Bytes
 // cross as base64 like the rest of this module's (FsaInterop.kt), and several files as "path NUL base64 NUL path NUL base64".
 
-/** The open database, kept on the page so that hundreds of writes do not each open it. Runs [work] with it. */
-private fun withDatabase(work: JsAny): Promise<JsAny?> =
-    js(
-        """
-        (function () {
-            var page = globalThis;
-            if (!page.__candlepunchProjects) {
-                page.__candlepunchProjects = new Promise(function (resolve, reject) {
-                    var request = indexedDB.open('candlepunch-projects', 1);
-                    request.onupgradeneeded = function () { request.result.createObjectStore('files'); };
-                    request.onsuccess = function () {
-                        request.result.onclose = function () { page.__candlepunchProjects = null; };
-                        resolve(request.result);
-                    };
-                    request.onerror = function () { page.__candlepunchProjects = null; reject(request.error); };
-                });
-            }
-            return page.__candlepunchProjects.then(work);
-        })()
-        """,
-    )
+/** Runs [work] with the open database. */
+private fun withDatabase(work: JsAny): Promise<JsAny?> = whenOpen(openDatabase("candlepunch-projects", "typewright-projects", "files"), work)
+
+private fun whenOpen(
+    database: Promise<JsAny>,
+    work: JsAny,
+): Promise<JsAny?> = js("database.then(work)")
 
 internal fun bpReadAll(project: JsString): Promise<JsString> = readAllWork(project)
 

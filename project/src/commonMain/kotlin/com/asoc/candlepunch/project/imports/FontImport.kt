@@ -8,6 +8,8 @@ import com.asoc.candlepunch.core.font.sfnt.SfntFont
 import com.asoc.candlepunch.core.font.sfnt.readSfntFont
 import com.asoc.candlepunch.core.font.sfnt.readSfntFontInfo
 import com.asoc.candlepunch.core.font.sfnt.toUfoProject
+import com.asoc.candlepunch.core.font.ufo.FORMER_LINE_CONTOUR_FORMAT_LIB_KEY
+import com.asoc.candlepunch.core.font.ufo.LINE_CONTOUR_FORMAT_LIB_KEY
 import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.core.font.ufo.parsePlist
@@ -278,6 +280,9 @@ private fun fontFileNotes(
         if (renamedGlyphs > 0) add("$renamedGlyphs glyphs were renamed: the font had no names for them, or gave two glyphs one name.")
     }
 
+/** The glyph lib keys that are this app's own, which a saved glyph keeps. */
+private val OWN_GLYPH_LIB_KEYS = listOf(LINE_CONTOUR_FORMAT_LIB_KEY, FORMER_LINE_CONTOUR_FORMAT_LIB_KEY)
+
 private val POINT_NAME = Regex("""<point\s[^>]*\bname=""")
 
 private val HINTING_TABLES = setOf("fpgm", "prep", "cvt ", "gasp")
@@ -300,7 +305,7 @@ private fun ufoNotes(
         }
         val glifs = files.filterKeys { it.endsWith(".glif") && it.startsWith("glyphs/") }.values
         val carrying = glifs.count { it.contains("<note") || it.contains("<image") || POINT_NAME.containsMatchIn(it) }
-        val withLib = glifs.count { it.contains("<lib>") && !it.contains("com.asoc.candlepunch.lineContourFormat") }
+        val withLib = glifs.count { it.contains("<lib>") && OWN_GLYPH_LIB_KEYS.none(it::contains) }
         val rewritten = carrying + withLib
         if (rewritten > 0) {
             add(

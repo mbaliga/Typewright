@@ -10,6 +10,7 @@ import com.asoc.candlepunch.project.BriefSource
 import com.asoc.candlepunch.project.CreateResult
 import com.asoc.candlepunch.project.EncodeCaches
 import com.asoc.candlepunch.project.FontState
+import com.asoc.candlepunch.project.FormerName
 import com.asoc.candlepunch.project.GlyphLock
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.LockState
@@ -275,8 +276,9 @@ internal suspend fun writeAdoption(
 ) {
     val candidate = adoption.candidate
     val existing = store.list()
-    if (ProjectManifestCodec.PATH in existing) {
-        throw AdoptionRefused("This folder already holds a Candlepunch project (candlepunch.json), so there is nothing to import.")
+    val record = listOf(ProjectManifestCodec.PATH, FormerName.PROJECT_RECORD).firstOrNull { it in existing }
+    if (record != null) {
+        throw AdoptionRefused("This folder already holds a Candlepunch project ($record), so there is nothing to import.")
     }
     if (existing.none { it.startsWith("$ufoFolder/") }) {
         throw AdoptionRefused("The UFO folder $ufoFolder is no longer there.")

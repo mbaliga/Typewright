@@ -45,21 +45,7 @@ class IndexedDbHandleRegistry {
     }
 }
 
-private fun idbOpen(): Promise<JsAny> =
-    js(
-        """
-        (function () {
-            return new Promise(function (resolve, reject) {
-                var request = indexedDB.open('candlepunch', 1);
-                request.onupgradeneeded = function () {
-                    request.result.createObjectStore('handles');
-                };
-                request.onsuccess = function () { resolve(request.result); };
-                request.onerror = function () { reject(request.error); };
-            });
-        })()
-        """,
-    )
+private fun idbOpen(): Promise<JsAny> = openDatabase("candlepunch", "typewright", "handles")
 
 private fun idbPut(
     db: JsAny,

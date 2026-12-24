@@ -65,14 +65,14 @@ internal object ProjectJson {
         return version
     }
 
-    /** Checks that [obj]'s `format` names [expected]. */
+    /** Checks that [obj]'s `format` names [expected], by its name now or its [FormerName]. */
     fun requireFormat(
         obj: JsonObject,
         expected: String,
         what: String,
     ) {
         val format = (obj[FORMAT_KEY] as? JsonPrimitive)?.takeIf { it.isString }?.content
-        require(format == expected) { "$what has format \"$format\"; expected \"$expected\"" }
+        require(format == expected || format == FormerName.ofFormat(expected)) { "$what has format \"$format\"; expected \"$expected\"" }
     }
 
     const val FORMAT_KEY: String = "format"

@@ -190,7 +190,8 @@ object ProjectZip {
         if (top.isNullOrEmpty() || top.endsWith(UFO_SUFFIX, ignoreCase = true)) return false
         return paths.any { path ->
             val inside = path.substringAfter('/')
-            inside == PROJECT_RECORD || inside.substringBefore('/', missingDelimiterValue = "").endsWith(UFO_SUFFIX, ignoreCase = true)
+            inside == PROJECT_RECORD || inside == FormerName.PROJECT_RECORD ||
+                inside.substringBefore('/', missingDelimiterValue = "").endsWith(UFO_SUFFIX, ignoreCase = true)
         }
     }
 

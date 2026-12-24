@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Typewright are listed here, newest first. The format follows
+All notable changes to Candlepunch (called Typewright until 24 December 2026) are listed here, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow
 [Semantic Versioning](https://semver.org/). The version is written once, in `version.properties`.
 
@@ -45,11 +45,14 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Changed
 
+- **The app is called Candlepunch.** It was Typewright, a name another font editor already had. Its application id is now
+  `com.asoc.candlepunch`. Projects, themes and settings saved by Typewright still open; a project's `typewright.json` becomes
+  `candlepunch.json` the first time it is saved.
 - A composite in an opened TTF stays built from its parts where the file's own numbers allow it.
 
 ## [1.0.0-rc1] - not tagged yet
 
-**This release candidate must not be tagged until the name "Typewright" has been cleared (decision D2;
+**This release candidate must not be tagged until the name "Candlepunch" has been cleared (decision D2;
 `docs/release/RELEASE_CHECKLIST.md`).** No tag, store listing or GitHub release exists.
 
 ### Added
@@ -58,7 +61,7 @@ only" are built and compile-checked and wait for the owner to try them.
   approved until you unlock them (law 1).
 - **Projects as plain files**: a project is a directory of UFO 3 and JSON, with autosave and undo and redo. It is
   written to be opened in FontForge, Glyphs and RoboFont (the UFO is checked with fontTools' own ufoLib in CI).
-- **Capture and Trace**: print Typewright's template sheets (Latin, plus Devanagari, kana and Arabic Naskh
+- **Capture and Trace**: print Candlepunch's template sheets (Latin, plus Devanagari, kana and Arabic Naskh
   packs), draw on paper, then photograph or scan them. Cells are found from the sheet's markers, flagged when
   uncertain, traced, fitted to curves and reviewed on a scrubber before you accept each glyph. SVG drawings can be
   imported too. The Android camera is compile-checked only (owner-verified only).
@@ -110,8 +113,8 @@ or run Google Fonts' own checks.
 
 ### Known
 
-- Typewright makes **no network connections of its own** in this version. The Google Fonts comparison fetch is not
+- Candlepunch makes **no network connections of its own** in this version. The Google Fonts comparison fetch is not
   built yet (`docs/OPEN_QUESTIONS.md`).
 - The release APK and AAB are unsigned until the owner supplies signing secrets.
-- A font from Typewright is not guaranteed to be accepted by Google Fonts; Check and Ship exist to find the
+- A font from Candlepunch is not guaranteed to be accepted by Google Fonts; Check and Ship exist to find the
   problems a reviewer finds first.

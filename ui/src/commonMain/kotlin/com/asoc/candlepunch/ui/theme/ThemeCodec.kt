@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.ui.theme
 
+import com.asoc.candlepunch.project.FormerName
 import com.asoc.candlepunch.ui.tokens.Argb
 import com.asoc.candlepunch.ui.tokens.ThemeRole
 import kotlinx.serialization.json.Json
@@ -77,7 +78,10 @@ object ThemeCodec {
 
     fun fromJson(element: JsonElement): ThemeRead {
         val obj = element as? JsonObject ?: return ThemeRead.Bad("a theme is a JSON object")
-        if (obj.string("format") != FORMAT) return ThemeRead.Bad("this is not a Candlepunch theme (format is not \"$FORMAT\")")
+        val format = obj.string("format")
+        if (format != FORMAT && format != FormerName.ofFormat(FORMAT)) {
+            return ThemeRead.Bad("this is not a Candlepunch theme (format is not \"$FORMAT\")")
+        }
         val id = obj.string("id")?.takeIf { it.isNotBlank() } ?: return ThemeRead.Bad("the theme has no id")
         val name = obj.string("name")?.takeIf { it.isNotBlank() } ?: return ThemeRead.Bad("the theme has no name")
         val dark = (obj["dark"] as? JsonPrimitive)?.booleanOrNull ?: return ThemeRead.Bad("\"dark\" must be true or false")
