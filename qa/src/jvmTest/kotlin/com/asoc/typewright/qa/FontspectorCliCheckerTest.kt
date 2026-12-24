@@ -9,6 +9,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import java.io.File
+import java.io.IOException
 import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -90,9 +91,14 @@ class FontspectorCliCheckerTest {
     private fun isRunning(pid: Long): Boolean {
         val stat = File("/proc/$pid/stat")
         if (!stat.isFile) return false
+        val said =
+            try {
+                stat.readText()
+            } catch (_: IOException) {
+                return false // it ended between the two looks: "No such process"
+            }
         val state =
-            stat
-                .readText()
+            said
                 .substringAfterLast(')')
                 .trim()
                 .firstOrNull()
