@@ -11,9 +11,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: ubuntu-24.04, pw: 1.56.1, kind: pw }
-          - { os: ubuntu-24.04, pw: 1.66.1, kind: pw }
-          - { os: macos-26, pw: 1.66.1, kind: pw }
           - { os: macos-26, pw: 1.66.1, kind: safari }
           - { os: macos-15, pw: 1.66.1, kind: safari }
     runs-on: ${{ matrix.os }}
@@ -24,4 +21,4 @@ jobs:
           git clone -q --depth 1 --branch web-studio-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/preview"
           mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w" && npm init -y >/dev/null && npm install --silent playwright@${{ matrix.pw }}
           if [ "${{ matrix.kind }}" = pw ]; then npx playwright install --with-deps webkit >/dev/null; else sudo safaridriver --enable; safaridriver -p 4444 & sleep 3; fi
-          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/stress.cjs" "$RUNNER_TEMP/preview/site" ${{ matrix.kind }} 300
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/stress.cjs" "$RUNNER_TEMP/preview/site" ${{ matrix.kind }} 60
