@@ -36,6 +36,7 @@ kotlin {
         wasmJsMain {
             dependencies {
                 implementation(project(":ui"))
+                implementation(project(":project:storage"))
             }
         }
         wasmJsTest {
@@ -67,4 +68,9 @@ tasks.named<ProcessResources>("wasmJsProcessResources") {
         into("legal")
     }
     from(root.dir("LICENSES")) { into("legal/LICENSES") }
+    // The compiler and the checker (native/web-engine/build.sh). Without them the app says that this copy has neither.
+    from(root.dir("native/web-engine/out")) {
+        include("*.wasm")
+        into("engine")
+    }
 }

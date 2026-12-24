@@ -1,0 +1,13 @@
+{
+  "name": "Typewright",
+  "short_name": "Typewright",
+  "description": "Draw, check and build a font.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EFE9DC",
+  "theme_color": "#EFE9DC",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

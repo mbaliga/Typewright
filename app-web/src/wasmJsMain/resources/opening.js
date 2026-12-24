@@ -1,0 +1,58 @@
+// SPDX-License-Identifier: FSL-1.1-ALv2
+
+// Opens the app: says so when this browser cannot run it, and otherwise shows how much of it has arrived.
+;(function () {
+  'use strict'
+  const text = document.getElementById('opening-text')
+  const bar = document.querySelector('#opening .bar')
+
+  // The smallest module with a WebAssembly GC type in it: what Kotlin needs, and the newest thing the app asks of a browser.
+  const gc = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0])
+  if (typeof WebAssembly !== 'object' || !WebAssembly.validate(gc)) {
+    text.textContent =
+      'This browser is too old for Typewright. It runs in Chrome, Edge and Firefox from 2024 on, and in Safari 18.2 or newer, ' +
+      'which comes with iOS 18.2 and iPadOS 18.2.'
+    return
+  }
+
+  // Counts the bytes of the two large files as they arrive. Their sizes come from the server; without them the bar stays empty.
+  const plain = window.fetch
+  const parts = new Map()
+  const show = () => {
+    let have = 0
+    let all = 0
+    for (const part of parts.values()) {
+      have += part.have
+      all += part.all
+    }
+    if (all) bar.style.transform = `scaleX(${Math.min(1, have / all)})`
+  }
+  window.fetch = async function (resource, options) {
+    const response = await plain.call(this, resource, options)
+    const url = String((resource && resource.url) || resource)
+    if (!/\.wasm(\?|$)/.test(url) || (options && options.method === 'HEAD') || !response.ok || !response.body) return response
+    const part = { have: 0, all: 0 }
+    // A compressed answer says its compressed size, and what is counted below is what comes out of it.
+    if (!response.headers.get('content-encoding')) part.all = Number(response.headers.get('content-length')) || 0
+    parts.set(url, part)
+    const counted = response.body.pipeThrough(
+      new TransformStream({
+        transform(chunk, out) {
+          part.have += chunk.length
+          show()
+          out.enqueue(chunk)
+        },
+      }),
+    )
+    return new Response(counted, { status: response.status, headers: response.headers })
+  }
+
+  const failed = () => {
+    if (document.getElementById('opening')) text.textContent = 'Typewright could not open. Reload the page to try again.'
+  }
+  window.addEventListener('unhandledrejection', failed, { once: true })
+  const app = document.createElement('script')
+  app.src = 'typewright.js'
+  app.onerror = failed
+  document.body.appendChild(app)
+})()

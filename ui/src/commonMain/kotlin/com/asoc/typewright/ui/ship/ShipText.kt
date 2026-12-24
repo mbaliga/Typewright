@@ -70,7 +70,8 @@ object ShipText {
 
     /** The one line the web page says about why it exports a zip. */
     const val WEB_WHY: String =
-        "Builds need the desktop or Android app for now. This exports your UFO and the rest of the folder as a zip; the font is not in it."
+        "This copy of the web app was put online without its font compiler. " +
+            "The zip holds your UFO and the rest of the folder; the font is not in it."
 
     /** The one line a phone says about why the folder has no font, which only an app built without its compiler has to. */
     const val PHONE_WHY: String = "This copy of the app was built without its font compiler, so the folder is written without the font."

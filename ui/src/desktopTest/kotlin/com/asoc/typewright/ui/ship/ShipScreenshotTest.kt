@@ -314,7 +314,7 @@ class ShipScreenshotTest {
     fun theWebPageOffersAZipAndSaysWhyInTheBackendsWords() {
         val page = shot("ship-web-phone", platform = web, page = ShipPageState(target = null))
         assertTrue(page.has("A Google Fonts repository, written to a folder".replace("written to a folder", "exported as a zip")))
-        assertTrue(page.has("Builds need the desktop or Android app for now."), "the board's own words")
+        assertTrue(page.has("put online without its font compiler"), "why there is no font in the zip")
         assertTrue(page.has("exports your UFO and the rest of the folder as a zip"))
         assertFalse(page.has("(D4)"), "no internal decision id on a page")
         assertTrue(page.has("A zip your browser downloads"))

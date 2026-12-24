@@ -100,20 +100,22 @@ object InMemoryImportDestination : ImportDestination {
 }
 
 /**
- * The destination of the browser build: the project lives in the memory of the tab and nowhere else.
- * The audit says exactly that, in plain words, and names the palette's command that saves a copy out.
+ * The destination of the browser build: the project is kept in the browser's own storage, under [root], which the web app's storage
+ * supplies. The audit says so in plain words, and names the command that saves a copy out.
  */
-object BrowserTabImportDestination : ImportDestination {
-    override val persists: Boolean get() = false
+class BrowserImportDestination(
+    private val root: ProjectLocation,
+) : ImportDestination {
+    override val persists: Boolean get() = true
 
-    override suspend fun parentFolder(): ProjectLocation = IN_MEMORY_WORKSPACE_ROOT
+    override suspend fun parentFolder(): ProjectLocation = root
 
     override fun describe(
         parent: ProjectLocation?,
         folderName: String,
     ): String =
-        "Nothing is written to disk. The browser keeps this project in this tab's memory only, so it is gone when the tab is closed " +
-            "or reloaded. Download project (.zip), in the command palette, saves a copy to your computer."
+        "This browser keeps the project on this device, and it is here when you come back. Nothing is uploaded. " +
+            "Download project (.zip), in the command palette, saves a copy as a file."
 }
 
 /**

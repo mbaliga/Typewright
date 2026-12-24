@@ -1,0 +1,68 @@
+name: Web studio
+
+# The web app with its own compiler and checker inside: builds both WebAssembly modules, tests them, builds the app and
+# walks through it in Chromium and WebKit at phone, tablet and computer sizes. On a branch of this repository the
+# pictures and the built site go to the branch web-studio-preview, for looking at; nothing is deployed.
+on:
+  push:
+    branches: ["claude/hone-typewright**"]
+  workflow_dispatch:
+
+concurrency:
+  group: web-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache@v4
+        id: engines
+        with:
+          path: native/web-engine/out
+          key: web-engine-${{ hashFiles('native/web-engine/**', 'native/gf-check/**', 'native/fontc-jni/**', 'native/vendor/**') }}
+      - name: The compiler and the checker for the browser
+        if: steps.engines.outputs.cache-hit != 'true'
+        run: native/web-engine/build.sh
+      - name: Both build and check a real font
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install fonttools
+          "$RUNNER_TEMP/py/bin/python" tools/ttf_to_ufo.py fonts/HyleDeco-Regular.ttf "$RUNNER_TEMP/deco.ufo"
+          node tools/web_engine_test.mjs native/web-engine/out "$RUNNER_TEMP/deco.ufo"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: The web app
+        run: ./gradlew :app-web:wasmJsBrowserDistribution
+      - name: A walk through every screen
+        id: walk
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/walk" && cd "$RUNNER_TEMP/walk"
+          npm init -y > /dev/null && npm install --silent playwright@1.56.1
+          npx playwright install --with-deps chromium webkit > /dev/null
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
+            "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/shots"
+      - name: Pictures and site to the preview branch
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview"
+          cp -r app-web/build/dist/wasmJs/productionExecutable "$RUNNER_TEMP/preview/site"
+          cd "$RUNNER_TEMP/preview"
+          find site -name '*.map' -delete
+          git init -q -b web-studio-preview
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -q -m "Web studio at ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" web-studio-preview
+      - name: The walk's verdict
+        if: steps.walk.outcome != 'success'
+        run: exit 1

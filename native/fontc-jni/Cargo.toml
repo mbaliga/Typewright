@@ -14,15 +14,20 @@ publish = false
 name = "typewright_fontc"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["rayon"]
+# Compiles the glyphs on every core the phone has. A browser's build (native/web-engine) leaves it out: it has one thread.
+rayon = ["fontc/rayon"]
+
 [dependencies]
-# No "cli": the library entry point only. "rayon" compiles the glyphs on every core the phone has.
-fontc = { version = "=2.0.1", default-features = false, features = ["rayon"] }
+# No "cli": the library entry point only.
+fontc = { version = "=2.0.1", default-features = false }
 # Named only to tell an error in the feature file from the rest; it is the one fontc itself links.
 fontbe = "=2.0.0"
 log = "0.4"
 
-# iOS has no Java: the app calls the C functions instead (include/typewright_fontc.h).
-[target.'cfg(not(target_os = "ios"))'.dependencies]
+# iOS has no Java: the app calls the C functions instead (include/typewright_fontc.h). Neither has a browser.
+[target.'cfg(not(any(target_os = "ios", target_family = "wasm")))'.dependencies]
 jni = { version = "=0.21.1", default-features = false }
 
 [profile.release]

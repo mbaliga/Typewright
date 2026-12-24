@@ -97,7 +97,7 @@ fun AboutScreen(
         texture = texture,
         section = section,
         title = "About Typewright",
-        subtitle = "Version $APP_VERSION" + if (channel.isPreview) " · Preview" else "",
+        subtitle = "Version $APP_VERSION",
         modifier = modifier,
         onBack = onBack,
         dimSections = true,
@@ -114,7 +114,7 @@ fun AboutScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BasicText(text = "A System of Cells", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
-            if (channel.isPreview) BasicText(text = WEB_PREVIEW_NOTICE, style = bodyStyle(fg))
+            if (channel == DistributionChannel.WEB) BasicText(text = WEB_NOTICE, style = bodyStyle(fg))
             Label("Licence")
             BasicText(text = LICENCE_SENTENCE, style = bodyStyle(fg))
             Label("Privacy")

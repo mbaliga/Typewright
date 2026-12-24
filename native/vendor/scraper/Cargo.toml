@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Typewright's own stand-in for the crate `scraper`, not a copy of it. Fontspector's Google Fonts profile reads a family's
+# DESCRIPTION.en_us.html with it, and it links code under the MPL, which this repository does not (docs/LICENSING.md).
+# Typewright gives Fontspector the font alone, so no check that needs this ever runs; one that did would stop, and be
+# reported as a check that broke down, never as a pass.
+[package]
+name = "scraper"
+version = "0.29.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "A stand-in that reads no HTML."
+publish = false
+
+[features]
+default = ["errors"]
+errors = []

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""The crates inside libtypewright_fontc.so, for THIRD_PARTY.md.
+"""The crates inside libtypewright_fontc.so and the browser's compile.wasm and check.wasm, for THIRD_PARTY.md.
 
     python3 tools/gen_crate_notices.py            # rewrite the generated part of THIRD_PARTY.md
     python3 tools/gen_crate_notices.py --check    # exit 1, printing what it should say, when it is out of date
 
-Asks cargo for the crates native/fontc-jni links on every platform it ships for (normal dependencies only: a build
+Asks cargo for the crates native/fontc-jni and native/web-engine link on every platform they ship for (normal dependencies only: a build
 script, a procedural macro or a test's dependency is not in the library), and writes one row each with its version and
 the licence its own manifest states, between the two markers in THIRD_PARTY.md. A crate offered under Apache-2.0 is
 used under it; a crate that is not, has its copyright line read from the licence file it ships. Run
@@ -18,20 +18,24 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-MANIFEST = ROOT / "native" / "fontc-jni" / "Cargo.toml"
+FONTC = ROOT / "native" / "fontc-jni" / "Cargo.toml"
+WEB = ROOT / "native" / "web-engine" / "Cargo.toml"
 NOTICES = ROOT / "THIRD_PARTY.md"
 BEGIN = "<!-- crates:begin (tools/gen_crate_notices.py) -->"
 END = "<!-- crates:end -->"
-TARGETS = ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android", "x86_64-unknown-linux-gnu"]
+SHIPPED = [
+    *((FONTC, target, "default") for target in ["aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android", "x86_64-unknown-linux-gnu"]),
+    (WEB, "wasm32-wasip1", "compile,check"),
+]
 # What this repository may link (CLAUDE.md: no GPL). A crate that offers none of these stops the check.
 ALLOWED = {"Apache-2.0", "MIT", "MIT-0", "BSD-2-Clause", "BSD-3-Clause", "Zlib", "Unicode-3.0", "0BSD", "ISC", "CC0-1.0", "Unlicense", "BSL-1.0"}
 
 
-def shipped(target: str) -> dict[str, dict]:
+def shipped(manifest: Path, target: str, features: str) -> dict[str, dict]:
     metadata = json.loads(
         subprocess.run(
-            ["cargo", "metadata", "--locked", "--format-version", "1", "--manifest-path", str(MANIFEST), "--filter-platform", target],
-            check=True, capture_output=True, text=True, cwd=MANIFEST.parent,
+            ["cargo", "metadata", "--locked", "--format-version", "1", "--manifest-path", str(manifest), "--features", features, "--filter-platform", target],
+            check=True, capture_output=True, text=True, cwd=manifest.parent,
         ).stdout
     )
     packages = {p["id"]: p for p in metadata["packages"]}
@@ -50,6 +54,14 @@ def shipped(target: str) -> dict[str, dict]:
     return {i: packages[i] for i in seen if i != root}
 
 
+def licence_in_file(package: dict) -> str:
+    """The licence of a crate whose manifest names a file instead: read from the file, and only Apache-2.0 is known here."""
+    if not package["license_file"]:
+        return ""
+    text = (Path(package["manifest_path"]).parent / package["license_file"]).read_text(encoding="utf-8", errors="replace")
+    return "Apache-2.0" if re.match(r"\s*Apache License\s+Version 2\.0", text) else ""
+
+
 def copyright_of(package: dict) -> str:
     folder = Path(package["manifest_path"]).parent
     for path in sorted(folder.glob("LICEN*")) + sorted(folder.glob("COPYING*")):
@@ -63,11 +75,11 @@ def copyright_of(package: dict) -> str:
 
 def render() -> str:
     crates: dict[str, dict] = {}
-    for target in TARGETS:
-        crates.update(shipped(target))
+    for manifest, target, features in SHIPPED:
+        crates.update({(p["name"], p["version"]): p for p in shipped(manifest, target, features).values()})
     rows, problems = [], []
     for p in sorted(crates.values(), key=lambda p: (p["name"], p["version"])):
-        licence = (p["license"] or "").replace("/", " OR ")
+        licence = (p["license"] or licence_in_file(p)).replace("/", " OR ")
         offered = set(re.findall(r"[A-Za-z0-9.\-]+", licence)) - {"OR", "AND", "WITH", "LLVM-exception"}
         if not offered & ALLOWED:
             problems.append(f"{p['name']} {p['version']}: licence {licence or 'not stated'}")

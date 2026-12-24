@@ -52,9 +52,9 @@ class BuildChannelTest {
     }
 
     @Test
-    fun onlyTheWebBuildIsAPreview() {
-        assertEquals(listOf(DistributionChannel.WEB), DistributionChannel.entries.filter { it.isPreview })
-        assertTrue("cannot compile" in WEB_PREVIEW_NOTICE)
+    fun theWebNoticeSaysNothingIsUploadedAndThatABrowserCanClearItsStorage() {
+        assertTrue("nothing is uploaded" in WEB_NOTICE)
+        assertTrue("can clear" in WEB_NOTICE)
     }
 
     @Test

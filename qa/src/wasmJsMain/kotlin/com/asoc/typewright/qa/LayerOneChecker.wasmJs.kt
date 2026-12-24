@@ -1,25 +1,72 @@
 // SPDX-License-Identifier: Apache-2.0
 
+@file:OptIn(ExperimentalWasmJsInterop::class, ExperimentalEncodingApi::class)
+
 package com.asoc.typewright.qa
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.await
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.js.ExperimentalWasmJsInterop
+import kotlin.js.JsBoolean
+import kotlin.js.JsString
+import kotlin.js.Promise
+import kotlin.js.toJsString
+
 /**
- * Web actual: layer one needs the desktop app, and this says so in words and checks nothing (CLAUDE.md
- * law 4). Fontspector does ship a Wasm build (`fontspector-web`), but loading it means a browser-side
- * `.wasm` module behind its own JS interop, which belongs to a platform module with a browser target
- * (`app-web`); `qa` is a pure module (`jvm()` and `wasmJs { nodejs() }` only) and cannot hold that bridge.
+ * Layer one in the browser: Fontspector's Google Fonts profile, built as WebAssembly (native/web-engine) and run in a worker of
+ * the page (app-web's `engine/engine-client.js`). The checks that would ask a server are skipped, so the font never leaves the
+ * browser. A check that breaks down is reported as skipped, and the others still run.
  */
-private class UnavailableOnWebLayerOneChecker : LayerOneChecker {
-    override val name: String = "Layer one (desktop app only)"
+internal class BrowserFontspectorChecker : LayerOneChecker {
+    override val name: String = "Fontspector (in this browser)"
 
-    override suspend fun availability(): LayerOneAvailability = LayerOneAvailability.Unavailable(REASON)
+    override suspend fun availability(): LayerOneAvailability =
+        if (engineIsHere() && engineHas("check".toJsString()).await<JsBoolean>().toBoolean()) {
+            LayerOneAvailability.Available
+        } else {
+            LayerOneAvailability.Unavailable(REASON)
+        }
 
-    override suspend fun check(input: LayerOneInput): LayerOneReport = unavailableReport(REASON)
+    override suspend fun runtime(): LayerOneRuntime? =
+        if (availability() is LayerOneAvailability.Available) builtInFontspector("in this browser") else null
 
-    companion object {
+    override suspend fun check(input: LayerOneInput): LayerOneReport {
+        if (availability() !is LayerOneAvailability.Available) return unavailableReport(REASON)
+        val answer =
+            try {
+                engineCheck((input.fileName + "\u0000" + Base64.encode(input.bytes)).toJsString()).await<JsString>().toString()
+            } catch (e: CancellationException) {
+                engineStop()
+                throw e
+            } catch (e: Throwable) {
+                return unavailableReport("Google's checks could not run on this font: ${e.message ?: e.toString()}")
+            }
+        val results = GfCheckReport.parse(answer.substringBeforeLast('\u0000'), answer.substringAfterLast('\u0000').lines())
+        return if (results.isEmpty()) {
+            unavailableReport("Google's checks said nothing about this font.")
+        } else {
+            LayerOneReport(results, tool = builtInFontspector("in this browser"))
+        }
+    }
+
+    private companion object {
         const val REASON =
-            "Layer one needs the desktop app: Fontbakery and Fontspector run on a computer, not in the browser. " +
+            "This copy of the web app was put online without Google's checks (Fontspector), so layer one cannot run here. " +
                 "Layer two, Typewright's own checks, runs here."
     }
 }
 
-actual fun platformLayerOneChecker(): LayerOneChecker = UnavailableOnWebLayerOneChecker()
+/** False outside the app's own page, as in this module's tests under Node. */
+private fun engineIsHere(): Boolean = js("!!globalThis.typewrightEngine")
+
+private fun engineHas(name: JsString): Promise<JsBoolean> = js("globalThis.typewrightEngine.has(name)")
+
+private fun engineCheck(packed: JsString): Promise<JsString> = js("globalThis.typewrightEngine.check(packed)")
+
+private fun engineStop(): Unit = js("{ globalThis.typewrightEngine.stop('stopped'); }")
+
+private val checker = BrowserFontspectorChecker()
+
+actual fun platformLayerOneChecker(): LayerOneChecker = checker

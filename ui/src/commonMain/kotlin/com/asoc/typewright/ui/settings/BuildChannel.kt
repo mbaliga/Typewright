@@ -3,8 +3,8 @@
 package com.asoc.typewright.ui.settings
 
 /**
- * Where a build is distributed from. It decides two things About shows: whether there is a
- * support link, and whether the build is labelled a preview. Google Play's build carries no
+ * Where a build is distributed from. It decides whether About shows a support link, and whether it
+ * says how the browser keeps projects. Google Play's build carries no
  * payment link (docs/LICENSING.md section 3); nothing is sold inside any build and no build
  * contains payment code, so this is a question of one line of text and one link.
  */
@@ -13,7 +13,6 @@ enum class DistributionChannel(
     val id: String,
     val label: String,
     val showsSupportLink: Boolean,
-    val isPreview: Boolean = false,
 ) {
     /** Hidden until the app says which build it is: the safe state for the support link. */
     UNSPECIFIED("unspecified", "Unspecified build", showsSupportLink = false),
@@ -21,7 +20,7 @@ enum class DistributionChannel(
     GITHUB_RELEASE("github", "GitHub release", showsSupportLink = true),
     DESKTOP("desktop", "Desktop", showsSupportLink = true),
     APP_STORE("appstore", "iPhone and iPad", showsSupportLink = false),
-    WEB("web", "Web preview", showsSupportLink = true, isPreview = true),
+    WEB("web", "In a browser", showsSupportLink = true),
     ;
 
     companion object {
@@ -51,10 +50,11 @@ const val PRIVACY_POLICY_URL: String = "https://github.com/mbaliga/Typewright/bl
 /** The source repository, where the licences, the notices in full and the changelog live. */
 const val SOURCE_URL: String = "https://github.com/mbaliga/Typewright"
 
-/** What the web build says it cannot do; shown as a banner above the page and in About. */
-const val WEB_PREVIEW_NOTICE: String =
-    "Preview. This web version cannot compile a font or run Google Fonts' own checks (layer one); " +
-        "it exports your project as UFO and a zip, and the desktop app builds it."
+/** Where work done in a browser is kept, for About: what stays on the device, and the one thing a browser does that an app does not. */
+const val WEB_NOTICE: String =
+    "Everything happens in this browser: drawing, building the font and Google's checks. Your projects are kept in it, on this device, " +
+        "and nothing is uploaded. A browser can clear what a site keeps, and Safari does so after a week without a visit, " +
+        "so download a copy of anything that matters."
 
 /** One line of About's support section: what it says and where it goes. */
 data class SupportRow(

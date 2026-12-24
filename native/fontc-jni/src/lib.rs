@@ -208,8 +208,13 @@ mod collector {
     }
 }
 
+/// fontc's own version, which it also writes in the font's version string.
+pub fn version() -> String {
+    fontc::version()
+}
+
 /// The functions `FontcNative.kt` declares.
-#[cfg(not(target_os = "ios"))]
+#[cfg(not(any(target_os = "ios", target_family = "wasm")))]
 mod java {
     use super::*;
     use jni::{

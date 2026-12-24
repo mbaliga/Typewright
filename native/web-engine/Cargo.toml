@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# The browser's font compiler and font checker, as two WebAssembly modules (build.sh):
+#   --features compile   fontc, Google's font compiler
+#   --features check     Fontspector's Google Fonts checks
+# Two, because a person who only builds never downloads the checker. Both are WASI "reactors": engine-worker.js gives them
+# a file system that lives in memory, so nothing touches a disk or a network.
+[package]
+name = "typewright-web-engine"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "fontc and Fontspector behind a few functions, for Typewright in a browser."
+publish = false
+
+[lib]
+name = "typewright_web_engine"
+crate-type = ["cdylib"]
+
+[features]
+compile = ["dep:typewright-fontc"]
+check = ["dep:typewright-gf-check"]
+
+[dependencies]
+typewright-fontc = { path = "../fontc-jni", default-features = false, optional = true }
+typewright-gf-check = { path = "../gf-check", optional = true }
+
+[patch.crates-io]
+fontspector-checkapi = { path = "../vendor/fontspector-checkapi" }
+scraper = { path = "../vendor/scraper" }
+
+[profile.release]
+opt-level = "s"
+lto = "fat"
+codegen-units = 1
+strip = "symbols"
+# WebAssembly has no unwinding here: a panic traps, and engine-worker.js starts a fresh copy and says what was running.
+panic = "abort"
+
+[workspace]

@@ -55,8 +55,12 @@ LICENCE_BY_DIR = {
     "tools": APACHE,
     "packaging": APACHE,  # distribution scripts (packaging/linux)
     "native": APACHE,  # native/fontc-jni: fontc, the font compiler, behind JNI for :compile
+    # The browser's compiler and checker as the page calls them: engine code, whichever app serves it.
+    "app-web/src/wasmJsMain/resources/engine": APACHE,
     "data/scripts": APACHE,
 }
+# Other people's source, kept as its authors published it but for what its README-TYPEWRIGHT.md names: no header is added.
+VENDORED = "native/vendor/"
 ROOT_BUILD_FILES = {"settings.gradle.kts": APACHE, "build.gradle.kts": APACHE}
 
 # Exact repo-relative path -> SPDX expression. This exists for the rare source file that is not
@@ -81,7 +85,7 @@ LICENCE_BY_FILE = {
     "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlyphFileNames.kt": UFO_PORT,
 }
 
-COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//", ".rs": "//"}
+COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".cjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//", ".rs": "//"}
 
 
 def spdx_line(comment: str, licence: str) -> str:
@@ -105,7 +109,7 @@ def repo_files() -> list[str]:
         ["git", "ls-files", "--cached", "--others", "--exclude-standard"],
         check=True, capture_output=True, text=True,
     ).stdout
-    return sorted({line for line in out.splitlines() if line and Path(line).is_file()})
+    return sorted({line for line in out.splitlines() if line and not line.startswith(VENDORED) and Path(line).is_file()})
 
 
 def check_headers(files: list[str], fix: bool) -> list[str]:

@@ -1,0 +1,140 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Walks through the web app in real browsers and pictures every step, at phone, tablet and computer sizes:
+//   NODE_PATH=<folder with playwright> node tools/web_walk.cjs <built site> <folder for the pictures> [device …]
+// Touch devices are tapped and never clicked. Each step's picture has beside it a .txt with what the page says to a screen
+// reader, which is also how the walk finds what to press. A step that cannot be done fails the walk, after its picture.
+const { chromium, webkit } = require('playwright')
+const { createServer } = require('node:http')
+const { mkdirSync, readFileSync, writeFileSync, existsSync } = require('node:fs')
+const { extname, join, normalize } = require('node:path')
+
+const [site, out, ...only] = process.argv.slice(2)
+mkdirSync(out, { recursive: true })
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const server = createServer((request, response) => {
+  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/\/$/, '/index.html')
+  const file = join(site, path)
+  if (!file.startsWith(site) || !existsSync(file)) return response.writeHead(404).end()
+  const body = readFileSync(file)
+  response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': body.length })
+  response.end(request.method === 'HEAD' ? undefined : body)
+})
+
+const DEVICES = {
+  desktop: { browser: chromium, options: { viewport: { width: 1440, height: 900 } } },
+  phone: { browser: webkit, options: { viewport: { width: 393, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  tablet: { browser: webkit, options: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  android: { browser: chromium, options: { viewport: { width: 412, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+}
+
+/** Everything the app tells a screen reader: its words and where they are. Runs in the page. */
+function spoken() {
+  const found = []
+  const walk = (node) => {
+    for (const child of node.children || []) {
+      const own = child.getAttribute && (child.getAttribute('aria-label') || [...child.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).trim()
+      const box = child.getBoundingClientRect && child.getBoundingClientRect()
+      if (own && box && child.tagName !== 'STYLE' && child.tagName !== 'SCRIPT') found.push({ text: own, role: child.getAttribute('role') || '', x: box.x, y: box.y, width: box.width, height: box.height })
+      walk(child)
+      if (child.shadowRoot) walk(child.shadowRoot)
+    }
+  }
+  walk(document.body)
+  return found
+}
+
+class Walk {
+  constructor(name, page, touch) {
+    Object.assign(this, { name, page, touch, count: 0, problems: [] })
+  }
+
+  async picture(label) {
+    await this.page.waitForTimeout(700)
+    const base = join(out, `${this.name}-${String(++this.count).padStart(2, '0')}-${label}`)
+    await this.page.screenshot({ path: `${base}.png` })
+    const said = await this.page.evaluate(spoken)
+    writeFileSync(`${base}.txt`, said.map((s) => `${Math.round(s.x)},${Math.round(s.y)} ${Math.round(s.width)}x${Math.round(s.height)} [${s.role}] ${s.text}`).join('\n'))
+  }
+
+  async find(text, wait = 8000) {
+    const until = Date.now() + wait
+    for (;;) {
+      const said = await this.page.evaluate(spoken)
+      const same = (s) => (text instanceof RegExp ? text.test(s.text) : s.text === text)
+      const hit = said.filter(same).filter((s) => s.width > 0 && s.height > 0).at(-1)
+      if (hit) return hit
+      if (Date.now() > until) return null
+      await this.page.waitForTimeout(200)
+    }
+  }
+
+  async press(text, wait) {
+    const hit = await this.find(text, wait)
+    if (!hit) throw new Error(`nothing here says ${text}`)
+    await this.pressAt(hit.x + hit.width / 2, hit.y + hit.height / 2)
+  }
+
+  async pressAt(x, y) {
+    if (this.touch) await this.page.touchscreen.tap(x, y)
+    else await this.page.mouse.click(x, y)
+    await this.page.waitForTimeout(400)
+  }
+
+  /** Does [step], then pictures what came of it, whether it worked or not. */
+  async step(label, step) {
+    try {
+      await step()
+      await this.picture(label)
+      return true
+    } catch (error) {
+      this.problems.push(`${label}: ${error.message}`)
+      await this.picture(`${label}-FAILED`)
+      return false
+    }
+  }
+}
+
+const SECTIONS = ['Capture', 'Prepare', 'Draw', 'Space', 'Features', 'Check', 'Ship', 'Learn', 'Brief']
+
+async function walkThrough(walk) {
+  await walk.step('opened', async () => {
+    if (!(await walk.find(/Projects|Try the sample|New project/, 60000))) throw new Error('the app did not open')
+  })
+  await walk.step('sample-audit', () => walk.press(/Try the sample/))
+}
+
+;(async () => {
+  await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
+  const address = `http://127.0.0.1:${server.address().port}/`
+  const verdicts = await Promise.all(
+    Object.entries(DEVICES)
+      .filter(([name]) => !only.length || only.includes(name))
+      .map(async ([name, { browser, options }]) => {
+        const running = await browser.launch()
+        const page = await (await running.newContext(options)).newPage()
+        const walk = new Walk(name, page, !!options.hasTouch)
+        const log = []
+        page.on('console', (message) => log.push(`${message.type()}: ${message.text()}`))
+        page.on('pageerror', (error) => {
+          log.push(`error: ${error.message}`)
+          walk.problems.push(`page error: ${error.message}`)
+        })
+        try {
+          const began = Date.now()
+          await page.goto(address)
+          await walkThrough(walk)
+          log.push(`walked in ${Date.now() - began} ms`)
+        } catch (error) {
+          walk.problems.push(error.message)
+        }
+        writeFileSync(join(out, `${name}-log.txt`), log.join('\n'))
+        await running.close()
+        return { name, problems: walk.problems }
+      }),
+  )
+  server.close()
+  for (const { name, problems } of verdicts) console.log(problems.length ? `${name}: ${problems.join('; ')}` : `${name}: every step done`)
+  process.exit(verdicts.some((v) => v.problems.length) ? 1 : 0)
+})()
