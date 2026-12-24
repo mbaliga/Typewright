@@ -1,0 +1,48 @@
+// Opens the sample and goes round the pages again and again, to see how often a browser's engine stops. stress.cjs <site> <pw|safari> <seconds>
+const { createServer } = require('node:http')
+const { readFileSync, existsSync } = require('node:fs')
+const { extname, join, normalize } = require('node:path')
+const [site, kind, seconds] = process.argv.slice(2)
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png' }
+const server = createServer((q, r) => { const f = join(site, normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)).replace(/\/$/, '/index.html')); if (!existsSync(f)) return r.writeHead(404).end(); r.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' }); r.end(readFileSync(f)) })
+const SPOKEN = `(function(){const o=[];const w=(n)=>{for(const c of n.children||[]){const t=c.getAttribute&&(c.getAttribute('aria-label')||[...c.childNodes].filter((x)=>x.nodeType===3).map((x)=>x.textContent).join(' ')).trim();const b=c.getBoundingClientRect();if(t&&b.width&&c.tagName!=='STYLE'&&c.tagName!=='SCRIPT')o.push({t,x:b.x+b.width/2,y:b.y+b.height/2});w(c);if(c.shadowRoot)w(c.shadowRoot)}};w(document.body);return o})()`
+const CATCH = `window.__e=[];addEventListener('error',(e)=>__e.push(e.message+' '+(e.error&&e.error.stack||'').slice(0,900)));addEventListener('unhandledrejection',(e)=>__e.push('rejected '+(e.reason&&(e.reason.stack||e.reason))))`
+const sleep = (ms) => new Promise((k) => setTimeout(k, ms))
+async function pw() {
+  const { webkit } = require('playwright')
+  const b = await webkit.launch(); console.log('engine', b.version())
+  return { fresh: async () => { const c = await b.newContext({ viewport: { width: 393, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }); const p = await c.newPage(); await p.addInitScript(CATCH)
+    return { go: (u) => p.goto(u), js: (s) => p.evaluate(s), tap: (x, y) => p.touchscreen.tap(x, y), close: () => c.close() } }, end: () => b.close() }
+}
+async function safari() {
+  const base = 'http://127.0.0.1:4444'
+  const call = async (m, path, body) => { const r = await fetch(base + path, { method: m, body: body && JSON.stringify(body), headers: { 'content-type': 'application/json' } }); const j = await r.json(); if (j.value && j.value.error) throw new Error(j.value.error + ' ' + j.value.message); return j.value }
+  return { fresh: async () => {
+    const s = await call('POST', '/session', { capabilities: { alwaysMatch: { browserName: 'safari' } } }); const id = '/session/' + s.sessionId; if (!safari.said) { safari.said = 1; console.log('engine', s.capabilities.browserVersion) }
+    await call('POST', id + '/window/rect', { width: 900, height: 860 })
+    const js = (src) => call('POST', id + '/execute/sync', { script: 'return ' + src, args: [] })
+    return { go: async (u) => { await call('POST', id + '/url', { url: u }); await call('POST', id + '/execute/sync', { script: CATCH, args: [] }) }, js,
+      tap: (x, y) => call('POST', id + '/actions', { actions: [{ type: 'pointer', id: 'm', parameters: { pointerType: 'mouse' }, actions: [{ type: 'pointerMove', duration: 0, x: Math.round(x), y: Math.round(y) }, { type: 'pointerDown', button: 0 }, { type: 'pause', duration: 40 }, { type: 'pointerUp', button: 0 }] }] }),
+      close: () => call('DELETE', id).catch(() => {}) } }, end: async () => {} }
+}
+const PAGES = ['Capture', 'Trace', 'Draw', 'Space', 'Check', 'Ship', 'Learn', 'Workbook', 'Home']
+server.listen(0, '127.0.0.1', async () => {
+  const url = `http://127.0.0.1:${server.address().port}/`
+  const engine = await (kind === 'safari' ? safari() : pw())
+  const until = Date.now() + Number(seconds) * 1000
+  let rounds = 0, stops = 0, presses = 0
+  while (Date.now() < until) {
+    rounds++
+    const p = await engine.fresh(); let last = 'open'
+    const said = async () => JSON.parse(JSON.stringify(await p.js(SPOKEN)))
+    const find = async (re, ms = 40000) => { const end = Date.now() + ms; for (;;) { const h = (await said()).filter((s) => re.test(s.t)).at(-1); if (h) return h; const e = await p.js('window.__e||[]'); if (e.length) throw new Error('E ' + e.join(' || ')); if (Date.now() > end) throw new Error('silent: no ' + re); await sleep(150) } }
+    const press = async (re) => { const h = await find(re); await p.tap(h.x, h.y); presses++; await sleep(300) }
+    try {
+      await p.go(url); await press(/Try the sample/); last = 'import'; await press(/^Import$/); await find(/Latin Core: /); last = 'home'
+      for (let turn = 0; turn < 4 && Date.now() < until; turn++) for (const page of PAGES) { last = page; const before = JSON.stringify(await said()); await press(new RegExp(`^${page}$`)); const end = Date.now() + 40000; while (JSON.stringify(await said()) === before) { const e = await p.js('window.__e||[]'); if (e.length) throw new Error('E ' + e.join(' || ')); if (Date.now() > end) throw new Error('silent: page did not change'); await sleep(200) } }
+    } catch (e) { stops++; console.log('STOP round', rounds, 'at', last, String(e.message).slice(0, 1500)) }
+    await p.close()
+  }
+  console.log('RESULT', kind, 'rounds', rounds, 'stops', stops, 'presses', presses)
+  await engine.end(); process.exit(0)
+})
