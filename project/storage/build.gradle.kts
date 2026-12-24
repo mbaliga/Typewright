@@ -4,7 +4,7 @@ import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import java.time.Duration
 
 plugins {
-    id("typewright.kmp.platform")
+    id("candlepunch.kmp.platform")
 }
 
 kotlin {

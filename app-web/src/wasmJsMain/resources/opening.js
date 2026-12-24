@@ -10,7 +10,7 @@
   const gc = new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0, 1, 5, 1, 95, 1, 120, 0])
   if (typeof WebAssembly !== 'object' || !WebAssembly.validate(gc)) {
     text.textContent =
-      'This browser is too old for Typewright. It runs in Chrome, Edge and Firefox from 2024 on, and in Safari 18.2 or newer, ' +
+      'This browser is too old for Candlepunch. It runs in Chrome, Edge and Firefox from 2024 on, and in Safari 18.2 or newer, ' +
       'which comes with iOS 18.2 and iPadOS 18.2.'
     return
   }
@@ -49,9 +49,9 @@
 
   // A stop before the first page is drawn. Safari's engine has been seen to stop there now and then and to open on the next try, so the
   // page tries once more by itself. Nothing is open yet, so nothing can be lost. The app marks the page when its first page is up.
-  const AGAIN = 'typewright.opening.again'
+  const AGAIN = 'candlepunch.opening.again'
   const failed = () => {
-    if (document.documentElement.dataset.typewright === 'open') return
+    if (document.documentElement.dataset.candlepunch === 'open') return
     try {
       if (!sessionStorage.getItem(AGAIN)) {
         sessionStorage.setItem(AGAIN, '1')
@@ -62,20 +62,20 @@
     } catch {
       // No storage here, so no telling a first try from a second: say it.
     }
-    text.textContent = 'Typewright could not open. Reload the page to try again.'
-    if (!document.contains(text)) document.getElementById('typewright').replaceChildren(text.parentElement)
+    text.textContent = 'Candlepunch could not open. Reload the page to try again.'
+    if (!document.contains(text)) document.getElementById('candlepunch').replaceChildren(text.parentElement)
   }
   // A stop later on: the engine under the app has given up, and nothing on the page answers any more. Projects are saved as they are
   // drawn, so what helps is to open the page again, and to say so.
   const stopped = (event) => {
     const cause = event.error || event.reason
-    if (document.documentElement.dataset.typewright !== 'open' || !(cause instanceof WebAssembly.RuntimeError)) return
+    if (document.documentElement.dataset.candlepunch !== 'open' || !(cause instanceof WebAssembly.RuntimeError)) return
     if (document.getElementById('stopped')) return
     const strip = document.createElement('div')
     strip.id = 'stopped'
     strip.setAttribute('role', 'alert')
     const words = document.createElement('p')
-    words.textContent = 'This browser stopped Typewright partway. Your project is saved here, as you last drew it.'
+    words.textContent = 'This browser stopped Candlepunch partway. Your project is saved here, as you last drew it.'
     const again = document.createElement('button')
     again.type = 'button'
     again.textContent = 'Open it again'
@@ -88,8 +88,8 @@
     window.addEventListener(kind, failed)
     window.addEventListener(kind, stopped)
   }
-  window.typewrightOpened = () => {
-    document.documentElement.dataset.typewright = 'open'
+  window.candlepunchOpened = () => {
+    document.documentElement.dataset.candlepunch = 'open'
     try {
       sessionStorage.removeItem(AGAIN)
     } catch {
@@ -97,7 +97,7 @@
     }
   }
   const app = document.createElement('script')
-  app.src = 'typewright.js'
+  app.src = 'candlepunch.js'
   app.onerror = failed
   document.body.appendChild(app)
 })()

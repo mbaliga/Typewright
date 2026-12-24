@@ -32,7 +32,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-EXPECTED_PACKAGE = "com.asoc.typewright"
+EXPECTED_PACKAGE = "com.asoc.candlepunch"
 EXPECTED_MIN_SDK = "31"
 EXPECTED_TARGET_SDK = "36"
 ALLOWED_PERMISSIONS = {"android.permission.CAMERA"}
@@ -149,7 +149,7 @@ def main() -> None:
         if round_icon and round_icon.group(1) and round_icon.group(1) not in names:
             problems.append(f"the round icon {round_icon.group(1)} is not in the APK")
         for abi in FONTC_ABIS:
-            library = f"lib/{abi}/libtypewright_fontc.so"
+            library = f"lib/{abi}/libcandlepunch_fontc.so"
             if library not in names:
                 problems.append(f"{library} is not in the APK: the app would have no font compiler on such a phone")
         native = 0
@@ -178,8 +178,8 @@ def main() -> None:
         if not dex:
             problems.append("the APK has no classes.dex")
         # R8 renames the app's own non-entry classes; if a private helper keeps its name, minification did not run.
-        if b"Lcom/asoc/typewright/ui/settings/NoticeSection;" in dex:
-            problems.append("com.asoc.typewright.ui.settings.NoticeSection is still in the dex under its own name: R8 did not run")
+        if b"Lcom/asoc/candlepunch/ui/settings/NoticeSection;" in dex:
+            problems.append("com.asoc.candlepunch.ui.settings.NoticeSection is still in the dex under its own name: R8 did not run")
         signed = any(n.startswith("META-INF/") and n.endswith((".RSA", ".EC", ".DSA")) for n in names)
         v2 = None
         try:

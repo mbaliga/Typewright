@@ -3,7 +3,7 @@
 // Locale guard (docs/OPEN_QUESTIONS.md item 13). Chromium on Linux with no LANG set reports
 // navigator.language as "en-US@posix". Compose Multiplatform passes it to Intl.Locale, which throws
 // "RangeError: Incorrect locale information provided", and the first composition fails: only the page
-// background shows. This file runs before typewright.js and makes navigator.language and
+// background shows. This file runs before candlepunch.js and makes navigator.language and
 // navigator.languages hold tags that Intl.Locale accepts. It changes nothing when they already do.
 (function (global) {
     "use strict";

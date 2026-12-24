@@ -21,7 +21,7 @@ const walk = (folder) => {
 walk(ufo)
 
 const compiler = await load('compile')
-const kotlin = readFileSync(new URL('../compile/src/wasmJsMain/kotlin/com/asoc/typewright/compile/BrowserFontc.kt', import.meta.url), 'utf8')
+const kotlin = readFileSync(new URL('../compile/src/wasmJsMain/kotlin/com/asoc/candlepunch/compile/BrowserFontc.kt', import.meta.url), 'utf8')
 assert.equal(await compilerVersion(compiler), /BROWSER_FONTC_VERSION = "([^"]+)"/.exec(kotlin)[1], 'the version the app prints')
 
 let began = performance.now()

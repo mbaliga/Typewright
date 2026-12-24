@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import com.asoc.typewright.buildlogic.GoldenPathRatchetTask
-import com.asoc.typewright.buildlogic.GoldenPathReportTask
+import com.asoc.candlepunch.buildlogic.GoldenPathRatchetTask
+import com.asoc.candlepunch.buildlogic.GoldenPathReportTask
 import org.gradle.api.tasks.testing.Test
 
 plugins {
-    id("typewright.jvm")
+    id("candlepunch.jvm")
 }
 
 dependencies {
@@ -48,13 +48,13 @@ val goldenPathTest =
         // choice; caching a stale "not built" seen once would misreport later runs (CLAUDE.md
         // law 5).
         doNotTrackState("depends on python3/fontmake/fontspector on PATH")
-        systemProperty("typewright.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
+        systemProperty("candlepunch.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
         systemProperty("java.awt.headless", "true")
         // Its own task, below: it is a comparison of two compilers, not a step of the golden path.
         filter { excludeTestsMatching("*FontcParityTest") }
     }
 
-// fontc's fonts against fontmake's, from the same projects (FontcParityTest). Needs TYPEWRIGHT_PYTHON and TYPEWRIGHT_FONTC_LIBRARY and
+// fontc's fonts against fontmake's, from the same projects (FontcParityTest). Needs CANDLEPUNCH_PYTHON and CANDLEPUNCH_FONTC_LIBRARY and
 // fails, never skips, without them; .github/workflows/fontc.yml runs it.
 tasks.register<Test>("fontcParity") {
     description = "Builds the same projects with fontc and with fontmake and compares the fonts."
@@ -64,9 +64,9 @@ tasks.register<Test>("fontcParity") {
     classpath = tests.runtimeClasspath
     maxHeapSize = "2g"
     doNotTrackState("runs fontmake from the Python on this machine and a native library built outside Gradle")
-    systemProperty("typewright.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
+    systemProperty("candlepunch.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
     val fonts = layout.buildDirectory.dir("fontc-parity").get()
-    systemProperty("typewright.parityOutput", fonts.asFile.absolutePath)
+    systemProperty("candlepunch.parityOutput", fonts.asFile.absolutePath)
     systemProperty("java.awt.headless", "true")
     testLogging.showStandardStreams = true
     filter { includeTestsMatching("*FontcParityTest") }

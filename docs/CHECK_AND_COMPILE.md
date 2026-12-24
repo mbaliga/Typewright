@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 # Check and compile: what runs where, and what each platform says
 
-Check (S14 Report, S15 Economy) judges the open project twice. **Layer two** is Typewright's own fourteen checks
+Check (S14 Report, S15 Economy) judges the open project twice. **Layer two** is Candlepunch's own fourteen checks
 over the project's UFO, written in `qa` and run everywhere. **Layer one** is Google Fonts' own profile
 (Fontspector, or Fontbakery) run on a *compiled binary*, which needs a compiler and a Python on the machine, so it
 runs on a desktop and says so in words everywhere else. This page is the one place that says how each is found,
@@ -35,7 +35,7 @@ items on every call and are never stored.
 **Provenance.** The project records that it began from a font (`BriefSource.FONT`) and, per glyph, who approved the
 outline (`ApprovalOrigin.IMPORT` for the import itself). It does not record whether that font was a compiled file or a
 UFO folder. `importProvenanceOf` therefore reads the one trace a compiled TrueType font leaves in the outlines it was
-imported with, quadratic curves, which a source drawn in Typewright (cubic) never has. A glyph counts as "still as
+imported with, quadratic curves, which a source drawn in Candlepunch (cubic) never has. A glyph counts as "still as
 imported" while its approval came from the import and its outline is the one that was approved. That is a heuristic and
 the item says so; an OTF (cubic) import reads as drawn here. See the open question on recording the import's origin.
 
@@ -56,11 +56,11 @@ why not in a sentence the UI shows as it is. `availability()` never throws and n
 | Platform | Backend | What it says when it cannot compile |
 |---|---|---|
 | Desktop (Linux, Mac, Windows) | `SystemPythonFontmakeBackend`; where there is no Python with fontmake, `FontcBackend` (the app's own compiler) | with neither: `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
-| Android | `FontcBackend`: fontc 2.0.1 over JNI | only in an app built without its library, which a release build refuses to be: "This copy of Typewright was built without its font compiler, so it cannot make a font here; build in the desktop app." |
+| Android | `FontcBackend`: fontc 2.0.1 over JNI | only in an app built without its library, which a release build refuses to be: "This copy of Candlepunch was built without its font compiler, so it cannot make a font here; build in the desktop app." |
 | iPhone, iPad | `FontcBackend`: the same fontc, a static library the Swift shell hands over (`IosFontc`) | the same sentence, only in an app that did not connect it |
 | Web | `HostedEndpointBackend` | "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app" (it is real only if an endpoint is configured; none is deployed) |
 
-**Which Python.** `TYPEWRIGHT_PYTHON` (a path to an interpreter) first, then `python3` on the PATH. A path with a directory
+**Which Python.** `CANDLEPUNCH_PYTHON` (a path to an interpreter) first, then `python3` on the PATH. A path with a directory
 part (`.venv/bin/python`) is made absolute once, when it is found, because the build runs from a temporary directory where a
 relative path would name another file. The first one that runs is probed for `fontmake`, `ufo2ft`, `fontTools` and,
 optionally, `pathops` (skia-pathops). One command installs
@@ -74,7 +74,7 @@ with the `googlefonts` extras, versions pinned there).
 autosave can never race a build) is written to a fresh temporary directory and fontmake is run on the chosen UFO
 (`-o ttf`, overlaps removed with pathops when it imports, otherwise kept with a logged warning that says so). The copy and
 the font fontmake writes have plain ASCII names (`source/source.ufo`, `out/font.ttf`, glyph files that are not ASCII renamed
-`typewright-glyph-N.glif` with `contents.plist` rewritten to match) and the binary gets the project's own name back
+`candlepunch-glyph-N.glif` with `contents.plist` rewritten to match) and the binary gets the project's own name back
 (`HyléDeco-Regular.ufo` gives `HyléDeco-Regular.ttf`), so a family with an accent builds in a Java whose file-name encoding is
 ASCII (a desktop launched with `LANG=C`); glyph and family names inside the files are untouched. A real build of that is in
 `:compile:pythonIntegrationTest`, and a child JVM started with `LC_ALL=C` runs the same path against a stand-in interpreter
@@ -86,7 +86,7 @@ project's own files are never written to. A failure is one plain sentence in `Co
 missing, a package missing, a glyph or segment fontmake cannot read, a timeout, or fontmake's own last error line); the
 raw log is kept next to it.
 
-**What a fontc build does** is in `compile/README.md`: the same copy, overlaps joined by Typewright's own geometry, fontc, then the same
+**What a fontc build does** is in `compile/README.md`: the same copy, overlaps joined by Candlepunch's own geometry, fontc, then the same
 Google Fonts fix-ups made in Kotlin.
 
 **Quadratic outlines.** A font opened from a TTF keeps its outlines as quadratic `qcurve` points (OQ 125). fontmake's
@@ -131,7 +131,7 @@ special-case "no report"; a skip is never a pass.
   exact drawing; **Run again** runs both layers whatever has run. While it runs the page shows two stages (compile with
   fontmake, check the compiled binary), elapsed time, **Cancel** (the project is untouched) and the compiler's output on
   request. A run that stops shows the cause in one sentence ("Layer one stopped while compiling the project with fontmake") and the
-output; a cancelled run says nothing changed. If one of Typewright's own checks throws, layer two shows "Check stopped:
+output; a cancelled run says nothing changed. If one of Candlepunch's own checks throws, layer two shows "Check stopped:
 <cause>", says nothing in the project changed and offers Try again; it never escapes. Leaving
   the page cancels a run in progress. A finished result is kept for the drawing it ran on, so coming back does not compile
   again.
@@ -173,13 +173,13 @@ Licence fail through them in `FontInfoEditorTest`.
 ## Golden path
 
 Steps 4 (Check) and 5 (Compile) run the real fontmake and Fontbakery, so they need a Python that has both:
-`pip install -r tools/requirements-golden-path.txt` into a virtualenv and `TYPEWRIGHT_PYTHON=<venv>/bin/python`.
+`pip install -r tools/requirements-golden-path.txt` into a virtualenv and `CANDLEPUNCH_PYTHON=<venv>/bin/python`.
 Without it they **fail with the backend's own sentence** (never skip), so the ratchet in `golden-path/passing-steps.txt`
 can hold them; CI's golden-path job sets this up. Step 4 compares layer one's FAIL count with a direct Fontbakery run on the
 same file even when the platform picked Fontspector (it then runs Fontbakery for the comparison). `:compile:pythonIntegrationTest`,
 `:qa:pythonIntegrationTest` and `:ui:pythonIntegrationTest` run the same tools through the backends' code paths and the
 Check page's controller (including Hyle Deco opened through the importer, compiled, checked, and its FAIL count set against a
-direct `fontbakery` run); they fail with the pip command when `TYPEWRIGHT_PYTHON` is unset, and are separate tasks so the core
+direct `fontbakery` run); they fail with the pip command when `CANDLEPUNCH_PYTHON` is unset, and are separate tasks so the core
 and Android jobs, which have no such Python and run `:ui:desktopTest`, stay green. Measured on a warm machine: the virtualenv
 and pip install 19 s, the golden path 39 s, `:compile:pythonIntegrationTest` 16 s, `:qa:pythonIntegrationTest` 22 s,
 `:ui:pythonIntegrationTest` 44 s.

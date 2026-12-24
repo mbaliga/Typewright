@@ -1,15 +1,15 @@
 {
-    "name": "typewright.asoc",
-    "title": "Typewright",
+    "name": "candlepunch.asoc",
+    "title": "Candlepunch",
     "description": "Hand-made letterforms to fonts of Google Fonts quality",
     "version": "1.0.0",
     "framework": "@CLICK_FRAMEWORK@",
     "architecture": "@CLICK_ARCH@",
-    "maintainer": "A System of Cells <typewright@invalid.example>",
+    "maintainer": "A System of Cells <candlepunch@invalid.example>",
     "hooks": {
-        "typewright": {
-            "apparmor": "typewright.apparmor.json",
-            "desktop": "typewright.desktop"
+        "candlepunch": {
+            "apparmor": "candlepunch.apparmor.json",
+            "desktop": "candlepunch.desktop"
         }
     }
 }

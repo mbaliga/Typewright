@@ -1,6 +1,6 @@
-Typewright turns letters you draw by hand into a font, and shows you what a font reviewer looks at.
+Candlepunch turns letters you draw by hand into a font, and shows you what a font reviewer looks at.
 
-Print a template sheet, draw your alphabet on paper, photograph it. Typewright finds each letter, traces it, fits clean curves, and lets you check the result against your drawing before you accept it. The drawing is yours: once you accept a letter, Typewright does not redraw it behind your back. Changing it takes an explicit unlock.
+Print a template sheet, draw your alphabet on paper, photograph it. Candlepunch finds each letter, traces it, fits clean curves, and lets you check the result against your drawing before you accept it. The drawing is yours: once you accept a letter, Candlepunch does not redraw it behind your back. Changing it takes an explicit unlock.
 
 WHAT IS IN THIS VERSION
 
@@ -23,10 +23,10 @@ EARLY AND PREVIEW PARTS
 
 PRIVATE BY DESIGN
 
-• No account, no ads, no analytics, no tracking. Typewright collects nothing.
+• No account, no ads, no analytics, no tracking. Candlepunch collects nothing.
 • The app has no internet permission. The camera is used only to photograph your sheet, and the photo stays on your device.
-• Fonts you make are yours; Typewright claims nothing over them.
+• Fonts you make are yours; Candlepunch claims nothing over them.
 
-Typewright is fair-source software by A System of Cells. It does not guarantee that a font will be accepted by Google Fonts or any foundry; it helps you find the problems a reviewer would find first.
+Candlepunch is fair-source software by A System of Cells. It does not guarantee that a font will be accepted by Google Fonts or any foundry; it helps you find the problems a reviewer would find first.
 
 Needs Android 12 or newer.

@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
 #
-# Installs Typewright's Linux app-image directory (the output of
+# Installs Candlepunch's Linux app-image directory (the output of
 # `./gradlew :app-desktop:createDistributable`) under a prefix and writes a .desktop entry.
 # Local copies only: no network, no root unless the prefix needs it.
 #
 #   install.sh [--prefix DIR] [APP_IMAGE_DIR]
 #   install.sh --uninstall [--prefix DIR]
 #
-# APP_IMAGE_DIR is the directory holding bin/typewright and lib/ (default:
-# app-desktop/build/compose/binaries/main/app/typewright). Default prefix: ~/.local.
+# APP_IMAGE_DIR is the directory holding bin/candlepunch and lib/ (default:
+# app-desktop/build/compose/binaries/main/app/candlepunch). Default prefix: ~/.local.
 set -euo pipefail
 
 prefix="${HOME}/.local"
-app_image="app-desktop/build/compose/binaries/main/app/typewright"
+app_image="app-desktop/build/compose/binaries/main/app/candlepunch"
 uninstall=0
 
 while [ $# -gt 0 ]; do
@@ -27,21 +27,21 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-dest="${prefix}/lib/typewright"
-link="${prefix}/bin/typewright"
-entry="${prefix}/share/applications/typewright.desktop"
-icon_src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/icons/typewright.png"
-icon="${prefix}/share/icons/hicolor/512x512/apps/typewright.png"
+dest="${prefix}/lib/candlepunch"
+link="${prefix}/bin/candlepunch"
+entry="${prefix}/share/applications/candlepunch.desktop"
+icon_src="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/icons/candlepunch.png"
+icon="${prefix}/share/icons/hicolor/512x512/apps/candlepunch.png"
 
 if [ "$uninstall" -eq 1 ]; then
   rm -rf "$dest"
   rm -f "$link" "$entry" "$icon"
-  echo "Removed Typewright from ${prefix}"
+  echo "Removed Candlepunch from ${prefix}"
   exit 0
 fi
 
-if [ ! -x "${app_image}/bin/typewright" ]; then
-  echo "install.sh: ${app_image}/bin/typewright not found or not executable." >&2
+if [ ! -x "${app_image}/bin/candlepunch" ]; then
+  echo "install.sh: ${app_image}/bin/candlepunch not found or not executable." >&2
   echo "Pass the app-image directory, or build it with ./gradlew :app-desktop:createDistributable" >&2
   exit 1
 fi
@@ -49,7 +49,7 @@ fi
 mkdir -p "${prefix}/lib" "${prefix}/bin" "${prefix}/share/applications" "$(dirname "$icon")"
 rm -rf "$dest"
 cp -a "$app_image" "$dest"
-ln -sfn "${dest}/bin/typewright" "$link"
+ln -sfn "${dest}/bin/candlepunch" "$link"
 
 if [ -f "$icon_src" ]; then cp "$icon_src" "$icon"; fi
 # StartupWMClass is the AWT window class: the main class with dots as dashes (UNVERIFIED on a
@@ -57,14 +57,14 @@ if [ -f "$icon_src" ]; then cp "$icon_src" "$icon"; fi
 cat > "$entry" <<DESKTOP
 [Desktop Entry]
 Type=Application
-Name=Typewright
+Name=Candlepunch
 Comment=Hand-made letterforms to fonts of Google Fonts quality
-Exec=${dest}/bin/typewright
+Exec=${dest}/bin/candlepunch
 Terminal=false
-Icon=typewright
-StartupWMClass=com-asoc-typewright-app-desktop-MainKt
+Icon=candlepunch
+StartupWMClass=com-asoc-candlepunch-app-desktop-MainKt
 Categories=Graphics;2DGraphics;VectorGraphics;
 DESKTOP
 
-echo "Installed Typewright to ${dest}"
+echo "Installed Candlepunch to ${dest}"
 echo "Launcher: ${link} (ensure ${prefix}/bin is on PATH)"

@@ -3213,7 +3213,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9ce898823d8cd0f028662d2f349694b1af0a5cc9be83f1d213a00d3147445e1e"
 
 [[package]]
-name = "typewright-fontc"
+name = "candlepunch-fontc"
 version = "1.0.0"
 dependencies = [
  "fontbe",
@@ -3223,7 +3223,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "typewright-gf-check"
+name = "candlepunch-gf-check"
 version = "1.0.0"
 dependencies = [
  "fontspector-checkapi",
@@ -3233,11 +3233,11 @@ dependencies = [
 ]
 
 [[package]]
-name = "typewright-web-engine"
+name = "candlepunch-web-engine"
 version = "1.0.0"
 dependencies = [
- "typewright-fontc",
- "typewright-gf-check",
+ "candlepunch-fontc",
+ "candlepunch-gf-check",
 ]
 
 [[package]]

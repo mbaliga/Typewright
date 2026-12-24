@@ -1,6 +1,6 @@
-# Typewright UI spec
+# Candlepunch UI spec
 
-Derived from `ui/typewright-explorer.html` (version 4, 23 Sept 2026). The explorer is the
+Derived from `ui/candlepunch-explorer.html` (version 4, 23 Sept 2026). The explorer is the
 source of truth for look and interaction; this document names what the explorer shows so a
 build agent can reproduce it in Compose Multiplatform without guessing. Where a value here
 and the explorer's CSS disagree, the explorer's CSS wins for visuals and this document wins

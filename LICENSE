@@ -1,9 +1,9 @@
-Typewright is licensed in parts. This file is the licence for the app; the others are in
+Candlepunch is licensed in parts. This file is the licence for the app; the others are in
 LICENSES/. docs/LICENSING.md explains the split and the reasons for it.
 
   The app                        FSL-1.1-ALv2 (below)
     ui, learn, learn/scenes, campaign, app-android, app-desktop, app-web, and the Workbook
-    and lesson text written for Typewright
+    and lesson text written for Candlepunch
 
   The engine                     Apache-2.0 (LICENSES/Apache-2.0.txt)
     core-geometry, core-font, engine-trace, engine-construct, qa, qa/corpus, scripts,
@@ -16,7 +16,7 @@ LICENSES/. docs/LICENSING.md explains the split and the reasons for it.
 
   Bundled fonts                  their own licences, listed in THIRD_PARTY.md
 
-  Fonts you make with Typewright yours. Typewright claims nothing over its output.
+  Fonts you make with Candlepunch yours. Candlepunch claims nothing over its output.
 
 Every source file names its licence in an SPDX-License-Identifier line.
 

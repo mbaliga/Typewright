@@ -3,7 +3,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
-    id("typewright.kmp.platform")
+    id("candlepunch.kmp.platform")
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
     // P6 (Learn UI half, Scrapbook tab): ScrapbookManifest's own JSON codec needs
@@ -13,7 +13,7 @@ plugins {
 }
 
 kotlin {
-    // P4a's sheet camera, room layout and puck gesture machine (com.asoc.typewright.ui.sheet /
+    // P4a's sheet camera, room layout and puck gesture machine (com.asoc.candlepunch.ui.sheet /
     // .puck / .tokens) are plain Kotlin with zero Compose dependency, and expose core-geometry's
     // Vec2 in their own public API, so unlike every other project dependency below, core-geometry
     // is `api`, not `implementation` (matching how engine-construct and core-font already depend
@@ -48,7 +48,7 @@ kotlin {
                 // P11 WP5: the scrapbook model and ProjectSession/ProjectWorkspace (docs/PROJECT_MODEL.md
                 // §10, §13). `api`, not `implementation`: app-desktop's and app-web's own `main()`
                 // (docs/PROJECT_MODEL.md §13's lifecycle-flush wiring) construct and hold a
-                // com.asoc.typewright.project.ProjectWorkspace themselves, outside Compose, so it must be
+                // com.asoc.candlepunch.project.ProjectWorkspace themselves, outside Compose, so it must be
                 // on their own compile classpath too, not just `ui`'s.
                 api(project(":project"))
                 implementation(libs.kotlinx.serialization.json)
@@ -73,8 +73,8 @@ kotlin {
 val screenshotDir = layout.buildDirectory.dir("screenshots")
 val repoRoot = isolated.rootProject.projectDirectory.asFile.absolutePath
 tasks.named<Test>("desktopTest") {
-    systemProperty("typewright.screenshotDir", screenshotDir.get().asFile.absolutePath)
-    systemProperty("typewright.repoRoot", repoRoot)
+    systemProperty("candlepunch.screenshotDir", screenshotDir.get().asFile.absolutePath)
+    systemProperty("candlepunch.repoRoot", repoRoot)
     outputs.dir(screenshotDir)
     // The tests that run the real fontmake and Fontbakery are their own task (below), so a machine without them, such as the Android
     // CI job that runs this one, keeps a green desktopTest.
@@ -86,12 +86,12 @@ val desktopTestCompilation = kotlin.targets.getByName("desktop").compilations.ge
 
 tasks.register<Test>("pythonIntegrationTest") {
     description =
-        "Runs the Check page against the real fontmake and Fontbakery from the Python TYPEWRIGHT_PYTHON names; fails, never skips, without one."
+        "Runs the Check page against the real fontmake and Fontbakery from the Python CANDLEPUNCH_PYTHON names; fails, never skips, without one."
     group = "verification"
     testClassesDirs = desktopTestCompilation.output.classesDirs
     classpath = files(desktopTestCompilation.output.allOutputs, desktopTestCompilation.runtimeDependencyFiles)
-    systemProperty("typewright.screenshotDir", screenshotDir.get().asFile.absolutePath)
-    systemProperty("typewright.repoRoot", repoRoot)
+    systemProperty("candlepunch.screenshotDir", screenshotDir.get().asFile.absolutePath)
+    systemProperty("candlepunch.repoRoot", repoRoot)
     // Its own temporary folder: other modules' integration tests build fonts at the same time, and the cancelled-build test
     // looks for build folders left in the temp folder, so it must see only its own.
     val ownTmp = layout.buildDirectory.dir("python-integration-tmp").get().asFile

@@ -3,11 +3,11 @@
 <!-- W1 Approved picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <TextView
-        style="@style/TypewrightWidget.Text.Title"
+        style="@style/CandlepunchWidget.Text.Title"
         android:text="@string/widget_your_font" />
 
     <LinearLayout
@@ -16,11 +16,11 @@
         android:orientation="horizontal">
 
         <TextView
-            style="@style/TypewrightWidget.Text.Number"
+            style="@style/CandlepunchWidget.Text.Number"
             android:text="@string/widget_preview_approved_value" />
 
         <TextView
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_marginStart="8dp"
             android:text="@string/widget_approved_label" />
     </LinearLayout>
@@ -35,7 +35,7 @@
         android:progressDrawable="@drawable/widget_bar" />
 
     <TextView
-        style="@style/TypewrightWidget.Text.Label"
+        style="@style/CandlepunchWidget.Text.Label"
         android:layout_marginTop="@dimen/widget_gap"
         android:text="@string/widget_preview_as_of" />
 </LinearLayout>

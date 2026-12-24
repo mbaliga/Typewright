@@ -1,6 +1,6 @@
-# CLAUDE.md — Typewright
+# CLAUDE.md — Candlepunch
 
-Instructions for Claude Code sessions in this repository. Read `TYPEWRIGHT_BUILD_BRIEF.md`
+Instructions for Claude Code sessions in this repository. Read `CANDLEPUNCH_BUILD_BRIEF.md`
 first, then `UI_SPEC.md`, then the prompt you were given: P0–P9 are in `PROMPTS_CLAUDE_CODE.md`,
 P10–P19 in `PROMPTS_V1.md`. For V1 work also read `docs/V1_SCOPE.md`, `docs/SCREENS_V1.md` and
 `docs/INTERACTION_V1.md`.
@@ -29,7 +29,7 @@ Google Fonts-quality fonts and teaches the user what quality means. Targets: And
 5. **Measured, not invented.** Any number the app judges a user by comes from
    `qa/corpus` and is shown as a distribution. If a check has no measurement behind it,
    its UI says "our heuristic".
-6. **The design is the UI.** The explorer, `ui/typewright-explorer.html` (and `UI_SPEC.md`,
+6. **The design is the UI.** The explorer, `ui/candlepunch-explorer.html` (and `UI_SPEC.md`,
    which describes it), is the look the owner has verified by eye: where it and the V1 canvas
    boards disagree on how something looks, the explorer wins (decision D19). For V1 screens,
    `docs/SCREENS_V1.md`, `docs/INTERACTION_V1.md` and the mockup sources in `ui/v1-screens/`
@@ -74,7 +74,7 @@ wherever they differ.
   and every public function in `core-*` has a unit test.
 - Geometry is in font units (1000 UPM default), y up, integers at rest; floats only inside
   algorithms. Contours: outer counter-clockwise, inner clockwise in cubic sources.
-- Tests are the fixtures in `TYPEWRIGHT_BUILD_BRIEF.md` §7 and `fonts/HyleDeco-Regular.ttf`,
+- Tests are the fixtures in `CANDLEPUNCH_BUILD_BRIEF.md` §7 and `fonts/HyleDeco-Regular.ttf`,
   stated as on-curve · off-curve · total (restated 2026-09-24, P0c, written reason:
   docs/ARCHITECTURE_REVIEW.md section 5 items 13–22 — the shipped-glyph numbers were already
   correct but unlabelled by on/off, and the fitted-target totals for o and n were on+off sums

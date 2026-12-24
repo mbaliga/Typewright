@@ -1,4 +1,4 @@
-# Pinned toolchain for Typewright. Versions were chosen as the latest stable, mutually
+# Pinned toolchain for Candlepunch. Versions were chosen as the latest stable, mutually
 # compatible releases on 22 Sept 2026 and proven by building; see README.md "Toolchain".
 [versions]
 kotlin = "2.4.20"

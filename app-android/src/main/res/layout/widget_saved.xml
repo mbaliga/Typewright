@@ -4,7 +4,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <!-- Takes the height the as-of line leaves and clips what overflows it (e.g. at a large font scale),
@@ -18,7 +18,7 @@
 
         <TextView
             android:id="@+id/widget_title"
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:layout_marginBottom="4dp"
             android:visibility="gone" />
 
@@ -31,7 +31,7 @@
 
             <ImageView
                 android:id="@+id/widget_state_mark"
-                style="@style/TypewrightWidget.Mark"
+                style="@style/CandlepunchWidget.Mark"
                 android:importantForAccessibility="no"
                 android:layout_width="@dimen/widget_mark_large"
                 android:layout_height="@dimen/widget_mark_large"
@@ -39,12 +39,12 @@
 
             <TextView
                 android:id="@+id/widget_state_word"
-                style="@style/TypewrightWidget.Text.State" />
+                style="@style/CandlepunchWidget.Text.State" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/widget_sentence"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="@dimen/widget_gap"
             android:maxLines="4"
             android:visibility="gone" />
@@ -52,7 +52,7 @@
 
     <TextView
         android:id="@+id/widget_when"
-        style="@style/TypewrightWidget.Text.Label"
+        style="@style/CandlepunchWidget.Text.Label"
         android:layout_marginTop="@dimen/widget_gap"
         android:visibility="gone" />
 
@@ -65,12 +65,12 @@
 
         <TextView
             android:id="@+id/widget_message_title"
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:maxLines="2" />
 
         <TextView
             android:id="@+id/widget_message_body"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="2dp" />
     </LinearLayout>
 </LinearLayout>

@@ -1,7 +1,7 @@
 # campaign/src/commonMain/resources/campaign/workbook-latin.yaml
 #
-# The twelve-task Latin workbook (docs/TYPEWRIGHT_HANDOFF.md "M5. Campaign, the workbook", still waiting for the Domestika lessons, which
-# is what "scaffold" says; TYPEWRIGHT_BUILD_BRIEF.md 4.3, 9). Parsed by WorkbookYamlParser.kt into WorkbookTask.
+# The twelve-task Latin workbook (docs/CANDLEPUNCH_HANDOFF.md "M5. Campaign, the workbook", still waiting for the Domestika lessons, which
+# is what "scaffold" says; CANDLEPUNCH_BUILD_BRIEF.md 4.3, 9). Parsed by WorkbookYamlParser.kt into WorkbookTask.
 #
 # People read these words in the app, so they name no file of this repository. Where they come from: the tasks are M5's own numbered list,
 # the figures and quotations are in docs/RESEARCH_font_quality.md with their sources, and what is said of Hyle Deco is measured from the
@@ -73,7 +73,7 @@
     overshoot and look at a word. For o e c s O C S G, ask of each one: is its top a curve, or is it flat?
   gate:
     summary: "round letters go a little past the line"
-    qaFunction: "com.asoc.typewright.qa.checkOvershootPresence"
+    qaFunction: "com.asoc.candlepunch.qa.checkOvershootPresence"
     glyphs: [o, e, c, s, O, C, S, G]
   reflection: >
     How much overshoot did you give the round letters, and which ones needed none?
@@ -99,7 +99,7 @@
   controlString: "nnonnonon"
   gate:
     summary: "few enough points in n o H O"
-    qaFunction: "com.asoc.typewright.qa.checkNodeEconomy"
+    qaFunction: "com.asoc.candlepunch.qa.checkNodeEconomy"
     glyphs: [n, o, H, O]
   reflection: >
     How did you make round and straight look equally heavy, and why that way?
@@ -123,7 +123,7 @@
     go: one at every highest, lowest and widest place, none on a straight side, and no side that is almost level.
   gate:
     summary: "clean outlines"
-    qaFunction: "com.asoc.typewright.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
+    qaFunction: "com.asoc.candlepunch.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
     glyphs: [b, d, p, q, h, m, u, E, F, L, T, C, G, Q]
   reflection: >
     For one of these letters: what did you copy as it was, what did you change by eye, and why?
@@ -148,7 +148,7 @@
     Draw a e g s, then v w x y k, then the numerals. For each one, note in a line why it didn't follow from n, o, H and O.
   gate:
     summary: "clean outlines"
-    qaFunction: "com.asoc.typewright.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
+    qaFunction: "com.asoc.candlepunch.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
     glyphs: [a, e, g, s, v, w, x, y, k, zero, one, two, three, four, five, six, seven, eight, nine]
   reflection: >
     Which one was hardest, and what did you change to make it work?
@@ -208,7 +208,7 @@
   scaffold: true
   why: >
     Draw each accent once. Give the letter an anchor, a named point where the accent goes, and give the accent the matching one.
-    Typewright then builds every accented letter from the two, and moving an anchor moves them all.
+    Candlepunch then builds every accented letter from the two, and moving an anchor moves them all.
 
     Accents placed one by one can't follow a change, and reviewers at Google Fonts notice it at once.
   demonstration:
@@ -219,7 +219,7 @@
     better with flatter accents of their own. Then move an anchor and watch the accented letters follow.
   gate:
     summary: "an anchor on every letter, A to Z and a to z"
-    qaFunction: "com.asoc.typewright.qa.checkAnchorsPresent"
+    qaFunction: "com.asoc.candlepunch.qa.checkAnchorsPresent"
   reflection: >
     Which letters had no anchor yet, and what changed when you placed one?
 
@@ -251,13 +251,13 @@
   title: "Test"
   scaffold: true
   why: >
-    The Check page runs Google Fonts' own checks on the finished font, and Typewright's on your drawing. They find what would break.
+    The Check page runs Google Fonts' own checks on the finished font, and Candlepunch's on your drawing. They find what would break.
     They can't tell you whether it is good.
 
     For that you read. Set real paragraphs, large and small, dark on light and light on dark.
   demonstration:
     kind: stats
-    label: "Hyle Deco Regular -- Fontbakery googlefonts + Typewright"
+    label: "Hyle Deco Regular -- Fontbakery googlefonts + Candlepunch"
     stats:
       - "4 fail -- 4 warn -- 141 pass, the first time Hyle Deco was checked"
       - "'A green report means will not break, not is good. Your eye, on a rendered proof, is the final gate.'"
@@ -265,7 +265,7 @@
     Read your own words on the Proof view of Home, at every size. Then run Check, and go through what it says one line at a time.
   gate:
     summary: "Google Fonts' own checks"
-    qaFunction: "com.asoc.typewright.qa.LayerOneChecker (platformLayerOneChecker)"
+    qaFunction: "com.asoc.candlepunch.qa.LayerOneChecker (platformLayerOneChecker)"
   reflection: >
     What did the checks find, and what did only your eye catch?
 
@@ -287,7 +287,7 @@
     while Check has fails. You then put the folder on GitHub yourself.
   gate:
     summary: "the licence, the description and the details"
-    qaFunction: "com.asoc.typewright.qa.ship (gfCopyrightLine, generateOflText, generateDescriptionHtml, generateMetadataPbText)"
+    qaFunction: "com.asoc.candlepunch.qa.ship (gfCopyrightLine, generateOflText, generateDescriptionHtml, generateMetadataPbText)"
   reflection: >
     What is the font called, and is that name free? Family and style together stay within 32 characters, without hyphens,
     abbreviations or capitals in the middle of a word.

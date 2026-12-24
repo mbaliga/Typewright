@@ -7,14 +7,14 @@
 > Every line about what the Android app does is a claim about a phone: keep it only after the owner has run it on
 > the device (the P19 device checklist).
 >
-> **Open owner action (D2): the name "Typewright" is not cleared.** Play's app name and the application id
-> (`com.asoc.typewright`) both carry it. Do not create the listing, and do not tag `v1.0.0-rc1`, until the
+> **Open owner action (D2): the name "Candlepunch" is not cleared.** Play's app name and the application id
+> (`com.asoc.candlepunch`) both carry it. Do not create the listing, and do not tag `v1.0.0-rc1`, until the
 > trademark search through Shiva (Classes 9 and 42) has come back. If the name changes, the application id
 > changes too, and a Play application id can never be changed once an app is published.
 
 ## Name and category
 
-- **App name (30 characters max):** Typewright  _(pending D2)_
+- **App name (30 characters max):** Candlepunch  _(pending D2)_
 - **Category:** Art & Design (alternative: Education)
 - **Tags:** typography, font design, creative tools
 - **Contact:** website and email: _owner to fill in_. **Privacy policy:** the published `docs/release/PRIVACY.md`.

@@ -1,4 +1,4 @@
-# Typewright: Claude Code prompts (v2)
+# Candlepunch: Claude Code prompts (v2)
 
 Model routing: **Sonnet** for every prompt except **P0** (architecture review), **P2**
 (fit algorithm), **P5a** (construction geometry and spiro) and **P1b** (style detector
@@ -13,12 +13,12 @@ time after P4.
 ## P0. Scaffold and architecture review [Opus]
 
 ```
-Read CLAUDE.md, TYPEWRIGHT_BUILD_BRIEF.md, UI_SPEC.md, docs/TYPEWRIGHT_HANDOFF.md,
-docs/KNOWLEDGE.md and docs/RESEARCH_font_quality.md in full. Open ui/typewright-explorer.html
+Read CLAUDE.md, CANDLEPUNCH_BUILD_BRIEF.md, UI_SPEC.md, docs/CANDLEPUNCH_HANDOFF.md,
+docs/KNOWLEDGE.md and docs/RESEARCH_font_quality.md in full. Open ui/candlepunch-explorer.html
 in a browser and click through every screen, including the Draw sheet (swipe the puck, hold
 it, open the map) and Economy.
 
-Scaffold a Kotlin Multiplatform project named typewright with Compose Multiplatform
+Scaffold a Kotlin Multiplatform project named candlepunch with Compose Multiplatform
 targeting Android, JVM desktop (Linux) and Kotlin/Wasm, using the module layout in the
 handoff §10 with the amendments in the brief §3 (compile behind a CompileBackend
 interface; shape-preview by platform stack; qa/corpus; learn/scenes). Every module gets a
@@ -36,9 +36,9 @@ blunt. Flag anything in the brief that overclaims. Stop and report.
 ## P1. M0: quality gate, the corpus, the box plots, the pipeline [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §8 and §12, UI_SPEC.md §3 (box plot rows, report items),
+Read CANDLEPUNCH_BUILD_BRIEF.md §8 and §12, UI_SPEC.md §3 (box plot rows, report items),
 docs/KNOWLEDGE.md sections A, C, E, F, and the Google Fonts requirements and QA sections of
-docs/RESEARCH_font_quality.md. Open ui/typewright-explorer.html → Economy and Check.
+docs/RESEARCH_font_quality.md. Open ui/candlepunch-explorer.html → Economy and Check.
 
 Implement for JVM desktop first:
 1. qa/corpus: load data/node-economy-latin.json; expose per-style, per-glyph quartiles and
@@ -48,7 +48,7 @@ Implement for JVM desktop first:
    a GOOGLE_FONTS_API_KEY is present at build time (never at runtime).
 2. qa: bridge to fontspector or fontbakery (whichever installs cleanly) with the googlefonts
    profile; parse results into a data class per check with id, status and rationale text.
-3. qa: Typewright's own checks over a UFO or TTF: node economy against the box; extrema on
+3. qa: Candlepunch's own checks over a UFO or TTF: node economy against the box; extrema on
    curve; collinear, short and jaggy segments using fontbakery's numbers (alignment miss 2
    units, short < 3 units or 0.6% of contour, collinear < 0.1 rad, jaggy < 0.25 rad,
    semi-vertical within 0.5°); off-curve ratio; overshoot present on round glyphs, with
@@ -70,7 +70,7 @@ against 12–13); the specimen must report the counts in brief §7. Report exact
 ## P1b. Style detector: features [Opus]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §8.4 and docs/RESEARCH_font_quality.md sections on anatomy
+Read CANDLEPUNCH_BUILD_BRIEF.md §8.4 and docs/RESEARCH_font_quality.md sections on anatomy
 and classification vocabulary.
 
 Design and implement in qa/corpus a feature extractor over a glyph set (o n a g e H T c s)
@@ -86,7 +86,7 @@ vocabulary.
 ## P2. M1: the fit algorithm [Opus]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §7 and docs/TYPEWRIGHT_HANDOFF.md §4 M1, plus the outline
+Read CANDLEPUNCH_BUILD_BRIEF.md §7 and docs/CANDLEPUNCH_HANDOFF.md §4 M1, plus the outline
 quality and vectorisation section of docs/RESEARCH_font_quality.md in full.
 
 Design and implement in core-geometry, pure Kotlin, exhaustively unit tested:
@@ -110,8 +110,8 @@ off-curve within 1 unit. Report every count.
 ## P3. M1: capture and the trace chain on Android [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §7, UI_SPEC.md (layers, stage scrubber, box plot rows) and
-docs/TYPEWRIGHT_HANDOFF.md §4 M1. Open ui/typewright-explorer.html → Capture and Trace.
+Read CANDLEPUNCH_BUILD_BRIEF.md §7, UI_SPEC.md (layers, stage scrubber, box plot rows) and
+docs/CANDLEPUNCH_HANDOFF.md §4 M1. Open ui/candlepunch-explorer.html → Capture and Trace.
 
 Implement engine-trace capture and cleanup on Android with OpenCV: camera or gallery
 import, perspective correction from the fiducials on the template sheets in
@@ -128,8 +128,8 @@ Accept / Adjust / Hand edit. Use the Hyle Deco template sheets as the test input
 ## P4. M2: the one sheet, rooms, the puck, the bloom [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §4, §5, §6 and UI_SPEC.md in full. Open
-ui/typewright-explorer.html → Draw and use it for at least ten minutes on a touch device or
+Read CANDLEPUNCH_BUILD_BRIEF.md §4, §5, §6 and UI_SPEC.md in full. Open
+ui/candlepunch-explorer.html → Draw and use it for at least ten minutes on a touch device or
 with a touch emulator: swipe the puck, tap it, hold it and spin, drag its grip, swipe the
 header, open the map.
 
@@ -147,7 +147,7 @@ three. Reproduce the explorer's tokens; do not restyle.
 ## P5a. M2: construction geometry and spiro [Opus]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §10 and docs/TYPEWRIGHT_HANDOFF.md §4 M2.
+Read CANDLEPUNCH_BUILD_BRIEF.md §10 and docs/CANDLEPUNCH_HANDOFF.md §4 M2.
 
 Implement engine-construct: booleans (union, subtract, intersect, exclude) on closed cubic
 contours; offset by distance; stroke to outline with cap and join styles; Spiro or Hobby
@@ -161,7 +161,7 @@ B2). Exhaustive unit tests.
 ## P5b. M2: tools and layers [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §10 and UI_SPEC.md.
+Read CANDLEPUNCH_BUILD_BRIEF.md §10 and UI_SPEC.md.
 
 Wire P5a into the sheet: the primitives tool with entry methods as an unfolded list from
 the puck; the Construct inspector (stem as a font-wide value, contrast, exponent, width;
@@ -174,9 +174,9 @@ look; add nothing it does not show without noting it in docs/OPEN_QUESTIONS.md.
 ## P6. M3: Learn — Lineages engine, overlay, lens, scrapbook [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §9, docs/LESSONS_SCAFFOLD.md in full, UI_SPEC.md (Lineages),
+Read CANDLEPUNCH_BUILD_BRIEF.md §9, docs/LESSONS_SCAFFOLD.md in full, UI_SPEC.md (Lineages),
 and the anatomy and critique sections of docs/RESEARCH_font_quality.md. Open
-ui/typewright-explorer.html → Learn.
+ui/candlepunch-explorer.html → Learn.
 
 Implement learn/scenes: the YAML scene format, a renderer that crossfades sample letters at
 matched x-height, the stress dial, captions, tags, callouts, the identify-it exercise, and
@@ -192,7 +192,7 @@ project with a manifest.
 ## P7. M4: the workbook in the margin [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §4.3 [CONFIRM], §9 and docs/TYPEWRIGHT_HANDOFF.md §4 M5,
+Read CANDLEPUNCH_BUILD_BRIEF.md §4.3 [CONFIRM], §9 and docs/CANDLEPUNCH_HANDOFF.md §4 M5,
 plus the pedagogy and proofing sections of docs/RESEARCH_font_quality.md.
 
 Implement the campaign engine as data: tasks are YAML with why, demonstration, task, gate
@@ -206,7 +206,7 @@ designer's lessons replace it.
 ## P8. M5: scripts [Sonnet]
 
 ```
-Read docs/TYPEWRIGHT_HANDOFF.md §4 M8 and the multi-script section of
+Read docs/CANDLEPUNCH_HANDOFF.md §4 M8 and the multi-script section of
 docs/RESEARCH_font_quality.md in full, and docs/LESSONS_SCAFFOLD.md §5.
 
 Implement scripts/ as data: per-script metric system, glyph inventory with correct names
@@ -221,7 +221,7 @@ node-economy corpus builder to Devanagari and kana faces from the repository.
 ## P9. Web target and the hosted build endpoint [Sonnet]
 
 ```
-Read TYPEWRIGHT_BUILD_BRIEF.md §3 and CLAUDE.md law 3.
+Read CANDLEPUNCH_BUILD_BRIEF.md §3 and CLAUDE.md law 3.
 
 Bring the ui and core modules up on Kotlin/Wasm; shaping through the browser text engine
 via FontFace; the compile step through a small hosted endpoint (fontmake in a container)

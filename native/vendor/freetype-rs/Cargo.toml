@@ -9,7 +9,7 @@ name = "freetype-rs"
 version = "0.39.0"
 edition = "2021"
 license = "Apache-2.0"
-description = "Typewright's stand-in for freetype-rs: there is no FreeType behind it."
+description = "Candlepunch's stand-in for freetype-rs: there is no FreeType behind it."
 publish = false
 
 [lib]

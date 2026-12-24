@@ -20,12 +20,12 @@ need() {
   fi
 }
 
-need typewright/learn-faces/manifest.json
-need typewright/corpus/style-atlas-latin.json
+need candlepunch/learn-faces/manifest.json
+need candlepunch/corpus/style-atlas-latin.json
 need campaign/workbook-latin.yaml
 need scenes/craft/a1-tracing-destroys-the-drawing.yaml
 ls "$root"/data/node-economy-*.json > /dev/null
-for f in "$root"/data/node-economy-*.json; do need "typewright/corpus/$(basename "$f")"; done
+for f in "$root"/data/node-economy-*.json; do need "candlepunch/corpus/$(basename "$f")"; done
 
 # Every font file the learn-face manifest names must be staged under its slug.
 faces_list="$scratch/faces.txt"
@@ -36,7 +36,7 @@ for face in m["faces"].values():
     print(face["slug"] + "/" + face["file"])
 PY
 while IFS= read -r rel; do
-  need "typewright/learn-faces/$rel"
+  need "candlepunch/learn-faces/$rel"
 done < "$faces_list"
 
 # The scenes and workbook source trees must arrive complete.

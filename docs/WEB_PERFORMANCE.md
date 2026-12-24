@@ -113,9 +113,9 @@ reproducible, not a one-off.)
 The **median** frame time stays pinned at vsync (~16.7 ms, 60 fps) at every throttle level tested,
 including 6x. This specific gesture on this specific screen (Draw room, vector line/rect
 redraws, a small icon swap) is not CPU-heavy enough on the *typical* frame for a 4-6x main-thread
-slowdown to push the median below 60 fps in this measurement. Read this as "Typewright's Draw
+slowdown to push the median below 60 fps in this measurement. Read this as "Candlepunch's Draw
 sheet is cheap enough, per frame, that this workload's typical frame keeps up even under a real
-4-6x main-thread slowdown" -- not as "Typewright is fast on a real mid-range phone", since GPU/
+4-6x main-thread slowdown" -- not as "Candlepunch is fast on a real mid-range phone", since GPU/
 compositor cost (the part this technique does not slow down) is doing real work here too and a
 real device's GPU is also slower than a datacentre GPU, in a way this measurement cannot speak to.
 

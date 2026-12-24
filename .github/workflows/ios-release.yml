@@ -8,7 +8,7 @@ name: iOS release (TEMPLATE, DISABLED)
 # names the environment, after a reviewer approves it.
 #
 # Privacy: TestFlight and the App Store collect crash reports and usage from testers' devices on
-# Apple's side. That is the single egress the owner has approved for this app, it is not Typewright
+# Apple's side. That is the single egress the owner has approved for this app, it is not Candlepunch
 # code, and the README and the app's about text must name it (CLAUDE.md law 3).
 on:
   workflow_dispatch:
@@ -54,9 +54,9 @@ jobs:
         run: |
           (cd app-ios/iosApp && xcodegen generate)
           xcodebuild archive \
-            -project app-ios/iosApp/Typewright.xcodeproj -scheme Typewright \
+            -project app-ios/iosApp/Candlepunch.xcodeproj -scheme Candlepunch \
             -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
-            -archivePath "$RUNNER_TEMP/Typewright.xcarchive" \
+            -archivePath "$RUNNER_TEMP/Candlepunch.xcarchive" \
             -allowProvisioningUpdates \
             CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES CODE_SIGN_STYLE=Automatic \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID"
@@ -67,8 +67,8 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           printf '%s' "$APPSTORE_API_KEY_P8" > ~/.appstoreconnect/private_keys/AuthKey_${APPSTORE_API_KEY_ID}.p8
           printf '%s\n' '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>teamID</key><string>'"$APPLE_TEAM_ID"'</string></dict></plist>' > "$RUNNER_TEMP/ExportOptions.plist"
-          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Typewright.xcarchive" \
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/Candlepunch.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
             -allowProvisioningUpdates
-          xcrun altool --upload-app --type ios --file "$RUNNER_TEMP/export/Typewright.ipa" \
+          xcrun altool --upload-app --type ios --file "$RUNNER_TEMP/export/Candlepunch.ipa" \
             --apiKey "$APPSTORE_API_KEY_ID" --apiIssuer "$APPSTORE_API_ISSUER_ID"

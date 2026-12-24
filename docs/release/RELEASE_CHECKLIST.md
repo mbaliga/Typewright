@@ -5,7 +5,7 @@
 
 ## 0. Blocks the rc tag
 
-- [ ] **D2: name clearance for "Typewright"** (Classes 9 and 42, through Shiva, `docs/LICENSING.md` section 5). **The
+- [ ] **D2: name clearance for "Candlepunch"** (Classes 9 and 42, through Shiva, `docs/LICENSING.md` section 5). **The
       `v1.0.0-rc1` tag, the Play listing, the website and the Google Fonts mentions wait for this.** If the name
       changes, change the application id, the app label, the package names that carry it, `TRADEMARKS.md` and every
       file in this folder first; a published Play application id cannot be changed.
@@ -29,7 +29,7 @@
 ## 2. Android
 
 Signing secrets (owner; never committed): create a keystore once (`keytool -genkeypair -v -keystore
-typewright-upload.jks -alias typewright -keyalg RSA -keysize 4096 -validity 10000`), keep the file and passwords
+candlepunch-upload.jks -alias candlepunch -keyalg RSA -keysize 4096 -validity 10000`), keep the file and passwords
 in a password manager, and add four repository secrets for `.github/workflows/signed-release.yml`:
 `ANDROID_KEYSTORE_BASE64` (the file, base64-encoded), `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`,
 `ANDROID_KEY_PASSWORD`. Enrol in Play App Signing for the AAB; the key above is then the upload key.
@@ -43,9 +43,9 @@ in a password manager, and add four repository secrets for `.github/workflows/si
       bounds, and the font compiler present for each kind of phone and aligned to 16 KB pages. With no secrets it prints that the APK is UNSIGNED and still passes. Done here.
 - [ ] A release build needs Rust (rustup) and the Android NDK as well as the SDK: Gradle builds the app's font compiler
       with `native/fontc-jni/build.sh` and refuses a release without it. GitHub's Ubuntu runners have both.
-- [ ] To build by hand instead, set `TYPEWRIGHT_KEYSTORE_FILE` (a path), `TYPEWRIGHT_KEYSTORE_PASSWORD`,
-      `TYPEWRIGHT_KEY_ALIAS` and `TYPEWRIGHT_KEY_PASSWORD` in the environment, then run `./gradlew
-      :app-android:bundleRelease -Ptypewright.channel=play` for Play and `./gradlew :app-android:assembleRelease` for the
+- [ ] To build by hand instead, set `CANDLEPUNCH_KEYSTORE_FILE` (a path), `CANDLEPUNCH_KEYSTORE_PASSWORD`,
+      `CANDLEPUNCH_KEY_ALIAS` and `CANDLEPUNCH_KEY_PASSWORD` in the environment, then run `./gradlew
+      :app-android:bundleRelease -Pcandlepunch.channel=play` for Play and `./gradlew :app-android:assembleRelease` for the
       direct download. Do not ship the default (`github`) channel to Play.
 - [ ] **Owner, on the phone**: `docs/DEVICE_CHECKS.md`, on the signed build.
 - [ ] Play Console (owner): store texts from `fastlane/metadata/android/en-US` (`STORE_LISTING.md` says which is which), privacy policy URL, data-safety form from
@@ -59,7 +59,7 @@ in a password manager, and add four repository secrets for `.github/workflows/si
 - [x] `desktop-linux.yml` builds the AppImage, `.deb`, `.rpm`, tarballs (x64 and arm64) and a Flatpak bundle, with the
       JRE and the licence files inside, and starts the app image and the AppImage once under a virtual display.
 - [ ] **Owner**: start the AppImage once on a real desktop; open the sample font; run Check with and
-      without `TYPEWRIGHT_PYTHON` set, and see both messages. `sha256sum` the file and put the sum in the release notes.
+      without `CANDLEPUNCH_PYTHON` set, and see both messages. `sha256sum` the file and put the sum in the release notes.
 
 ## 4. Web
 
@@ -76,7 +76,7 @@ in a password manager, and add four repository secrets for `.github/workflows/si
 
 ## 6. Tag and publish (only after section 0)
 
-- [ ] Merge the release PR. `git tag -a v1.0.0-rc1 -m "Typewright 1.0.0-rc1"` and push the tag. **No tag has been
+- [ ] Merge the release PR. `git tag -a v1.0.0-rc1 -m "Candlepunch 1.0.0-rc1"` and push the tag. **No tag has been
       created by this work.**
 - [ ] GitHub Release: the signed APK, the AppImage and its checksum, the changelog entry. Mark it pre-release.
 - [ ] After the rc has been through the audit and the device checklist: tag `v1.0.0` (owner step 5 in `PROMPTS_V1.md`).

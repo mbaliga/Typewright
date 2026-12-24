@@ -7,7 +7,7 @@ name: Ubuntu Touch
 # the arm64 runner; the static job is the cheap one.
 #
 #   native-click   the port: Compose Desktop app-image (arm64 JRE) in a click, unconfined template.
-#   preview-click  the "Typewright Preview" companion (webapp-container). Not the port.
+#   preview-click  the "Candlepunch Preview" companion (webapp-container). Not the port.
 on:
   push:
     branches: [main]
@@ -53,7 +53,7 @@ jobs:
         run: |
           for f in packaging/ubuntu-touch/*.sh packaging/ubuntu-touch/preview/*.sh; do bash -n "$f"; done
           python3 -I -m py_compile packaging/ubuntu-touch/review-click.py
-          sh -n packaging/ubuntu-touch/typewright-launch.sh
+          sh -n packaging/ubuntu-touch/candlepunch-launch.sh
           sh -n packaging/ubuntu-touch/preview/preview-launch.sh
       - name: Launcher and staging tests
         run: |
@@ -106,8 +106,8 @@ jobs:
         run: ./gradlew :app-desktop:createDistributable
       - name: The app-image really is arm64 and carries the arm64 Skiko native
         run: |
-          app=app-desktop/build/compose/binaries/main/app/typewright
-          file "$app/bin/typewright" | tee /dev/stderr | grep -q "ARM aarch64"
+          app=app-desktop/build/compose/binaries/main/app/candlepunch
+          file "$app/bin/candlepunch" | tee /dev/stderr | grep -q "ARM aarch64"
           packaging/linux/check-skiko-arm64.sh "$app"
       - name: Stage the click directory
         run: packaging/ubuntu-touch/stage.sh
@@ -147,7 +147,7 @@ jobs:
         run: |
           ls build/ubuntu-touch/out
           {
-            echo '### typewright click (UNSIGNED, not for release, never run on a device)'
+            echo '### candlepunch click (UNSIGNED, not for release, never run on a device)'
             echo '```'
             ls -l build/ubuntu-touch/out/*.click
             sha256sum build/ubuntu-touch/out/*.click
@@ -157,13 +157,13 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: typewright-click-arm64-UNSIGNED
+          name: candlepunch-click-arm64-UNSIGNED
           path: build/ubuntu-touch/out/*.click
           retention-days: 7
           if-no-files-found: error
 
   preview-click:
-    name: Typewright Preview click (companion, not the port)
+    name: Candlepunch Preview click (companion, not the port)
     needs: static
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -207,7 +207,7 @@ jobs:
       - name: Click size and sha256
         run: |
           {
-            echo '### typewright-preview click (UNSIGNED, PREVIEW companion, never run on a device)'
+            echo '### candlepunch-preview click (UNSIGNED, PREVIEW companion, never run on a device)'
             echo '```'
             ls -l build/ubuntu-touch/preview-out/*.click
             sha256sum build/ubuntu-touch/preview-out/*.click
@@ -218,6 +218,6 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: typewright-preview-click-UNSIGNED
+          name: candlepunch-preview-click-UNSIGNED
           path: build/ubuntu-touch/preview-out/*.click
           if-no-files-found: error

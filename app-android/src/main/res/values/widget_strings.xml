@@ -17,13 +17,13 @@
     <string name="widget_shortcuts_description">Resume, the Workbook and Learn, one tap each</string>
 
     <!-- States every widget can be in (§9.1 "States"). -->
-    <string name="widget_loading">Typewright</string>
+    <string name="widget_loading">Candlepunch</string>
     <string name="widget_no_project_title">No project open</string>
-    <string name="widget_no_project_body">Typewright reopens your last project when it starts</string>
+    <string name="widget_no_project_body">Candlepunch reopens your last project when it starts</string>
     <!-- The open project's title while names are withheld (§9.1 Privacy; OPEN_QUESTIONS 236). -->
     <string name="widget_your_font">Your font</string>
     <string name="widget_unreadable_title">Couldn\'t read the project\'s widget data</string>
-    <string name="widget_unreadable_body">Open Typewright to refresh it</string>
+    <string name="widget_unreadable_body">Open Candlepunch to refresh it</string>
     <string name="widget_as_of">as of %1$s</string>
 
     <!-- W1 Approved. -->
@@ -47,11 +47,11 @@
     <string name="widget_saved_at">saved %1$s</string>
     <string name="widget_saved_sentence_saved">Your changes are in the project folder.</string>
     <string name="widget_saved_sentence_saving">A change is waiting to be written.</string>
-    <string name="widget_saved_sentence_failed">The last save failed. Open the project to see why; your change is still there while Typewright runs.</string>
-    <string name="widget_saved_sentence_conflict">A file changed outside Typewright. Open the project to choose which to keep.</string>
-    <string name="widget_saved_sentence_read_only">This project is open elsewhere or was made by a newer Typewright; changes here aren\'t saved.</string>
+    <string name="widget_saved_sentence_failed">The last save failed. Open the project to see why; your change is still there while Candlepunch runs.</string>
+    <string name="widget_saved_sentence_conflict">A file changed outside Candlepunch. Open the project to choose which to keep.</string>
+    <string name="widget_saved_sentence_read_only">This project is open elsewhere or was made by a newer Candlepunch; changes here aren\'t saved.</string>
     <string name="widget_saved_sentence_tab_only">This project lives in memory only; export it to keep it.</string>
-    <string name="widget_saved_sentence_not_confirmed">Typewright stopped while a change was waiting to save. Open the project to check.</string>
+    <string name="widget_saved_sentence_not_confirmed">Candlepunch stopped while a change was waiting to save. Open the project to check.</string>
 
     <!-- W3 Recent projects. -->
     <string name="widget_recents_label">Recent</string>
@@ -64,16 +64,16 @@
     <string name="widget_recents_row_spoken_withheld">Open recent project. %1$s</string>
     <string name="widget_recents_row_spoken_withheld_open">Open recent project. %1$s. Open now</string>
     <string name="widget_recents_empty_title">No projects yet</string>
-    <string name="widget_recents_empty_body">Projects you open in Typewright show here</string>
+    <string name="widget_recents_empty_body">Projects you open in Candlepunch show here</string>
     <string name="widget_recents_error_title">Couldn\'t read your recent projects</string>
-    <string name="widget_recents_error_body">This list redraws when Typewright next opens a project</string>
+    <string name="widget_recents_error_body">This list redraws when Candlepunch next opens a project</string>
     <plurals name="widget_glyph_count">
         <item quantity="one">%1$s glyph</item>
         <item quantity="other">%1$s glyphs</item>
     </plurals>
     <plurals name="widget_recents_more">
-        <item quantity="one">%1$s more in Typewright</item>
-        <item quantity="other">%1$s more in Typewright</item>
+        <item quantity="one">%1$s more in Candlepunch</item>
+        <item quantity="other">%1$s more in Candlepunch</item>
     </plurals>
 
     <!-- W4 Workbook. -->
@@ -110,21 +110,21 @@
     <string name="widget_workbook_gate">Gate · %1$s</string>
     <string name="widget_scaffold">Scaffold</string>
     <string name="widget_workbook_not_run_title">Workbook not worked out yet</string>
-    <string name="widget_workbook_not_run_body">Typewright works it out the next time it has a project open</string>
+    <string name="widget_workbook_not_run_body">Candlepunch works it out the next time it has a project open</string>
     <string name="widget_workbook_error_title">Couldn\'t run the Workbook gates</string>
-    <string name="widget_workbook_error_body">Open the Workbook in Typewright</string>
+    <string name="widget_workbook_error_body">Open the Workbook in Candlepunch</string>
 
     <!-- W5 Lineages. -->
     <string name="widget_lineages_label">Lineages · %1$d of %2$d</string>
     <string name="widget_lineages_made_with">Made with %1$s</string>
     <string name="widget_lineages_error_title">Couldn\'t load Lineages</string>
-    <string name="widget_lineages_error_body">Open Learn in Typewright</string>
+    <string name="widget_lineages_error_body">Open Learn in Candlepunch</string>
 
     <!-- W6 Shortcuts. -->
     <string name="widget_pad_resume">Resume</string>
     <string name="widget_pad_workbook">Workbook</string>
     <string name="widget_pad_learn">Learn</string>
-    <string name="widget_pad_resume_default">Typewright</string>
+    <string name="widget_pad_resume_default">Candlepunch</string>
     <string name="widget_pad_workbook_default">Latin workbook</string>
     <string name="widget_pad_learn_era">Lineages · %1$s</string>
     <string name="widget_pad_learn_default">Lineages</string>
@@ -132,9 +132,9 @@
     <!-- What the app says when a recent-project tap can't open it (§9.2 W3). -->
     <string name="widget_open_not_in_recents">That project is no longer in your recent list.</string>
     <string name="widget_open_missing">%1$s\'s folder was moved or deleted.</string>
-    <string name="widget_open_no_access">Typewright needs access to %1$s\'s folder again. On Android, granting it needs a keyboard for now.</string>
+    <string name="widget_open_no_access">Candlepunch needs access to %1$s\'s folder again. On Android, granting it needs a keyboard for now.</string>
     <string name="widget_open_failed">Couldn\'t open %1$s. %2$s</string>
-    <string name="widget_open_not_a_project">%1$s isn\'t a Typewright project any more.</string>
+    <string name="widget_open_not_a_project">%1$s isn\'t a Candlepunch project any more.</string>
 
     <!-- Picker previews only (§9.3): the mockups' Hyle Deco sample, never shown on a home screen. -->
     <string name="widget_preview_recent_title" translatable="false">338 glyphs</string>

@@ -1,7 +1,7 @@
-# Typewright V1: features, journeys and screen requirements
+# Candlepunch V1: features, journeys and screen requirements
 
 Status: V1 design spec, 25 Sep 2026. It sits beside `UI_SPEC.md` and the explorer, and it
-replaces both wherever it says so (§1). The mockups are the Design canvas "Typewright V1
+replaces both wherever it says so (§1). The mockups are the Design canvas "Candlepunch V1
 screens": one phone artboard per screen ID below. Their sources are in
 `ui/v1-screens/*.dc.html`, where `Deck.dc.html` is the shared control deck. **Together with
 this document they're the look source for law 6 for every V1 screen.** The explorer stays
@@ -13,13 +13,13 @@ Proposed UI faces (brief §15 item 6; OQ 9): **IBM Plex Sans and IBM Plex Mono**
 bundled. One family covers the sentences and the mono labels, and it fixes the web's
 missing monospace. The mockups use them.
 
-Application id: **`com.asoc.typewright`**.
+Application id: **`com.asoc.candlepunch`**.
 
 ---
 
 ## 1. Canon changes this spec makes
 
-Record each of these in `TYPEWRIGHT_BUILD_BRIEF.md`, `UI_SPEC.md` and `CLAUDE.md`, in the
+Record each of these in `CANDLEPUNCH_BUILD_BRIEF.md`, `UI_SPEC.md` and `CLAUDE.md`, in the
 same PR, with this document as the written reason.
 
 | # | Was | Now |
@@ -290,7 +290,7 @@ defaults from §2.
 - **Entry:** first launch; Back from Home.
 - **Deck:** left hidden; toggles Recent · All; right **+**. The section arc is dimmed to
   30% and inert until a project is open.
-- **Content:** a header "Typewright" with the mono app version. Each project is a row with a
+- **Content:** a header "Candlepunch" with the mono app version. Each project is a row with a
   specimen strip ("Hamburgefonstiv") rendered **in its own font**, then its name, the mono
   line "338 glyphs · 38 outliers · edited 2 h ago", and its folder path muted.
 - **States:** empty (three ink-text choices: *Start from drawings* · *Open a font* · *Try
@@ -298,7 +298,7 @@ defaults from §2.
   permission yet on Android (asks through SAF, in one line).
 - **Actions:** tap to open; long-press a row for a glass list (Reveal · Duplicate · Remove
   from list · Delete from disk, which is destructive and confirms).
-- **Data:** the recent-projects list in the app config; each project's `typewright.json`.
+- **Data:** the recent-projects list in the app config; each project's `candlepunch.json`.
 - **Done when:** a project opens on the section and glyph where it was left (J5).
 
 ### S02 New project (3 steps on one screen)
@@ -324,7 +324,7 @@ defaults from §2.
      median, each editable and each showing that median (not yet built: the atlas carries no
      absolute metric to prefill from, OPEN_QUESTIONS 138); the folder location.
 - **States:** a name clash; a folder that isn't writable.
-- **Data:** writes `<name>/` with `<name>-Regular.ufo`, `typewright.json` (the declared
+- **Data:** writes `<name>/` with `<name>-Regular.ufo`, `candlepunch.json` (the declared
   style) and empty `scrapbook/`, `lessons/` and `comparisons/` folders.
 - **Done when:** the UFO passes ufoLib validation and the project opens on Capture (paper),
   S03 (a font) or the Brief's doors (blank).
@@ -549,9 +549,9 @@ defaults from §2.
 
 ### S23 About & licences
 - **Deck:** left ‹; toggles empty; right ⋯ (Copy version info).
-- **Content:** the name and version; "A System of Cells"; the Typewright licence in one
+- **Content:** the name and version; "A System of Cells"; the Candlepunch licence in one
   sentence (FSL-1.1-ALv2 app; Apache-2.0 engine; your fonts are yours); the privacy
-  statement ("Typewright collects nothing. The only network use is what you ask for:
+  statement ("Candlepunch collects nothing. The only network use is what you ask for:
   fetching a comparison font, and builds you start."); a support link, on desktop and web
   builds only (see LICENSING); third-party notices (every THIRD_PARTY.md entry plus the
   Skia and FreeType notices); fonts used and their licences.
@@ -638,7 +638,7 @@ have no home screen.
 ### 9.1 Rules for every widget
 
 - **A widget is a window onto the app, not a screen of it.** It has no control deck, no back
-  circle, no toggles and no menu. Every tap opens Typewright on a screen that has the deck.
+  circle, no toggles and no menu. Every tap opens Candlepunch on a screen that has the deck.
 - **It never changes anything.** No widget approves, unlocks, saves or deletes (law 1: the
   drawing is the source of truth, and a home screen is no place to approve one).
 - **Ground and ink.** The System theme's pair (§3): **Paper** by day (canvas `#EFE9DC`, ink
@@ -696,12 +696,12 @@ have no home screen.
   their word, and TalkBack reads the word; a mark that stands alone (the Workbook strip) has
   its own spoken name.
 - **States.** Every widget can say, in words: **no project open** ("No project open", with
-  "Typewright reopens your last project when it starts" beneath: on Android, opening any other
+  "Candlepunch reopens your last project when it starts" beneath: on Android, opening any other
   project needs a keyboard until S01 is built, so no state sends you after it); **empty** (each
   widget's own words below); **as of** (from medium up, every number about the open project
-  prints "as of 4 Nov, 14:02": the time Typewright last published it, with the date, so it stays
+  prints "as of 4 Nov, 14:02": the time Candlepunch last published it, with the date, so it stays
   true without a redraw; it is the last line, pinned to the bottom); **not confirmed** (a save
-  that was waiting when Typewright stopped); and **error** ("Couldn't read the project's
+  that was waiting when Candlepunch stopped); and **error** ("Couldn't read the project's
   widget data", or the Workbook's own line below). A small layout is a one-glance summary and
   leaves the as-of line out, for want of room at two cells; a tap opens the app, and a larger
   size shows it.
@@ -712,19 +712,19 @@ have no home screen.
   opened. Whether names may show is the owner's call (§8 item 5); until then they don't. Widgets
   never show a folder path, a file name, a glyph's drawing, a reflection, a scrapbook note, a
   licence line or a designer's name. Recent projects' folders stay in the app.
-- **Data.** "The open project" means the project Typewright has open, as it last published
-  it; a fixture never stands in for it. Typewright writes a small snapshot a second after each
+- **Data.** "The open project" means the project Candlepunch has open, as it last published
+  it; a fixture never stands in for it. Candlepunch writes a small snapshot a second after each
   change to the open project, to app storage that is never backed up, and the widgets read
-  that. With no widget placed that reads it, Typewright writes no snapshot and removes the old
+  that. With no widget placed that reads it, Candlepunch writes no snapshot and removes the old
   one, and it runs the Workbook gates for the widgets only while a W4 or W6 is placed. Recent
   projects are read from the app's own recent-projects list each time a widget redraws. Nothing
   goes over the network; nothing is counted about you.
-- **Redraws are pushed.** A widget redraws when Typewright publishes, when the recent list
+- **Redraws are pushed.** A widget redraws when Candlepunch publishes, when the recent list
   changes, when the language, time or time zone changes, and when a widget of its kind is first
   placed. Two redraws are timed, each one inexact alarm that doesn't wake the phone: Lineages
   and Shortcuts once just after local midnight (both name today's era), and Saved and Recent
-  projects about two minutes after Typewright publishes a save still waiting, again while that
-  same Typewright is still saving, so a Typewright that stopped shows ◌ Not confirmed. There is
+  projects about two minutes after Candlepunch publishes a save still waiting, again while that
+  same Candlepunch is still saving, so a Candlepunch that stopped shows ◌ Not confirmed. There is
   no polling.
 - **No engagement mechanics.** No streaks, no "you haven't opened", no unread counts, no
   urgency. A count is shown because it answers a question, never to pull you back.
@@ -742,11 +742,11 @@ have no home screen.
   editing · ◌ Not yet approved; then the as-of line.
 - **States:** no project open; empty ("No glyphs yet", with "Draw or trace your first letter"
   beneath).
-- **Tap:** opens Typewright where you left it.
+- **Tap:** opens Candlepunch where you left it.
 - **Data:** the open project's glyphs in every master; approved = a lock in the `locked`
   state; unlocked for editing = a lock in the `unlocked` state (an approved glyph with an open
   diff).
-- **Done when:** the counts match `typewright.json`'s locks for the open project.
+- **Done when:** the counts match `candlepunch.json`'s locks for the open project.
 
 #### W2 Saved (`stat`)
 - **Purpose:** is my work on disk?
@@ -758,14 +758,14 @@ have no home screen.
   the as-of line.
 - **Large:** adds one sentence above that line: Saved "Your changes are in the project folder." · Saving "A
   change is waiting to be written." · Save failed "The last save failed. Open the project to see
-  why; your change is still there while Typewright runs." · Save conflict "A file changed
-  outside Typewright. Open the project to choose which to keep." · Read-only "This project is
-  open elsewhere or was made by a newer Typewright; changes here aren't saved." · Not
-  confirmed "Typewright stopped while a change was waiting to save. Open the project to check."
-- **Not confirmed** replaces ◐ Saving when the Typewright process that published it is no
+  why; your change is still there while Candlepunch runs." · Save conflict "A file changed
+  outside Candlepunch. Open the project to choose which to keep." · Read-only "This project is
+  open elsewhere or was made by a newer Candlepunch; changes here aren't saved." · Not
+  confirmed "Candlepunch stopped while a change was waiting to save. Open the project to check."
+- **Not confirmed** replaces ◐ Saving when the Candlepunch process that published it is no
   longer running. The save check (§9.1 "Redraws") is what redraws W2 after that process stops.
 - **States:** no project open.
-- **Tap:** opens Typewright where you left it.
+- **Tap:** opens Candlepunch where you left it.
 - **Data:** the open project's save status (`ProjectSession.saveStatus`).
 
 #### W3 Recent projects (`list`)
@@ -773,22 +773,22 @@ have no home screen.
 - **Default size** 4×2.
 - **Small:** the most recent project's row title, with the label RECENT.
 - **Medium:** the label RECENT and three rows, each 48 dp tall. **Large:** five rows, then "4
-  more in Typewright" when there are more.
+  more in Candlepunch" when there are more.
 - **Row:** while names are withheld (§9.1 Privacy), the glyph count, "338 glyphs" (sans 15 sp
   semibold, one line), over a mono line, "OPENED 4 NOV 14:02"; a project the list has no count
   for is "Opened 4 Nov, 14:02". Once names may show: the name over "338 GLYPHS · OPENED 4 NOV
-  14:02". The project open in a running Typewright carries an OPEN ink block at the row's end.
+  14:02". The project open in a running Candlepunch carries an OPEN ink block at the row's end.
   Most recently opened first.
-- **States:** empty: "No projects yet", with "Projects you open in Typewright show here"
+- **States:** empty: "No projects yet", with "Projects you open in Candlepunch show here"
   beneath; error: "Couldn't read your recent projects", with "This list redraws when
-  Typewright next opens a project".
+  Candlepunch next opens a project".
 - **Tap:** a row opens that project, as S01's row does. The open project is closed only once
   the tapped one has opened, so one whose folder has moved, whose access was lost, or that
   can't be read says so in the app, in one line, and the app stays as it was, undo history
-  included. The label opens Typewright where you left it.
-- **Known gap:** OPEN is drawn from the running Typewright at each redraw. If Typewright is
+  included. The label opens Candlepunch where you left it.
+- **Known gap:** OPEN is drawn from the running Candlepunch at each redraw. If Candlepunch is
   swiped away with nothing waiting to save, nothing redraws W3, so OPEN stays on that row until
-  the next redraw; Typewright reopens that project when it next starts.
+  the next redraw; Candlepunch reopens that project when it next starts.
 - **Data:** the app's `recent-projects.json` (glyph count from its summary). Its outlier
   count isn't measured yet, so no widget shows it (law 5). No folder or path is ever shown.
 
@@ -801,16 +801,16 @@ have no home screen.
   12 done".
 - **Large:** adds the current task's gate in up to two lines ("Gate · node economy against
   the box"), then its checks, one per line, each a mark and a count, most urgent first ("● 3
-  fail", "✓ 1 pass"; a check Typewright can't measure, such as a judgment call, shows "◌ 1 not
+  fail", "✓ 1 pass"; a check Candlepunch can't measure, such as a judgment call, shows "◌ 1 not
   measured"), and SCAFFOLD when the task's text is scaffold.
 - **States:** no project open (§9.1); error ("Couldn't run the Workbook gates"); not worked
-  out ("Workbook not worked out yet", with "Typewright works it out the next time it has a
+  out ("Workbook not worked out yet", with "Candlepunch works it out the next time it has a
   project open": no W4 or W6 was placed when the project was last published); as-of line on
   medium and large.
 - **Tap:** opens the Workbook.
 - **Data:** the twelve tasks (`workbook-latin.yaml`), each gate run for real on the open
   project's default master, against the project's own style class when the corpus has it
-  (else `sans-geometric`), plus the confirmed tasks in `typewright.json`. The same rule as
+  (else `sans-geometric`), plus the confirmed tasks in `candlepunch.json`. The same rule as
   S19: tasks are done in order.
 
 #### W5 Lineages (`card`)
@@ -827,7 +827,7 @@ have no home screen.
 - **Data:** `scenes/lineages/*.yaml`, the same scenes the Lineages tab plays.
 
 #### W6 Shortcuts (`pads`)
-- **Purpose:** one tap to the three places Typewright has.
+- **Purpose:** one tap to the three places Candlepunch has.
 - **Default size** 4×1. Small is anything under 270 dp wide (three pads need it: WORKBOOK in
   mono with its tracking is about 71 dp); medium starts at 270 × 48 dp; large starts at
   270 × 110 dp. Shortcuts has no top or bottom padding, so its pads keep 48 dp in a one-row
@@ -836,10 +836,10 @@ have no home screen.
 - **Medium:** three pads in a row: RESUME · WORKBOOK · LEARN, each a square ink block
   (canvas text), at least 48 dp tall.
 - **Large:** the same three pads, each with a mono line beneath: YOUR FONT when a project is
-  open (its name, once names may show) or TYPEWRIGHT, the current task ("TASK 4 · CONTROL
+  open (its name, once names may show) or CANDLEPUNCH, the current task ("TASK 4 · CONTROL
   CHARACTERS", or "LATIN WORKBOOK"), and today's era ("LINEAGES · DIDONE"), which turns just
   after local midnight with W5.
-- **Tap:** RESUME opens Typewright where you left it; WORKBOOK opens the Workbook; LEARN opens
+- **Tap:** RESUME opens Candlepunch where you left it; WORKBOOK opens the Workbook; LEARN opens
   Learn.
 - **Data:** as W1, W4 and W5.
 

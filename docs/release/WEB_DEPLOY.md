@@ -12,10 +12,10 @@
 ```
 
 The static site is written to `app-web/build/dist/wasmJs/productionExecutable/`: `index.html`,
-`locale-guard.js`, `typewright.js` (and its map), the hashed `.wasm` files, `composeResources/`, and `legal/` (the licence, `THIRD_PARTY.md`, `TRADEMARKS.md`,
+`locale-guard.js`, `candlepunch.js` (and its map), the hashed `.wasm` files, `composeResources/`, and `legal/` (the licence, `THIRD_PARTY.md`, `TRADEMARKS.md`,
 the privacy policy). Every file in the folder goes on the host, in one folder, unchanged. The first production build
 downloads Binaryen (`wasm-opt`) from its GitHub releases; where github.com is unreachable, pass
-`-Ptypewright.wasmOpt=/path/to/wasm-opt` (the README's Toolchain section).
+`-Pcandlepunch.wasmOpt=/path/to/wasm-opt` (the README's Toolchain section).
 
 ## The locale guard (OQ 13)
 
@@ -32,7 +32,7 @@ job runs it). Do not remove the `<script src="locale-guard.js">` line when you e
 - HTTPS. A browser needs a secure context for several of the APIs the app uses (clipboard, file access).
 - The app is not built to need special headers (cross-origin isolation); if a browser console says otherwise, that is a defect to report.
 - Caching: the `.wasm` files have content-hashed names and may be cached for a long time; `index.html`,
-  `typewright.js` and `locale-guard.js` do not, so serve those with `Cache-Control: no-cache` (revalidate).
+  `candlepunch.js` and `locale-guard.js` do not, so serve those with `Cache-Control: no-cache` (revalidate).
 - Compression: let the host compress `.wasm` and `.js` (gzip or brotli).
 - Browsers: one with WebAssembly GC support (current Chrome, Firefox and Safari). The page shows the `<noscript>`
   line only when scripting is off; a browser that is too old shows a blank page. Test the ones you intend to support.
@@ -40,13 +40,13 @@ job runs it). Do not remove the `<script src="locale-guard.js">` line when you e
 ## Deploy, by host
 
 **GitHub Pages (a `gh-pages` branch or Pages artifact):** copy the folder's contents to the Pages root; if the site is
-served from a path such as `/Typewright/`, nothing should need changing, because `index.html` loads its files by relative
+served from a path such as `/Candlepunch/`, nothing should need changing, because `index.html` loads its files by relative
 name.
 
 **Netlify / Cloudflare Pages / any bucket:** publish directory = `app-web/build/dist/wasmJs/productionExecutable`.
 The build command is the Gradle line above; it needs JDK 21 and Node is downloaded by the build.
 
-**Your own server:** `rsync -a --delete app-web/build/dist/wasmJs/productionExecutable/ host:/var/www/typewright/`.
+**Your own server:** `rsync -a --delete app-web/build/dist/wasmJs/productionExecutable/ host:/var/www/candlepunch/`.
 
 ## What the host learns
 

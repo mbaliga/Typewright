@@ -32,7 +32,7 @@ declared in `THIRD_PARTY.md`.
 | Target audience | 13+ or general, owner's choice; not designed for children (no Families policy). |
 | Permissions declaration | Camera: used only to photograph a printed template sheet (core feature of Capture); no declaration beyond the standard one is needed. |
 | Financial features, health, VPN, government | None. |
-| Payments | None inside the app. The Play build shows no support link (`-Ptypewright.channel=play`); supporting happens on the website. No Play Billing. |
+| Payments | None inside the app. The Play build shows no support link (`-Pcandlepunch.channel=play`); supporting happens on the website. No Play Billing. |
 | Data-safety "app functionality" notes | If the form asks about on-device processing, say: the photograph of a sheet is analysed on the device. |
 
 ## If a later version changes this

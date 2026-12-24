@@ -24,7 +24,7 @@ scaffold: true
 duration: 25
 faces:
   - key: skeleton
-    family: "Typewright construction primitive -- 100-unit square stem/counter pair, offset distance 0 (engine-construct's OffsetTest fixture)"
+    family: "Candlepunch construction primitive -- 100-unit square stem/counter pair, offset distance 0 (engine-construct's OffsetTest fixture)"
     source: project
   - key: naive-bold
     family: "same primitive, offset outward on the stem and inward on the counter by engine-construct's offsetContour"

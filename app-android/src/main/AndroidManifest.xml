@@ -14,13 +14,13 @@
         android:required="false" />
 
     <application
-        android:name=".TypewrightApplication"
+        android:name=".CandlepunchApplication"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
-        android:label="Typewright"
+        android:label="Candlepunch"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Typewright">
+        android:theme="@style/Theme.Candlepunch">
         <!-- Turning, folding or resizing the window only re-lays out the app: a sheet being read or a trace being reviewed is not lost. -->
         <activity
             android:name=".MainActivity"

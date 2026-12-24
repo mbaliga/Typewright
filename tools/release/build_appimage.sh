@@ -15,31 +15,31 @@
 set -euo pipefail
 
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-image="${APP_IMAGE:-$root/app-desktop/build/compose/binaries/main/app/typewright}"
+image="${APP_IMAGE:-$root/app-desktop/build/compose/binaries/main/app/candlepunch}"
 out="${1:-$root/app-desktop/build/release}"
 version="$(sed -n 's/^VERSION_NAME=//p' "$root/version.properties")"
 tool="${APPIMAGETOOL:-}"
 runtime="${APPIMAGE_RUNTIME:-}"
-icon="$root/packaging/linux/icons/typewright.png"
+icon="$root/packaging/linux/icons/candlepunch.png"
 
 [ -d "$image/lib/runtime" ] || { echo "No app image at $image. Run ./gradlew :app-desktop:createDistributable first." >&2; exit 1; }
 [ -n "$tool" ] && [ -x "$tool" ] || { echo "Set APPIMAGETOOL to an executable appimagetool (see this script's header)." >&2; exit 1; }
 [ -z "$runtime" ] || [ -f "$runtime" ] || { echo "APPIMAGE_RUNTIME is not a file: $runtime" >&2; exit 1; }
 
-appdir="$(mktemp -d)/Typewright.AppDir"
+appdir="$(mktemp -d)/Candlepunch.AppDir"
 trap 'rm -rf "$(dirname "$appdir")"' EXIT
 mkdir -p "$appdir/usr" "$out"
 cp -a "$image/." "$appdir/usr/"
-cp "$icon" "$appdir/typewright.png"
+cp "$icon" "$appdir/candlepunch.png"
 cp "$icon" "$appdir/.DirIcon"
 
-cat > "$appdir/typewright.desktop" <<'DESKTOP'
+cat > "$appdir/candlepunch.desktop" <<'DESKTOP'
 [Desktop Entry]
 Type=Application
-Name=Typewright
+Name=Candlepunch
 Comment=Hand-made letterforms to fonts of Google Fonts quality
-Exec=typewright
-Icon=typewright
+Exec=candlepunch
+Icon=candlepunch
 Categories=Graphics;
 Terminal=false
 DESKTOP
@@ -47,11 +47,11 @@ DESKTOP
 cat > "$appdir/AppRun" <<'APPRUN'
 #!/bin/sh
 here="$(dirname "$(readlink -f "$0")")"
-exec "$here/usr/bin/typewright" "$@"
+exec "$here/usr/bin/candlepunch" "$@"
 APPRUN
 chmod +x "$appdir/AppRun"
 
-file="$out/Typewright-$version-$(uname -m).AppImage"
+file="$out/Candlepunch-$version-$(uname -m).AppImage"
 args=(--no-appstream)
 [ -z "$runtime" ] || args+=(--runtime-file "$runtime")
 # --appimage-extract-and-run lets appimagetool itself run where FUSE is not available (a CI container).

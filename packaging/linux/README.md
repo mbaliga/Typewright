@@ -14,4 +14,4 @@ packaging/linux/install.sh --uninstall [--prefix DIR]
 
 The default prefix is `~/.local`. CI (`desktop-linux.yml`) installs a real app-image into a scratch prefix, checks the
 launcher link, the `.desktop` entry and the icon, and uninstalls it. It has not been run on a real desktop. The icon
-comes from `icons/` beside the script, so keep the two together; CI's `typewright-linux-installer.tar.gz` does.
+comes from `icons/` beside the script, so keep the two together; CI's `candlepunch-linux-installer.tar.gz` does.

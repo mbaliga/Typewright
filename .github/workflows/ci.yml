@@ -52,9 +52,9 @@ jobs:
           # The MIT-licensed cache; the default "enhanced" cache is a proprietary component.
           cache-provider: basic
       # The runner image ships an Android SDK; unset it so this job proves CLAUDE.md law 2.
-      # -Ptypewright.android=false also leaves the Android-bearing projects out of the build.
+      # -Pcandlepunch.android=false also leaves the Android-bearing projects out of the build.
       - name: JVM tests and ktlint, SDK-free
-        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -Ptypewright.android=false jvmTest spotlessCheck
+        run: env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -Pcandlepunch.android=false jvmTest spotlessCheck
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -95,7 +95,7 @@ jobs:
         run: python3 tools/check_resolved_dependencies.py
       - name: Platform-module tests (desktop JVM, Android host, screenshot harness)
         run: ./gradlew :compile:desktopTest :compile:testAndroidHostTest :shape-preview:desktopTest :shape-preview:testAndroidHostTest :ui:desktopTest :ui:testAndroidHostTest :app-android:testDebugUnitTest :app-desktop:test
-      # The core job's spotlessCheck runs with -Ptypewright.android=false, so it never lints the
+      # The core job's spotlessCheck runs with -Pcandlepunch.android=false, so it never lints the
       # Android-bearing modules (app-android, and every module's androidMain). This is the only
       # job with the Android SDK on PATH, so it is the one whole-project ktlint check.
       - name: ktlint, whole project
@@ -154,15 +154,15 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
       # Steps 4 (Check) and 5 (Compile) run the real fontmake and the real Fontbakery, so this job
       # needs a Python that has them. A virtualenv keeps the runner's own Python untouched, and
-      # TYPEWRIGHT_PYTHON is how the app (and the golden path's direct Fontbakery run) finds it.
+      # CANDLEPUNCH_PYTHON is how the app (and the golden path's direct Fontbakery run) finds it.
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - name: Fontmake and Fontbakery
         run: |
-          python -m venv "$RUNNER_TEMP/typewright-python"
-          "$RUNNER_TEMP/typewright-python/bin/python" -m pip install -r tools/requirements-golden-path.txt
-          echo "TYPEWRIGHT_PYTHON=$RUNNER_TEMP/typewright-python/bin/python" >> "$GITHUB_ENV"
+          python -m venv "$RUNNER_TEMP/candlepunch-python"
+          "$RUNNER_TEMP/candlepunch-python/bin/python" -m pip install -r tools/requirements-golden-path.txt
+          echo "CANDLEPUNCH_PYTHON=$RUNNER_TEMP/candlepunch-python/bin/python" >> "$GITHUB_ENV"
       # goldenPath prints the pass count and never fails on step results; goldenPathRatchet fails
       # the build the moment a step listed in golden-path/passing-steps.txt stops passing, or a
       # passing step goes unlisted (see that file's own header, and golden-path/README.md).

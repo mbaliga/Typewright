@@ -51,7 +51,7 @@ made.setupGlyf(glyphs)
 made.setupHorizontalMetrics({n: (w, made.font["glyf"][n].xMin if made.font["glyf"][n].numberOfContours else 0) for n, (w, _) in metrics.items()})
 made.setupHorizontalHeader(ascent=1069, descent=-293)
 made.setupNameTable({
-    "familyName": "Typewright Signs",
+    "familyName": "Candlepunch Signs",
     "styleName": "Regular",
     "copyright": "Copyright 2022 The Noto Project Authors (https://github.com/notofonts/symbols, https://github.com/notofonts/math)",
     "licenseDescription": "This Font Software is licensed under the SIL Open Font License, Version 1.1.",
