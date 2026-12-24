@@ -1,0 +1,37 @@
+1717,530 164x52 [] SPACE
+3340,530 167x52 [] LEARN
+306,-50000 74x10 [] ASCENDER 984
+298,-50000 82x10 [] CAP HEIGHT 700
+311,122 69x10 [] X-HEIGHT 500
+322,482 58x10 [] BASELINE 0
+296,-50000 83x10 [] DESCENDER -292
+62,-50000 34x10 [] LSB 46
+341,-50000 35x10 [] RSB 51
+0,0 393x760 [] Drawing. n · 44 on · 0 off
+32,319 42x11 [] SELECT
+18,532 23x11 [] ADV
+18,543 32x18 [] 469
+108,532 21x11 [] LSB
+108,543 22x18 [] 46
+197,532 22x11 [] RSB
+197,543 22x18 [] 51
+287,532 16x11 [] ON
+287,543 22x18 [] 44
+354,532 22x11 [] OFF
+354,543 11x18 [] 0
+14,12 35x17 [] Trace
+14,31 101x13 [] nothing captured yet
+14,60 190x17 [] Nothing has been captured yet
+14,84 365x33 [] Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.
+14,125 53x27 [button] Capture ›
+16,633 52x52 [button] Back
+326,633 52x52 [button] Accept the glyph
+101,620 52x44 [button] Simple
+152,616 77x44 [button] All stages
+241,620 52x44 [button] Raster
+-4,704 55x44 [button] Home
+63,682 93x44 [button] Capture
+158,674 77x44 [button] Trace
+250,682 70x44 [button] Draw
+339,704 62x44 [button] Space
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

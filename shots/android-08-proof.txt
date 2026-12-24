@@ -1,0 +1,55 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 107x17 [] Hyle Deco · proof
+14,31 189x13 [] Your words, in the letters as they stand
+18,66 376x37 [textbox] Your words
+18,127 54x27 [button] BEFORE
+74,127 38x27 [button] NOW
+126,127 136x23 [button] Keep this as the Before ›
+18,160 193x14 [] Before is the font when you opened it.
+18,187 13x11 [] 64
+18,200 376x504 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,718 13x11 [] 36
+18,730 376x50 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 24
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 18
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 14
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 11
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 36
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 18
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 14
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+25,653 52x52 [button] Back
+335,653 52x52 [button] More
+126,638 64x44 [button] Specimen
+190,636 45x44 [button] Proof
+235,639 52x44 [button] Glyphs
+179,694 55x44 [button] Home
+248,702 93x44 [button] Capture
+341,724 77x44 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

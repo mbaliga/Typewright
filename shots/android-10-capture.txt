@@ -1,0 +1,35 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 49x17 [] Capture
+14,31 121x13 [] Hyle Deco · 0 of 5 sheets
+14,60 85x17 [] No sheets yet
+14,82 384x52 [] Print the sheets and draw on them, then photograph them, pick them from the gallery, or drop scans and SVG drawings in. Nothing is traced until you open Trace.
+14,144 98x27 [button] Print the sheets ›
+25,653 52x52 [button] Back
+335,653 52x52 [button] Add a sheet
+158,637 52x44 [button] Sheets
+209,637 45x44 [button] Cells
+91,702 55x44 [button] Home
+160,694 93x44 [button] Capture
+256,702 77x44 [button] Trace
+345,724 70x44 [button] Draw
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

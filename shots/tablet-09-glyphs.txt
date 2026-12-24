@@ -1,0 +1,79 @@
+2440,622 164x52 [] SPACE
+4573,622 167x52 [] LEARN
+617,-50000 74x10 [] ASCENDER 984
+609,-50000 82x10 [] CAP HEIGHT 700
+622,90 69x10 [] X-HEIGHT 500
+633,558 58x10 [] BASELINE 0
+607,-50000 83x10 [] DESCENDER -292
+250,-50000 34x10 [] LSB 46
+630,-50000 35x10 [] RSB 51
+0,0 1024x768 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+734,60 34x11 [] GLYPH
+734,77 23x11 [] ADV
+734,88 32x18 [] 469
+796,77 21x11 [] LSB
+796,88 22x18 [] 46
+858,77 22x11 [] RSB
+858,88 22x18 [] 51
+920,77 16x11 [] ON
+920,88 22x18 [] 44
+960,77 22x11 [] OFF
+960,88 11x18 [] 0
+734,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 115x17 [] Hyle Deco · glyphs
+14,31 297x13 [] Latin · against 30 Humanist sans · class read by our heuristic
+18,60 51x25 [button] All 339
+75,60 42x27 [button] ● 36
+123,60 36x27 [button] ◐ 9
+165,60 36x27 [button] ✓ 7
+206,60 73x25 [button] Locked 338
+18,124 160x186 [button] .notdef, 8 points, .notdef
+184,124 160x186 [button] space, 0 points, space
+350,124 160x185 [button] A, 517 points, outlier, A
+516,124 160x185 [button] B, 101 points, outlier, B
+681,124 160x185 [button] C, 68 points, outlier, C
+847,124 160x185 [button] D, 60 points, outlier, D
+18,314 160x186 [button] E, 1092 points, outlier, E
+184,314 160x186 [button] F, 911 points, outlier, F
+350,314 160x185 [button] G, 69 points, outlier, G
+516,314 160x185 [button] H, 1252 points, outlier, H
+681,314 160x185 [button] I, 508 points, outlier, I
+847,314 160x185 [button] J, 44 points, outlier, J
+18,503 160x186 [button] K, 37 points, above the box, K
+184,503 160x186 [button] L, 746 points, outlier, L
+350,503 160x185 [button] M, 35 points, above the box, M
+516,503 160x185 [button] N, 43 points, outlier, N
+681,503 160x185 [button] O, 83 points, outlier, O
+847,503 160x185 [button] P, 49 points, outlier, P
+18,693 160x76 [button] Q, 96 points, outlier, Q
+184,693 160x76 [button] R, 124 points, outlier, R
+350,693 160x76 [button] S, 129 points, outlier, S
+516,693 160x76 [button] T, 1763 points, outlier, T
+681,693 160x76 [button] U, 72 points, outlier, U
+847,693 160x76 [button] V, 19 points, above the box, V
+331,641 52x52 [button] Back
+641,641 52x52 [button] More
+432,626 64x44 [button] Specimen
+496,624 45x44 [button] Proof
+541,627 52x44 [button] Glyphs
+485,682 55x44 [button] Home
+554,690 93x44 [button] Capture
+647,712 77x44 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

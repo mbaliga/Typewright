@@ -1,0 +1,48 @@
+1717,530 164x52 [] SPACE
+3340,530 167x52 [] LEARN
+306,-50000 74x10 [] ASCENDER 984
+298,-50000 82x10 [] CAP HEIGHT 700
+311,122 69x10 [] X-HEIGHT 500
+322,482 58x10 [] BASELINE 0
+296,-50000 83x10 [] DESCENDER -292
+62,-50000 34x10 [] LSB 46
+341,-50000 35x10 [] RSB 51
+0,0 393x760 [] Drawing. n · 44 on · 0 off
+32,319 42x11 [] SELECT
+18,532 23x11 [] ADV
+18,543 32x18 [] 469
+108,532 21x11 [] LSB
+108,543 22x18 [] 46
+197,532 22x11 [] RSB
+197,543 22x18 [] 51
+287,532 16x11 [] ON
+287,543 22x18 [] 44
+354,532 22x11 [] OFF
+354,543 11x18 [] 0
+14,12 101x17 [] Ship · Hyle Deco
+14,31 215x13 [] A Google Fonts repository, exported as a zip
+18,64 101x23 [button] Save a font to try ›
+18,88 345x14 [] The font as it stands, to install and type with. It is not the release.
+18,117 357x171 [] fail: Check has 5 fails
+44,135 106x23 [button] Fix them in Check ›
+18,303 357x50 [] done: No name clash among 242 families
+18,368 357x32 [] done: OFL.txt with your copyright line
+18,415 357x32 [] needs you: Designer is not set
+18,462 357x32 [] when you build: DESCRIPTION.en_us.html
+18,509 357x32 [] when you build: Compiled on this device
+18,560 64x11 [] WRITES TO ·
+88,560 219x13 [] A zip your browser downloads: hyle-deco-gf.zip
+18,578 149x89 [] fonts/ttf/HyleDeco-Regular.ttf sources/HyleDeco-Regular.ufo OFL.txt DESCRIPTION.en_us.html METADATA.pb
+30,692 333x15 [] Build is blocked while Check has fails. 5 to go.
+18,732 138x23 [button] Details · 4 still need you ›
+0,0 0x0 [] GITHUB PUSH IS NOT IN V1. YOU PUSH THE FOLDER YOURSELF.
+16,633 52x52 [button] Back
+326,633 52x52 [button] Export a zip
+110,618 90x44 [button] Google fonts
+200,618 84x44 [button] Own licence
+-8,704 62x44 [button] Space
+70,682 77x44 [button] Check
+162,674 70x44 [button] Ship
+254,682 62x44 [button] Learn
+328,704 85x44 [button] Workbook
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

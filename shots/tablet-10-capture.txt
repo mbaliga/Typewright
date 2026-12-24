@@ -1,0 +1,53 @@
+2440,622 164x52 [] SPACE
+4573,622 167x52 [] LEARN
+617,-50000 74x10 [] ASCENDER 984
+609,-50000 82x10 [] CAP HEIGHT 700
+622,90 69x10 [] X-HEIGHT 500
+633,558 58x10 [] BASELINE 0
+607,-50000 83x10 [] DESCENDER -292
+250,-50000 34x10 [] LSB 46
+630,-50000 35x10 [] RSB 51
+0,0 1024x768 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+734,60 34x11 [] GLYPH
+734,77 23x11 [] ADV
+734,88 32x18 [] 469
+796,77 21x11 [] LSB
+796,88 22x18 [] 46
+858,77 22x11 [] RSB
+858,88 22x18 [] 51
+920,77 16x11 [] ON
+920,88 22x18 [] 44
+960,77 22x11 [] OFF
+960,88 11x18 [] 0
+734,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 49x17 [] Capture
+14,31 121x13 [] Hyle Deco · 0 of 5 sheets
+14,60 85x17 [] No sheets yet
+14,82 887x15 [] Print the sheets and draw on them, then photograph them, pick them from the gallery, or drop scans and SVG drawings in. Nothing is traced until you open Trace.
+14,107 98x27 [button] Print the sheets ›
+331,641 52x52 [button] Back
+641,641 52x52 [button] Add a sheet
+464,625 52x44 [button] Sheets
+515,625 45x44 [button] Cells
+397,690 55x44 [button] Home
+466,682 93x44 [button] Capture
+562,690 77x44 [button] Trace
+651,712 70x44 [button] Draw
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

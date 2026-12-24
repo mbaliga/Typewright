@@ -1,0 +1,150 @@
+2440,622 164x52 [] SPACE
+4573,622 167x52 [] LEARN
+617,-50000 74x10 [] ASCENDER 984
+609,-50000 82x10 [] CAP HEIGHT 700
+622,90 69x10 [] X-HEIGHT 500
+633,558 58x10 [] BASELINE 0
+607,-50000 83x10 [] DESCENDER -292
+250,-50000 34x10 [] LSB 46
+630,-50000 35x10 [] RSB 51
+0,0 1024x768 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+734,60 34x11 [] GLYPH
+734,77 23x11 [] ADV
+734,88 32x18 [] 469
+796,77 21x11 [] LSB
+796,88 22x18 [] 46
+858,77 22x11 [] RSB
+858,88 22x18 [] 51
+920,77 16x11 [] ON
+920,88 22x18 [] 44
+960,77 22x11 [] OFF
+960,88 11x18 [] 0
+734,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 163x17 [] Check · Hyle Deco Regular
+14,31 296x13 [] Layer one: Fontspector 1.10.4 in this browser · layer two here
+22,64 123x11 [] LAYER ONE · RUNNING
+22,81 11x18 [] ✓
+45,82 628x16 [] Compile the project with fontc 2.0.1
+685,87 14x12 [] 5 s
+22,108 12x18 [] ◐
+46,110 607x16 [] Check the compiled binary
+665,114 34x12 [] running
+22,145 84x11 [] ELAPSED 00:05
+508,145 191x10 [] CANCEL LEAVES THE PROJECT UNTOUCHED
+22,162 45x23 [button] Cancel ›
+85,162 140x23 [button] Show fontc 2.0.1 output ›
+22,204 10x20 [] 3
+22,224 31x17 [] ● fail
+73,204 10x20 [] 6
+73,224 40x17 [] ◐ warn
+133,204 10x20 [] 5
+133,224 39x17 [] ✓ pass
+192,204 130x50 [] 14 layer-two checks, sorted by what a reviewer attacks first
+22,293 55x11 [] OUTLINES
+22,313 12x17 [] ●
+46,312 81x14 [] Node economy
+133,314 153x11 [] 36 OF 52 LETTERS ARE OUTLIERS
+291,314 77x11 [] · OUR HEURISTIC
+46,330 652x52 [] Your T has 1,763 points. In 30 humanist sans faces a T has 8 to 13.75, at most 30. That is more than 10 times the most any of those faces has: a point at every step of a pixel is the footprint a tracer leaves (our heuristic). The style class was read from your letters by our heuristic.
+46,389 652x22 [] T: 1,763 against a box of 8 to 13.75, whiskers 8 to 30
+46,413 211x10 [] T · yours 1,763 · middle half 8 to 13.75 · log scale
+46,428 219x14 [] Reviewer: “lots of precision, many nodes”
+46,447 178x23 [button] See every glyph against its box ›
+22,488 12x17 [] ●
+46,487 108x14 [] Curves are polygons
+160,489 169x11 [] 0 OFF-CURVE POINTS IN 338 GLYPHS
+46,506 652x33 [] Every curve is a many-sided polygon pretending. Outlines have a second kind of point that pulls a line into a curve; this font has none.
+46,544 219x14 [] Reviewer: “lots of precision, many nodes”
+46,563 65x23 [button] Refit g S Q ›
+22,604 12x17 [] ●
+46,603 45x14 [] Anchors
+97,605 73x11 [] 52 OF 52 BASES
+176,605 77x11 [] · OUR HEURISTIC
+46,622 652x33 [] 157 accented letters are in this font and none of the 52 base letters carries an anchor. Without anchors every accent is placed by hand; draw the mark once, place the anchor once, and every composite builds itself.
+46,660 250x14 [] Reviewer: “the diacritics may need some work.”
+46,679 92x23 [button] Open A in Draw ›
+22,720 12x17 [] ◐
+46,719 83x14 [] Alignment miss
+135,721 135x11 [] 1,174 PLACES IN 244 GLYPHS
+46,738 652x31 [] 1,174 points sit 1 to 2 units off a metric line (baseline 0, x-height 500 and cap height 700). The A has a point at y = 2, 2 units off the baseline. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Collinear segments
+0,0 0x0 [] 45,424 PLACES IN 271 GLYPHS
+0,0 0x0 [] 45,424 places in 271 glyphs where two neighbouring segments turn by less than 0.1 radians (5.7 degrees): the point between them adds weight and no shape. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Jaggy turns
+0,0 0x0 [] 55,818 PLACES IN 289 GLYPHS
+0,0 0x0 [] 55,818 places in 289 glyphs where two segments meet at a turn of 0.25 radians (14.3 degrees) or less: too small to read as a corner, too sharp to read as a curve. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Short segments
+0,0 0x0 [] 54,835 PLACES IN 249 GLYPHS
+0,0 0x0 [] 54,835 segments in 249 glyphs are shorter than 3 units or 0.6% of their contour: too short to draw, long enough to catch a renderer. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Almost vertical or horizontal
+0,0 0x0 [] 194 PLACES IN 94 GLYPHS
+0,0 0x0 [] 194 segments in 94 glyphs are within half a degree of exactly vertical or horizontal, but not on it: they look intended and are not quite there. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open B in Draw ›
+0,0 0x0 [] ✓
+0,0 0x0 [] No overshoot
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] No round shape sits exactly on a metric line.
+0,0 0x0 [] ✓
+0,0 0x0 [] Extrema off the curve
+0,0 0x0 [] Every curve reaches its highest, lowest, leftmost and rightmost points on a point.
+0,0 0x0 [] METRICS
+0,0 0x0 [] ◐
+0,0 0x0 [] Vertical metrics
+0,0 0x0 [] 128% OF THE EM
+0,0 0x0 [] fsSelection bit 7 (use typo metrics) is not set, so Windows may read different line spacing than other systems.
+0,0 0x0 [button] Set the metrics in Font info ›
+0,0 0x0 [] PROVENANCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Source is a fossil
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] Nothing in this project says its outlines came from a compiled font that has not been redrawn: the source is the origin.
+0,0 0x0 [] NAMES
+0,0 0x0 [] ✓
+0,0 0x0 [] Family and style names
+0,0 0x0 [] HYLE DECO REGULAR
+0,0 0x0 [] "Hyle Deco Regular" is present, within 32 characters, keeps no reserved name, and clashes with none of the 242 family names compared in our corpus. That is our heuristic: not every font in the world is in it.
+0,0 0x0 [] LICENCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Copyright and licence
+0,0 0x0 [] The copyright line is there and the name table names the SIL Open Font License, Version 1.1.
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with no fails means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Layer two does not yet check tangent continuity, stroke consistency, spacing, terminal style, composite completeness or whether an italic was drawn rather than slanted. They are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our heuristic on the item that uses it.
+331,641 52x52 [button] Back
+641,641 52x52 [button] Run again
+413,629 52x44 [button] Report
+464,625 58x44 [button] Economy
+534,626 45x44 [button] Plain
+573,630 44x44 [button] Raw
+304,712 70x44 [button] Draw
+393,690 62x44 [button] Space
+474,682 77x44 [button] Check
+565,690 70x44 [button] Ship
+655,712 62x44 [button] Learn
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
