@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.typewright.engine.construct.BooleanOp
 import com.asoc.typewright.engine.construct.LineJoin
+import com.asoc.typewright.engine.construct.PenEnd
 import com.asoc.typewright.ui.puck.Tool
 import com.asoc.typewright.ui.tokens.CanvasTexture
 import com.asoc.typewright.ui.tokens.toColor
@@ -81,8 +82,8 @@ fun DrawToolStrip(
                 }
 
                 Tool.STROKE -> {
-                    Chip("Miter", chosen = controller.strokeJoin == LineJoin.MITER) { controller.pickStrokeJoin(LineJoin.MITER) }
-                    Chip("Round", chosen = controller.strokeJoin == LineJoin.ROUND) { controller.pickStrokeJoin(LineJoin.ROUND) }
+                    Chip("Sharp", chosen = controller.strokeJoin == LineJoin.MITER) { controller.pickStrokeJoin(LineJoin.MITER) }
+                    Chip("Round corners", chosen = controller.strokeJoin == LineJoin.ROUND) { controller.pickStrokeJoin(LineJoin.ROUND) }
                     Chip("−10") { controller.setStrokeWidth(controller.strokeWidth - WIDTH_STEP) }
                     Chip("+10") { controller.setStrokeWidth(controller.strokeWidth + WIDTH_STEP) }
                     Chip("Stroke", enabled = !locked) { controller.runStroke() }
@@ -95,6 +96,16 @@ fun DrawToolStrip(
 
                 else -> {
                     Unit
+                }
+            }
+        }
+        if (tool == Tool.STROKE) {
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                for (end in PenEnd.entries) {
+                    Chip(
+                        end.label.replaceFirstChar { it.uppercase() } + if (end == PenEnd.SQUARE) " ends" else "",
+                        chosen = controller.strokeEnd == end,
+                    ) { controller.pickStrokeEnd(end) }
                 }
             }
         }

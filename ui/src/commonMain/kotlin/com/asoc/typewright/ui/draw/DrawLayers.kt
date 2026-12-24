@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import com.asoc.typewright.core.geometry.Guideline
 import com.asoc.typewright.core.geometry.PenPath
 import com.asoc.typewright.core.geometry.Vec2
+import com.asoc.typewright.ui.puck.Tool
 import com.asoc.typewright.ui.sheet.GridFocus
 import com.asoc.typewright.ui.sheet.SheetCameraState
 import com.asoc.typewright.ui.sheet.WorldGridPass
@@ -54,10 +55,10 @@ import com.asoc.typewright.ui.toVec2
 import com.asoc.typewright.ui.tokens.CanvasTexture
 import com.asoc.typewright.ui.tokens.Typography
 import com.asoc.typewright.ui.tokens.toColor
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.time.TimeSource
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The grid around the glyph being drawn: only when there is one, densest at the letter, dissolving into paper. */
 @Composable
@@ -140,15 +141,16 @@ fun DrawInkLayer(
                     snaps = controller?.snaps.orEmpty(),
                     sweep = controller?.sweep,
                     pen = controller?.penPath ?: PenPath(),
-                    penLive = controller?.penLive,
+                    penLive = controller?.penLive?.takeIf { controller.activeTool == Tool.PEN },
                     knifeMark = controller?.knife?.firstAt,
                     tidyRemoved = controller?.tidyRemoved.orEmpty(),
-                    measure = controller?.measureState?.takeIf { controller.activeTool == com.asoc.typewright.ui.puck.Tool.MEASURE },
+                    measure = controller?.measureState?.takeIf { controller.activeTool == Tool.MEASURE },
                     primitive = controller?.primitiveLive,
                     anchorSelected = controller?.selectedAnchor(),
-                    centreline = controller?.centreline.orEmpty(),
+                    centreline = controller?.strokePath ?: PenPath(),
+                    centrelineLive = controller?.penLive?.takeIf { controller.activeTool == Tool.STROKE },
                     strokePreview = controller?.strokePreview.orEmpty(),
-                    metricGrips = controller?.activeTool == com.asoc.typewright.ui.puck.Tool.METRICS,
+                    metricGrips = controller?.activeTool == Tool.METRICS,
                     metricSelected = controller?.metricKind,
                     glyphAlpha = glyphAlpha,
                 )

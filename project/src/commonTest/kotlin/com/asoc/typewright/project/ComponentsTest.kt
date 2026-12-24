@@ -76,7 +76,12 @@ class ComponentsTest {
         val (_, after) = run(SetAnchors(ref("E"), listOf(Anchor("top", Point(270, 720)))))
         val built = after.glyph(ref("Eacute"))!!
         assertEquals(GlyphComponent("acutecomb", 270, 20), built.components[1])
-        assertEquals(880, built.anchors.single().point.y)
+        assertEquals(
+            880,
+            built.anchors
+                .single()
+                .point.y,
+        )
         val (_, lower) = run(SetAnchors(ref("acutecomb"), listOf(Anchor("_top", Point(0, 710)))))
         assertEquals(GlyphComponent("acutecomb", 250, -10), lower.glyph(ref("Eacute"))!!.components[1])
     }
@@ -87,7 +92,12 @@ class ComponentsTest {
         val built = after.glyph(ref("Eacute"))!!
         assertEquals(530, built.advanceWidth)
         assertEquals(GlyphComponent("acutecomb", 270, 0), built.components[1])
-        assertEquals(270, built.anchors.single().point.x)
+        assertEquals(
+            270,
+            built.anchors
+                .single()
+                .point.x,
+        )
     }
 
     @Test
@@ -98,11 +108,21 @@ class ComponentsTest {
 
     @Test
     fun drawingOnABuiltGlyphMakesItADrawingOfItsOwn() {
-        val (_, after) = run(MovePoints(ref("Eacute"), setOf(PointRef(0, 0)), 5, 0), ReplaceOutline(ref("E"), listOf(box(0, 0, 9, 9)), "Draw"))
+        val (_, after) =
+            run(
+                MovePoints(ref("Eacute"), setOf(PointRef(0, 0)), 5, 0),
+                ReplaceOutline(ref("E"), listOf(box(0, 0, 9, 9)), "Draw"),
+            )
         val glyph = after.glyph(ref("Eacute"))!!
         assertEquals(emptyList(), glyph.components)
         assertEquals(2, glyph.contours.size)
-        assertEquals(700, glyph.contours[0].points[1].point.y, "it no longer follows E")
+        assertEquals(
+            700,
+            glyph.contours[0]
+                .points[1]
+                .point.y,
+            "it no longer follows E",
+        )
     }
 
     @Test
@@ -123,7 +143,11 @@ class ComponentsTest {
 
     @Test
     fun anApprovedAccentedLetterFollowsAndStaysApproved() {
-        val (result, after) = run(Approve(ref("Eacute"), ApprovalOrigin.DRAW), ReplaceOutline(ref("E"), listOf(box(60, 0, 460, 700)), "Draw"))
+        val (result, after) =
+            run(
+                Approve(ref("Eacute"), ApprovalOrigin.DRAW),
+                ReplaceOutline(ref("E"), listOf(box(60, 0, 460, 700)), "Draw"),
+            )
         assertIs<EditResult.Applied>(result)
         val lock = after.locks.getValue(ref("Eacute"))
         assertEquals(LockState.LOCKED, lock.state)
@@ -138,7 +162,8 @@ class ComponentsTest {
 
     @Test
     fun redrawingAndApprovingInOneStepIsStillRefusedOnAnApprovedGlyph() {
-        val both = Batch("Redraw", listOf(ReplaceOutline(ref("E"), listOf(box(0, 0, 9, 9)), "Draw"), Approve(ref("E"), ApprovalOrigin.DRAW)))
+        val both =
+            Batch("Redraw", listOf(ReplaceOutline(ref("E"), listOf(box(0, 0, 9, 9)), "Draw"), Approve(ref("E"), ApprovalOrigin.DRAW)))
         val (result, _) = run(Approve(ref("E"), ApprovalOrigin.DRAW), both)
         assertEquals(EditResult.Refused(Refusal.Locked(ref("E"))), result)
     }

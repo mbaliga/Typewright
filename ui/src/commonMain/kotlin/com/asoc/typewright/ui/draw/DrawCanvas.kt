@@ -69,7 +69,8 @@ class DrawScene(
     /** The glyph's anchors are drawn with the glyph; this one, when set, is the selected one. */
     val anchorSelected: String? = null,
     /** The centreline the Stroke tool has laid so far, and the outline it would make, both in font units. */
-    val centreline: List<Point> = emptyList(),
+    val centreline: PenPath = PenPath(),
+    val centrelineLive: PenAnchor? = null,
     val strokePreview: List<Contour> = emptyList(),
     /** True while the Metrics tool is in hand: the lines it can move get a grip, and [metricSelected] is the one picked. */
     val metricGrips: Boolean = false,
@@ -124,7 +125,9 @@ fun DrawScope.drawDrawRoom(
     for (removed in TidyCrosses.shown(scene.tidyRemoved, space)) drawRemovalCross(screenOf(space, removed.toVec2()), colors)
     scene.knifeMark?.let { drawKnifeMark(screenOf(space, it), colors) }
     scene.primitive?.let { drawPrimitivePreview(it, space, colors) }
-    if (scene.centreline.isNotEmpty()) drawCentreline(scene.centreline, scene.strokePreview, space, colors)
+    if (!scene.centreline.isEmpty || scene.centrelineLive != null) {
+        drawCentreline(scene.centreline, scene.centrelineLive, scene.strokePreview, space, colors)
+    }
     scene.measure?.let { drawMeasure(it, space, colors) }
 }
 
@@ -692,14 +695,14 @@ private fun DrawScope.drawMetricGrips(
     }
 }
 
-/** The Stroke tool's centreline as a dashed line with a square on each point, and the outline it would make dashed in the construction stroke. */
+/** The Stroke tool's line, drawn as the pen's path is, inside the outline it would make: filled faintly, so the letter shows as it grows. */
 private fun DrawScope.drawCentreline(
-    line: List<Point>,
+    line: PenPath,
+    live: PenAnchor?,
     preview: List<Contour>,
     space: DrawSpace,
     colors: DrawColors,
 ) {
-    val dash = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
     for (contour in preview) {
         val path = Path()
         for ((i, segment) in contour.segments().withIndex()) {
@@ -712,15 +715,10 @@ private fun DrawScope.drawCentreline(
             path.cubicTo(c1.x, c1.y, c2.x, c2.y, b.x, b.y)
         }
         path.close()
-        drawPath(path, colors.construction, style = Stroke(width = 1.5.dp.toPx(), pathEffect = dash))
+        drawPath(path, colors.ink.copy(alpha = STROKE_PREVIEW_ALPHA))
+        drawPath(path, colors.construction, style = Stroke(width = 1.5.dp.toPx()))
     }
-    val ends = line.map { screenOf(space, it.toVec2()) }
-    for (i in 1 until ends.size) drawLine(colors.ink, ends[i - 1], ends[i], strokeWidth = 1.dp.toPx())
-    for (at in ends) {
-        val half = CORNER_HALF.dp.toPx()
-        drawRect(colors.canvas, Offset(at.x - half, at.y - half), Size(2 * half, 2 * half))
-        drawRect(colors.ink, Offset(at.x - half, at.y - half), Size(2 * half, 2 * half), style = Stroke(width = 1.5.dp.toPx()))
-    }
+    drawPenTrail(line, live, space, colors)
 }
 
 /** The measure tool's ends as crosses and, once both are down, the line between them with a tick at each end. */
@@ -788,3 +786,6 @@ private const val RETRACTED_MARK_HALF = 3.2
 private const val HOVER_RING_RADIUS = 9.0
 private const val SEGMENT_SAMPLES = 24
 private const val SNAP_ARM = 12.0
+
+/** How strongly the outline a stroke would make is filled while its line is laid. */
+private const val STROKE_PREVIEW_ALPHA = 0.14f

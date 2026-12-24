@@ -152,8 +152,19 @@ class GlyphBuilderTest {
     @Test
     fun theSetsAreGooglesAndHoldEachOther() {
         assertEquals(listOf(324, 465, 572), GoogleGlyphSet.entries.map { it.glyphs.size })
-        for (set in GoogleGlyphSet.entries) assertEquals(set.glyphs.size, set.glyphs.map { it.name }.toSet().size)
+        for (set in GoogleGlyphSet.entries) {
+            assertEquals(
+                set.glyphs.size,
+                set.glyphs
+                    .map { it.name }
+                    .toSet()
+                    .size,
+            )
+        }
         assertEquals(GlyphParts.Mark(0x30C, GlyphParts.Form.SLIM), (entry("dcaron").parts as GlyphParts.Accented).marks.single())
-        assertEquals(GlyphParts.Mark(0x326, GlyphParts.Form.TURNED_ABOVE), (entry("gcommaaccent").parts as GlyphParts.Accented).marks.single())
+        assertEquals(
+            GlyphParts.Mark(0x326, GlyphParts.Form.TURNED_ABOVE),
+            (entry("gcommaaccent").parts as GlyphParts.Accented).marks.single(),
+        )
     }
 }

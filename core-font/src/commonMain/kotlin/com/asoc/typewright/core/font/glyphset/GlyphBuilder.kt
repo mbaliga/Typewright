@@ -122,7 +122,11 @@ class GlyphBuilder(
         }
         val names = (set.glyphs + GoogleGlyphSet.entries.last().glyphs).filter { it.codePoint != null }.associateBy { it.codePoint }
         val drawn = missing.filter { entry -> entry.parts == null || entry.parts.uses.all(made::hasPart) }
-        val needed = waiting.keys.map { names[it] ?: GlyphSetEntry("uni" + it.toString(16).uppercase().padStart(4, '0'), it) }.filter { made.find(it) == null }
+        val needed =
+            waiting.keys.map { names[it] ?: GlyphSetEntry("uni" + it.toString(16).uppercase().padStart(4, '0'), it) }.filter {
+                made.find(it) ==
+                    null
+            }
         return (drawn + needed.filter { it.parts == null })
             .distinctBy { it.name }
             .map { ToDraw(it, it.codePoint?.let(waiting::get).orEmpty()) }
@@ -153,7 +157,8 @@ class GlyphBuilder(
             when {
                 mark.form == GlyphParts.Form.SLIM -> {
                     // Clear of everything beside it, the bar of a t included.
-                    val beside = letterBounds.yMax - (bounds.yMax - bounds.yMin) - reach()..letterBounds.yMax - reach() step max(1, reach() / 2)
+                    val beside =
+                        letterBounds.yMax - (bounds.yMax - bounds.yMin) - reach()..letterBounds.yMax - reach() step max(1, reach() / 2)
                     val edge = beside.mapNotNull { runsAt(letter, it).lastOrNull()?.second }.maxOrNull() ?: letterBounds.xMax
                     val gap = metrics.unitsPerEm / SLIM_GAP
                     val dx = edge + gap - bounds.xMin
@@ -214,7 +219,16 @@ class GlyphBuilder(
                     else -> it
                 }
             }
-        return finished(entry, components, width, anchors)?.let { if (parts.marks.all { mark -> mark.form == GlyphParts.Form.PLAIN }) roomFor(it, letterBounds) else it }
+        return finished(entry, components, width, anchors)?.let {
+            if (parts.marks.all { mark ->
+                    mark.form == GlyphParts.Form.PLAIN
+                }
+            ) {
+                roomFor(it, letterBounds)
+            } else {
+                it
+            }
+        }
     }
 
     /** [glyph] with room for a mark that is wider than its letter (ï, ĺ), so that it does not run into its neighbours: the letter moves in and the glyph widens. */
@@ -299,7 +313,14 @@ class GlyphBuilder(
         val bounds = accent.outlineBounds() ?: return null
         val dx = -(metrics.xHeight / 2) - middle(bounds)
         val below = entry.codePoint in BELOW || entry.codePoint == OGONEK
-        val name = if (entry.codePoint == OGONEK) "_ogonek" else if (below) "_bottom" else "_top"
+        val name =
+            if (entry.codePoint == OGONEK) {
+                "_ogonek"
+            } else if (below) {
+                "_bottom"
+            } else {
+                "_top"
+            }
         // The comma that goes under a letter is the comma, lowered.
         val dy = if (entry.codePoint == COMMA_BELOW) -(bounds.yMax + gapAbove() / 2) else 0
         val anchor = accent.anchor(name) ?: Point(middle(bounds), if (below) -dy else standsOn(bounds))
@@ -346,7 +367,11 @@ class GlyphBuilder(
         // Three dots keep the spacing they have as full stops; a pair of quotes stands closer than two quotes would.
         val between = glyph.advanceWidth - (bounds.xMax - bounds.xMin)
         val step = if (parts.times > 2) glyph.advanceWidth else glyph.advanceWidth - (between * PAIR_CLOSER).roundToInt()
-        return finished(entry, List(parts.times) { GlyphComponent(glyph.name, it * step, 0) }, step * (parts.times - 1) + glyph.advanceWidth)
+        return finished(
+            entry,
+            List(parts.times) { GlyphComponent(glyph.name, it * step, 0) },
+            step * (parts.times - 1) + glyph.advanceWidth,
+        )
     }
 
     private fun finished(
@@ -423,8 +448,19 @@ class GlyphBuilder(
         /** Where a mark is drawn only as the accent that stands alone, that drawing is used. */
         val ALONE_OF_MARK =
             mapOf(
-                0x300 to 0x60, 0x301 to 0xB4, 0x302 to 0x2C6, 0x303 to 0x2DC, 0x304 to 0xAF, 0x306 to 0x2D8, 0x307 to 0x2D9,
-                0x308 to 0xA8, 0x30A to 0x2DA, 0x30B to 0x2DD, 0x30C to 0x2C7, 0x327 to 0xB8, 0x328 to 0x2DB,
+                0x300 to 0x60,
+                0x301 to 0xB4,
+                0x302 to 0x2C6,
+                0x303 to 0x2DC,
+                0x304 to 0xAF,
+                0x306 to 0x2D8,
+                0x307 to 0x2D9,
+                0x308 to 0xA8,
+                0x30A to 0x2DA,
+                0x30B to 0x2DD,
+                0x30C to 0x2C7,
+                0x327 to 0xB8,
+                0x328 to 0x2DB,
             )
 
         // Shares of the em, as divisors.

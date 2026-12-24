@@ -4,10 +4,10 @@ package com.asoc.typewright.app.web
 
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
-import com.asoc.typewright.ui.TypewrightApp
 import com.asoc.typewright.project.storage.BROWSER_PROJECTS
 import com.asoc.typewright.project.storage.BrowserProjects
 import com.asoc.typewright.project.storage.LocalStorageAppConfigStore
+import com.asoc.typewright.ui.TypewrightApp
 import com.asoc.typewright.ui.imports.BrowserImportDestination
 import com.asoc.typewright.ui.imports.PlatformImportSupport
 import com.asoc.typewright.ui.project.createProjectWorkspace

@@ -301,7 +301,14 @@ internal fun drawComponents(glyphs: List<Glyph>): List<Glyph> {
                 requireNotNull(base) { "glyph '${glyph.name}' is built from '$name', which is not in the font" }
                 draw(base, above + glyph.name)
             }.orEmpty()
-        val whole = if (glyph.contours.isEmpty()) glyph.copy(contours = parts) else glyph.flattened().copy(contours = glyph.contours + parts)
+        val whole =
+            if (glyph.contours.isEmpty()) {
+                glyph.copy(
+                    contours = parts,
+                )
+            } else {
+                glyph.flattened().copy(contours = glyph.contours + parts)
+            }
         drawn[glyph.name] = whole
         return whole
     }

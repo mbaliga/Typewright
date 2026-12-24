@@ -85,7 +85,17 @@ internal object Components {
             components = components,
             contours = contours,
             advanceWidth = if (keepsWidth) letter.advanceWidth else glyph.advanceWidth,
-            anchors = glyph.anchors.map { it.copy(point = it.point.copy(x = it.point.x + slid, y = it.point.y + if (it.name == "top") lifted else 0)) },
+            anchors =
+                glyph.anchors.map {
+                    it.copy(
+                        point =
+                            it.point.copy(
+                                x = it.point.x + slid,
+                                y =
+                                    it.point.y + if (it.name == "top") lifted else 0,
+                            ),
+                    )
+                },
         )
     }
 

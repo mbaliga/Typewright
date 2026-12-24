@@ -77,7 +77,10 @@ internal object FontCommandEngine {
         for (master in outcome.font.masters) {
             val old = before.master(master.id)?.ufo?.glyphs ?: continue
             if (old === master.ufo.glyphs) continue
-            val renamed = outcome.renamed.entries.filter { it.key.master == master.id }.associate { it.key.glyph to it.value.glyph }
+            val renamed =
+                outcome.renamed.entries
+                    .filter { it.key.master == master.id }
+                    .associate { it.key.glyph to it.value.glyph }
             val (glyphs, followed) = Components.follow(old, master.ufo.glyphs, renamed)
             if (followed.isEmpty()) continue
             val drawn = glyphs.associateBy { it.name }
@@ -89,7 +92,20 @@ internal object FontCommandEngine {
                 approved += ref
             }
             followed.mapTo(changed) { GlyphRef(master.id, it) }
-            font = font.copy(masters = font.masters.map { if (it.id == master.id) it.copy(ufo = it.ufo.copy(glyphs = glyphs)) else it }, locks = locks)
+            font =
+                font.copy(
+                    masters =
+                        font.masters.map {
+                            if (it.id ==
+                                master.id
+                            ) {
+                                it.copy(ufo = it.ufo.copy(glyphs = glyphs))
+                            } else {
+                                it
+                            }
+                        },
+                    locks = locks,
+                )
         }
         return outcome.copy(font = font, changed = changed, followed = approved)
     }

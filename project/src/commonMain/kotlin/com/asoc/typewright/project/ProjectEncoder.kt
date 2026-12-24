@@ -140,7 +140,8 @@ internal object ProjectEncoder {
         for ((ref, stem) in stems) {
             val lock = locks.getValue(ref)
             val approvedPath = LockPaths.approvedPath(master.id, stem)
-            val approvedBytes = cachedOrEncoded(caches.glyphFiles, approvedPath, lock.approved) { writeGlif(lock.approved.flattened(), lineDefault) }
+            val approvedBytes =
+                cachedOrEncoded(caches.glyphFiles, approvedPath, lock.approved) { writeGlif(lock.approved.flattened(), lineDefault) }
             files[approvedPath] = approvedBytes
             newGlyphFiles[approvedPath] = lock.approved to approvedBytes
 

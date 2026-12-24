@@ -5,6 +5,7 @@ package com.asoc.typewright.ui.draw
 import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.CutPlace
 import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.PenAnchor
 import com.asoc.typewright.core.geometry.PenPath
 import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.Vec2
@@ -12,6 +13,8 @@ import com.asoc.typewright.core.geometry.brokenSmoothNodes
 import com.asoc.typewright.core.geometry.polygonContour
 import com.asoc.typewright.engine.construct.BooleanOp
 import com.asoc.typewright.engine.construct.LineJoin
+import com.asoc.typewright.engine.construct.PenEnd
+import com.asoc.typewright.engine.construct.PenStyle
 import com.asoc.typewright.project.AutosavePolicy
 import com.asoc.typewright.project.GlyphRef
 import com.asoc.typewright.project.OpenResult
@@ -197,9 +200,16 @@ class DrawFuzzTest {
             }
 
             20 -> {
-                val line = List(random.nextInt(2, 5)) { Point(random.nextInt(-100, 500), random.nextInt(-100, 500)) }
-                val join = if (random.nextBoolean()) LineJoin.MITER else LineJoin.ROUND
-                val plan = editor.planStroke(line, DrawSelection.EMPTY, random.nextInt(4, 90).toDouble(), join, CurveFormat.CUBIC)
+                fun point(reach: Int) = Point(random.nextInt(-reach, reach), random.nextInt(-reach, reach))
+                val line = PenPath(List(random.nextInt(2, 5)) { PenAnchor(point(500), point(200).takeIf { random.nextBoolean() }) })
+                val style =
+                    PenStyle(
+                        random.nextInt(4, 90).toDouble(),
+                        if (random.nextBoolean()) LineJoin.MITER else LineJoin.ROUND,
+                        PenEnd.entries.random(random),
+                        PenEnd.entries.random(random),
+                    )
+                val plan = editor.planStroke(line, random.nextInt(4) == 0, DrawSelection.EMPTY, style, CurveFormat.CUBIC)
                 editor.perform(plan)
             }
 
@@ -207,10 +217,10 @@ class DrawFuzzTest {
                 val c = random.nextInt(glyph.contours.size.coerceAtLeast(1))
                 val plan =
                     editor.planStroke(
-                        emptyList(),
+                        PenPath(),
+                        false,
                         DrawSelection(setOf(PointRef(c, 0))),
-                        random.nextInt(4, 60).toDouble(),
-                        LineJoin.MITER,
+                        PenStyle(random.nextInt(4, 60).toDouble()),
                         CurveFormat.CUBIC,
                     )
                 editor.perform(plan)

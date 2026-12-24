@@ -5,7 +5,6 @@ package com.asoc.typewright.compile
 import com.asoc.typewright.core.font.ufo.readGlyphFileNames
 import com.asoc.typewright.core.font.ufo.readUfoProject
 import com.asoc.typewright.core.font.ufo.writeUfoProject
-import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.engine.construct.OverlapRemoval
 import com.asoc.typewright.engine.construct.removeOverlaps
 
@@ -25,10 +24,9 @@ internal class FontcUfo(
  * overlaps removed as well when [overlaps] asks for it, which fontc (2.0.1) has no step for and fontmake gives to skia-pathops.
  *
  * Only a glyph whose contours cross, cover one another or run the wrong way is rewritten ([removeOverlaps]); every other glyph goes in
- * exactly as it is. One that cannot be cleaned is left as it is and named in [FontcUfo.left]: a static font with overlaps still draws
+ * exactly as it is, and so does one built of other glyphs, as fontmake leaves it. One that cannot be cleaned is left as it is and named in [FontcUfo.left]: a static font with overlaps still draws
  * correctly wherever the non-zero rule is used, which is what TrueType asks for. [beforeGlyph] is called before each glyph is looked at,
- * so a
- * cancelled build stops here.
+ * so a cancelled build stops here.
  *
  * Throws [IllegalArgumentException] when core-font cannot read the UFO.
  */
@@ -45,6 +43,8 @@ internal fun prepareUfoForFontc(
     val glyphs =
         project.glyphs.map { glyph ->
             beforeGlyph()
+            // A glyph built of others stays built: its parts are cleaned where they are drawn, and an accent may touch its letter.
+            if (glyph.components.isNotEmpty()) return@map glyph
             when (val result = removeOverlaps(glyph.contours)) {
                 OverlapRemoval.Clean -> {
                     glyph
@@ -52,7 +52,7 @@ internal fun prepareUfoForFontc(
 
                 is OverlapRemoval.Cleaned -> {
                     joined += glyph.name
-                    glyph.flattened().copy(contours = result.contours)
+                    glyph.copy(contours = result.contours)
                 }
 
                 is OverlapRemoval.Refused -> {

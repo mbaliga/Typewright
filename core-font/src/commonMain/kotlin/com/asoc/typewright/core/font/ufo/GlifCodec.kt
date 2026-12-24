@@ -520,7 +520,14 @@ private fun writeComponent(
         value: Double,
         absent: Double,
     ) {
-        if (value != absent) out.append(' ').append(name).append("=\"").append(formatGuidelineNumber(value)).append('"')
+        if (value != absent) {
+            out
+                .append(' ')
+                .append(name)
+                .append("=\"")
+                .append(formatGuidelineNumber(value))
+                .append('"')
+        }
     }
     attribute("xScale", component.xScale, 1.0)
     attribute("xyScale", component.xyScale, 0.0)

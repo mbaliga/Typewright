@@ -183,11 +183,13 @@ fun rememberDrawRoom(
             }
         }
 
+    // One pen for the whole font: the width and the ends stay as they were from one glyph to the next.
+    val habit = remember(session) { PenHabit(measuredStem(glyphs)) }
     val controller =
         remember(session, glyphName, host) {
             val name = glyphName
             val editor = if (session != null && name != null) DrawEditor.forGlyph(session, name) else null
-            if (session != null && editor != null) DrawController(session, editor, host) else null
+            if (session != null && editor != null) DrawController(session, editor, host, habit) else null
         }
     DisposableEffect(controller) { onDispose { controller?.end() } }
 
