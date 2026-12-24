@@ -64,11 +64,16 @@ private class GposReader(
             val into = byTag.getOrPut(tag) { LinkedHashSet() }
             for (i in 0 until u16(feature + 2)) into += u16(feature + 4 + i * 2)
         }
-        val kerning = HashMap<Int, HashMap<Int, Int>>()
+        val kerning = HashMap<Int, Map<Int, Int>>()
         for (lookup in byTag["kern"].orEmpty().sorted()) {
             for ((first, seconds) in pairsOf(subtablesOf(lookups, lookup, PAIR))) {
-                val row = kerning.getOrPut(first) { HashMap() }
-                for ((second, value) in seconds) row[second] = (row[second] ?: 0) + value
+                val before = kerning[first]
+                kerning[first] =
+                    if (before == null) {
+                        seconds
+                    } else {
+                        HashMap(before).also { row -> for ((second, value) in seconds) row[second] = (row[second] ?: 0) + value }
+                    }
             }
         }
         val attachments =
@@ -78,7 +83,7 @@ private class GposReader(
                 .flatMap { subtablesOf(lookups, it, MARK_TO_BASE) }
                 .flatMap(::attachmentsOf)
         return GposTable(
-            kerning.mapValues { (_, row) -> row.filterValues { it != 0 } }.filterValues { it.isNotEmpty() },
+            kerning.mapValues { (_, row) -> row.withoutZeros() }.filterValues { it.isNotEmpty() },
             attachments,
         )
     }
@@ -119,9 +124,15 @@ private class GposReader(
         }
     }
 
-    /** Every pair of one lookup: the first of its subtables that has the pair settles it. */
+    /** The same map when there is nothing to leave out, so that glyphs that share a row go on sharing it. */
+    private fun Map<Int, Int>.withoutZeros(): Map<Int, Int> = if (values.any { it == 0 }) filterValues { it != 0 } else this
+
+    /**
+     * Every pair of one lookup: the first of its subtables that has the pair settles it. The glyphs of one class share one row in memory:
+     * a large font kerned by classes has millions of pairs, more than a phone could hold written out.
+     */
     private fun pairsOf(subtables: List<Int>): Map<Int, Map<Int, Int>> {
-        val settled = HashMap<Int, HashMap<Int, Int>>()
+        val settled = HashMap<Int, Map<Int, Int>>()
         // The glyphs a class subtable has covered: whatever comes after it says nothing more of them.
         val closed = HashSet<Int>()
         for (at in subtables) {
@@ -135,7 +146,8 @@ private class GposReader(
                 for ((i, first) in coverage.withIndex()) {
                     if (first in closed) continue
                     val set = at + u16(at + 10 + i * 2)
-                    val row = settled.getOrPut(first) { HashMap() }
+                    val row = HashMap(settled[first].orEmpty())
+                    settled[first] = row
                     for (p in 0 until u16(set)) {
                         val record = set + 2 + p * (2 + valueSize)
                         row.getOrPut(u16(record)) { s16(record + 2 + advanceAt) }
@@ -146,14 +158,24 @@ private class GposReader(
                 val secondClasses = classes(at + u16(at + 10))
                 val seconds = u16(at + 14)
                 val members = (0 until numGlyphs).groupBy { secondClasses[it] ?: 0 }
+                val rows = HashMap<Int, Map<Int, Int>>()
+
+                // Nothing comes after a class subtable for the glyphs it covers, so its zeros need no place.
+                fun rowOf(firstClass: Int): Map<Int, Int> =
+                    rows.getOrPut(firstClass) {
+                        val line = at + 16 + firstClass * seconds * valueSize
+                        val row = HashMap<Int, Int>()
+                        for (second in 0 until seconds) {
+                            val value = s16(line + second * valueSize + advanceAt)
+                            if (value != 0) for (glyph in members[second].orEmpty()) row[glyph] = value
+                        }
+                        row
+                    }
                 for (first in coverage) {
                     if (!closed.add(first) || format1 and X_ADVANCE == 0) continue
-                    val row = settled.getOrPut(first) { HashMap() }
-                    val line = at + 16 + (firstClasses[first] ?: 0) * seconds * valueSize
-                    for (second in 0 until seconds) {
-                        val value = s16(line + second * valueSize + advanceAt)
-                        for (glyph in members[second].orEmpty()) if (glyph !in row) row[glyph] = value
-                    }
+                    val row = rowOf(firstClasses[first] ?: 0)
+                    val before = settled[first]
+                    settled[first] = if (before == null) row else HashMap(row).also { it.putAll(before) }
                 }
             }
         }

@@ -177,4 +177,17 @@ class PenStrokeTest {
         assertIs<StrokeResult.Refused>(strokePen(listOf(line(v(0, 0), v(0, 0))), PenStyle(20.0)))
         assertIs<StrokeResult.Refused>(strokePen(listOf(line(v(0, 0), v(0, 10))), PenStyle(0.0)))
     }
+
+    @Test
+    fun aLineThatCrossesItselfIsRefusedForThatAndNotForItsWidth() {
+        val at = listOf(v(0, 0), v(100, 100), v(100, 0), v(0, 100))
+        val open = at.zipWithNext { a, b -> line(a, b) }
+        val bow = open + line(at.last(), at.first())
+        for ((spine, closed) in listOf(open to false, bow to true)) {
+            val refused = assertIs<StrokeResult.Refused>(strokePen(spine, PenStyle(10.0), closed))
+            assertTrue("crosses itself" in refused.reason, refused.reason)
+        }
+        val tight = curve(v(0, 0), v(0, 40), v(40, 40), v(40, 0))
+        assertTrue("narrower" in assertIs<StrokeResult.Refused>(strokePen(listOf(tight), PenStyle(120.0))).reason)
+    }
 }

@@ -260,7 +260,8 @@ class SpaceRoundTripTest {
                 a.state.value.font.masters
                     .single()
                     .path
-            assertFalse("$dir/kerning.plist" in initial || "$dir/groups.plist" in initial || "$dir/features.fea" in initial)
+            // The sample brings its own kerning now, so the features are the file that was not there.
+            assertFalse("$dir/features.fea" in initial)
 
             a.editAsSpaceDoes(features)
             a.flush()

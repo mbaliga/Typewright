@@ -63,9 +63,16 @@ fun strokePen(
     if (line.isEmpty()) return StrokeResult.Refused("A centreline needs two different points.")
     val half = style.width / 2.0
     val back = line.asReversed().map { it.reversed() }
-    val right = side(line, half, style, closed) ?: return StrokeResult.Refused(tooWide(style.width))
-    val left = side(back, half, style, closed) ?: return StrokeResult.Refused(tooWide(style.width))
-    if (closed) return ring(right, left, style.width)
+
+    // A line that crosses itself is refused for that whichever step gave up on it: no narrower pen would help.
+    fun refused(): StrokeResult {
+        val spine = line.flatMap { span -> if (span.isStraight()) listOf(span.start) else (0 until ODD).map { span.at(it.toDouble() / ODD) } }
+        val crosses = if (closed) polylineCrossesItself(spine, closed = true) else polylineCrossesItself(spine + line.last().end)
+        return StrokeResult.Refused(if (crosses) FOLDS else tooWide(style.width))
+    }
+    val right = side(line, half, style, closed) ?: return refused()
+    val left = side(back, half, style, closed) ?: return refused()
+    if (closed) return ring(right, left) ?: refused()
     cut(right, atEnd = true, line.last().end, line.last().arriving(), half, style.end)
     cut(left, atEnd = false, line.last().end, back.first().leaving(), half, style.end)
     cut(left, atEnd = true, line.first().start, back.last().arriving(), half, style.start)
@@ -76,22 +83,19 @@ fun strokePen(
     addTo(corners, left)
     if (style.start == PenEnd.ROUND) roundEnd(corners, line.first().start, back.last().arriving(), half)
     val outline = contourOf(corners).withSmoothWhereItHolds()
-    if (outline.selfCrosses(CROSSING_TOLERANCE)) {
-        val spine = line.flatMap { span -> (0 until FINE).map { span.at(it.toDouble() / FINE) } } + line.last().end
-        return StrokeResult.Refused(if (polylineCrossesItself(spine)) FOLDS else tooWide(style.width))
-    }
+    if (outline.selfCrosses(CROSSING_TOLERANCE)) return refused()
     return StrokeResult.Done(listOf(if (outline.direction() == Direction.CLOCKWISE) outline.reverse() else outline))
 }
 
+/** The two sides of a closed line as the outer and the inner of a ring, or null when the pen is too wide for one. */
 private fun ring(
     right: MutableList<Span>,
     left: MutableList<Span>,
-    width: Double,
-): StrokeResult {
+): StrokeResult? {
     val rings = listOf(right, left).map { spans -> contourOf(ArrayList<Corner>().also { addTo(it, spans) }).withSmoothWhereItHolds() }
-    if (rings.any { it.selfCrosses(CROSSING_TOLERANCE) }) return StrokeResult.Refused(tooWide(width))
+    if (rings.any { it.selfCrosses(CROSSING_TOLERANCE) }) return null
     val (inner, outer) = rings.sortedBy { abs(it.signedArea()) }
-    if (outer.direction() == inner.direction()) return StrokeResult.Refused(tooWide(width))
+    if (outer.direction() == inner.direction()) return null
     val turned = outer.direction() == Direction.CLOCKWISE
     return StrokeResult.Done(if (turned) listOf(outer.reverse(), inner.reverse()) else listOf(outer, inner))
 }
@@ -418,6 +422,9 @@ private const val HALF = 0.5
 private const val TWO_THIRDS = 2.0 / 3.0
 private const val STEP = 1e-4
 private const val FINE = 48
+
+/** Odd, so that two halves of a figure of eight do not meet in a point of both, which would be a touch and not a crossing. */
+private const val ODD = 47
 private const val ROUGH = 12
 private const val REFINE = 4
 private const val FOLDS =
