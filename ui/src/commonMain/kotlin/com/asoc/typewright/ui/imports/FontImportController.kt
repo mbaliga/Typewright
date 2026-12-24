@@ -135,6 +135,9 @@ class FontImportController(
     /** Whether the platform can choose a UFO folder, for the entry points that offer one. */
     val canPickUfoFolder: Boolean get() = picker.canPickUfoFolder
 
+    /** Whether it is chosen as a `.zip` here ([FontFilePicker.ufoIsZipped]). */
+    val ufoIsZipped: Boolean get() = picker.ufoIsZipped
+
     /** Why it cannot, in a sentence. */
     val ufoFolderUnavailableReason: String? get() = picker.ufoFolderUnavailableReason
 

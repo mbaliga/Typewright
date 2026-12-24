@@ -109,6 +109,8 @@ fun reviewUfoFolder(
     otherEntries: List<String> = emptyList(),
     siblings: UfoSiblings? = null,
     licenceFiles: List<String> = emptyList(),
+    /** False for a UFO that lies in no folder of its own (one unpacked from a zip), which can only be brought into a new project. */
+    adoptable: Boolean = true,
 ): ImportReview =
     try {
         // As for a font file, the audit is made from the font info alone and a refused UFO's glyphs are never parsed.
@@ -118,7 +120,7 @@ fun reviewUfoFolder(
         } else {
             val ufo = readUfoProject(files)
             writeUfoProject(ufo)
-            reviewed(folderName, ufo, audit, reportFor(ImportFormat.UFO, ufo, ufoNotes(files, otherEntries)), folderName, siblings)
+            reviewed(folderName, ufo, audit, reportFor(ImportFormat.UFO, ufo, ufoNotes(files, otherEntries)), folderName.takeIf { adoptable }, siblings)
         }
     } catch (e: Exception) {
         ImportReview.Unreadable(folderName, damagedMessage(e))

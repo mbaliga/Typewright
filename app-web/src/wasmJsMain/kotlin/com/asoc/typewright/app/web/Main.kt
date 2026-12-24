@@ -57,7 +57,7 @@ fun main() {
 
     ComposeViewport(ROOT_ELEMENT_ID) {
         // Web only: "Download project (.zip)" (docs/PROJECT_MODEL.md §13's palette table).
-        TypewrightApp(workspace = workspace, supportsZipTransfer = true)
+        WithSigns { TypewrightApp(workspace = workspace, supportsZipTransfer = true) }
     }
 }
 
