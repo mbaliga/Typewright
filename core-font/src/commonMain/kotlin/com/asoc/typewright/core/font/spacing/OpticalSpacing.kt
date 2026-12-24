@@ -357,8 +357,8 @@ class OpticalSpacing(
         val code = glyph.unicodes.firstOrNull() ?: return Kind.OTHER
         return when {
             code in POINTS -> Kind.POINT
-            code in 0x41..0x5A || code in 0xC0..0xDE && code != 0xD7 -> Kind.CAPITAL
-            code in 0x61..0x7A || code in 0xDF..0xFF && code != 0xF7 -> Kind.LOWER
+            code in 0x41..0x5A || (code in 0xC0..0xDE && code != 0xD7) -> Kind.CAPITAL
+            code in 0x61..0x7A || (code in 0xDF..0xFF && code != 0xF7) -> Kind.LOWER
             code in LATIN_EXTENDED -> code.toChar().let { if (it.isUpperCase()) Kind.CAPITAL else Kind.LOWER }
             else -> Kind.OTHER
         }

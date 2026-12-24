@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Stands in for the HTTP client of the same name, which Fontspector's profiles link for the checks that ask a server. The app's checks
+# never use the network, and with this in its place there is nothing in the library that could: no client, no TLS, no OpenSSL to build
+# for a phone. Only what those profiles call is here, and every request answers that the app is offline. Our own code, not a copy.
+[package]
+name = "reqwest"
+version = "0.12.28"
+edition = "2021"
+license = "Apache-2.0"
+description = "Typewright's stand-in for reqwest: every request fails, so font checks cannot use the network."
+publish = false
+
+[features]
+default = []
+blocking = []

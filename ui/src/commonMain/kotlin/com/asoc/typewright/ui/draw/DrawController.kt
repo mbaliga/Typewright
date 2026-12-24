@@ -945,6 +945,8 @@ class DrawController(
         applied(outcome)
     }
 
+    override fun curveFormat(): CurveFormat = glyphFormat()
+
     private fun glyphFormat(): CurveFormat = glyph?.contours?.firstOrNull()?.format ?: projectFormat()
 
     private fun projectFormat(): CurveFormat {
@@ -1689,6 +1691,18 @@ class DrawController(
                 selectAll()
             }
 
+            DrawKeyAction.Copy -> {
+                runCommand("copy")
+            }
+
+            DrawKeyAction.Cut -> {
+                runCommand("cut")
+            }
+
+            DrawKeyAction.Paste -> {
+                runCommand("paste")
+            }
+
             is DrawKeyAction.StepNode -> {
                 if (current != null) selection = stepNode(current, selection, action.delta)
             }
@@ -2074,7 +2088,7 @@ class DrawController(
     override fun openPalette(goToGlyph: Boolean) = host.openPalette(goToGlyph)
 
     /** Puts [text] on the glass as a one-line notice that goes after a moment. */
-    fun say(text: String) {
+    override fun say(text: String) {
         notice = toast(text)
     }
 

@@ -34,9 +34,12 @@ typewright-gf-check = { path = "../gf-check", optional = true }
 [target.'cfg(not(any(target_os = "ios", target_family = "wasm")))'.dependencies]
 jni = { version = "=0.21.1", default-features = false }
 
-# The two of them changed so that nothing is fetched while building or checking (native/vendor).
+# Changed so that nothing is fetched while building, or stand-ins for what the checks would link and never use here: an HTTP client,
+# FreeType and an HTML reader (native/vendor).
 [patch.crates-io]
 fontspector-checkapi = { path = "../vendor/fontspector-checkapi" }
+freetype-rs = { path = "../vendor/freetype-rs" }
+reqwest = { path = "../vendor/reqwest" }
 scraper = { path = "../vendor/scraper" }
 
 [profile.release]

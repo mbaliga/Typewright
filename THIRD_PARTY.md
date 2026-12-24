@@ -129,10 +129,12 @@ texts follow the list, so the app shows them too, and are in `LICENSES/`. The li
 | `fontspector-profile-googlefonts` | 1.10.4 | Apache-2.0 |  |
 | `fontspector-profile-opentype` | 1.9.2 | Apache-2.0 |  |
 | `fontspector-profile-universal` | 1.10.3 | Apache-2.0 |  |
+| `freetype-rs` | 0.39.0 | Apache-2.0 |  |
 | `getrandom` | 0.2.17 | MIT OR Apache-2.0 |  |
 | `getrandom` | 0.4.4 | MIT OR Apache-2.0 |  |
 | `gf-metadata` | 0.2.5 | Apache-2.0 |  |
 | `gif` | 0.14.2 | MIT OR Apache-2.0 |  |
+| `glob` | 0.3.4 | MIT OR Apache-2.0 |  |
 | `glob-match` | 0.2.1 | MIT | Copyright (c) 2023 Devon Govett |
 | `glyphs-reader` | 2.0.0 | MIT OR Apache-2.0 |  |
 | `glyphs2fontir` | 2.0.0 | MIT OR Apache-2.0 |  |
@@ -213,6 +215,7 @@ texts follow the list, so the app shows them too, and are in `LICENSES/`. The li
 | `regex` | 1.13.2 | MIT OR Apache-2.0 |  |
 | `regex-automata` | 0.4.19 | MIT OR Apache-2.0 |  |
 | `regex-syntax` | 0.8.12 | MIT OR Apache-2.0 |  |
+| `reqwest` | 0.12.28 | Apache-2.0 |  |
 | `rustc-hash` | 2.1.5 | Apache-2.0 OR MIT |  |
 | `ryu` | 1.0.23 | Apache-2.0 OR BSL-1.0 |  |
 | `same-file` | 1.0.6 | Unlicense OR MIT | Copyright (c) 2017 Andrew Gallant |

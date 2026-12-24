@@ -517,13 +517,18 @@ mod tests {
     fn a_real_font_is_checked_and_a_missing_one_says_so() {
         let font = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fonts/HyleDeco-Regular.ttf");
         let mut last = (0, 0);
-        let answer = checks::check(&font, "HyleDeco-Regular.ttf", |done, total| last = (done, total));
+        let answer = checks::check(&font, "HyleDeco-Regular.ttf", |done, total| {
+            last = (done, total)
+        });
         let (lines, _broken) = answer.split_once('\0').unwrap();
         assert!(lines.lines().count() > 100, "{answer}");
         assert!(lines.lines().all(|line| line.split('\t').count() == 5));
         assert_eq!(last.0, last.1, "every check was run");
         let missing = checks::check(Path::new("/nowhere.ttf"), "nowhere.ttf", |_, _| {});
-        assert!(missing.starts_with("\0error the font could not be read"), "{missing}");
+        assert!(
+            missing.starts_with("\0error the font could not be read"),
+            "{missing}"
+        );
     }
 
     #[test]

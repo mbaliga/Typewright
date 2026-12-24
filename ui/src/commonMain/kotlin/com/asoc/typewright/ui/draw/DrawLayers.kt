@@ -517,6 +517,7 @@ fun drawKeyOf(key: Key): DrawKey =
     when (key) {
         Key.A -> DrawKey.A
         Key.B -> DrawKey.B
+        Key.C -> DrawKey.C
         Key.D -> DrawKey.D
         Key.E -> DrawKey.E
         Key.G -> DrawKey.G
@@ -529,6 +530,7 @@ fun drawKeyOf(key: Key): DrawKey =
         Key.S -> DrawKey.S
         Key.T -> DrawKey.T
         Key.V -> DrawKey.V
+        Key.X -> DrawKey.X
         Key.Y -> DrawKey.Y
         Key.Z -> DrawKey.Z
         Key.Zero, Key.NumPad0 -> DrawKey.DIGIT_0

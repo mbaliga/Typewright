@@ -803,6 +803,28 @@ class DrawEditor(
             EditPlan.Change("Draw ${shape.kind.label.lowercase()}", current.contours + contour, DrawSelection.EMPTY)
         }
 
+    // ---- copy, paste, flip and turn ----------------------------------------------------------
+
+    /** What Copy would take for [selection] ([OutlineReuse.copied]); reading an outline is no edit, so a locked glyph can be copied from. */
+    fun copied(selection: DrawSelection): CopiedOutline? = glyph?.let { OutlineReuse.copied(it, selection) }
+
+    /** Puts [held] into this glyph: whole contours where they stood, or the shape of curves onto as many selected ones. */
+    fun planPaste(
+        selection: DrawSelection,
+        held: CopiedOutline?,
+        format: CurveFormat,
+    ): EditPlan = planning { glyph?.let { OutlineReuse.paste(it, selection, held, format) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+
+    /** Takes the contours [selection] touches out of the glyph (all of them when it touches none). */
+    fun planCutOut(selection: DrawSelection): EditPlan =
+        planning { glyph?.let { OutlineReuse.cut(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+
+    /** Flips or turns the contours [selection] touches about their own middle (all of them when it touches none). */
+    fun planReshape(
+        selection: DrawSelection,
+        how: Reshape,
+    ): EditPlan = planning { glyph?.let { OutlineReuse.reshape(it, selection, how) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+
     // ---- contours and the glyph --------------------------------------------------------------
 
     /** Reverses the selected contours (or every contour when none is selected). */

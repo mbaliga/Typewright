@@ -8,6 +8,7 @@ import com.asoc.typewright.ui.puck.Tool
 enum class DrawKey {
     A,
     B,
+    C,
     D,
     E,
     G,
@@ -20,6 +21,7 @@ enum class DrawKey {
     S,
     T,
     V,
+    X,
     Y,
     Z,
     DIGIT_0,
@@ -99,6 +101,13 @@ sealed interface DrawKeyAction {
     data object LockGlyph : DrawKeyAction
 
     data object SelectAll : DrawKeyAction
+
+    /** Ctrl C, Ctrl X and Ctrl V: the command of that id in the registry. */
+    data object Copy : DrawKeyAction
+
+    data object Cut : DrawKeyAction
+
+    data object Paste : DrawKeyAction
 
     /** Tab and Shift Tab: the next or previous node, only while something is selected; otherwise the key is left to the system to move focus. */
     data class StepNode(
@@ -231,6 +240,9 @@ object DrawKeyMap {
                     DrawKey.Y -> DrawKeyAction.Redo
                     DrawKey.L -> DrawKeyAction.LockGlyph
                     DrawKey.A -> DrawKeyAction.SelectAll
+                    DrawKey.C -> DrawKeyAction.Copy
+                    DrawKey.X -> DrawKeyAction.Cut
+                    DrawKey.V -> DrawKeyAction.Paste
                     DrawKey.G -> DrawKeyAction.GoToGlyph
                     DrawKey.M -> DrawKeyAction.OpenMap
                     DrawKey.DIGIT_0 -> DrawKeyAction.FitGlyph

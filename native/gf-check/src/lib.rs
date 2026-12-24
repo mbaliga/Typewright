@@ -22,6 +22,10 @@ pub const PROFILE: &str = "googlefonts";
 /// The version of the Google Fonts profile this links, for the page that says what ran.
 pub const VERSION: &str = "1.10.4";
 
+/// The checks this never runs, so that every device runs the same ones: whether FreeType can draw the font needs FreeType, which a browser
+/// does not have and a phone would need compiled in C (native/vendor/freetype-rs).
+const LEFT_OUT: [&str; 1] = ["freetype_rasterizer"];
+
 /// One check's answer: Fontspector's own id, title, word and message. A check with several findings gives one line for
 /// each, all with the same id.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -92,7 +96,7 @@ impl Run {
         };
         let order = profile.check_order(
             &[],
-            &[],
+            &LEFT_OUT.map(String::from),
             &self.registry,
             context,
             &HashMap::new(),
