@@ -4,6 +4,7 @@ package com.asoc.typewright.project
 
 import com.asoc.typewright.core.font.glyphset.GlyphSetEntry
 import com.asoc.typewright.core.font.glyphset.GoogleGlyphSet
+import com.asoc.typewright.core.font.ufo.PlistValue
 import com.asoc.typewright.core.font.ufo.UfoFontInfo
 import com.asoc.typewright.core.font.ufo.UfoProject
 import com.asoc.typewright.core.geometry.Contour
@@ -11,6 +12,9 @@ import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.polygonContour
+import kotlin.math.PI
+import kotlin.math.atan
+import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -55,6 +59,43 @@ class GlyphSetEditsTest {
         assertEquals(before.present.size + before.ready.size, after.present.size)
         assertTrue(after.ready.isEmpty())
         assertNull(GlyphSetEdits.build(font.master, emptyList()))
+    }
+
+    @Test
+    fun inAnItalicTheMarkStandsAlongTheSlant() {
+        val tan = 0.25 // about 14 degrees
+
+        fun leaning(
+            x: Int,
+            y: Int,
+            w: Int,
+            h: Int,
+        ): Contour {
+            fun at(
+                px: Int,
+                py: Int,
+            ) = Point(px + (py * tan).roundToInt(), py)
+            return polygonContour(listOf(at(x, y), at(x + w, y), at(x + w, y + h), at(x, y + h)), CurveFormat.CUBIC)
+        }
+        val glyphs =
+            listOf(
+                Glyph("e", 500, listOf(leaning(50, 0, 400, 500)), unicodes = listOf('e'.code)),
+                Glyph("E", 500, listOf(leaning(50, 0, 400, 700)), unicodes = listOf('E'.code)),
+                Glyph("acute", 300, listOf(leaning(200, 560, 100, 120)), unicodes = listOf(0xB4)),
+            )
+        val angle = "italicAngle" to PlistValue.PReal(-atan(tan) * 180 / PI)
+        val ufo = UfoProject(fontInfo = UfoFontInfo(unitsPerEm = 1000, other = listOf(angle)), glyphs = glyphs)
+        val ready = GlyphSetEdits.coverage(ufo, GoogleGlyphSet.LATIN_CORE).ready
+        for (name in listOf("eacute", "Eacute")) {
+            val built = ready.first { it.entry.name == name }.glyph
+            // Stood upright again, the mark's middle is over the letter's, in the capital and in the small letter alike.
+            val (letter, mark) =
+                built.contours.map { contour ->
+                    val upright = contour.points.map { it.point.x - it.point.y * tan }
+                    (upright.min() + upright.max()) / 2
+                }
+            assertEquals(letter, mark, 2.0, name)
+        }
     }
 
     @Test

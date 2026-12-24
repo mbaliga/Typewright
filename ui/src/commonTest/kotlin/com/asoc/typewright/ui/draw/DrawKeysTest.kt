@@ -31,6 +31,7 @@ class DrawKeysTest {
     @Test
     fun aToolLetterWithCtrlIsNotTheTool() {
         assertEquals(DrawKeyAction.Paste, action(DrawKey.V, ctrl = true))
+        assertEquals(DrawKeyAction.Duplicate, action(DrawKey.D, ctrl = true))
         assertEquals(DrawKeyAction.Copy, action(DrawKey.C, ctrl = true))
         assertEquals(DrawKeyAction.Cut, action(DrawKey.X, ctrl = true))
         assertNull(action(DrawKey.P, ctrl = true))

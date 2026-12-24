@@ -154,11 +154,10 @@ class GlyphBuilder(
         var width = letter.advanceWidth
         // Where the next mark above, and the next below, goes: on the letter, then on the mark before it.
         var top = letter.anchor("top") ?: topOf(letter, letterBounds)
-        var bottom = letter.anchor("bottom") ?: Point(centreAt(letter, letterBounds, letterBounds.yMin + reach()), 0)
+        var bottom = letter.anchor("bottom") ?: Point(centreAt(letter, letterBounds, letterBounds.yMin + reach(), 0), 0)
         var stacked = false
         for ((mark, glyph) in marks) {
             val bounds = glyph.outlineBounds() ?: return null
-            val centre = middle(bounds)
             when {
                 mark.form == GlyphParts.Form.SLIM -> {
                     // Clear of everything beside it, the bar of a t included.
@@ -179,14 +178,14 @@ class GlyphBuilder(
                             glyph.name,
                             xScale = -1.0,
                             yScale = -1.0,
-                            xOffset = (at.x + centre).toDouble(),
+                            xOffset = (at.x + middleAt(bounds, bounds.yMax)).toDouble(),
                             yOffset = (at.y + bounds.yMax).toDouble(),
                         )
                 }
 
                 mark.codePoint == OGONEK -> {
                     val at = letter.anchor("ogonek") ?: Point(tailOf(letter, letterBounds, bounds), 0)
-                    val own = glyph.anchor("_ogonek") ?: Point(centreAt(glyph, bounds, bounds.yMax - reach() / 2), 0)
+                    val own = glyph.anchor("_ogonek") ?: Point(centreAt(glyph, bounds, bounds.yMax - reach() / 2, 0), 0)
                     components += GlyphComponent(glyph.name, at.x - own.x, at.y - own.y)
                 }
 
@@ -197,21 +196,20 @@ class GlyphBuilder(
                 }
 
                 mark.codePoint in BELOW -> {
-                    val own = glyph.anchor("_bottom") ?: Point(centre, if (bounds.yMin >= 0) bounds.yMax + gapAbove() / 2 else 0)
+                    val own = glyph.anchor("_bottom") ?: middleOf(bounds, if (bounds.yMin >= 0) bounds.yMax + gapAbove() / 2 else 0)
                     val part = GlyphComponent(glyph.name, bottom.x - own.x, bottom.y - own.y)
                     components += part
                     bottom = glyph.anchor("bottom")?.let(part::place) ?: Point(bottom.x, bottom.y + bounds.yMin - own.y)
                 }
 
                 else -> {
-                    val own = glyph.anchor("_top") ?: Point(centre, standsOn(bounds))
-                    val lean = if (glyph.anchor("_top") == null) leanAt(top.y - own.y) else 0
+                    val own = glyph.anchor("_top") ?: middleOf(bounds, standsOn(bounds))
                     // A mark on a mark sits closer than a mark on a letter.
                     val closer = if (stacked) ((bounds.yMin - own.y) * STACK_CLOSER).roundToInt() else 0
-                    val part = GlyphComponent(glyph.name, top.x - own.x + lean, top.y - own.y - closer)
+                    val part = GlyphComponent(glyph.name, top.x - own.x, top.y - own.y - closer)
                     components += part
                     val next = glyph.anchor("top")
-                    top = next?.let(part::place) ?: part.place(Point(centre, bounds.yMax))
+                    top = next?.let(part::place) ?: part.place(middleOf(bounds, bounds.yMax))
                     stacked = next == null
                 }
             }
@@ -283,7 +281,7 @@ class GlyphBuilder(
         bounds: OutlineBounds,
     ): Point {
         val line = listOf(metrics.xHeight, metrics.capHeight).firstOrNull { abs(bounds.yMax - it) <= overshoot() } ?: bounds.yMax
-        return Point(centreAt(letter, bounds, bounds.yMax - reach()), line)
+        return Point(centreAt(letter, bounds, bounds.yMax - reach(), line), line)
     }
 
     /** Where the ogonek hangs: the middle of the rightmost stem that stands on the line, or just inside the right end of a flat or round foot. */
@@ -328,7 +326,7 @@ class GlyphBuilder(
             }
         // The comma that goes under a letter is the comma, lowered.
         val dy = if (entry.codePoint == COMMA_BELOW) -(bounds.yMax + gapAbove() / 2) else 0
-        val anchor = accent.anchor(name) ?: Point(middle(bounds), if (below) -dy else standsOn(bounds))
+        val anchor = accent.anchor(name) ?: middleOf(bounds, if (below) -dy else standsOn(bounds))
         return finished(entry, listOf(GlyphComponent(accent.name, dx, dy)), 0, listOf(Anchor(name, Point(anchor.x + dx, anchor.y + dy))))
     }
 
@@ -406,17 +404,29 @@ class GlyphBuilder(
 
     private fun middle(bounds: OutlineBounds): Int = (bounds.xMin + bounds.xMax) / 2
 
-    /** The middle of [glyph]: of its stem when only a stem reaches [y], and of the whole letter otherwise. */
+    /** The middle of a shape at height [y]: straight above the middle of its box, or in an italic along the slant from it. */
+    private fun middleAt(
+        bounds: OutlineBounds,
+        y: Int,
+    ): Int = middle(bounds) + leanAt(y - (bounds.yMin + bounds.yMax) / 2)
+
+    private fun middleOf(
+        bounds: OutlineBounds,
+        y: Int,
+    ): Point = Point(middleAt(bounds, y), y)
+
+    /** The middle of [glyph] at height [at]: of its stem when only a stem reaches [y], and of the whole letter otherwise. */
     private fun centreAt(
         glyph: Glyph,
         bounds: OutlineBounds,
         y: Int,
+        at: Int,
     ): Int {
         val runs = runsAt(glyph, y)
-        if (runs.isEmpty()) return middle(bounds)
+        if (runs.isEmpty()) return middleAt(bounds, at)
         val from = runs.first().first
         val to = runs.last().second
-        return if (to - from <= (bounds.xMax - bounds.xMin) * NARROW_SHARE) (from + to) / 2 else middle(bounds)
+        return if (to - from <= (bounds.xMax - bounds.xMin) * NARROW_SHARE) (from + to) / 2 + leanAt(at - y) else middleAt(bounds, at)
     }
 
     /** The stretches of ink [glyph] has at height [y], left to right. */

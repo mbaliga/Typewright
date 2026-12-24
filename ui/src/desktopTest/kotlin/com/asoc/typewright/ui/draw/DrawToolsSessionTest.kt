@@ -242,6 +242,24 @@ class DrawToolsSessionTest {
         )
     }
 
+    private fun bar(
+        x: Int,
+        y: Int,
+        w: Int,
+        h: Int,
+    ) = polygonContour(listOf(Point(x, y), Point(x + w, y), Point(x + w, y + h), Point(x, y + h)), CurveFormat.CUBIC)
+
+    @Test
+    fun aDuplicateStandsBesideWhatItWasMadeOfAndIsSelected() {
+        val glyph = Glyph("i", 300, listOf(bar(50, 0, 100, 500), bar(50, 600, 100, 100)))
+        val plan = assertIs<EditPlan.Change>(OutlineReuse.duplicate(glyph, DrawSelection(setOf(PointRef(1, 0)))))
+        assertEquals(3, plan.contours.size)
+        assertEquals(glyph.contours, plan.contours.take(2))
+        assertEquals(glyph.contours[1].signedArea(), plan.contours[2].signedArea())
+        assertTrue(plan.contours[2] != glyph.contours[1], "it can be told from the first")
+        assertEquals(setOf(2), plan.selection.contours)
+    }
+
     // ---- places worth a second look ----------------------------------------------------------------
 
     @Test

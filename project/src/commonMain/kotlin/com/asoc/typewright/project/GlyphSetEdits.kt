@@ -8,6 +8,8 @@ import com.asoc.typewright.core.font.glyphset.GlyphBuilder
 import com.asoc.typewright.core.font.glyphset.GlyphSetCoverage
 import com.asoc.typewright.core.font.glyphset.GlyphSetEntry
 import com.asoc.typewright.core.font.glyphset.GoogleGlyphSet
+import com.asoc.typewright.core.font.ufo.PlistValue
+import com.asoc.typewright.core.font.ufo.UfoFontInfo
 import com.asoc.typewright.core.font.ufo.UfoProject
 import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.outlineBounds
@@ -36,8 +38,17 @@ object GlyphSetEdits {
             unitsPerEm = em,
             xHeight = heightOf("x", "v", "z") ?: info.xHeight ?: (em * X_HEIGHT_SHARE).toInt(),
             capHeight = heightOf("H", "I", "E") ?: info.capHeight ?: (em * CAP_HEIGHT_SHARE).toInt(),
+            italicAngle = italicAngleOf(info),
         )
     }
+
+    /** The slant an italic's font info names: the marks of a leaning letter stand over it along that slant, not straight above. */
+    private fun italicAngleOf(info: UfoFontInfo): Double =
+        when (val said = info.other.firstOrNull { (key, _) -> key == "italicAngle" }?.second) {
+            is PlistValue.PReal -> said.value
+            is PlistValue.PInteger -> said.value.toDouble()
+            else -> 0.0
+        }
 
     /** Puts all of [built] into [master] as one step. One that was started and left empty is filled in where it stands. Null for none. */
     fun build(

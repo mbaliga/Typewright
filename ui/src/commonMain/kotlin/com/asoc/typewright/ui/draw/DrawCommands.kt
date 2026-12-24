@@ -438,6 +438,7 @@ object DrawCommands {
                 "Ctrl V",
                 consequenceOverride = "the nodes stay, only the handles between them move".takeIf { held is CopiedOutline.Curves },
             )
+        out += fromPlan("duplicate", "Duplicate", DrawScope.EDIT, editor.planDuplicate(selection), "Ctrl D")
         out +=
             DrawCommand(
                 "undo",

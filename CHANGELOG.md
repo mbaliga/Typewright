@@ -18,6 +18,7 @@ only" are built and compile-checked and wait for the owner to try them.
 - **Draw marks what is worth a second look** while the letter is open: a side almost level or upright, a node just off a metric line or in
   the middle of a straight side, two nodes nearly on top of each other, a curve with no node at its furthest point. A count under the
   header goes round them one at a time and says what is wrong.
+- **Ctrl D duplicates a contour**, and in an italic the accents stand along the font's slant.
 - **The Workbook's lessons are written for the person learning**, in plain words, with nothing about this repository in them.
 - **Home has a Proof**: your own words in the letters as they stand, from 64 down to 11, dark on light and light on dark, with a Before to
   flip to in place (the font as it was opened, or as you last kept it). Characters not drawn yet are named.

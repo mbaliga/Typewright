@@ -1728,6 +1728,10 @@ class DrawController(
                 runCommand("paste")
             }
 
+            DrawKeyAction.Duplicate -> {
+                runCommand("duplicate")
+            }
+
             is DrawKeyAction.StepNode -> {
                 if (current != null) selection = stepNode(current, selection, action.delta)
             }

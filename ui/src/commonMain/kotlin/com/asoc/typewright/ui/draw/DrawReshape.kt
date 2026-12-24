@@ -144,6 +144,24 @@ internal object OutlineReuse {
         return EditPlan.Change("Cut", glyph.contours.filterIndexed { i, _ -> i !in which }, DrawSelection.EMPTY)
     }
 
+    /** The contours [selection] touches, or all of them, once more: up and to the right by enough to be seen and taken hold of. */
+    fun duplicate(
+        glyph: Glyph,
+        selection: DrawSelection,
+    ): EditPlan {
+        if (glyph.contours.isEmpty()) return EditPlan.Blocked("There is no contour to duplicate.")
+        val again =
+            targets(glyph, selection).map { which ->
+                val contour = glyph.contours[which]
+                contour.copy(points = contour.points.map { it.copy(point = Point(it.point.x + BESIDE, it.point.y + BESIDE)) })
+            }
+        val contours = glyph.contours + again
+        return EditPlan.Change("Duplicate", contours, whole(contours, glyph.contours.size until contours.size))
+    }
+
+    /** How far a duplicate stands from what it was made of, in font units. */
+    private const val BESIDE = 40
+
     /**
      * The contours [selection] touches (all of them when it touches none) flipped or turned about the middle of the box they fill, in whole
      * units, so that nothing is bent by rounding. A flipped contour is wound the way it was before.

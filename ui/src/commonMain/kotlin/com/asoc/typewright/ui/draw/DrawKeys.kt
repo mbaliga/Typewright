@@ -109,6 +109,9 @@ sealed interface DrawKeyAction {
 
     data object Paste : DrawKeyAction
 
+    /** Ctrl D: the selected contours again, a little to the right, in the same letter. */
+    data object Duplicate : DrawKeyAction
+
     /** Tab and Shift Tab: the next or previous node, only while something is selected; otherwise the key is left to the system to move focus. */
     data class StepNode(
         val delta: Int,
@@ -243,6 +246,7 @@ object DrawKeyMap {
                     DrawKey.C -> DrawKeyAction.Copy
                     DrawKey.X -> DrawKeyAction.Cut
                     DrawKey.V -> DrawKeyAction.Paste
+                    DrawKey.D -> DrawKeyAction.Duplicate
                     DrawKey.G -> DrawKeyAction.GoToGlyph
                     DrawKey.M -> DrawKeyAction.OpenMap
                     DrawKey.DIGIT_0 -> DrawKeyAction.FitGlyph

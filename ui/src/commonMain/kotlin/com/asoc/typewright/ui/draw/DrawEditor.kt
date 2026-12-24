@@ -823,6 +823,10 @@ class DrawEditor(
     fun planCutOut(selection: DrawSelection): EditPlan =
         planning { glyph?.let { OutlineReuse.cut(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
 
+    /** Puts the contours [selection] touches in once more, beside themselves (all of them when it touches none). */
+    fun planDuplicate(selection: DrawSelection): EditPlan =
+        planning { glyph?.let { OutlineReuse.duplicate(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+
     /** Flips or turns the contours [selection] touches about their own middle (all of them when it touches none). */
     fun planReshape(
         selection: DrawSelection,
