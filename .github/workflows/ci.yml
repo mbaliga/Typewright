@@ -107,8 +107,8 @@ jobs:
       # Uploads run last, after the build above and the tests/lint above it: a step with no
       # `if: always()` never runs once an earlier step in the job has failed, so nothing here
       # uploads a build from a job whose own tests didn't pass.
-      - name: Upload debug APK (main only)
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      # On pull requests too: it is the only Android build that installs on a phone before the signing key exists.
+      - name: Upload debug APK
         uses: actions/upload-artifact@v4
         continue-on-error: true
         with:
