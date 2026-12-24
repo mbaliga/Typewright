@@ -40,10 +40,15 @@ internal class DesktopCompileBackend(
         }
 }
 
+private val library = NativeFontcLibrary("This copy of Typewright was built without its own font compiler (fontc).", ::loadDesktopFontc)
+
+/** The app's own checks, for a computer that has neither Fontspector nor Fontbakery. */
+actual fun platformFontChecks(): FontChecks? = NativeFontChecks(library)
+
 /** fontc on a computer, whatever Python it has: the app's own library, found by [loadDesktopFontc]. */
 fun desktopFontcBackend(): FontcBackend =
     FontcBackend(
-        NativeFontcLibrary("This copy of Typewright was built without its own font compiler (fontc).", ::loadDesktopFontc),
+        library,
         CompileLocation.OnThisComputer(runtime = "fontc, built into the app"),
     )
 

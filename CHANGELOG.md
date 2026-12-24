@@ -12,6 +12,13 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Added
 
+- **Ship saves a font to try.** "Save a font to try" builds the project as it stands and saves the one .ttf, also while Check has fails:
+  the release stays blocked, trying the font does not.
+- **Google's checks run in the phone and tablet apps.** Fontspector, with Google Fonts' profile, is linked into the app's own library beside
+  fontc, and runs on a computer that has no Python or Fontspector too. Nothing is sent; the checks that would ask a server are skipped.
+- **The pen holds the font's own slope.** Points and handles catch on level, upright, 45 degrees and the slopes the font's own straight
+  strokes already have (68 degrees in Hyle Deco), as well as on its metric lines.
+- **The browser version opens Learn and the Workbook** and compares letters with the measured faces; its data files are fetched beside the app.
 - **The browser version builds and checks fonts.** Google's compiler (fontc 2.0.1) and its checker (Fontspector) run inside
   the page, in a worker, on the visitor's own device. Projects are kept in the browser, and a project can be saved and opened
   as a `.zip`. Nothing is uploaded.

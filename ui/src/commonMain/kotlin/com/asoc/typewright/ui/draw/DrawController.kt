@@ -18,6 +18,7 @@ import com.asoc.typewright.core.geometry.Vec2
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segmentLayout
 import com.asoc.typewright.core.geometry.sidebearings
+import com.asoc.typewright.core.geometry.snapDirection
 import com.asoc.typewright.engine.construct.BooleanOp
 import com.asoc.typewright.engine.construct.LineJoin
 import com.asoc.typewright.engine.construct.PenEnd
@@ -823,7 +824,7 @@ class DrawController(
     ): Boolean {
         val from = penDragFrom ?: return false
         penDragTo = to
-        val anchor = if (frame.tool == Tool.STROKE) strokePointAt(from, penDragHit, frame) else penPointAt(from, frame)
+        val anchor = if (frame.tool == Tool.STROKE) strokePointAt(from, penDragHit, frame) else penAnchorAt(from, frame)
         penLive = PenAnchor(anchor, penPullTo(anchor, to, frame).takeIf { it.x != 0 || it.y != 0 })
         return true
     }
@@ -871,13 +872,37 @@ class DrawController(
         return Point(floor(font.x + 0.5).toInt(), floor(font.y + 0.5).toInt())
     }
 
-    /** How far the handle was pulled, in whole font units, from the new point to where the pointer is now. */
+    private fun snapBand(frame: DrawFrame): Double =
+        (if (frame.pointer == PointerKind.TOUCH) SNAP_BAND_TOUCH_DP else SNAP_BAND_DP) / frame.space.dpPerUnit
+
+    /**
+     * Where the next point of the pen's path, or of the Stroke tool's line, goes for a pointer at [screen]: held to the metric lines, the
+     * nodes there are, and level, upright or the font's own slope from the point before it. Zoomed in, the hold is that much finer.
+     */
+    private fun penAnchorAt(
+        screen: Vec2,
+        frame: DrawFrame,
+    ): Point {
+        val current = glyph ?: return penPointAt(screen, frame)
+        val stroke = frame.tool == Tool.STROKE
+        val laid = (if (stroke) strokePath else penPath).anchors.map { it.point.toVec2() }
+        val band = snapBand(frame)
+        val snapper =
+            Snapper(current, metrics(), current.advanceWidth, emptySet(), band, laid, if (stroke) floor(strokeWidth / 2) else 0.0)
+        val at = frame.space.toFont(screen)
+        val result = aimPen(snapper, at, laid.lastOrNull(), habit.slopes, band)
+        snaps = result.targets
+        return Point(floor(at.x + result.dx + 0.5).toInt(), floor(at.y + result.dy + 0.5).toInt())
+    }
+
+    /** How far the handle was pulled, in whole font units, from the new point to where the pointer is now: level, upright or on a slope when it is near. */
     private fun penPullTo(
         anchor: Point,
         to: Vec2,
         frame: DrawFrame,
     ): Point {
-        val end = penPointAt(to, frame)
+        val held = snapDirection(anchor.toVec2(), frame.space.toFont(to), habit.slopes, snapBand(frame))?.point
+        val end = held?.let { Point(floor(it.x + 0.5).toInt(), floor(it.y + 0.5).toInt()) } ?: penPointAt(to, frame)
         return Point(end.x - anchor.x, end.y - anchor.y)
     }
 
@@ -888,7 +913,7 @@ class DrawController(
         frame: DrawFrame?,
     ) {
         frame ?: return
-        val anchor = penPointAt(from, frame)
+        val anchor = penAnchorAt(from, frame)
         val dragged = (to - from).length() > PEN_DRAG_DP
         val pull = if (dragged) penPullTo(anchor, to, frame).takeIf { it.x != 0 || it.y != 0 } else null
         if (closesPath(from, frame)) {
@@ -896,11 +921,13 @@ class DrawController(
             val closed = penPath.closed(pull, glyphFormat())
             // Two plain corners are not a shape yet: the click is another point, not a close.
             if (closed !is PenClosed.Refused || closed.why != PenRefusal.TOO_FEW) {
+                snaps = emptyList()
                 finishPen(pull)
                 return
             }
         }
         penPath = penPath.plus(anchor, pull)
+        snaps = emptyList()
     }
 
     /** Closes the path in progress into a contour and adds it to the glyph, as one step; the path stays when it cannot close, so the person can go on. */
@@ -1257,6 +1284,7 @@ class DrawController(
         frame: DrawFrame,
     ) {
         val at = strokePointAt(from, hit, frame)
+        snaps = emptyList()
         val pull = if ((to - from).length() > PEN_DRAG_DP) penPullTo(at, to, frame).takeIf { it.x != 0 || it.y != 0 } else null
         val first = strokePath.anchors.firstOrNull()
         if (first != null && strokePath.anchors.size >= 2 && (frame.space.toScreen(first.point.toVec2()) - from).length() <= PEN_CLOSE_DP) {
@@ -1277,7 +1305,7 @@ class DrawController(
                 .points[hit.ref.point]
                 .point
         } else {
-            penPointAt(screen, frame)
+            penAnchorAt(screen, frame)
         }
     }
 

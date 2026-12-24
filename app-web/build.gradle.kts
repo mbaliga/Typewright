@@ -73,4 +73,15 @@ tasks.named<ProcessResources>("wasmJsProcessResources") {
         include("*.wasm")
         into("engine")
     }
+    // The data that lies in the apps as resources, for page-files.js to serve: the measured faces, the lessons and Learn's fonts.
+    from(root.dir("data")) {
+        include("node-economy-*.json", "style-atlas-*.json")
+        into("files/typewright/corpus")
+    }
+    from(root.dir("data/learn-faces")) {
+        include("manifest.json", "*/*.ttf", "*/OFL.txt", "*/LICENSE.txt")
+        into("files/typewright/learn-faces")
+        rename { it.replace(Regex("[\\[\\],]"), "_") }
+    }
+    from(listOf(root.dir("learn/scenes/src/commonMain/resources"), root.dir("campaign/src/commonMain/resources"))) { into("files") }
 }

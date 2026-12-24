@@ -40,9 +40,22 @@ internal fun WithSigns(content: @Composable () -> Unit) {
             println("The interface's signs could not be loaded: ${e.message}")
         }
         ready = true
+        fetchDataAhead()
     }
     if (ready) content()
 }
+
+/** The measured faces and the workbook, asked for before a page needs them (page-files.js). */
+private fun fetchDataAhead(): Unit =
+    js(
+        """{
+            if (globalThis.typewrightFiles) globalThis.typewrightFiles.ahead([
+                'typewright/corpus/node-economy-latin.json',
+                'typewright/corpus/style-atlas-latin.json',
+                'campaign/workbook-latin.yaml',
+            ]);
+        }""",
+    )
 
 private fun fetchBase64(url: String): Promise<JsString> =
     js(

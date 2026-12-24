@@ -22,24 +22,54 @@ import kotlin.concurrent.Volatile
 
 /**
  * fontc on an iPhone or iPad. It is a static library with three C functions (native/fontc-jni, `include/typewright_fontc.h`) that Xcode
- * links into the app, not into this framework, so the app's Swift shell hands its two calls over with [connect] before the first screen.
+ * links into the app, not into this framework, so the app's Swift shell hands its calls over with [connect] before the first screen.
  */
 object IosFontc {
     private class Calls(
         val version: () -> String?,
         val compile: (source: String, output: String) -> String?,
+        val check: (font: String, name: String) -> String?,
+        val stopChecking: () -> Unit,
     )
 
     @Volatile
     private var calls: Calls? = null
 
-    /** [version] answers fontc's own version; [compile] builds the UFO at `source` into `output` and answers what [FontcReport.parse] reads. */
+    /**
+     * [version] answers fontc's own version; [compile] builds the UFO at `source` into `output` and answers what [FontcReport.parse] reads;
+     * [check] runs Google Fonts' checks on a font and [stopChecking] ends them early.
+     */
     fun connect(
         version: () -> String?,
         compile: (source: String, output: String) -> String?,
+        check: (font: String, name: String) -> String?,
+        stopChecking: () -> Unit,
     ) {
-        calls = Calls(version, compile)
+        calls = Calls(version, compile, check, stopChecking)
     }
+
+    internal val checks: FontChecks =
+        object : FontChecks {
+            override suspend fun ready(): String? = if (calls == null) NO_FONTC_IN_THIS_APP else null
+
+            override suspend fun run(
+                fileName: String,
+                font: ByteArray,
+            ): String =
+                suspendCancellableCoroutine { waiting ->
+                    val calls = calls
+                    waiting.invokeOnCancellation { calls?.stopChecking?.invoke() }
+                    IosFontcRunner.onItsOwnThread("typewright-checks") {
+                        waiting.resumeWith(
+                            // C text ends at a NUL, so the library writes U+0001 where the others write one.
+                            runCatching {
+                                val answer = IosFontcRunner.withFontFile(font) { path -> calls?.check?.invoke(path, fileName) }
+                                answer?.replace('\u0001', '\u0000') ?: "\u0000error $NO_CHECKS_IN_THIS_APP"
+                            },
+                        )
+                    }
+                }
+        }
 
     internal val library: FontcLibrary =
         object : FontcLibrary {
@@ -65,6 +95,8 @@ private val fontc =
 /** fontc, linked into the app: an iPhone or iPad has no Python and starts no other program. */
 actual fun platformCompileBackend(): CompileBackend = fontc
 
+actual fun platformFontChecks(): FontChecks? = IosFontc.checks
+
 /** [FontcRunner] over the app's own temporary folder and a thread of its own. */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
 internal object IosFontcRunner : FontcRunner {
@@ -73,11 +105,32 @@ internal object IosFontcRunner : FontcRunner {
         files: Map<String, ByteArray>,
     ): FontcRun =
         suspendCancellableCoroutine { waiting ->
-            val thread = NSThread { waiting.resumeWith(runCatching { build(library, files) }) }
-            thread.name = "typewright-fontc"
-            thread.stackSize = STACK_BYTES
-            thread.start()
+            onItsOwnThread("typewright-fontc") { waiting.resumeWith(runCatching { build(library, files) }) }
         }
+
+    fun onItsOwnThread(
+        name: String,
+        work: () -> Unit,
+    ) {
+        val thread = NSThread(work)
+        thread.name = name
+        thread.stackSize = STACK_BYTES
+        thread.start()
+    }
+
+    /** What [use] makes of a temporary file that holds [font], which is gone afterwards. */
+    fun <T> withFontFile(
+        font: ByteArray,
+        use: (path: String) -> T,
+    ): T {
+        val path = "${NSTemporaryDirectory().trimEnd('/')}/typewright-check-${NSUUID().UUIDString}.ttf"
+        try {
+            write(path, font)
+            return use(path)
+        } finally {
+            NSFileManager.defaultManager.removeItemAtPath(path, error = null)
+        }
+    }
 
     private fun build(
         library: FontcLibrary,

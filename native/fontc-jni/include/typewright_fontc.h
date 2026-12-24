@@ -13,7 +13,14 @@ char *_Nullable typewright_fontc_compile(const char *_Nonnull source, const char
 /// fontc's version, "2.0.1". Give it back to `typewright_fontc_free`.
 char *_Nullable typewright_fontc_version(void);
 
-/// Frees what the other two answered.
+/// Google Fonts' own checks on the font at `font`, which they are to know by `name`: one line for each finding, then
+/// U+0001, then the ids of the checks that broke down. Blocks until they are done. Give it back to `typewright_fontc_free`.
+char *_Nullable typewright_fontc_check(const char *_Nonnull font, const char *_Nonnull name);
+
+/// Asks a run of `typewright_fontc_check` to end after the check it is on.
+void typewright_fontc_stop_checking(void);
+
+/// Frees what the others answered.
 void typewright_fontc_free(char *_Nullable text);
 
 #endif

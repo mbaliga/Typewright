@@ -4,6 +4,7 @@ package com.asoc.typewright.project.imports
 
 import com.asoc.typewright.core.font.ufo.writeUfoProject
 import com.asoc.typewright.project.Fixtures
+import com.asoc.typewright.project.InMemoryProjectFiles
 import com.asoc.typewright.project.ProjectZip
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -15,7 +16,7 @@ import kotlin.test.assertTrue
 class UfoZipTest {
     private val ufo = writeUfoProject(Fixtures.ufoProject()).mapValues { (_, text) -> text.encodeToByteArray() }
 
-    private suspend fun zip(files: Map<String, ByteArray>): ByteArray = ProjectZip.write(files, "", null)
+    private suspend fun zip(files: Map<String, ByteArray>): ByteArray = ProjectZip.write(InMemoryProjectFiles("Fixture", files), "", null)
 
     private suspend fun read(files: Map<String, ByteArray>) = readUfoZip("Fixture.zip", zip(files)) { it }
 
@@ -38,7 +39,9 @@ class UfoZipTest {
     @Test
     fun aZipWithNoUfoAndAFileThatIsNoZipSayWhatIsWrong() =
         runTest {
-            assertTrue("no UFO" in assertIs<UfoFolderRead.Failed>(read(mapOf("a.txt" to byteArrayOf(1)))).message)
-            assertTrue("couldn't be read" in assertIs<UfoFolderRead.Failed>(readUfoZip("x.zip", byteArrayOf(1, 2, 3)) { it }).message)
+            val none = assertIs<UfoFolderRead.Failed>(read(mapOf("a.txt" to byteArrayOf(1))))
+            assertTrue("no UFO" in none.message, none.message)
+            val notAZip = assertIs<UfoFolderRead.Failed>(readUfoZip("x.zip", byteArrayOf(1, 2, 3)) { it })
+            assertTrue("couldn't be read" in notAZip.message, notAZip.message)
         }
 }

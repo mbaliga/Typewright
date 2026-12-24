@@ -213,6 +213,64 @@ pub fn version() -> String {
     fontc::version()
 }
 
+/// Google Fonts' own checks on a font (native/gf-check), run one at a time on the thread that asks.
+#[cfg(feature = "check")]
+pub mod checks {
+    use super::*;
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    static STOP: AtomicBool = AtomicBool::new(false);
+
+    /// Asks a run under way to end after the check it is on.
+    pub fn stop() {
+        STOP.store(true, Ordering::Relaxed);
+    }
+
+    /// Every check's findings on the font at `font`, which the checks are to know by `name`: the lines of
+    /// `typewright_gf_check::Line::to_wire`, then `\u{0}`, then the ids of the checks that broke down, one a line. A run that
+    /// could not start, or was stopped, answers `\u{0}error ` and why. `each` is told how many checks are done, of how many.
+    pub fn check(font: &Path, name: &str, mut each: impl FnMut(usize, usize)) -> String {
+        STOP.store(false, Ordering::Relaxed);
+        let run = fs::read(font)
+            .map_err(|error| format!("the font could not be read: {error}"))
+            .and_then(|bytes| typewright_gf_check::Run::new(vec![(name.to_string(), bytes)]));
+        let run = match run {
+            Ok(run) => run,
+            Err(error) => return format!("\0error {error}"),
+        };
+        let mut said: Vec<String> = Vec::new();
+        let mut broken: Vec<String> = Vec::new();
+        let mut from = 0;
+        loop {
+            // The check that was begun and has not answered: a panic in it is its own fault, so the ones after it still run.
+            let mut begun: Option<(usize, String)> = None;
+            let ended = catch_unwind(AssertUnwindSafe(|| {
+                run.run(from, |done, total, id, lines| {
+                    if begun.as_ref().is_some_and(|(_, open)| open == id) {
+                        said.extend(lines.iter().map(typewright_gf_check::Line::to_wire));
+                        begun = None;
+                    } else {
+                        begun = Some((done, id.to_string()));
+                    }
+                    each(done, total);
+                    !STOP.load(Ordering::Relaxed)
+                });
+            }));
+            if STOP.load(Ordering::Relaxed) {
+                return "\0error stopped".to_string();
+            }
+            match (ended, begun) {
+                (Err(_), Some((at, id))) => {
+                    broken.push(id);
+                    from = at + 1;
+                }
+                _ => break,
+            }
+        }
+        format!("{}\0{}", said.join("\n"), broken.join("\n"))
+    }
+}
+
 /// The functions `FontcNative.kt` declares.
 #[cfg(not(any(target_os = "ios", target_family = "wasm")))]
 mod java {
@@ -256,6 +314,36 @@ mod java {
         _this: JObject<'local>,
     ) -> jstring {
         new_string(&env, &fontc::version())
+    }
+
+    /// `external fun check(font: String, name: String): String?` of `com.asoc.typewright.compile.FontcNative`: [`checks::check`].
+    #[cfg(feature = "check")]
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_check<'local>(
+        mut env: JNIEnv<'local>,
+        _this: JObject<'local>,
+        font: JString<'local>,
+        name: JString<'local>,
+    ) -> jstring {
+        let given = env
+            .get_string(&font)
+            .map(String::from)
+            .and_then(|font| env.get_string(&name).map(|name| (font, String::from(name))));
+        let answer = match given {
+            Ok((font, name)) => checks::check(Path::new(&font), &name, |_, _| {}),
+            Err(error) => format!("\0error the font's path could not be read: {error}"),
+        };
+        new_string(&env, &answer)
+    }
+
+    /// `external fun stopChecking()`: [`checks::stop`].
+    #[cfg(feature = "check")]
+    #[unsafe(no_mangle)]
+    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_stopChecking<'local>(
+        _env: JNIEnv<'local>,
+        _this: JObject<'local>,
+    ) {
+        checks::stop();
     }
 
     fn new_string(env: &JNIEnv<'_>, text: &str) -> jstring {
@@ -308,10 +396,45 @@ mod c {
         give(fontc::version())
     }
 
-    /// Frees what the other two answered. Null is allowed.
+    /// Google Fonts' own checks on the font at `font`, which they are to know by `name`: [`checks::check`], with each NUL
+    /// between the findings and the checks that broke down written as U+0001, since C text ends at a NUL.
     ///
     /// # Safety
-    /// `text` must be null or come from one of the other two functions, and be given back once.
+    /// `font` and `name` must each be null or a NUL-terminated string that lives until this returns.
+    #[cfg(feature = "check")]
+    #[unsafe(no_mangle)]
+    pub unsafe extern "C" fn typewright_fontc_check(
+        font: *const c_char,
+        name: *const c_char,
+    ) -> *mut c_char {
+        let read = |text: *const c_char| {
+            if text.is_null() {
+                return Err("it is missing".to_string());
+            }
+            // SAFETY: not null, and NUL-terminated as the caller promises.
+            let text = unsafe { CStr::from_ptr(text) };
+            text.to_str()
+                .map(str::to_string)
+                .map_err(|error| error.to_string())
+        };
+        let answer = match read(font).and_then(|font| Ok((font, read(name)?))) {
+            Ok((font, name)) => checks::check(Path::new(&font), &name, |_, _| {}),
+            Err(error) => format!("\0error the font's path could not be read: {error}"),
+        };
+        give(answer.replace('\0', "\u{1}"))
+    }
+
+    /// Asks a run of [`typewright_fontc_check`] to end after the check it is on.
+    #[cfg(feature = "check")]
+    #[unsafe(no_mangle)]
+    pub extern "C" fn typewright_fontc_stop_checking() {
+        checks::stop();
+    }
+
+    /// Frees what the others answered. Null is allowed.
+    ///
+    /// # Safety
+    /// `text` must be null or come from one of the other functions, and be given back once.
     #[unsafe(no_mangle)]
     pub unsafe extern "C" fn typewright_fontc_free(text: *mut c_char) {
         if !text.is_null() {
@@ -387,6 +510,20 @@ mod tests {
         );
         // SAFETY: null is allowed.
         unsafe { c::typewright_fontc_free(std::ptr::null_mut()) };
+    }
+
+    #[cfg(feature = "check")]
+    #[test]
+    fn a_real_font_is_checked_and_a_missing_one_says_so() {
+        let font = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../fonts/HyleDeco-Regular.ttf");
+        let mut last = (0, 0);
+        let answer = checks::check(&font, "HyleDeco-Regular.ttf", |done, total| last = (done, total));
+        let (lines, _broken) = answer.split_once('\0').unwrap();
+        assert!(lines.lines().count() > 100, "{answer}");
+        assert!(lines.lines().all(|line| line.split('\t').count() == 5));
+        assert_eq!(last.0, last.1, "every check was run");
+        let missing = checks::check(Path::new("/nowhere.ttf"), "nowhere.ttf", |_, _| {});
+        assert!(missing.starts_with("\0error the font could not be read"), "{missing}");
     }
 
     #[test]

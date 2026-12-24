@@ -140,15 +140,15 @@ val NOTICE_SECTIONS: List<NoticeSection> =
             "Inside the app's own font compiler (fontc) and checker (Fontspector)",
             listOf(
                 "`libtypewright_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, an" +
-                    "d every crate it links, in one library: in the Android app, and in the Linux app for a com" +
-                    "puter with no Python. The web app carries the same compiler as `engine/compile.wasm`, and " +
-                    "Google Fonts' own checks, Fontspector, as `engine/check.wasm` (`native/web-engine`). fontc" +
-                    "'s own licence is MIT or Apache-2.0 and Fontspector's is Apache-2.0; they and every crate " +
-                    "below that offers Apache-2.0 are used under it (the text is in `LICENSES/`). For a crate t" +
-                    "hat does not, the last column has the copyright line its MIT, Unicode or Zlib notice asks " +
-                    "to keep; those three licence texts follow the list, so the app shows them too, and are in " +
-                    "`LICENSES/`. The list is generated from Cargo's own resolution (`tools/gen_crate_notices.p" +
-                    "y`), and CI fails when it is out of date.",
+                    "d Fontspector, Google Fonts' own checks, with every crate they link, in one library: in th" +
+                    "e Android app, and in the Linux app for a computer with no Python. The web app carries the" +
+                    " same compiler as `engine/compile.wasm`, and Google Fonts' own checks, Fontspector, as `en" +
+                    "gine/check.wasm` (`native/web-engine`). fontc's own licence is MIT or Apache-2.0 and Fonts" +
+                    "pector's is Apache-2.0; they and every crate below that offers Apache-2.0 are used under i" +
+                    "t (the text is in `LICENSES/`). For a crate that does not, the last column has the copyrig" +
+                    "ht line its MIT, Unicode or Zlib notice asks to keep; those three licence texts follow the" +
+                    " list, so the app shows them too, and are in `LICENSES/`. The list is generated from Cargo" +
+                    "'s own resolution (`tools/gen_crate_notices.py`), and CI fails when it is out of date.",
                 "Crate — Version — Licence — Copyright, where Apache-2.0 is not on offer",
                 "`adler2` — 2.0.1 — 0BSD OR MIT OR Apache-2.0",
                 "`aho-corasick` — 1.1.5 — Unlicense OR MIT — Copyright (c) 2015 Andrew Gallant",
@@ -749,6 +749,13 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "nMainSourcesTest`) fails if any other main source file names it. It is also a test fixture" +
                     " (`core-font`'s `HyleDecoRegularTtfBase64.kt`, `commonTest`). Italic is not currently read" +
                     " by any module.",
+                "37 signs from Noto Sans Symbols 2 and Noto Sans Math in `app-web/src/wasmJsMain/resources/" +
+                    "fonts/symbols.ttf` (Copyright 2022 The Noto Project Authors, `github.com/notofonts/symbols" +
+                    "` and `github.com/notofonts/math`) — OFL-1.1 — Fetched from `google/fonts` (`ofl/notosanss" +
+                    "ymbols2`, `ofl/notosansmath`, main branch, 24 Dec 2026) and drawn into one small font by `" +
+                    "tools/gen_symbols_font.py`, renamed Typewright Signs; no Reserved Font Name is declared. T" +
+                    "he licence text is in `fonts/OFL.txt`. The web build shows them where its bundled Roboto h" +
+                    "as none.",
                 "Noto Sans Devanagari Regular and Noto Naskh Arabic Regular in `fonts/` (Copyright 2022 The" +
                     " Noto Project Authors, `github.com/notofonts/devanagari` and `github.com/notofonts/arabic`" +
                     ") — OFL-1.1 — Verified from the fonts' name table (IDs 0 and 13), same method as Hyle Deco" +

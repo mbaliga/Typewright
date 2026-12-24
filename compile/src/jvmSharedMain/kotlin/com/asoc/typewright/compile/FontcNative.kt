@@ -3,7 +3,7 @@
 package com.asoc.typewright.compile
 
 /**
- * The two functions of `libtypewright_fontc.so` (native/fontc-jni), which finds them by this object's name and theirs: do not rename
+ * The functions of `libtypewright_fontc.so` (native/fontc-jni), which finds them by this object's name and theirs: do not rename
  * either.
  * Call them only after the library is loaded ([FontcLibrary.ready]).
  */
@@ -19,6 +19,15 @@ internal object FontcNative {
 
     /** fontc's version, "2.0.1". */
     external fun version(): String?
+
+    /** Google Fonts' checks on the font at [font], known to them by [name]; answers what [FontChecks.run] does. Blocks until they are done. */
+    external fun check(
+        font: String,
+        name: String,
+    ): String?
+
+    /** Asks a [check] under way to end after the one it is on. */
+    external fun stopChecking()
 }
 
 /**

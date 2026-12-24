@@ -72,9 +72,9 @@ fun strokePen(
     cut(right, atEnd = false, line.first().start, line.first().leaving(), half, style.start)
     val corners = ArrayList<Corner>()
     addTo(corners, right)
-    if (style.end == PenEnd.ROUND) roundJoin(corners, line.last().end, line.last().arriving(), line.last().arriving().rightNormal(), PI, half)
+    if (style.end == PenEnd.ROUND) roundEnd(corners, line.last().end, line.last().arriving(), half)
     addTo(corners, left)
-    if (style.start == PenEnd.ROUND) roundJoin(corners, line.first().start, back.last().arriving(), back.last().arriving().rightNormal(), PI, half)
+    if (style.start == PenEnd.ROUND) roundEnd(corners, line.first().start, back.last().arriving(), half)
     val outline = contourOf(corners).withSmoothWhereItHolds()
     if (outline.selfCrosses(CROSSING_TOLERANCE)) {
         val spine = line.flatMap { span -> (0 until FINE).map { span.at(it.toDouble() / FINE) } } + line.last().end
@@ -92,7 +92,8 @@ private fun ring(
     if (rings.any { it.selfCrosses(CROSSING_TOLERANCE) }) return StrokeResult.Refused(tooWide(width))
     val (inner, outer) = rings.sortedBy { abs(it.signedArea()) }
     if (outer.direction() == inner.direction()) return StrokeResult.Refused(tooWide(width))
-    return StrokeResult.Done(if (outer.direction() == Direction.CLOCKWISE) listOf(outer.reverse(), inner.reverse()) else listOf(outer, inner))
+    val turned = outer.direction() == Direction.CLOCKWISE
+    return StrokeResult.Done(if (turned) listOf(outer.reverse(), inner.reverse()) else listOf(outer, inner))
 }
 
 // ---- one piece of a side -----------------------------------------------------------------------
@@ -382,15 +383,22 @@ private fun offset(
     return first + second
 }
 
+/** The half turn round the end [at] of a line that arrives there running [along]. */
+private fun roundEnd(
+    out: MutableList<Corner>,
+    at: Vec2,
+    along: Vec2,
+    half: Double,
+) = roundJoin(out, at, along, along.rightNormal(), PI, half)
+
 /** Every node whose two handles, or handle and side, are in line is smooth: the pen ran through it without turning. */
 private fun Contour.withSmoothWhereItHolds(): Contour {
     val all = copy(points = points.map { if (it.onCurve) it.copy(smooth = true) else it })
     return copy(
         points =
             points.mapIndexed { i, point ->
-                val curved =
-                    point.onCurve &&
-                        (points[(i + 1) % points.size].point != point.point || points[(i - 1 + points.size) % points.size].point != point.point)
+                val beside = listOf(points[(i + 1) % points.size], points[(i - 1 + points.size) % points.size])
+                val curved = point.onCurve && beside.any { it.point != point.point }
                 if (curved && all.smoothHolds(i)) point.copy(smooth = true) else point
             },
     )
@@ -412,4 +420,5 @@ private const val STEP = 1e-4
 private const val FINE = 48
 private const val ROUGH = 12
 private const val REFINE = 4
-private const val FOLDS = "The line crosses itself, so its stroke would overlap itself. Draw it as separate strokes and join them with a union."
+private const val FOLDS =
+    "The line crosses itself, so its stroke would overlap itself. Draw it as separate strokes and join them with a union."

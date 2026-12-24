@@ -33,6 +33,9 @@ object ShipText {
         }
     }
 
+    /** Under "Save a font to try". */
+    const val TRIAL_NOTE = "The font as it stands, to install and type with. It is not the release."
+
     /** The building page's line: where the work happens, and that nothing leaves. */
     fun buildingSubtitle(
         location: CompileLocation?,

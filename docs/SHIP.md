@@ -27,6 +27,12 @@ Google Fonts mode; under Own licence the font is not going to Google Fonts and t
   beside it). The golden path holds that: step 6 gives Hyle Deco, which Check fails, to the controller and looks at the target afterwards.
 - A fail found on the compiled binary stops the ship after the compile and before any file is written ("Stopped": the fails, one line each).
 
+## A font to try
+
+"Save a font to try" on the checklist builds the project as it stands and saves the one `.ttf`, whatever Check says (`TrialFont.kt`). The
+block rule is about the release, and a designer has to type with a font to find what is wrong with it. It writes no repository, applies no
+fix-ups and runs no check, and the page says that it is not the release.
+
 ## The folder (Google Fonts mode)
 
 Every file is a function of the project's own facts. A fact the project does not state is never replaced by a guess or a placeholder: the

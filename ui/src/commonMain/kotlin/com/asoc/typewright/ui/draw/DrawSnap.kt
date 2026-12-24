@@ -9,11 +9,12 @@ import com.asoc.typewright.core.geometry.extremaT
 import com.asoc.typewright.core.geometry.indicesMovedWith
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segmentLayout
+import com.asoc.typewright.core.geometry.snapDirection
 import com.asoc.typewright.project.PointRef
 import kotlin.math.abs
 
 /** What a dragged point can snap to. */
-enum class SnapKind { METRIC, GLYPH_EDGE, NODE, EXTREME }
+enum class SnapKind { METRIC, GLYPH_EDGE, NODE, EXTREME, DIRECTION }
 
 /**
  * One thing the dragged point snapped to, to be shown in the snap colour with a crosshair and a
@@ -54,6 +55,10 @@ class Snapper(
     advance: Int,
     moving: Set<PointRef>,
     private val bandUnits: Double,
+    /** Points that are not in the glyph yet and count as its nodes do: the line being drawn. */
+    laid: List<Vec2> = emptyList(),
+    /** Half the pen's width for a line that will be stroked, so that the stroke's own edge can land on a metric line; 0 for a plain point. */
+    halfPen: Double = 0.0,
 ) {
     private class Candidate(
         val value: Double,
@@ -66,7 +71,17 @@ class Snapper(
     private val ys = mutableListOf<Candidate>()
 
     init {
-        for (line in metrics.lines) ys += Candidate(line.y.toDouble(), SnapKind.METRIC, line.text, null)
+        for (line in metrics.lines) {
+            ys += Candidate(line.y.toDouble(), SnapKind.METRIC, line.text, null)
+            if (halfPen > 0.0) {
+                ys += Candidate(line.y - halfPen, SnapKind.METRIC, "under ${line.text}", null)
+                ys += Candidate(line.y + halfPen, SnapKind.METRIC, "on ${line.text}", null)
+            }
+        }
+        for (at in laid) {
+            xs += Candidate(at.x, SnapKind.NODE, "node x ${at.x.toInt()}", at)
+            ys += Candidate(at.y, SnapKind.NODE, "node y ${at.y.toInt()}", at)
+        }
         xs += Candidate(0.0, SnapKind.GLYPH_EDGE, "origin 0", null)
         xs += Candidate(advance.toDouble(), SnapKind.GLYPH_EDGE, "advance $advance", null)
         for ((ci, contour) in glyph.contours.withIndex()) {
@@ -110,6 +125,50 @@ class Snapper(
         value: Double,
     ): Candidate? = candidates.filter { abs(it.value - value) <= bandUnits }.minByOrNull { abs(it.value - value) }
 }
+
+/**
+ * Where a pen's next point goes when the pointer is at [position]: on the nearest metric line, node or edge of [snapper], and in line with
+ * [last], the point before it: level, upright, on the diagonal or on one of the font's own [slopes]. Where a line and a slope can both be
+ * kept, both are: a leg that meets the baseline does so at the slope. All in font units, within [band].
+ */
+internal fun aimPen(
+    snapper: Snapper,
+    position: Vec2,
+    last: Vec2?,
+    slopes: List<Double>,
+    band: Double,
+): SnapResult {
+    val near = snapper.snap(position)
+    val onX = near.targets.any { it.axis == Axis.X }
+    val onY = near.targets.any { it.axis == Axis.Y }
+    if (last == null || (onX && onY)) return near
+    val towards = snapDirection(last, position, slopes, band) ?: return near
+    val label = SnapTarget(SnapKind.DIRECTION, directionLabel(towards.degrees), Axis.X, last)
+    if (!onX && !onY) return SnapResult(towards.point.x - position.x, towards.point.y - position.y, listOf(label.copy(at = towards.point)))
+    if (towards.degrees == LEVEL || towards.degrees == UPRIGHT) return near
+    // The place where the slope through the last point crosses the line already snapped to.
+    val along = towards.point - last
+    val at =
+        if (onY) {
+            val y = position.y + near.dy
+            Vec2(last.x + along.x * (y - last.y) / along.y, y)
+        } else {
+            val x = position.x + near.dx
+            Vec2(x, last.y + along.y * (x - last.x) / along.x)
+        }
+    if ((at - position).length() > band * 2) return near
+    return SnapResult(at.x - position.x, at.y - position.y, near.targets.map { it.copy(at = at) } + label.copy(at = at))
+}
+
+private fun directionLabel(degrees: Double): String =
+    when (degrees) {
+        LEVEL -> "level"
+        UPRIGHT -> "upright"
+        else -> "${if (degrees % 1.0 == 0.0) degrees.toInt().toString() else degrees.toString()}°"
+    }
+
+private const val LEVEL = 0.0
+private const val UPRIGHT = 90.0
 
 /**
  * [dx], [dy] held to the horizontal, the vertical or the 45 degree diagonal, whichever the move is

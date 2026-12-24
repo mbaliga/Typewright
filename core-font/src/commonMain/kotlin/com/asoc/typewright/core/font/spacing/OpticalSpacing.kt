@@ -209,7 +209,8 @@ class OpticalSpacing(
         }
 
     /** What to add to a side whose white is [off] what is wanted: part of it, and nothing for a difference no one would see. */
-    private fun nudge(off: Double): Int = if (abs(off) < em * SMALLEST_DIFFERENCE) 0 else (off * (if (off < 0) CLOSE else OPEN)).roundToInt()
+    private fun nudge(off: Double): Int =
+        if (abs(off) < em * SMALLEST_DIFFERENCE) 0 else (off * (if (off < 0) CLOSE else OPEN)).roundToInt()
 
     /**
      * Kerning groups and values for the letters and marks of the font. Letters built on another (é on e) go in its group, and so do letters
@@ -218,7 +219,11 @@ class OpticalSpacing(
      */
     fun kerning(): KerningProposal {
         val letters = byName.values.filter { sidesOf(it.name) != null && kindOf(it) != Kind.OTHER }
-        val bases = letters.filter { it.components.isEmpty() || byName[it.components.first().base]?.let { b -> kindOf(b) != Kind.OTHER } != true }
+        val bases =
+            letters.filter { letter ->
+                val under = letter.components.firstOrNull()?.let { byName[it.base] }
+                under == null || kindOf(under) == Kind.OTHER
+            }
         val first = groupsFor(bases, FIRST_PREFIX) { it.right }
         val second = groupsFor(bases, SECOND_PREFIX) { it.left }
         val pairs = ArrayList<KernSuggestion>()
@@ -256,7 +261,8 @@ class OpticalSpacing(
             val drawn = members.filter { it !in taken && sidesOf(it) != null }
             taken += members
             // The group's own members, and the accented letters of theirs that nobody has put in a group yet.
-            val joining = drawn.flatMap(::builtOn).filter { it !in taken && made.values.none { group -> it in group } && sameSide(it, prefix, side) }
+            val grouped = made.values.flatten().toSet()
+            val joining = drawn.flatMap(::builtOn).filter { it !in taken && it !in grouped && sameSide(it, prefix, side) }
             taken += joining
             drawn.firstOrNull()?.let { classes += Class(it, members + joining, prefix, name) }
         }
@@ -275,7 +281,10 @@ class OpticalSpacing(
     }
 
     private fun builtOn(base: String): List<String> =
-        byName.values.filter { it.name != base && it.components.firstOrNull()?.base == base && kindOf(it) != Kind.OTHER && sidesOf(it.name) != null }.map { it.name }
+        byName.values
+            .filter { it.name != base && it.components.firstOrNull()?.base == base }
+            .filter { kindOf(it) != Kind.OTHER && sidesOf(it.name) != null }
+            .map { it.name }
 
     /** True when the mark on [built] does not reach out past its base, so what is right beside the base is right beside it. */
     private fun sameSide(
@@ -331,7 +340,7 @@ class OpticalSpacing(
             }
             if (counted == 0) return null
             val k = max(-(open / counted - em * POINT_WHITE) * POINT_CLOSE, -em * MOST_CLOSED)
-            return max(k, least).takeIf { it <= -em * POINT_SMALLEST || it >= em * SMALLEST_KERN && clear < em * CLEAR }?.roundToInt()
+            return max(k, least).takeIf { it <= -em * POINT_SMALLEST || (it >= em * SMALLEST_KERN && clear < em * CLEAR) }?.roundToInt()
         }
         val want = (if (capitals) capitalWhite else lowercaseWhite) ?: return null
         val off = want - white(r, l, if (capitals) upper else lower)

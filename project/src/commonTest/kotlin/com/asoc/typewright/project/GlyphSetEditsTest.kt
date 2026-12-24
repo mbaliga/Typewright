@@ -103,7 +103,10 @@ class GlyphSetEditsTest {
         val glyphs =
             drawn.master.ufo.glyphs
                 .map { it.copy(contours = quadratic(it.contours)) }
-        val opened = font(*glyphs.toTypedArray())
+        val opened =
+            glyphs.fold(font(*glyphs.toTypedArray())) { state, glyph ->
+                state.after(Approve(GlyphRef(state.master.id, glyph.name), ApprovalOrigin.IMPORT))
+            }
         val redrawn = opened.after(UseDrawingCurves(opened.master.id))
         assertTrue(
             redrawn.master.ufo.glyphs
@@ -115,6 +118,10 @@ class GlyphSetEditsTest {
                 .map { it.name to it.components },
             redrawn.master.ufo.glyphs
                 .map { it.name to it.components },
+        )
+        assertTrue(
+            redrawn.locks.all { (ref, lock) -> lock.state == LockState.LOCKED && lock.approved == redrawn.glyph(ref) },
+            "approved then, and now",
         )
         val (again, _) = FontCommandEngine.applyWithState(redrawn, UseDrawingCurves(opened.master.id), Fixtures.EPOCH)
         assertIs<EditResult.NoChange>(again)

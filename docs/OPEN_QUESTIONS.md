@@ -4093,5 +4093,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 247. **A stroke's centreline is not kept.** Once stroked, the outline is what the project holds; changing the pen's width later means
     drawing the line again. Keeping it would need a place in the UFO's lib. Owner: lead.
 
-248. **The Google checks run in the browser and on computers, not in the phone apps.** Fontspector is built for the browser
-    (`native/web-engine`) and as a program (`native/gf-check`); it could go into the phone library beside fontc. Owner: lead.
+248. **The Google checks make the phone app larger.** Closed on 24 Dec 2026 as far as running them goes: Fontspector is linked into the phone
+    library beside fontc (`native/fontc-jni`, feature `check`). The library for one kind of phone grows to about 32 MB unpacked, 11 MB
+    compressed (measured on the Linux build). If that is too much for a download, the feature can be switched off or the checks moved to a
+    library of their own. Owner: lead.

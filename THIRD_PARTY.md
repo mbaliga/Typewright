@@ -69,8 +69,8 @@ the Android, desktop and web builds alike; it is generated from this file (`tool
 
 ## Inside the app's own font compiler (fontc) and checker (Fontspector)
 
-`libtypewright_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, and every crate it links, in one
-library: in the Android app, and in the Linux app for a computer with no Python. The web app carries the same compiler as
+`libtypewright_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, and Fontspector, Google Fonts' own checks, with
+every crate they link, in one library: in the Android app, and in the Linux app for a computer with no Python. The web app carries the same compiler as
 `engine/compile.wasm`, and Google Fonts' own checks, Fontspector, as `engine/check.wasm` (`native/web-engine`). fontc's own
 licence is MIT or Apache-2.0 and Fontspector's is Apache-2.0; they and every crate below that offers Apache-2.0 are used under it (the text is in `LICENSES/`). For a crate
 that does not, the last column has the copyright line its MIT, Unicode or Zlib notice asks to keep; those three licence

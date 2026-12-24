@@ -47,10 +47,34 @@
     return new Response(counted, { status: response.status, headers: response.headers })
   }
 
+  // A stop before the first page is drawn. Safari's engine has been seen to stop there now and then and to open on the next try, so the
+  // page tries once more by itself. Nothing is open yet, so nothing can be lost. The app marks the page when its first page is up.
+  const AGAIN = 'typewright.opening.again'
   const failed = () => {
-    if (document.getElementById('opening')) text.textContent = 'Typewright could not open. Reload the page to try again.'
+    if (document.documentElement.dataset.typewright === 'open') return
+    try {
+      if (!sessionStorage.getItem(AGAIN)) {
+        sessionStorage.setItem(AGAIN, '1')
+        location.reload()
+        return
+      }
+      sessionStorage.removeItem(AGAIN)
+    } catch {
+      // No storage here, so no telling a first try from a second: say it.
+    }
+    text.textContent = 'Typewright could not open. Reload the page to try again.'
+    if (!document.contains(text)) document.getElementById('typewright').replaceChildren(text.parentElement)
   }
-  window.addEventListener('unhandledrejection', failed, { once: true })
+  window.addEventListener('error', failed)
+  window.addEventListener('unhandledrejection', failed)
+  window.typewrightOpened = () => {
+    document.documentElement.dataset.typewright = 'open'
+    try {
+      sessionStorage.removeItem(AGAIN)
+    } catch {
+      // As above.
+    }
+  }
   const app = document.createElement('script')
   app.src = 'typewright.js'
   app.onerror = failed

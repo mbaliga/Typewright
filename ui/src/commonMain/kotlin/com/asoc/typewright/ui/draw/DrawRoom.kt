@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import com.asoc.typewright.brief.planFor
 import com.asoc.typewright.brief.resolveBrief
 import com.asoc.typewright.core.geometry.Vec2
+import com.asoc.typewright.core.geometry.houseSlopes
 import com.asoc.typewright.core.geometry.outlineBounds
 import com.asoc.typewright.project.Ethos
 import com.asoc.typewright.project.ProjectSession
@@ -184,7 +185,7 @@ fun rememberDrawRoom(
         }
 
     // One pen for the whole font: the width and the ends stay as they were from one glyph to the next.
-    val habit = remember(session) { PenHabit(measuredStem(glyphs)) }
+    val habit = remember(session) { PenHabit(measuredStem(glyphs), houseSlopes(glyphs)) }
     val controller =
         remember(session, glyphName, host) {
             val name = glyphName

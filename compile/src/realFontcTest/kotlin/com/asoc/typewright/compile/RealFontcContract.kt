@@ -89,4 +89,20 @@ abstract class RealFontcContract {
         assertContains(failure.reason, "UFO")
         assertTrue(leftBehind().isEmpty())
     }
+
+    @Test
+    fun googlesOwnChecksRunOnTheFontItMade() {
+        val info = UfoFontInfo(familyName = "Sample", styleName = "Regular", unitsPerEm = 1000)
+        val built = assertIs<CompileResult.Success>(build(writeUfoProject(UfoProject(info, listOf(stem, cross)))))
+        val checks = checkNotNull(platformFontChecks())
+        val answer =
+            runBlocking {
+                assertEquals(null, checks.ready())
+                checks.run("Sample-Regular.ttf", built.binaries.single().bytes)
+            }
+        val lines = answer.substringBefore('\u0000').lines()
+        assertTrue(lines.size > 50, "only ${lines.size} findings: ${answer.take(500)}")
+        assertTrue(lines.all { it.count { c -> c == '\t' } == 4 }, "each finding is status, id, code, title and message")
+        assertTrue(lines.any { it.startsWith("FAIL\t") }, "a font of two glyphs is not ready for Google Fonts")
+    }
 }

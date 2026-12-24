@@ -18,7 +18,7 @@ private sealed interface RawOutcome {
         val font: FontState,
         val changed: Set<GlyphRef>,
         val renamed: Map<GlyphRef, GlyphRef> = emptyMap(),
-        /** Approved glyphs that changed only because a glyph they are built from did, with their approval already moved along. */
+        /** Approved glyphs whose approval has already moved along with them: built ones that followed their parts, and redrawn ones. */
         val followed: Set<GlyphRef> = emptySet(),
     ) : RawOutcome
 
@@ -109,7 +109,7 @@ internal object FontCommandEngine {
                     locks = locks,
                 )
         }
-        return outcome.copy(font = font, changed = changed, followed = approved)
+        return outcome.copy(font = font, changed = changed, followed = outcome.followed + approved)
     }
 
     /** The law-1 check (this file's own KDoc): the checked [EditResult] paired with the [FontState] it actually produced (approved snapshots included). */
@@ -351,14 +351,20 @@ internal object FontCommandEngine {
         val changed = HashSet<GlyphRef>()
         val glyphs =
             master.ufo.glyphs.map { glyph ->
-                if (glyph.contours.none { it.format == CurveFormat.QUADRATIC }) return@map glyph
-                changed += GlyphRef(master.id, glyph.name)
                 // A built glyph is put together again from its parts once they are all redrawn (followParts).
-                if (glyph.components.isNotEmpty()) glyph else glyph.copy(contours = glyph.contours.map { it.toDrawingCurves() })
+                if (glyph.components.isNotEmpty() || glyph.contours.none { it.format == CurveFormat.QUADRATIC }) return@map glyph
+                changed += GlyphRef(master.id, glyph.name)
+                glyph.copy(contours = glyph.contours.map { it.toDrawingCurves() })
             }
         val lib = master.ufo.lib.copy(lineContourFormat = CurveFormat.CUBIC)
-        if (changed.isEmpty() && master.ufo.lib.lineContourFormat == CurveFormat.CUBIC) return RawOutcome.NoChange
-        return replaceMaster(font, master, master.ufo.copy(glyphs = glyphs, lib = lib), changed)
+        val redrawn = replaceMaster(font, master, master.ufo.copy(glyphs = glyphs, lib = lib), changed)
+        if (redrawn !is RawOutcome.Applied) return redrawn
+        // An approved glyph is redrawn too and stays approved: its shape is the one that was approved, to within a unit, and the person
+        // asks for the whole font at once. A font that was opened is approved in every glyph, so nothing could be drawn over otherwise.
+        val drawn = glyphs.associateBy { it.name }
+        val approved = changed.filterTo(HashSet()) { font.locks[it]?.state == LockState.LOCKED }
+        val locks = font.locks.mapValues { (ref, lock) -> if (ref in approved) lock.copy(approved = drawn.getValue(ref.glyph)) else lock }
+        return redrawn.copy(font = redrawn.font.copy(locks = locks), followed = approved)
     }
 
     private fun setGroup(

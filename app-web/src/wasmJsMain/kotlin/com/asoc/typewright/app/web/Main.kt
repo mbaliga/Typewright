@@ -2,6 +2,8 @@
 
 package com.asoc.typewright.app.web
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import com.asoc.typewright.project.storage.BROWSER_PROJECTS
@@ -58,8 +60,17 @@ fun main() {
     ComposeViewport(ROOT_ELEMENT_ID) {
         // Web only: "Download project (.zip)" (docs/PROJECT_MODEL.md §13's palette table).
         WithSigns { TypewrightApp(workspace = workspace, supportsZipTransfer = true) }
+        LaunchedEffect(Unit) {
+            // The second frame starts only when the first has been drawn.
+            repeat(2) { withFrameNanos { } }
+            sayOpened()
+        }
     }
 }
+
+/** Tells opening.js that the first page is up, so that a later error is no longer a failure to open. */
+@OptIn(ExperimentalWasmJsInterop::class)
+private fun sayOpened(): Unit = js("{ if (globalThis.typewrightOpened) globalThis.typewrightOpened() }")
 
 /**
  * `document.visibilityState === "hidden"`. `kotlinx-browser` 0.5.0's own `org.w3c.dom.Document`

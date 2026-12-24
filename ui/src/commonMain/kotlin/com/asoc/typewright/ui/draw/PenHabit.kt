@@ -21,6 +21,8 @@ import kotlin.math.floor
 @Stable
 class PenHabit(
     private val stem: Double? = null,
+    /** The slopes the font's own slanted sides keep to, in degrees from level: what the pen's lines are held to beside level and upright. */
+    val slopes: List<Double> = emptyList(),
 ) {
     var width: Double by mutableStateOf(stem ?: UNMEASURED)
     var join: LineJoin by mutableStateOf(LineJoin.MITER)

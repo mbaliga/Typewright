@@ -72,6 +72,10 @@ class ShipPageState(
     /** Whether the checklist shows the lines behind its Details link. */
     var showDetails by mutableStateOf(showDetails)
 
+    /** What came of the last "Save a font to try", in a line; [trialBuilding] while it is being built. */
+    var trialSaid by mutableStateOf<String?>(null)
+    var trialBuilding by mutableStateOf(false)
+
     /** The branch the person stated for `upstream.yaml`, kept for this run only: the project has no place for it. */
     var branch by mutableStateOf(branch)
 

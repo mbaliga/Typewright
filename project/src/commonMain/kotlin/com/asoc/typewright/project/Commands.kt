@@ -156,8 +156,8 @@ data class ReplaceKerning(
 
 /**
  * Turns every TrueType outline of [master] into the curves a letter is drawn with, as one step: see
- * [com.asoc.typewright.core.geometry.toDrawingCurves]. Glyphs built from others follow their parts. Refused while a glyph it would change
- * is approved.
+ * [com.asoc.typewright.core.geometry.toDrawingCurves]. Glyphs built from others follow their parts, and an approved glyph stays approved,
+ * redrawn.
  */
 data class UseDrawingCurves(
     val master: String,

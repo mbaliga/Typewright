@@ -51,11 +51,24 @@ class Walk {
   }
 
   async picture(label) {
-    await this.page.waitForTimeout(700)
+    await this.settled()
     const base = join(out, `${this.name}-${String(++this.count).padStart(2, '0')}-${label}`)
     await this.page.screenshot({ path: `${base}.png` })
     const said = await this.page.evaluate(spoken)
     writeFileSync(`${base}.txt`, said.map((s) => `${Math.round(s.x)},${Math.round(s.y)} ${Math.round(s.width)}x${Math.round(s.height)} [${s.role}] ${s.text}`).join('\n'))
+  }
+
+  /** Waits until the page stops changing what it says, and then for the frame that draws it. */
+  async settled(wait = 12000) {
+    const until = Date.now() + wait
+    let before = null
+    for (let same = 0; same < 3 && Date.now() < until; ) {
+      await this.page.waitForTimeout(350)
+      const now = JSON.stringify(await this.page.evaluate(spoken))
+      same = now === before ? same + 1 : 0
+      before = now
+    }
+    await this.page.waitForTimeout(400)
   }
 
   async find(text, wait = 8000) {
@@ -109,11 +122,49 @@ async function walkThrough(walk) {
     if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('the font did not come up on Home')
   }))) return
   await walk.step('drawing-curves', () => walk.press(/^Turn its curves into/))
-  await walk.step('character-set', () => walk.press(/Latin Core: /))
-  await walk.step('built', () => walk.press(/^Build all/, 15000))
+  await walk.step('character-set', async () => {
+    await walk.press(/Latin Core: /, 30000)
+    if (!(await walk.find(/^Build (all|it)/, 30000))) throw new Error('the character set did not come up')
+  })
+  await walk.step('built', () => walk.press(/^Build (all|it)/, 30000))
   await walk.step('back-home', () => walk.press('Back'))
   await walk.step('glyphs', () => walk.press('Glyphs'))
-  for (const section of SECTIONS) await walk.step(section.toLowerCase(), () => walk.press(section))
+  for (const section of SECTIONS) {
+    await walk.step(section.toLowerCase(), async () => {
+      await walk.press(section, 30000)
+      if (!(await walk.find(SAYS[section], 30000))) throw new Error(`${section} did not come up`)
+    })
+    if (section === 'Check') await walk.step('checked-by-google', () => runGooglesChecks(walk))
+    if (section === 'Ship') await walk.step('built-font', () => buildFont(walk))
+  }
+}
+
+/** What each section says once it is up, in words no other section has. */
+const SAYS = {
+  Capture: /^No sheets yet$/,
+  Trace: /Trace/,
+  Draw: /^Drawing\. /,
+  Space: /^Control string /,
+  Check: /^(Report|What these checks do not measure)$/,
+  Ship: /^Save a font to try/,
+  Learn: /Learn/,
+  Workbook: /Workbook/,
+}
+
+/** Google's own checks, which the Check page starts by itself: their findings are in the report when it says which tool ran. */
+async function runGooglesChecks(walk) {
+  if (!(await walk.find(/Layer one: Fontspector/, 180000))) throw new Error("Google's checks did not finish")
+}
+
+/** Ship's "Save a font to try": a real font file has to come down. */
+async function buildFont(walk) {
+  const coming = walk.page.waitForEvent('download', { timeout: 180000 })
+  await walk.press(/^Save a font to try/)
+  const download = await coming
+  const path = join(out, `${walk.name}-${download.suggestedFilename()}`)
+  await download.saveAs(path)
+  const font = readFileSync(path)
+  if (font.length < 10000 || font.readUInt32BE(0) !== 0x00010000) throw new Error(`${download.suggestedFilename()} is not a font`)
 }
 
 /** Opens the font given in WALK_FONT through the app's own file picker, or its sample where there is none. */
