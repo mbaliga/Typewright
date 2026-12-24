@@ -87,6 +87,12 @@ data class Guideline(
  * `<unicode>` elements, the first entry is the primary code point, the one a tool shows when it
  * needs just one. [init] rejects a value outside Unicode's code space (0 to 0x10FFFF) and a
  * repeated value, so a list this type holds is always writable as-is.
+ *
+ * [components] are the parts of a glyph that is built from other glyphs (É from E and an acute), empty for a drawing of its own.
+ * [contours] is the whole outline either way: with components it is what they draw, kept up to date by whoever changes a glyph
+ * they name (`project`'s command engine), so everything that draws, measures or checks a glyph reads [contours] and nothing else.
+ * A glyph's outline is its own or its parts', never both. Whoever changes [contours] by hand makes the glyph a drawing of its own
+ * ([flattened]).
  */
 data class Glyph(
     val name: String,
@@ -95,6 +101,7 @@ data class Glyph(
     val anchors: List<Anchor> = emptyList(),
     val guidelines: List<Guideline> = emptyList(),
     val unicodes: List<Int> = emptyList(),
+    val components: List<GlyphComponent> = emptyList(),
 ) {
     init {
         for (codePoint in unicodes) {

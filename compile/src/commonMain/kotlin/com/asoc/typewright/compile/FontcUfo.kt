@@ -5,6 +5,7 @@ package com.asoc.typewright.compile
 import com.asoc.typewright.core.font.ufo.readGlyphFileNames
 import com.asoc.typewright.core.font.ufo.readUfoProject
 import com.asoc.typewright.core.font.ufo.writeUfoProject
+import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.engine.construct.OverlapRemoval
 import com.asoc.typewright.engine.construct.removeOverlaps
 
@@ -51,7 +52,7 @@ internal fun prepareUfoForFontc(
 
                 is OverlapRemoval.Cleaned -> {
                     joined += glyph.name
-                    glyph.copy(contours = result.contours)
+                    glyph.flattened().copy(contours = result.contours)
                 }
 
                 is OverlapRemoval.Refused -> {

@@ -5,7 +5,9 @@ package com.asoc.typewright.core.font.sfnt
 import com.asoc.typewright.core.geometry.Contour
 import com.asoc.typewright.core.geometry.ContourPoint
 import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.GlyphComponent
 import com.asoc.typewright.core.geometry.Point
+import com.asoc.typewright.core.geometry.placedContours
 
 /**
  * A parsed TrueType-outline (`glyf`) sfnt font: every table [readSfntFont] knows how to read, plus
@@ -34,8 +36,11 @@ class SfntFont internal constructor(
     /** Number of glyphs in the font, i.e. `maxp.numGlyphs`. */
     val numGlyphs: Int get() = maxp.numGlyphs
 
-    /** How many glyphs the file builds out of other glyphs (accented letters, usually); [glyph] and [allGlyphs] return every one of them already flattened. */
+    /** How many glyphs the file builds out of other glyphs (accented letters, usually); [glyph] and [allGlyphs] return every one of them already flattened, and [glyphComponents] says what of. */
     val compositeGlyphCount: Int get() = rawGlyphs.count { it is RawGlyfRecord.Composite }
+
+    /** Whether glyph [gid] is built out of other glyphs in the file. */
+    fun isComposite(gid: Int): Boolean = rawGlyphs[gid] is RawGlyfRecord.Composite
 
     /** The resolved name of glyph [gid]: from `post` when it has names, else `"glyphNNNNN"`. */
     fun glyphName(gid: Int): String = glyphOrder[gid]
@@ -54,6 +59,22 @@ class SfntFont internal constructor(
         val contours = decomposeGlyf(rawGlyphs, gid)
         val shift = glyphXMin.getOrNull(gid)?.let { hmtx[gid].leftSideBearing - it } ?: 0
         return Glyph(glyphOrder[gid], hmtx[gid].advanceWidth, if (shift == 0) contours else contours.map { it.shiftedRight(shift) })
+    }
+
+    /**
+     * What glyph [gid] is built from, by glyph name, or an empty list for one that is drawn on its own. Also empty when naming the parts
+     * would not say the same thing as the file: two glyphs share a part's name, or a part sits elsewhere once it is drawn by itself (its
+     * `glyf` coordinates and its `hmtx` side bearing disagree, see [glyph]).
+     */
+    fun glyphComponents(gid: Int): List<GlyphComponent> {
+        val record = rawGlyphs[gid] as? RawGlyfRecord.Composite ?: return emptyList()
+        val components =
+            record.components.map {
+                GlyphComponent(glyphOrder[it.glyphIndex], it.xScale, it.scale01, it.scale10, it.yScale, it.dx, it.dy)
+            }
+        val byName = record.components.associate { glyphOrder[it.glyphIndex] to it.glyphIndex }
+        if (byName.keys.any { name -> glyphOrder.count { it == name } != 1 }) return emptyList()
+        return if (placedContours(components) { glyph(byName.getValue(it)) } == glyph(gid).contours) components else emptyList()
     }
 
     /** The glyph named [name], or `null` if no glyph has that resolved name (see [glyphName]). */

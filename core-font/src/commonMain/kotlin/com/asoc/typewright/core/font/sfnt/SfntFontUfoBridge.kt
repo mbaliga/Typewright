@@ -59,7 +59,7 @@ fun SfntFont.toUfoProject(familyName: String? = null): UfoProject {
     }
     val glyphs =
         allGlyphs().mapIndexed { glyphId, glyph ->
-            glyph.copy(unicodes = codePointsByGlyphId[glyphId]?.sorted().orEmpty())
+            glyph.copy(unicodes = codePointsByGlyphId[glyphId]?.sorted().orEmpty(), components = glyphComponents(glyphId))
         }
     return UfoProject(fontInfo, glyphs, lib = UfoLib(lineContourFormat = CurveFormat.QUADRATIC))
 }

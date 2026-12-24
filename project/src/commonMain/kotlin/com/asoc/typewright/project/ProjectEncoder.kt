@@ -6,6 +6,7 @@ import com.asoc.typewright.core.font.ufo.readGlyphFileNames
 import com.asoc.typewright.core.font.ufo.writeGlif
 import com.asoc.typewright.core.font.ufo.writeUfoProject
 import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.project.capture.CaptureManifest
 import com.asoc.typewright.project.capture.CaptureManifestCodec
 import com.asoc.typewright.project.scrapbook.ScrapbookManifest
@@ -139,7 +140,7 @@ internal object ProjectEncoder {
         for ((ref, stem) in stems) {
             val lock = locks.getValue(ref)
             val approvedPath = LockPaths.approvedPath(master.id, stem)
-            val approvedBytes = cachedOrEncoded(caches.glyphFiles, approvedPath, lock.approved) { writeGlif(lock.approved, lineDefault) }
+            val approvedBytes = cachedOrEncoded(caches.glyphFiles, approvedPath, lock.approved) { writeGlif(lock.approved.flattened(), lineDefault) }
             files[approvedPath] = approvedBytes
             newGlyphFiles[approvedPath] = lock.approved to approvedBytes
 
@@ -150,7 +151,12 @@ internal object ProjectEncoder {
                     if (episode.relockedAt != null) {
                         episode.frozenDiff.orEmpty()
                     } else if (currentGlyph != null) {
-                        UnifiedDiff.diff(writeGlif(lock.approved, lineDefault), writeGlif(currentGlyph, lineDefault), "approved", "current")
+                        UnifiedDiff.diff(
+                            writeGlif(lock.approved.flattened(), lineDefault),
+                            writeGlif(currentGlyph.flattened(), lineDefault),
+                            "approved",
+                            "current",
+                        )
                     } else {
                         ""
                     }

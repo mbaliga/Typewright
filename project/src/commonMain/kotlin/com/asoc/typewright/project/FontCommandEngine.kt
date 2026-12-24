@@ -5,7 +5,9 @@ package com.asoc.typewright.project
 import com.asoc.typewright.core.font.ufo.UfoKerning
 import com.asoc.typewright.core.font.ufo.writeGlif
 import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.core.geometry.outlineBounds
+import com.asoc.typewright.core.geometry.placedContours
 import kotlin.time.Instant
 
 /** [FontCommandEngine.apply]'s outcome before law 1 has had a chance to refuse it. */
@@ -14,6 +16,8 @@ private sealed interface RawOutcome {
         val font: FontState,
         val changed: Set<GlyphRef>,
         val renamed: Map<GlyphRef, GlyphRef> = emptyMap(),
+        /** Approved glyphs that changed only because a glyph they are built from did, with their approval already moved along. */
+        val followed: Set<GlyphRef> = emptySet(),
     ) : RawOutcome
 
     data object NoChange : RawOutcome
@@ -54,8 +58,40 @@ internal object FontCommandEngine {
         return when (outcome) {
             is RawOutcome.NoChange -> EditResult.NoChange to font
             is RawOutcome.Refused -> EditResult.Refused(outcome.refusal) to font
-            is RawOutcome.Applied -> enforceLocks(font, outcome, command.label)
+            is RawOutcome.Applied -> enforceLocks(font, followParts(font, outcome), command.label)
         }
+    }
+
+    /**
+     * [outcome] with every glyph that is built from other glyphs brought up to date ([Components]). An approved one follows its parts too,
+     * and its approval with it: what was approved is how it is put together, and the parts are changed only by the person's own edit of
+     * them, which their own locks guard.
+     */
+    private fun followParts(
+        before: FontState,
+        outcome: RawOutcome.Applied,
+    ): RawOutcome.Applied {
+        var font = outcome.font
+        val changed = outcome.changed.toMutableSet()
+        val approved = mutableSetOf<GlyphRef>()
+        for (master in outcome.font.masters) {
+            val old = before.master(master.id)?.ufo?.glyphs ?: continue
+            if (old === master.ufo.glyphs) continue
+            val renamed = outcome.renamed.entries.filter { it.key.master == master.id }.associate { it.key.glyph to it.value.glyph }
+            val (glyphs, followed) = Components.follow(old, master.ufo.glyphs, renamed)
+            if (followed.isEmpty()) continue
+            val drawn = glyphs.associateBy { it.name }
+            val locks = font.locks.toMutableMap()
+            for (name in followed) {
+                val ref = GlyphRef(master.id, name)
+                val lock = locks[ref]?.takeIf { it.state == LockState.LOCKED && ref !in outcome.changed } ?: continue
+                locks[ref] = lock.copy(approved = drawn.getValue(name))
+                approved += ref
+            }
+            followed.mapTo(changed) { GlyphRef(master.id, it) }
+            font = font.copy(masters = font.masters.map { if (it.id == master.id) it.copy(ufo = it.ufo.copy(glyphs = glyphs)) else it }, locks = locks)
+        }
+        return outcome.copy(font = font, changed = changed, followed = approved)
     }
 
     /** The law-1 check (this file's own KDoc): the checked [EditResult] paired with the [FontState] it actually produced (approved snapshots included). */
@@ -71,6 +107,7 @@ internal object FontCommandEngine {
             val beforeGlyph = before.glyph(oldRef) ?: continue
             val afterGlyph = font.glyph(newRef)
             if (beforeGlyph === afterGlyph) continue
+            if (newRef in outcome.followed) continue
             if (afterGlyph == null) return EditResult.Refused(Refusal.Locked(oldRef)) to before
             val dx = GlyphShape.translationDx(beforeGlyph, afterGlyph) ?: return EditResult.Refused(Refusal.Locked(oldRef)) to before
             if (dx != 0) {
@@ -89,6 +126,7 @@ internal object FontCommandEngine {
         when (command) {
             is MovePoints -> movePoints(font, command)
             is ReplaceOutline -> replaceOutline(font, command.glyph, command.contours)
+            is SetComponents -> setComponents(font, command)
             is SetAnchors -> updateGlyph(font, command.glyph) { it.copy(anchors = command.anchors) }
             is SetGlyphGuidelines -> updateGlyph(font, command.glyph) { it.copy(guidelines = command.guidelines) }
             is SetAdvance -> updateGlyph(font, command.glyph) { it.copy(advanceWidth = command.width) }
@@ -132,7 +170,7 @@ internal object FontCommandEngine {
                 points[ref.point] = point.copy(point = point.point.copy(x = point.point.x + command.dx, y = point.point.y + command.dy))
                 contours[ref.contour] = contour.copy(points = points)
             }
-            glyph.copy(contours = contours)
+            glyph.flattened().copy(contours = contours)
         }
     }
 
@@ -140,7 +178,32 @@ internal object FontCommandEngine {
         font: FontState,
         ref: GlyphRef,
         contours: List<com.asoc.typewright.core.geometry.Contour>,
-    ): RawOutcome = updateGlyphOrInvalid(font, ref) { it.copy(contours = contours) }
+    ): RawOutcome = updateGlyphOrInvalid(font, ref) { it.flattened().copy(contours = contours) }
+
+    private fun setComponents(
+        font: FontState,
+        command: SetComponents,
+    ): RawOutcome {
+        val glyphs = font.master(command.glyph.master)?.ufo?.glyphs ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(command.glyph))
+        val byName = glyphs.associateBy { it.name }
+        val waiting = command.components.mapTo(ArrayDeque()) { it.base }
+        val seen = HashSet<String>()
+        while (waiting.isNotEmpty()) {
+            val name = waiting.removeFirst()
+            if (name == command.glyph.glyph) return RawOutcome.Refused(Refusal.Invalid("${command.glyph.glyph} can't be built from itself"))
+            val part = byName[name] ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(GlyphRef(command.glyph.master, name)))
+            if (seen.add(name)) part.components.mapTo(waiting) { it.base }
+        }
+        val contours = placedContours(command.components, byName::get).orEmpty()
+        return updateGlyphOrInvalid(font, command.glyph) {
+            it.copy(
+                contours = contours,
+                components = command.components,
+                advanceWidth = command.advanceWidth ?: it.advanceWidth,
+                anchors = command.anchors ?: it.anchors,
+            )
+        }
+    }
 
     // ---- sidebearings ---------------------------------------------------------------------------
 
@@ -213,8 +276,7 @@ internal object FontCommandEngine {
         val newMaster = master.copy(ufo = master.ufo.copy(glyphs = glyphs, kerningInfo = kerning))
         val newMasters = font.masters.map { if (it.id == master.id) newMaster else it }
         val newFont = font.copy(masters = newMasters, locks = locks)
-        val renamed = if (existingLock != null) mapOf(ref to newRef) else emptyMap()
-        return RawOutcome.Applied(newFont, setOf(ref, newRef), renamed)
+        return RawOutcome.Applied(newFont, setOf(ref, newRef), mapOf(ref to newRef))
     }
 
     private fun renameInKerning(
@@ -317,7 +379,8 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val lock = font.locks[ref] ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
         val current = font.glyph(ref) ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
-        val restored = current.copy(contours = lock.approved.contours, anchors = lock.approved.anchors)
+        val restored =
+            current.copy(contours = lock.approved.contours, anchors = lock.approved.anchors, components = lock.approved.components)
         val episodes = freezeOpenEpisode(lock, restored, now)
         val newLock = lock.copy(state = LockState.LOCKED, episodes = episodes)
         val outcome = updateGlyph(font, ref) { restored } as? RawOutcome.Applied ?: return RawOutcome.NoChange
@@ -330,7 +393,7 @@ internal object FontCommandEngine {
         now: Instant,
     ): RawOutcome {
         val glyph = font.glyph(command.glyph) ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(command.glyph))
-        val replaced = glyph.copy(contours = command.contours, advanceWidth = command.advanceWidth ?: glyph.advanceWidth)
+        val replaced = glyph.flattened().copy(contours = command.contours, advanceWidth = command.advanceWidth ?: glyph.advanceWidth)
         val replacedOutcome = updateGlyphOrInvalid(font, command.glyph) { replaced }
         if (replacedOutcome !is RawOutcome.Applied) return replacedOutcome
         val existing = replacedOutcome.font.locks[command.glyph]
@@ -348,8 +411,8 @@ internal object FontCommandEngine {
         if (existing == null) return emptyList()
         val open = existing.episodes.lastOrNull() ?: return existing.episodes
         if (open.relockedAt != null) return existing.episodes
-        val oldText = writeGlif(existing.approved)
-        val newText = writeGlif(current)
+        val oldText = writeGlif(existing.approved.flattened())
+        val newText = writeGlif(current.flattened())
         if (oldText == newText) return existing.episodes.dropLast(1)
         val diff = UnifiedDiff.diff(oldText, newText, "approved", "current", null, null)
         val frozen = open.copy(relockedAt = now, frozenDiff = diff)

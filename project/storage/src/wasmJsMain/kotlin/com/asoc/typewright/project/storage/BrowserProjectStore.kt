@@ -80,7 +80,9 @@ class BrowserProjectStore internal constructor(
     }
 
     /** Folders are only the slashes in the paths here, so there is nothing to make. */
-    override suspend fun ensureDirectory(path: String) = ProjectPath.validate(path)
+    override suspend fun ensureDirectory(path: String) {
+        ProjectPath.validate(path)
+    }
 
     /** A transaction leaves nothing half-written; a temp file can only have come in with a zip, and is swept like anywhere else. */
     override suspend fun recover(): RecoveryReport {

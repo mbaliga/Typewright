@@ -226,7 +226,10 @@ private fun nameGlyphs(
             if (name != glyph.name) renamed++
             if (name == glyph.name) glyph else glyph.copy(name = name)
         }
-    return NamedGlyphs(project.copy(glyphs = glyphs), renamed)
+    // A glyph's parts are named after their glyphs, so they take the new names too. Only a name one glyph has is ever a part's.
+    val newNames = project.glyphs.zip(glyphs).associate { (before, after) -> before.name to after.name }
+    val named = glyphs.map { glyph -> glyph.copy(components = glyph.components.map { it.copy(base = newNames.getValue(it.base)) }) }
+    return NamedGlyphs(project.copy(glyphs = named), renamed)
 }
 
 private fun productionName(
@@ -249,9 +252,8 @@ private fun fontFileNotes(
 ): List<String> =
     buildList {
         if ("fvar" in font.tableTags) add("This is a variable font: only its default instance is imported.")
-        if (font.compositeGlyphCount > 0) {
-            add("${font.compositeGlyphCount} glyphs are built from other glyphs in the file; each is imported as a plain outline.")
-        }
+        val flattened = (0 until font.numGlyphs).count { font.isComposite(it) && font.glyphComponents(it).isEmpty() }
+        if (flattened > 0) add("$flattened glyphs that the file builds from other glyphs are imported as plain outlines.")
         if (font.tableTags.any { it in HINTING_TABLES }) add("Hinting instructions are not carried over; a compiler can rebuild them.")
         if (font.tableTags.any { it in LAYOUT_TABLES }) {
             add("Kerning and layout features (GPOS, GSUB) are not read yet, so the project starts with none.")

@@ -71,7 +71,7 @@ internal object GlyphShape {
         return true
     }
 
-    /** [glyph] with every contour point and anchor shifted by `(dx, 0)`; guidelines, advance width, unicodes and name are untouched. */
+    /** [glyph] with every contour point, anchor and component shifted by `(dx, 0)`; guidelines, advance width, unicodes and name are untouched. */
     fun shiftX(
         glyph: Glyph,
         dx: Int,
@@ -80,6 +80,7 @@ internal object GlyphShape {
         return glyph.copy(
             contours = glyph.contours.map { contour -> contour.copy(points = contour.points.map { it.shiftX(dx) }) },
             anchors = glyph.anchors.map { it.shiftX(dx) },
+            components = glyph.components.map { it.moved(dx, 0) },
         )
     }
 
