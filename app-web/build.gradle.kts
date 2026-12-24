@@ -76,7 +76,9 @@ tasks.named<KotlinWebpack>("wasmJsBrowserProductionWebpack") {
                 val (args, function) = match.destructured
                 "(...$args)=>{const __r=$function(...$args);return __r}"
             }
-        check(count > 500) { "Only $count of Skiko's wrappers were found in ${file.name}: see the comment above this in app-web/build.gradle.kts." }
+        check(count > 500) {
+            "Only $count of Skiko's wrappers were found in ${file.name}: see the comment above this in app-web/build.gradle.kts."
+        }
         file.writeText(text)
         logger.lifecycle("Kept $count Skiko calls out of tail position for Safari 27.2.")
     }
