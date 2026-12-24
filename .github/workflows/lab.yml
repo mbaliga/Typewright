@@ -21,10 +21,10 @@ jobs:
           git clone -q --depth 1 --branch web-studio-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/preview"
           mkdir -p "$RUNNER_TEMP/w" && cd "$RUNNER_TEMP/w" && npm init -y >/dev/null && npm install --silent playwright@${{ matrix.pw }}
           if [ "${{ matrix.kind }}" = pw ]; then npx playwright install --with-deps webkit >/dev/null; else sudo safaridriver --enable; safaridriver -p 4444 & sleep 3; fi
-          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/stress.cjs" "$RUNNER_TEMP/preview/site" ${{ matrix.kind }} ${{ matrix.kind == 'pw' && 300 || 200 }}
+          NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/stress.cjs" "$RUNNER_TEMP/preview/site" ${{ matrix.kind }} ${{ matrix.kind == 'pw' && 300 || 40 }}
         env: { SHOT: "${{ runner.temp }}/shot.png" }
       - if: always()
         run: |
-          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o" && cp ../shot.png . && git init -q -b "web-lab-out-${{ matrix.os }}" && git add -A
+          mkdir -p "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/o" && cp ../shot.png* . && git init -q -b "web-lab-out-${{ matrix.os }}" && git add -A
           git -c user.name=lab -c user.email=lab@localhost commit -qm "What Safari showed"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD
