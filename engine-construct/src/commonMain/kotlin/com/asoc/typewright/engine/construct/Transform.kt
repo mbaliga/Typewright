@@ -9,6 +9,7 @@ import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.Vec2
 import com.asoc.typewright.core.geometry.extrema
+import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segments
 import com.asoc.typewright.core.geometry.withSmoothKept

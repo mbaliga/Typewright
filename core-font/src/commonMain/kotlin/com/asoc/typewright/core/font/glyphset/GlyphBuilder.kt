@@ -152,7 +152,9 @@ class GlyphBuilder(
             val centre = middle(bounds)
             when {
                 mark.form == GlyphParts.Form.SLIM -> {
-                    val edge = runsAt(letter, letterBounds.yMax - reach()).lastOrNull()?.second ?: letterBounds.xMax
+                    // Clear of everything beside it, the bar of a t included.
+                    val beside = letterBounds.yMax - (bounds.yMax - bounds.yMin) - reach()..letterBounds.yMax - reach() step max(1, reach() / 2)
+                    val edge = beside.mapNotNull { runsAt(letter, it).lastOrNull()?.second }.maxOrNull() ?: letterBounds.xMax
                     val gap = metrics.unitsPerEm / SLIM_GAP
                     val dx = edge + gap - bounds.xMin
                     components += GlyphComponent(glyph.name, dx, letterBounds.yMax - bounds.yMax)

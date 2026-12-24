@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/cache@v4
+      - uses: actions/cache/restore@v4
         id: engines
         with:
           path: native/web-engine/out
@@ -29,6 +29,12 @@ jobs:
       - name: The compiler and the checker for the browser
         if: steps.engines.outputs.cache-hit != 'true'
         run: native/web-engine/build.sh
+      # Kept as soon as they are built, so that a failure further on does not cost another build.
+      - uses: actions/cache/save@v4
+        if: steps.engines.outputs.cache-hit != 'true'
+        with:
+          path: native/web-engine/out
+          key: ${{ steps.engines.outputs.cache-primary-key }}
       - name: Both build and check a real font
         run: |
           python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install fonttools
@@ -66,3 +72,25 @@ jobs:
       - name: The walk's verdict
         if: steps.walk.outcome != 'success'
         run: exit 1
+
+  format:
+    name: format (prints what spotlessApply would change)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - run: ./gradlew spotlessApply --continue
+      - if: always()
+        run: |
+          git diff --stat
+          echo "PATCH $(git diff | gzip -9 | base64 -w0) END"
+          git diff --quiet
