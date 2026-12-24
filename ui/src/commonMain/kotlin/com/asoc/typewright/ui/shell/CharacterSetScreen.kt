@@ -177,7 +177,12 @@ internal fun DrawingCurvesLine(
     project: OpenProject,
 ) {
     val master = project.master ?: return
-    val trueType = remember(master.ufo.glyphs) { master.ufo.glyphs.any { glyph -> glyph.contours.any { it.format == CurveFormat.QUADRATIC } } }
+    val trueType =
+        remember(master.ufo.glyphs) {
+            master.ufo.glyphs.any { glyph ->
+                glyph.contours.any { it.format == CurveFormat.QUADRATIC }
+            }
+        }
     if (!trueType) return
     var refused by remember(master.ufo.glyphs) { mutableStateOf<String?>(null) }
     Column(
@@ -190,7 +195,11 @@ internal fun DrawingCurvesLine(
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Words(texture, "Turn its curves into ones to draw with ›", bold = true)
-        Words(texture, refused ?: "It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.", quiet = true)
+        Words(
+            texture,
+            refused ?: "It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.",
+            quiet = true,
+        )
     }
 }
 

@@ -14,7 +14,20 @@ class GposTableTest {
 
     private fun tag(text: String): List<Int> = listOf(text[0].code * 256 + text[1].code, text[2].code * 256 + text[3].code)
 
-    private fun bytes(words: List<Int>): ByteArray = ByteArray(words.size * 2) { i -> (words[i / 2] shr (if (i % 2 == 0) 8 else 0)).toByte() }
+    private fun bytes(words: List<Int>): ByteArray =
+        ByteArray(words.size * 2) { i ->
+            (
+                words[i / 2] shr (
+                    if (i % 2 ==
+                        0
+                    ) {
+                        8
+                    } else {
+                        0
+                    }
+                )
+            ).toByte()
+        }
 
     /** A table with one feature [name] whose one lookup of [type] has [subtables]. */
     private fun table(

@@ -30,7 +30,9 @@ suspend fun readUfoZip(
     for ((path, data) in files) {
         if (!path.startsWith(root)) continue
         val relative = path.removePrefix(root)
-        val text = relative.substringAfterLast('.', "").lowercase() in UFO_TEXTS && !relative.startsWith("images/") && !relative.startsWith("data/")
+        val text =
+            relative.substringAfterLast('.', "").lowercase() in UFO_TEXTS && !relative.startsWith("images/") &&
+                !relative.startsWith("data/")
         if (text) texts[relative] = data.decodeToString() else others += relative
     }
     val licences =

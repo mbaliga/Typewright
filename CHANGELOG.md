@@ -10,6 +10,26 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ## [Unreleased]
 
+### Added
+
+- **The browser version builds and checks fonts.** Google's compiler (fontc 2.0.1) and its checker (Fontspector) run inside
+  the page, in a worker, on the visitor's own device. Projects are kept in the browser, and a project can be saved and opened
+  as a `.zip`. Nothing is uploaded.
+- **Built glyphs.** An accented letter is its base and its mark, placed by their anchors and redrawn when either changes.
+  A glyph edited by hand stops being built.
+- **Character set**: the font against Google Fonts' own Latin lists, everything that can be built from what is drawn in one
+  press, and the glyphs left to draw, the most useful first.
+- **The Stroke tool draws curves.** It lays a pen path (a tap is a corner, a drag a curve), closes into a ring, cuts its ends
+  square, level, upright or round, and starts at the width of the font's own stem.
+- **Suggested spacing and kerning** from the white between the font's own letters, shown before and after.
+- **Opening a TTF keeps its kerning and its accents' attachment places** (`GPOS`), and one step turns its TrueType outlines
+  into cubic curves with a node at each corner and extreme.
+- **A UFO opens from a `.zip`** on phones, tablets and in the browser.
+
+### Changed
+
+- A composite in an opened TTF stays built from its parts where the file's own numbers allow it.
+
 ## [1.0.0-rc1] - not tagged yet
 
 **This release candidate must not be tagged until the name "Typewright" has been cleared (decision D2;

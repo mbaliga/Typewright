@@ -91,13 +91,31 @@ class GlyphSetEditsTest {
 
     @Test
     fun aTrueTypeFontIsRedrawnInOneStepAndItsBuiltGlyphsFollow() {
-        val quadratic = { contours: List<Contour> -> contours.map { c -> polygonContour(c.points.filter { it.onCurve }.map { it.point }, CurveFormat.QUADRATIC) } }
-        val drawn = font(e, acute).let { it.after(GlyphSetEdits.build(it.master, GlyphSetEdits.coverage(it.master.ufo, GoogleGlyphSet.LATIN_CORE).ready)) }
-        val glyphs = drawn.master.ufo.glyphs.map { it.copy(contours = quadratic(it.contours)) }
+        val quadratic = { contours: List<Contour> ->
+            contours.map { c ->
+                polygonContour(c.points.filter { it.onCurve }.map { it.point }, CurveFormat.QUADRATIC)
+            }
+        }
+        val drawn =
+            font(e, acute).let {
+                it.after(GlyphSetEdits.build(it.master, GlyphSetEdits.coverage(it.master.ufo, GoogleGlyphSet.LATIN_CORE).ready))
+            }
+        val glyphs =
+            drawn.master.ufo.glyphs
+                .map { it.copy(contours = quadratic(it.contours)) }
         val opened = font(*glyphs.toTypedArray())
         val redrawn = opened.after(UseDrawingCurves(opened.master.id))
-        assertTrue(redrawn.master.ufo.glyphs.flatMap { it.contours }.all { it.format == CurveFormat.CUBIC })
-        assertEquals(drawn.master.ufo.glyphs.map { it.name to it.components }, redrawn.master.ufo.glyphs.map { it.name to it.components })
+        assertTrue(
+            redrawn.master.ufo.glyphs
+                .flatMap { it.contours }
+                .all { it.format == CurveFormat.CUBIC },
+        )
+        assertEquals(
+            drawn.master.ufo.glyphs
+                .map { it.name to it.components },
+            redrawn.master.ufo.glyphs
+                .map { it.name to it.components },
+        )
         val (again, _) = FontCommandEngine.applyWithState(redrawn, UseDrawingCurves(opened.master.id), Fixtures.EPOCH)
         assertIs<EditResult.NoChange>(again)
     }

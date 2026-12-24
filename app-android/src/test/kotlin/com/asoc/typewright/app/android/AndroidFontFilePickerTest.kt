@@ -41,7 +41,10 @@ class AndroidFontFilePickerTest {
     fun aZipsPackedEntriesAreUnpacked() {
         val text = "a UFO's glif, packed as a zip packs it ".repeat(40).encodeToByteArray()
         val deflater = java.util.zip.Deflater(java.util.zip.Deflater.BEST_COMPRESSION, true)
-        val packed = java.util.zip.DeflaterInputStream(ByteArrayInputStream(text), deflater).readBytes()
+        val packed =
+            java.util.zip
+                .DeflaterInputStream(ByteArrayInputStream(text), deflater)
+                .readBytes()
         assertEquals(text.decodeToString(), inflateRaw(packed).decodeToString())
     }
 

@@ -47,6 +47,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+          # Kept for this branch too: Maven Central turns shared runners away (429) when everything is fetched again each time.
+          cache-read-only: false
       - name: The web app
         run: ./gradlew :app-web:wasmJsBrowserDistribution
       - name: A walk through every screen
@@ -88,6 +90,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
+          # Kept for this branch too: Maven Central turns shared runners away (429) when everything is fetched again each time.
+          cache-read-only: false
       - run: ./gradlew spotlessApply --continue
       - if: always()
         run: |

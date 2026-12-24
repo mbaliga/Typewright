@@ -71,7 +71,12 @@ private class GposReader(
                 for ((second, value) in seconds) row[second] = (row[second] ?: 0) + value
             }
         }
-        val attachments = byTag["mark"].orEmpty().sorted().flatMap { subtablesOf(lookups, it, MARK_TO_BASE) }.flatMap(::attachmentsOf)
+        val attachments =
+            byTag["mark"]
+                .orEmpty()
+                .sorted()
+                .flatMap { subtablesOf(lookups, it, MARK_TO_BASE) }
+                .flatMap(::attachmentsOf)
         return GposTable(
             kerning.mapValues { (_, row) -> row.filterValues { it != 0 } }.filterValues { it.isNotEmpty() },
             attachments,

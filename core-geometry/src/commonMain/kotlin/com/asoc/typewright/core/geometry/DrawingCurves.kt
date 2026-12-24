@@ -2,11 +2,11 @@
 
 package com.asoc.typewright.core.geometry
 
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sign
 import kotlin.math.sin
-import kotlin.math.PI
 
 /**
  * This contour in the curves a letter is drawn with. A TrueType outline holds its rounds in many short quadratic arcs; drawn over, they are
@@ -18,7 +18,11 @@ import kotlin.math.PI
  */
 fun Contour.toDrawingCurves(tolerance: Double = DRAWING_TOLERANCE): Contour {
     if (format == CurveFormat.CUBIC || points.isEmpty()) return this
-    val pieces = segments().flatMap { if (it is CurveSegment.Quadratic) it.cutAtExtremes() else listOf(it) }.filter { (it.end - it.start).length() > TINY }
+    val pieces =
+        segments().flatMap { if (it is CurveSegment.Quadratic) it.cutAtExtremes() else listOf(it) }.filter {
+            (it.end - it.start).length() >
+                TINY
+        }
     if (pieces.isEmpty()) return this
     val breaks = pieces.indices.filter { breaksAt(pieces[(it - 1 + pieces.size) % pieces.size], pieces[it]) }.ifEmpty { listOf(0) }
     val made = ArrayList<CurveSegment>()
@@ -96,7 +100,16 @@ private fun CurveSegment.Quadratic.cutAtExtremes(): List<CurveSegment> {
         listOf(
             start.x - 2 * control.x + end.x to start.x - control.x,
             start.y - 2 * control.y + end.y to start.y - control.y,
-        ).mapNotNull { (bend, slope) -> if (abs(bend) < TINY) null else slope / bend }.filter { it > NEAR_END && it < 1 - NEAR_END }.sorted()
+        ).mapNotNull { (bend, slope) ->
+            if (abs(bend) <
+                TINY
+            ) {
+                null
+            } else {
+                slope / bend
+            }
+        }.filter { it > NEAR_END && it < 1 - NEAR_END }
+            .sorted()
     val cut = ArrayList<CurveSegment>()
     var from = 0.0
     for (to in places + 1.0) {

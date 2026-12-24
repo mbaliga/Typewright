@@ -19,7 +19,15 @@ data class UfoFolder(
 ) {
     /** [reviewUfoFolder] over what was read. */
     fun review(): ImportReview =
-        reviewUfoFolder(name, files, otherEntries, parentPath?.let { UfoSiblings(it, otherUfos) }, licenceFiles, adoptable = parentPath != null)
+        reviewUfoFolder(
+            name,
+            files,
+            otherEntries,
+            parentPath?.let { UfoSiblings(it, otherUfos) },
+            licenceFiles,
+            adoptable =
+                parentPath != null,
+        )
 }
 
 /** The outcome of reading a UFO folder off a disk. */

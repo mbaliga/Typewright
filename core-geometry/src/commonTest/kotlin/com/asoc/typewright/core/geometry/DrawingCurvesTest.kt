@@ -37,7 +37,10 @@ class DrawingCurvesTest {
         assertEquals(4, nodes.size)
         assertTrue(nodes.all { it.smooth })
         assertTrue(nodes.all { (abs(it.point.x - 300) <= 1) != (abs(it.point.y - 300) <= 1) }, "$nodes")
-        val off = drawn.segments().flatMap { s -> (0..20).map { s.pointAt(it / 20.0) } }.maxOf { abs((it - Vec2(300.0, 300.0)).length() - 250.0) }
+        val off =
+            drawn.segments().flatMap { s -> (0..20).map { s.pointAt(it / 20.0) } }.maxOf {
+                abs((it - Vec2(300.0, 300.0)).length() - 250.0)
+            }
         assertTrue(off < 1.8, "off by $off")
     }
 
@@ -46,7 +49,13 @@ class DrawingCurvesTest {
         val box = polygonContour(listOf(Point(0, 0), Point(400, 0), Point(400, 700), Point(0, 700)), CurveFormat.QUADRATIC)
         val drawn = box.toDrawingCurves()
         assertEquals(CurveFormat.CUBIC, drawn.format)
-        assertEquals(box.points.map { it.point }.toSet(), drawn.points.filter { it.onCurve }.map { it.point }.toSet())
+        assertEquals(
+            box.points.map { it.point }.toSet(),
+            drawn.points
+                .filter { it.onCurve }
+                .map { it.point }
+                .toSet(),
+        )
         assertTrue(drawn.points.none { it.smooth })
     }
 

@@ -4075,3 +4075,23 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 243. **iOS could take the same crate.** The Rust half (`compile` in `native/fontc-jni/src/lib.rs`) knows nothing of Java; an
     iOS build would need a C function beside the JNI ones and a static library. Not built. Owner: lead.
+
+## The browser version and built glyphs (24 Dec 2026)
+
+244. **The name.** A free, open source font editor for the browser and desktop already goes by TypeWright
+    (github.com/OliverLeenders/TypeWright, typewright.io), and two App Store apps use the word. Seen by web search and on
+    those pages on 24 Dec 2026; the trademark registers themselves were not searched. The application id is permanent after
+    the first upload. Owner: Madhav.
+
+245. **Names of anchors read from a font file are ours.** A compiled font keeps where accents attach and not what the places are
+    called, so `GposToUfo.kt` names each set by the marks in it (`top`, `bottom`, `ogonek`, `horn`, else a number). Glyphs with
+    marks above and below on one letter work; a font's own unusual sets come out numbered. Owner: lead.
+
+246. **The spacing suggestions are our heuristic.** `OpticalSpacing` aims every gap at the white the font's own n and H have, and
+    how far kerning may go is a share of the em. No measurement of reference faces stands behind those shares yet. Owner: lead.
+
+247. **A stroke's centreline is not kept.** Once stroked, the outline is what the project holds; changing the pen's width later means
+    drawing the line again. Keeping it would need a place in the UFO's lib. Owner: lead.
+
+248. **The Google checks run in the browser and on computers, not in the phone apps.** Fontspector is built for the browser
+    (`native/web-engine`) and as a program (`native/gf-check`); it could go into the phone library beside fontc. Owner: lead.

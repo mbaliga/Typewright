@@ -86,7 +86,9 @@ fun DrawToolStrip(
                     Chip("−10") { controller.setStrokeWidth(controller.strokeWidth - WIDTH_STEP) }
                     Chip("+10") { controller.setStrokeWidth(controller.strokeWidth + WIDTH_STEP) }
                     val round = controller.strokeJoin == LineJoin.ROUND
-                    Chip(if (round) "Corner round" else "Corner sharp") { controller.pickStrokeJoin(if (round) LineJoin.MITER else LineJoin.ROUND) }
+                    Chip(
+                        if (round) "Corner round" else "Corner sharp",
+                    ) { controller.pickStrokeJoin(if (round) LineJoin.MITER else LineJoin.ROUND) }
                     val end = controller.strokeEnd
                     Chip("End ${end.label}") { controller.pickStrokeEnd(PenEnd.entries[(end.ordinal + 1) % PenEnd.entries.size]) }
                     Chip("Stroke", enabled = !locked) { controller.runStroke() }

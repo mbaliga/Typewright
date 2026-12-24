@@ -792,7 +792,9 @@ class DrawEditor(
         planning {
             val current = glyph ?: return@planning EditPlan.Blocked("There is no glyph to edit.")
             if (format != CurveFormat.CUBIC) {
-                return@planning EditPlan.Blocked("Shapes need curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.")
+                return@planning EditPlan.Blocked(
+                    "Shapes need curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.",
+                )
             }
             var contour = shape.contour
             val inner = current.contours.any { DrawSubject.encloses(it, contour) }
@@ -1094,7 +1096,13 @@ class DrawEditor(
         format: CurveFormat,
     ): EditPlan {
         val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
-        if (format != CurveFormat.CUBIC) return EditPlan.Blocked("The pen needs curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.")
+        if (format !=
+            CurveFormat.CUBIC
+        ) {
+            return EditPlan.Blocked(
+                "The pen needs curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.",
+            )
+        }
         strokeWidthProblem(style.width)?.let { return EditPlan.Blocked(it) }
         val width = style.width.toInt()
         if (!line.isEmpty) {

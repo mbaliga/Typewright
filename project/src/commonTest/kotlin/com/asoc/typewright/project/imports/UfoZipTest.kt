@@ -33,8 +33,7 @@ class UfoZipTest {
         }
 
     @Test
-    fun aUfozWithItsFilesAtTheTopIsReadToo() =
-        runTest { assertEquals("Fixture.ufo", assertIs<UfoFolderRead.Read>(read(ufo)).folder.name) }
+    fun aUfozWithItsFilesAtTheTopIsReadToo() = runTest { assertEquals("Fixture.ufo", assertIs<UfoFolderRead.Read>(read(ufo)).folder.name) }
 
     @Test
     fun aZipWithNoUfoAndAFileThatIsNoZipSayWhatIsWrong() =
