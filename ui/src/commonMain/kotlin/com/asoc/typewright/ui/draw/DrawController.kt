@@ -804,6 +804,31 @@ class DrawController(
         command.run()
     }
 
+    // ---- places worth a second look --------------------------------------------------------------
+
+    private var markedFor: Pair<Glyph, List<OutlineMark>>? = null
+    private var lookedAt = -1
+
+    /** What [OutlineMarks] finds in the outline as it stands, worked out once for each state of it. A locked glyph has none: it takes no edit. */
+    val marks: List<OutlineMark>
+        get() {
+            val current = glyph ?: return emptyList()
+            if (editor.isLocked) return emptyList()
+            markedFor?.let { (of, found) -> if (of === current) return found }
+            return OutlineMarks.of(current, metrics()).also { markedFor = current to it }
+        }
+
+    /** Selects the node at the next place worth a look and says what is wrong there, round and round. */
+    fun lookAtNext() {
+        val found = marks
+        val current = glyph ?: return
+        if (found.isEmpty()) return
+        lookedAt = (lookedAt + 1) % found.size
+        val mark = found[lookedAt]
+        selection = OutlineMarks.nodeAt(current, mark)?.let { DrawSelection(setOf(it)) } ?: DrawSelection.EMPTY
+        say(mark.why)
+    }
+
     // ---- the pen -----------------------------------------------------------------------------
 
     /** The pen (or the Stroke tool) went down at [from] over [hit] and is being pulled: the new point is under the pointer's start. */

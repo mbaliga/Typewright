@@ -121,5 +121,5 @@ fun gateCheckStatusWord(status: GateCheckStatus): String =
         GateCheckStatus.WARN -> "WARN"
         GateCheckStatus.FAIL -> "FAIL"
         GateCheckStatus.INFO -> "INFO"
-        GateCheckStatus.NOT_IMPLEMENTED -> "NOT IMPLEMENTED"
+        GateCheckStatus.NOT_IMPLEMENTED -> "BY EYE"
     }

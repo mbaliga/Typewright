@@ -144,6 +144,7 @@ fun DrawInkLayer(
                     penLive = controller?.penLive?.takeIf { controller.activeTool == Tool.PEN },
                     knifeMark = controller?.knife?.firstAt,
                     tidyRemoved = controller?.tidyRemoved.orEmpty(),
+                    marks = if (controller?.editor?.isDragging == false) controller.marks.map { it.at } else emptyList(),
                     measure = controller?.measureState?.takeIf { controller.activeTool == Tool.MEASURE },
                     primitive = controller?.primitiveLive,
                     anchorSelected = controller?.selectedAnchor(),

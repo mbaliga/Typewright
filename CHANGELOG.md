@@ -15,6 +15,10 @@ only" are built and compile-checked and wait for the owner to try them.
 - **Copy, cut and paste in Draw**, within a letter, between letters and between projects (Ctrl C, X and V, and in the menu for touch).
   With one curve copied, or a few in a row, Paste gives its shape to as many curves of another letter: their nodes stay where they are, so
   a stem keeps its width, and the curve is mirrored or read from its other end to suit the place. Contours can be flipped and turned.
+- **Draw marks what is worth a second look** while the letter is open: a side almost level or upright, a node just off a metric line or in
+  the middle of a straight side, two nodes nearly on top of each other, a curve with no node at its furthest point. A count under the
+  header goes round them one at a time and says what is wrong.
+- **The Workbook's lessons are written for the person learning**, in plain words, with nothing about this repository in them.
 - **Home has a Proof**: your own words in the letters as they stand, from 64 down to 11, dark on light and light on dark, with a Before to
   flip to in place (the font as it was opened, or as you last kept it). Characters not drawn yet are named.
 - **Ship saves a font to try.** "Save a font to try" builds the project as it stands and saves the one .ttf, also while Check has fails:

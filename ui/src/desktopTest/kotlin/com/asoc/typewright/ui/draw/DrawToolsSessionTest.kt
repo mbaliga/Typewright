@@ -223,6 +223,25 @@ class DrawToolsSessionTest {
         assertEquals(before.signedArea(), session.glyph("n").contours.single().signedArea(), 0.001)
     }
 
+    // ---- places worth a second look ----------------------------------------------------------------
+
+    @Test
+    fun theSlipsOfAHandAreFoundAndACleanLetterHasNone() {
+        val clean = polygonContour(listOf(Point(50, 0), Point(150, 0), Point(150, 700), Point(50, 700)), CurveFormat.CUBIC)
+        val metrics = DrawMetrics(1000, listOf(MetricLine(MetricKind.CAP_HEIGHT, 700), MetricLine(MetricKind.BASELINE, 0)), emptyList())
+        assertTrue(OutlineMarks.of(Glyph("l", 200, listOf(clean)), metrics).isEmpty())
+        val slips =
+            polygonContour(
+                listOf(Point(50, 0), Point(150, 0), Point(150, 350), Point(150, 699), Point(100, 700), Point(50, 700)),
+                CurveFormat.CUBIC,
+            )
+        val glyph = Glyph("l", 200, listOf(slips))
+        val found = OutlineMarks.of(glyph, metrics)
+        assertTrue(found.any { it.at == Point(150, 350) && "straight side" in it.why }, "a node nothing needs: $found")
+        assertTrue(found.any { it.at == Point(150, 699) }, "a node one unit off the capitals' line: $found")
+        assertEquals(PointRef(0, 6), OutlineMarks.nodeAt(glyph, found.first { it.at == Point(150, 350) }))
+    }
+
     // ---- the knife -------------------------------------------------------------------------------
 
     @Test

@@ -62,6 +62,8 @@ class DrawScene(
     val knifeMark: Vec2? = null,
     /** The nodes a tidy waiting for Apply would remove (font units): each shows as a cross on the outline. */
     val tidyRemoved: List<Point> = emptyList(),
+    /** The places in the outline worth a second look: each shows as a small triangle beside it. */
+    val marks: List<Point> = emptyList(),
     /** The two ends the measure tool has been given, in font units. */
     val measure: MeasureState? = null,
     /** The shape being dragged out with the Primitives tool, drawn as the contour it would become. */
@@ -123,6 +125,7 @@ fun DrawScope.drawDrawRoom(
     if (!scene.pen.isEmpty || scene.penLive != null) drawPenTrail(scene.pen, scene.penLive, space, colors)
     // A run of a thousand removals would be a smear of crosses: TidyCrosses keeps one per gap, and the proposal says how many that is.
     for (removed in TidyCrosses.shown(scene.tidyRemoved, space)) drawRemovalCross(screenOf(space, removed.toVec2()), colors)
+    for (mark in TidyCrosses.shown(scene.marks, space)) drawLookMark(screenOf(space, mark.toVec2()), colors)
     scene.knifeMark?.let { drawKnifeMark(screenOf(space, it), colors) }
     scene.primitive?.let { drawPrimitivePreview(it, space, colors) }
     if (!scene.centreline.isEmpty || scene.centrelineLive != null) {
@@ -623,6 +626,24 @@ private fun DrawScope.drawRemovalCross(
     drawLine(colors.ink, Offset(at.x - arm, at.y + arm), Offset(at.x + arm, at.y - arm), strokeWidth = 1.5.dp.toPx())
 }
 
+/** A small open triangle above a place worth a second look, clear of the node it is about. */
+private fun DrawScope.drawLookMark(
+    at: Offset,
+    colors: DrawColors,
+) {
+    val side = LOOK_MARK.dp.toPx()
+    val foot = at.y - side
+    val path =
+        Path().apply {
+            moveTo(at.x, foot)
+            lineTo(at.x - side / 2, foot - side)
+            lineTo(at.x + side / 2, foot - side)
+            close()
+        }
+    drawPath(path, colors.canvas)
+    drawPath(path, colors.ink, style = Stroke(1.4.dp.toPx()))
+}
+
 /** The shape the Primitives tool would make: its outline in the construction stroke, so it reads as not yet part of the glyph. */
 private fun DrawScope.drawPrimitivePreview(
     shape: PrimitiveShape,
@@ -762,6 +783,9 @@ private const val ANCHOR_RADIUS_SELECTED = 5.5
 private const val METRIC_GRIP_X = 28
 private const val METRIC_GRIP_HALF = 8
 private const val REMOVAL_ARM = 4
+
+/** The side of the triangle by a place worth a second look, in dp. */
+private const val LOOK_MARK = 8
 private const val KNIFE_MARK_RADIUS = 7
 private const val MEASURE_ARM = 6
 private const val VERTICAL_OVERHANG_UNITS = 60.0

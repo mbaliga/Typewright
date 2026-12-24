@@ -315,7 +315,7 @@ private fun WorkbookBody(
             )
             if (task.scaffold) {
                 BasicText(
-                    text = "SCAFFOLD",
+                    text = "DRAFT",
                     style = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.sp, letterSpacing = 0.12.em, color = muted),
                     modifier = Modifier.padding(start = 10.dp),
                 )
@@ -444,11 +444,11 @@ private fun WorkbookDemonstrationSection(
                 // side-by-side row: the note line wraps to several lines at phone width.
                 Column {
                     BasicText(
-                        text = demonstration.sceneId,
+                        text = sceneName(demonstration.sceneId),
                         style = Typography.mono(sizeSp = 15.0, weight = FontWeight.SemiBold).copy(color = texture.ink.toColor()),
                     )
                     BasicText(
-                        text = "Live scene from Learn — open Learn › Lineages/Craft to play it for real.",
+                        text = "Open the Learn page to move through it yourself.",
                         style =
                             TextStyle(
                                 fontFamily = FontFamily.Default,
@@ -462,6 +462,13 @@ private fun WorkbookDemonstrationSection(
             }
         }
     }
+}
+
+/** What a lesson scene is called to a person: its strand on the Learn page, then its own name ("Lineages · transitional"). */
+internal fun sceneName(sceneId: String): String {
+    val strand = sceneId.substringBefore('.').replaceFirstChar { it.uppercase() }
+    val name = sceneId.substringAfter('.', "").replace(Regex("^c\\d+-"), "").replace('-', ' ')
+    return if (name.isEmpty()) strand else "$strand · $name"
 }
 
 /** `.demo`: the sample [YourFontDemonstration.heroText] set in the person's own outlines (when the font can set it), and the measured lines beside it. */
@@ -853,12 +860,10 @@ private fun WorkbookReflectionSection(
 private const val WORKBOOK_SCRIPT_KEY = "latn"
 
 private const val WORKBOOK_REFLECTION_DISCLOSURE =
-    "Saves to this session's own scrapbook only -- no project is open, so this stays in memory and is lost on " +
-        "recomposition or process death, the same limit ScrapbookTab's own \"+ note\" already discloses with no project open."
+    "No project is open, so this is kept only until you close Typewright."
 
 private const val WORKBOOK_REFLECTION_LIVE_DISCLOSURE =
-    "Saves a real reflection to the open project's own lessons file, and confirms this task if it is a judgment " +
-        "call the project can't gate by itself (docs/PROJECT_MODEL.md §10.3)."
+    "Kept with the project. Where a task is yours to judge, saving this marks it done."
 
 /** A gate cell's glyph, large, drawn from the project's own outline for the glyph named [glyphName]; the name itself, in the UI's face, where the project has no such glyph. */
 @Composable

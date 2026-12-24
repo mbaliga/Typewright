@@ -140,7 +140,7 @@ public fun LineagesTab(
         }
         if (!learnFaceFontsAreReal()) {
             BasicText(
-                text = "Real faces are not yet loadable on this target — showing the system font instead.",
+                text = "The fonts of each era can't be shown here, so these letters are in this device's own font.",
                 style = Typography.mono(sizeSp = 9.5).copy(color = texture.muted.toColor()),
             )
         }

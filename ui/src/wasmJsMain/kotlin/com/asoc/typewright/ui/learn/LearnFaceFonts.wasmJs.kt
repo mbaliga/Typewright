@@ -7,13 +7,8 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.platform.Font
 
-/**
- * The Font(bytes) API itself works here (see this function's own actual, and
- * `LearnFaceFontsWasmJsBrowserTest`) — `false` because [LearnFaceFonts.kt]'s
- * [learnFaceFontFamily] cannot get real bytes to hand it yet on this target, not because this
- * platform can't render them. See [LearnFaceFonts.kt]'s "Platform status" KDoc.
- */
-public actual fun learnFaceFontsAreReal(): Boolean = false
+/** The page fetches the lesson fonts beside the app (app-web's page-files.js) and Compose draws from their bytes, so they are real here too. */
+public actual fun learnFaceFontsAreReal(): Boolean = true
 
 /**
  * The identical call desktop makes (`LearnFaceFonts.desktop.kt`'s own KDoc has the full

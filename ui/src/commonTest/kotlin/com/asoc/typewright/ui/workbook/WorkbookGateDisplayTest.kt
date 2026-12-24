@@ -93,7 +93,7 @@ class WorkbookGateDisplayTest {
         val rows = workbookGateRows(taskIndex = 1, gate = gate, task4Report = null)
         val row = rows.single()
         assertEquals(false, row.isGlyphHero)
-        assertEquals("NOT IMPLEMENTED", row.valueText)
+        assertEquals("BY EYE", row.valueText)
         assertNull(row.boxText)
     }
 
@@ -130,7 +130,7 @@ class WorkbookGateDisplayTest {
         val rows = workbookGateRows(taskIndex = 4, gate = gate, task4Report = emptyReport)
 
         val row = rows.single()
-        assertEquals("NOT IMPLEMENTED", row.valueText)
+        assertEquals("BY EYE", row.valueText)
         assertNull(row.boxText)
     }
 

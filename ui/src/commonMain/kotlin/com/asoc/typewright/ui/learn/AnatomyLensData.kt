@@ -312,7 +312,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
             AnatomyTerm.EAR,
             TermInfo(
                 "A small stroke projecting from the top of a two-storey g's upper bowl. Occurs only on the " +
-                    "two-storey construction of g (docs/RESEARCH_font_quality.md's term-to-glyph graph).",
+                    "two-storey construction of g.",
                 listOf("g"),
             ),
         )
@@ -336,15 +336,14 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
             AnatomyTerm.SPUR,
             TermInfo(
                 "A small projection off a main stroke, where a curved stroke meets a straight one. Occurs on " +
-                    "G and e (docs/RESEARCH_font_quality.md's term-to-glyph graph).",
+                    "G and e.",
                 listOf("G", "e"),
             ),
         )
         put(
             AnatomyTerm.APEX,
             TermInfo(
-                "The point at the top of a letter where two diagonal strokes meet. Occurs on A, M, N and x " +
-                    "(docs/RESEARCH_font_quality.md's term-to-glyph graph).",
+                "The point at the top of a letter where two diagonal strokes meet. Occurs on A, M, N and x.",
                 listOf("A", "M", "N", "x"),
             ),
         )
@@ -352,7 +351,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
             AnatomyTerm.VERTEX,
             TermInfo(
                 "The point at the bottom of a letter where two diagonal strokes meet. Occurs on V, W, v and " +
-                    "w (docs/RESEARCH_font_quality.md's term-to-glyph graph).",
+                    "w.",
                 listOf("V", "W", "v", "w"),
             ),
         )
@@ -360,7 +359,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
             AnatomyTerm.TAIL,
             TermInfo(
                 "A short stroke, often curved or diagonal, descending from a letter's main body. Occurs on " +
-                    "Q, R, j, y and J (docs/RESEARCH_font_quality.md's term-to-glyph graph).",
+                    "Q, R, j, y and J.",
                 listOf("Q", "R", "j", "y", "J"),
             ),
         )
@@ -410,7 +409,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
             AnatomyTerm.OVERSHOOT,
             TermInfo(
                 "The small amount a round or pointed letter is drawn past a flat letter's own baseline or " +
-                    "cap-height line, so the two read as the same size -- a perfectly round o sitting exactly " +
+                    "cap-height line, so the two read as the same size. A perfectly round o sitting exactly " +
                     "on the baseline looks smaller than a flat-bottomed letter next to it.",
                 listOf("o", "e", "c", "s"),
             ),
@@ -419,7 +418,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
             AnatomyTerm.X_HEIGHT,
             TermInfo(
                 "The height of lowercase letters with no ascender or descender, from the baseline to the top " +
-                    "of a letter like x -- a font-level guide line (docs/RESEARCH_font_quality.md), not a " +
+                    "of a letter like x, a font-level guide line, not a " +
                     "label on one glyph.",
                 listOf("x"),
             ),
@@ -427,7 +426,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
         put(
             AnatomyTerm.CAP_HEIGHT,
             TermInfo(
-                "The height of a capital letter, from the baseline to the top of a letter like H -- a " +
+                "The height of a capital letter, from the baseline to the top of a letter like H, a " +
                     "font-level guide line, not a label on one glyph.",
                 listOf("H"),
             ),
@@ -435,7 +434,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
         put(
             AnatomyTerm.ASCENDER,
             TermInfo(
-                "How far a lowercase letter's ascending stroke rises above the x-height line -- a font-level " +
+                "How far a lowercase letter's ascending stroke rises above the x-height line, a font-level " +
                     "guide line.",
                 listOf("b", "d", "f", "h", "k", "l"),
             ),
@@ -443,7 +442,7 @@ private val ANATOMY_TERM_INFO: Map<AnatomyTerm, TermInfo> =
         put(
             AnatomyTerm.DESCENDER,
             TermInfo(
-                "How far a lowercase letter's descending stroke drops below the baseline -- a font-level " +
+                "How far a lowercase letter's descending stroke drops below the baseline, a font-level " +
                     "guide line.",
                 listOf("g", "j", "p", "q", "y"),
             ),
