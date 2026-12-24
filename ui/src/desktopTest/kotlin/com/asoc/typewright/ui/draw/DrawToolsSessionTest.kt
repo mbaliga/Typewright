@@ -222,11 +222,24 @@ class DrawToolsSessionTest {
             assertEquals(before.signedArea(), once.signedArea(), 0.001, "$how")
             assertEquals(before.boundingBox(), once.boundingBox(), "$how")
             assertIs<EditOutcome.Done>(editor.perform(editor.planReshape(DrawSelection.EMPTY, how)))
-            val points = session.glyph("n").contours.single().points
+            val points =
+                session
+                    .glyph("n")
+                    .contours
+                    .single()
+                    .points
             assertEquals(before.points.toSet(), points.toSet(), "$how twice")
         }
         assertIs<EditOutcome.Done>(editor.perform(editor.planReshape(DrawSelection.EMPTY, Reshape.QUARTER)))
-        assertEquals(before.signedArea(), session.glyph("n").contours.single().signedArea(), 0.001)
+        assertEquals(
+            before.signedArea(),
+            session
+                .glyph("n")
+                .contours
+                .single()
+                .signedArea(),
+            0.001,
+        )
     }
 
     // ---- places worth a second look ----------------------------------------------------------------

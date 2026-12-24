@@ -36,7 +36,9 @@ object OutlineMarks {
         if (glyph.contours.isEmpty() || glyph.contours.sumOf { it.points.size } > MOST_POINTS) return emptyList()
         val lines = metrics.lines.filter { it.kind in SAT_ON }.associate { it.kind.label.lowercase() to it.y }
         val found =
-            checkSemiVertical(glyph).map { OutlineMark(it.location, "This side is almost ${sideOf(it.message)}. Straighten it, or slant it more.") } +
+            checkSemiVertical(
+                glyph,
+            ).map { OutlineMark(it.location, "This side is almost ${sideOf(it.message)}. Straighten it, or slant it more.") } +
                 checkAlignmentMiss(glyph, lines).map { OutlineMark(it.location, "This node is a unit or two off a metric line.") } +
                 checkShortSegments(glyph).map { OutlineMark(it.location, "Two nodes are almost on top of each other here.") } +
                 straightThrough(glyph).map { OutlineMark(it, "This node sits on a straight side, so nothing needs it.") } +
@@ -50,7 +52,10 @@ object OutlineMarks {
         mark: OutlineMark,
     ): PointRef? =
         glyph.contours.withIndex().firstNotNullOfOrNull { (c, contour) ->
-            contour.points.indexOfFirst { it.onCurve && it.point == mark.at }.takeIf { it >= 0 }?.let { PointRef(c, it) }
+            contour.points
+                .indexOfFirst { it.onCurve && it.point == mark.at }
+                .takeIf { it >= 0 }
+                ?.let { PointRef(c, it) }
         }
 
     private fun sideOf(message: String): String = if ("horizontal" in message) "level" else "upright"

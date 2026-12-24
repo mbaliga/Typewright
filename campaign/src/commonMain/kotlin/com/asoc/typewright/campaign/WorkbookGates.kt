@@ -220,7 +220,8 @@ public object WorkbookGates {
                         GateCheckResult(
                             name,
                             GateCheckStatus.WARN,
-                            "'$name': " + byCheck.entries.joinToString(", ") { (checkId, count) -> "$count ${OUTLINE_SLIPS[checkId] ?: checkId}" },
+                            "'$name': " +
+                                byCheck.entries.joinToString(", ") { (checkId, count) -> "$count ${OUTLINE_SLIPS[checkId] ?: checkId}" },
                         )
                     }
                 }
