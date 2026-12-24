@@ -813,7 +813,11 @@ class DrawEditor(
         selection: DrawSelection,
         held: CopiedOutline?,
         format: CurveFormat,
-    ): EditPlan = planning { glyph?.let { OutlineReuse.paste(it, selection, held, format) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+    ): EditPlan =
+        planning {
+            glyph?.let { OutlineReuse.paste(it, selection, held, format) }
+                ?: EditPlan.Blocked("There is no glyph to edit.")
+        }
 
     /** Takes the contours [selection] touches out of the glyph (all of them when it touches none). */
     fun planCutOut(selection: DrawSelection): EditPlan =

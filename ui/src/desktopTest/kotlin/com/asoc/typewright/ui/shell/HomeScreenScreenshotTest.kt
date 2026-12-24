@@ -90,7 +90,13 @@ class HomeScreenScreenshotTest {
     fun theProofSetsTheWordsAtEverySizeAndNamesWhatIsNotDrawn() {
         val proof = shot("home-proof", sample, HomeView.PROOF, height = 2400)
         assertTrue(inkFraction(proof) > 0.05, "the words are there, and a panel of them light on dark")
-        val font = checkNotNull(sample.current.value).let { ProjectFont.of(it.state.value.font.masters.first()) }
+        val font =
+            checkNotNull(sample.current.value).let {
+                ProjectFont.of(
+                    it.state.value.font.masters
+                        .first(),
+                )
+            }
         assertEquals(listOf('\u4E2D'), notDrawn(font, "nn \u4E2D\u4E2D"))
     }
 

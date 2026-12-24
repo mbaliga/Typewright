@@ -84,6 +84,10 @@ class CurveReuseTest {
         val slanted = cubic(100, 0, 90, 60, 50, 80, 0, 100)
         val shaped = assertNotNull(bowl.withSegmentsLike(listOf(0), listOf(slanted)))
         assertFalse(shaped.points[3].smooth)
-        assertTrue(shaped.points.indices.filter { shaped.points[it].smooth }.all { shaped.smoothHolds(it) })
+        assertTrue(
+            shaped.points.indices
+                .filter { shaped.points[it].smooth }
+                .all { shaped.smoothHolds(it) },
+        )
     }
 }

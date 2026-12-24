@@ -47,7 +47,22 @@ fun Contour.withSegmentsLike(
     }
     val shaped = copy(points = moved)
     val broken = points.indices.filter { points[it].smooth && !shaped.smoothHolds(it) }
-    return if (broken.isEmpty()) shaped else shaped.copy(points = moved.mapIndexed { i, p -> if (i in broken) p.copy(smooth = false) else p })
+    return if (broken.isEmpty()) {
+        shaped
+    } else {
+        shaped.copy(
+            points =
+                moved.mapIndexed { i, p ->
+                    if (i in
+                        broken
+                    ) {
+                        p.copy(smooth = false)
+                    } else {
+                        p
+                    }
+                },
+        )
+    }
 }
 
 /** Every way [like] can be laid between [target]'s ends, each with how far its end directions are from [target]'s now, in radians. */

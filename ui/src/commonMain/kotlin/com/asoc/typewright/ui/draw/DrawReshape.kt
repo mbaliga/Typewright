@@ -98,7 +98,9 @@ internal object OutlineReuse {
 
             is CopiedOutline.Contours -> {
                 if (held.contours.any { it.format != format }) {
-                    EditPlan.Blocked("What was copied has another kind of curve than this font. Home can turn a font's curves over in one step.")
+                    EditPlan.Blocked(
+                        "What was copied has another kind of curve than this font. Home can turn a font's curves over in one step.",
+                    )
                 } else {
                     val contours = glyph.contours + held.contours
                     EditPlan.Change("Paste", contours, whole(contours, glyph.contours.size until contours.size))
@@ -180,7 +182,11 @@ internal object OutlineReuse {
     fun targets(
         glyph: Glyph,
         selection: DrawSelection,
-    ): List<Int> = selection.contours.filter { it in glyph.contours.indices }.ifEmpty { glyph.contours.indices.toList() }.sorted()
+    ): List<Int> =
+        selection.contours
+            .filter { it in glyph.contours.indices }
+            .ifEmpty { glyph.contours.indices.toList() }
+            .sorted()
 
     private fun whole(
         contours: List<Contour>,

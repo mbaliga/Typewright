@@ -188,7 +188,13 @@ class DrawToolsSessionTest {
         commands(n, curve, clipboard).getValue("paste").run()
         val after = session.glyph("n")
         assertEquals(before.contours[0].points.filter { it.onCurve }, after.contours[0].points.filter { it.onCurve })
-        assertEquals(listOf(Point(200, 180), Point(180, 200)), after.contours[0].points.subList(4, 6).map { it.point })
+        assertEquals(
+            listOf(Point(200, 180), Point(180, 200)),
+            after.contours[0]
+                .points
+                .subList(4, 6)
+                .map { it.point },
+        )
         assertEquals(1, session.undoSteps() - 1, "one step beside the approval")
     }
 

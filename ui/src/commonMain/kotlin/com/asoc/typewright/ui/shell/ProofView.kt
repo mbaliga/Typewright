@@ -165,7 +165,21 @@ private fun SizedLine(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         BasicText(text = "$size", style = Typography.mono(sizeSp = 9.0).copy(color = label))
-        ProjectText(font = font, text = text, sizeSp = size.toFloat(), color = color, wrap = true, lineHeight = if (size > 30) 1.1f else 1.35f)
+        ProjectText(
+            font = font,
+            text = text,
+            sizeSp = size.toFloat(),
+            color = color,
+            wrap = true,
+            lineHeight =
+                if (size >
+                    30
+                ) {
+                    1.1f
+                } else {
+                    1.35f
+                },
+        )
     }
 }
 

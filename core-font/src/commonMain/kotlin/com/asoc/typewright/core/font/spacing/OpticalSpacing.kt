@@ -204,7 +204,7 @@ class OpticalSpacing(
             val points = glyph.contours.flatMap { it.points }
             val lsb = points.minOf { it.point.x }
             val rsb = glyph.advanceWidth - points.maxOf { it.point.x }
-                        // Never past the edge of its own width: what an open side needs beyond that is kerning's to give, pair by pair.
+            // Never past the edge of its own width: what an open side needs beyond that is kerning's to give, pair by pair.
             BearingSuggestion(name, lsb, rsb, max(min(lsb, 0), lsb + left), max(min(rsb, 0), rsb + right))
         }
 
