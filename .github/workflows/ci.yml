@@ -14,7 +14,7 @@ concurrency:
 permissions:
   contents: read
 
-# Pull requests upload nothing. Pushes to main upload three artifacts -- the debug APK, the Linux
+# Pull requests upload the debug APK only. Pushes to main upload three artifacts -- the debug APK, the Linux
 # desktop distributable and the web production bundle -- with 7-day retention, so the owner can
 # sideload and verify them (CLAUDE.md law 4: on-device behaviour is owner-verified only). Every
 # upload step is continue-on-error: true, because the owner's account is at its Actions storage

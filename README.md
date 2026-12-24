@@ -169,7 +169,7 @@ newer run cancels the one it supersedes.
 `gradle/actions/setup-gradle` runs with `cache-provider: basic`, its MIT-licensed cache,
 rather than the default proprietary one.
 
-**Artifacts (P10.7).** Pull requests upload nothing. Every push to `main` additionally
+**Artifacts (P10.7).** Pull requests upload the debug APK only. Every push to `main`
 uploads three artifacts, 7-day retention, so the owner can sideload and verify on-device
 behaviour himself (CLAUDE.md law 4: this build environment has no phone or emulator) — the
 `android` job's debug APK and a tarball of `:app-desktop:createDistributable`'s own Linux
