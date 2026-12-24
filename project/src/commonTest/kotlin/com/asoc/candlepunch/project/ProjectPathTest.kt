@@ -84,7 +84,7 @@ class ProjectPathTest {
                 ),
             )
         assertEquals(listOf("HyleDeco-Regular.ufo/glyphs/b.glif.tmp", "scrapbook/manifest.json.crswap"), plan.discard)
-        assertEquals(listOf("locks/regular/e.glif.new", "candlepunch.json.new"), plan.rollForward)
+        assertEquals(listOf("candlepunch.json.new", "locks/regular/e.glif.new"), plan.rollForward)
         assertEquals("locks/regular/e.glif", RecoveryPlan.targetOf("locks/regular/e.glif.new"))
         assertTrue(RecoveryPlan.of(listOf("candlepunch.json")).isEmpty)
     }

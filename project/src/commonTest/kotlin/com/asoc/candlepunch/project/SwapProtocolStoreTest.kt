@@ -110,7 +110,7 @@ class SwapProtocolStoreTest {
             val report = store(ops).recover()
 
             assertEquals(listOf("HyleDeco-Regular.ufo/glyphs/c.glif", "lessons/workbook-latn.json"), report.rolledForward)
-            assertEquals(listOf("scrapbook/manifest.json.crswap", "candlepunch.json.tmp"), report.discarded)
+            assertEquals(listOf("candlepunch.json.tmp", "scrapbook/manifest.json.crswap"), report.discarded)
             assertEquals(
                 mapOf(
                     "candlepunch.json" to "a old",

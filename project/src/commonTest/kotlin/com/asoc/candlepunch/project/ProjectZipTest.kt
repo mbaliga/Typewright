@@ -48,6 +48,7 @@ class ProjectZipTest {
                     "Hyle Deco/HyleDeco-Regular.ufo/metainfo.plist",
                     "Hyle Deco/build/",
                     "Hyle Deco/build/.gitignore",
+                    "Hyle Deco/candlepunch.json",
                     "Hyle Deco/comparisons/",
                     "Hyle Deco/lessons/",
                     "Hyle Deco/locks/",
@@ -55,7 +56,6 @@ class ProjectZipTest {
                     "Hyle Deco/locks/regular/T_.glif",
                     "Hyle Deco/scrapbook/",
                     "Hyle Deco/scrapbook/manifest.json",
-                    "Hyle Deco/candlepunch.json",
                 ),
                 names,
             )

@@ -141,7 +141,7 @@ class FileSystemProjectStoreTest {
             assertEquals(
                 RecoveryReport(
                     rolledForward = listOf("HyleDeco-Regular.ufo/glyphs/b.glif"),
-                    discarded = listOf("scrapbook/manifest.json.crswap", "candlepunch.json.tmp"),
+                    discarded = listOf("candlepunch.json.tmp", "scrapbook/manifest.json.crswap"),
                 ),
                 report,
             )
