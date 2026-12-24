@@ -154,6 +154,17 @@ data class ReplaceKerning(
     override val label: String = "Suggested kerning"
 }
 
+/**
+ * Turns every TrueType outline of [master] into the curves a letter is drawn with, as one step: see
+ * [com.asoc.typewright.core.geometry.toDrawingCurves]. Glyphs built from others follow their parts. Refused while a glyph it would change
+ * is approved.
+ */
+data class UseDrawingCurves(
+    val master: String,
+) : FontCommand {
+    override val label: String = "Curves to draw with"
+}
+
 /** Sets, or (null members) removes, the group [name] of [master]. */
 data class SetGroup(
     val master: String,

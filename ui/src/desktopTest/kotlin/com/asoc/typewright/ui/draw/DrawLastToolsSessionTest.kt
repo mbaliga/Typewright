@@ -159,7 +159,7 @@ class DrawLastToolsSessionTest {
         val session = sessionOf(quadratic)
         val editor = DrawTestProjects.editor(session, "q")
         val outcome = editor.boolean(BooleanOp.UNION, both(session.glyph("q")))
-        assertTrue(assertIs<EditOutcome.Unchanged>(outcome).reason.contains("quadratic"))
+        assertTrue(assertIs<EditOutcome.Unchanged>(outcome).reason.contains("TrueType"))
     }
 
     // ---- stroke ----------------------------------------------------------------------------------

@@ -103,9 +103,12 @@ async function walkThrough(walk) {
     if (!(await walk.find(/Projects|Try the sample|New project/, 90000))) throw new Error('the app did not open')
   })
   if (!(await walk.step('font-opened', () => openFont(walk)))) return
-  await walk.step('home', async () => {
-    if (await walk.find(/^Open |Go to Home|Done/, 1500)) await walk.press(/^Open |Go to Home|Done/)
-  })
+  // The licence check is up: the right-hand circle takes the font in.
+  if (!(await walk.step('home', async () => {
+    if (process.env.WALK_FONT) await walk.press('Import')
+    if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('the font did not come up on Home')
+  }))) return
+  await walk.step('drawing-curves', () => walk.press(/^Turn its curves into/))
   await walk.step('character-set', () => walk.press(/Latin Core: /))
   await walk.step('built', () => walk.press(/^Build all/, 15000))
   await walk.step('back-home', () => walk.press('Back'))
@@ -120,7 +123,7 @@ async function openFont(walk) {
   const chosen = walk.page.waitForEvent('filechooser', { timeout: 15000 })
   await walk.press(/Import a font|Open a font|Import/)
   await (await chosen).setFiles(font)
-  await walk.find(/glyphs|Audit/, 30000)
+  if (!(await walk.find('Import', 30000))) throw new Error('no licence check came up')
 }
 
 ;(async () => {

@@ -7,6 +7,7 @@ import com.asoc.typewright.core.geometry.CurveSegment
 import com.asoc.typewright.core.geometry.Direction
 import com.asoc.typewright.core.geometry.Vec2
 import com.asoc.typewright.core.geometry.direction
+import com.asoc.typewright.core.geometry.fitCubicWithTangents
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.reverse
 import com.asoc.typewright.core.geometry.signedArea
@@ -372,55 +373,13 @@ private fun offset(
         val step = points[i + 1] - points[i]
         if (step.length() > TINY && step.dot(span.directionAt((i + HALF) / FINE)) < 0) return null
     }
-    val (fitted, error) = fit(points, span.leaving(), span.arriving())
-    if (error <= OFFSET_TOLERANCE || span.length() < distance * SHORT_SPLIT) return listOf(fitted)
+    val fitted = fitCubicWithTangents(points, span.leaving(), span.arriving())
+    if (fitted.error <= OFFSET_TOLERANCE || span.length() < distance * SHORT_SPLIT) {
+        return listOf(fitted.curve.let { Span(it.start, it.control1, it.control2, it.end) })
+    }
     val first = offset(span.part(0.0, HALF), distance) ?: return null
     val second = offset(span.part(HALF, 1.0), distance) ?: return null
     return first + second
-}
-
-/** The cubic through the ends of [points] with the given directions there that passes closest to the rest, and how far off it is at worst. */
-private fun fit(
-    points: List<Vec2>,
-    leaving: Vec2,
-    arriving: Vec2,
-): Pair<Span, Double> {
-    val a = points.first()
-    val b = points.last()
-    val travelled = points.zipWithNext { p, q -> (q - p).length() }.runningFold(0.0, Double::plus)
-    val places = travelled.map { it / travelled.last() }.toMutableList()
-    var best = Span(a, a + leaving * (travelled.last() / 3), b - arriving * (travelled.last() / 3), b)
-    repeat(FIT_ROUNDS) {
-        var m11 = 0.0
-        var m12 = 0.0
-        var m22 = 0.0
-        var r1 = 0.0
-        var r2 = 0.0
-        for ((point, t) in points.zip(places)) {
-            val u = 1.0 - t
-            val b1 = 3 * u * u * t
-            val b2 = 3 * u * t * t
-            val rest = point - a * (u * u * u + b1) - b * (b2 + t * t * t)
-            m11 += b1 * b1
-            m12 -= b1 * b2 * leaving.dot(arriving)
-            m22 += b2 * b2
-            r1 += b1 * leaving.dot(rest)
-            r2 -= b2 * arriving.dot(rest)
-        }
-        val determinant = m11 * m22 - m12 * m12
-        if (abs(determinant) < TINY) return@repeat
-        val first = (r1 * m22 - r2 * m12) / determinant
-        val second = (r2 * m11 - r1 * m12) / determinant
-        if (first <= 0 || second <= 0) return@repeat
-        best = Span(a, a + leaving * first, b - arriving * second, b)
-        for (i in 1 until points.size - 1) {
-            val off = best.at(places[i]) - points[i]
-            val along = best.at(min(1.0, places[i] + STEP)) - best.at(max(0.0, places[i] - STEP))
-            val speed = along.dot(along)
-            if (speed > TINY) places[i] = (places[i] - 2 * STEP * off.dot(along) / speed).coerceIn(places[i - 1], 1.0)
-        }
-    }
-    return best to points.zip(places).maxOf { (point, t) -> (best.at(t) - point).length() }
 }
 
 /** Every node whose two handles, or handle and side, are in line is smooth: the pen ran through it without turning. */
@@ -453,5 +412,4 @@ private const val STEP = 1e-4
 private const val FINE = 48
 private const val ROUGH = 12
 private const val REFINE = 4
-private const val FIT_ROUNDS = 12
 private const val FOLDS = "The line crosses itself, so its stroke would overlap itself. Draw it as separate strokes and join them with a union."

@@ -342,14 +342,14 @@ class SpacePageTest {
         // The grab handle sits across the foot of the ink block and is drawn only where the row can be edited, so the row is compared without it.
         const val HANDLE_CLEAR = 6.0
         const val LABELS = 34.0
-        const val MENU_ITEMS = 7
+        const val MENU_ITEMS = 8
         const val MENU_COMMAND = 0
         const val MENU_UNDO = 1
         const val MENU_REDO = 2
-        const val MENU_GROUPS = 3
-        const val MENU_FEA = 4
-        const val MENU_STRINGS = 5
-        const val MENU_BEFORE = 6
+        const val MENU_GROUPS = 4
+        const val MENU_FEA = 5
+        const val MENU_STRINGS = 6
+        const val MENU_BEFORE = 7
         const val MENU_RIGHT = 18.0
         const val MENU_WIDTH = 230.0
         const val MENU_BOTTOM_Y = 707.5

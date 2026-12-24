@@ -150,10 +150,12 @@ class FontImportRealFontsTest {
     }
 
     @Test
-    fun compositesAreFlattenedAndCounted() {
+    fun builtGlyphsStayBuiltAndTheOnesThatCannotAreCounted() {
         val candidate = ready("HyleDeco-Regular.ttf", "fonts/HyleDeco-Regular.ttf")
+        // fontTools counts 161 composites. In 62 the file's side bearings put a part somewhere else than it is drawn by itself.
+        assertEquals(99, candidate.ufo.glyphs.count { it.components.isNotEmpty() })
         assertTrue(
-            candidate.report.notes.any { it.startsWith("161 glyphs are built from other glyphs") },
+            candidate.report.notes.any { it.startsWith("62 glyphs that the file builds") },
             candidate.report.notes.toString(),
         )
     }

@@ -4,10 +4,12 @@ package com.asoc.typewright.project
 
 import com.asoc.typewright.core.font.ufo.UfoKerning
 import com.asoc.typewright.core.font.ufo.writeGlif
+import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.core.geometry.outlineBounds
 import com.asoc.typewright.core.geometry.placedContours
+import com.asoc.typewright.core.geometry.toDrawingCurves
 import kotlin.time.Instant
 
 /** [FontCommandEngine.apply]'s outcome before law 1 has had a chance to refuse it. */
@@ -153,6 +155,7 @@ internal object FontCommandEngine {
             is RenameGlyph -> renameGlyph(font, command)
             is SetKerning -> setKerning(font, command)
             is ReplaceKerning -> replaceKerning(font, command)
+            is UseDrawingCurves -> useDrawingCurves(font, command)
             is SetGroup -> setGroup(font, command)
             is SetFeatures -> setFeatures(font, command)
             is UpdateFontInfo -> updateFontInfo(font, command)
@@ -338,6 +341,24 @@ internal object FontCommandEngine {
         val info = master.ufo.kerningInfo.copy(groups = command.groups, kerning = command.kerning)
         if (info == master.ufo.kerningInfo) return RawOutcome.NoChange
         return replaceMaster(font, master, master.ufo.copy(kerningInfo = info), emptySet())
+    }
+
+    private fun useDrawingCurves(
+        font: FontState,
+        command: UseDrawingCurves,
+    ): RawOutcome {
+        val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
+        val changed = HashSet<GlyphRef>()
+        val glyphs =
+            master.ufo.glyphs.map { glyph ->
+                if (glyph.contours.none { it.format == CurveFormat.QUADRATIC }) return@map glyph
+                changed += GlyphRef(master.id, glyph.name)
+                // A built glyph is put together again from its parts once they are all redrawn (followParts).
+                if (glyph.components.isNotEmpty()) glyph else glyph.copy(contours = glyph.contours.map { it.toDrawingCurves() })
+            }
+        val lib = master.ufo.lib.copy(lineContourFormat = CurveFormat.CUBIC)
+        if (changed.isEmpty() && master.ufo.lib.lineContourFormat == CurveFormat.CUBIC) return RawOutcome.NoChange
+        return replaceMaster(font, master, master.ufo.copy(glyphs = glyphs, lib = lib), changed)
     }
 
     private fun setGroup(

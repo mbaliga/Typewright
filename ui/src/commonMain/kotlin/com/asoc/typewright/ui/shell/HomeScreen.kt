@@ -278,6 +278,7 @@ private fun SpecimenView(
             )
         }
         CharacterSetLine(texture, project, onOpenCharacters)
+        DrawingCurvesLine(texture, project)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Count(texture, "", groupThousands(counts.glyphs), "glyphs")

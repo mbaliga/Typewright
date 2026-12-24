@@ -60,8 +60,7 @@ object DrawToolPanel {
 
             Tool.STROKE -> {
                 "Tap for a corner, drag for a curve. ${controller.strokeWidth.toInt()} units wide" +
-                    (if (controller.strokeWidthIsMeasured) ", as this font's own stem. " else ". ") +
-                    "Pick how each end is cut before or while you draw towards it."
+                    (if (controller.strokeWidthIsMeasured) ", as this font's own stem." else ".")
             }
 
             Tool.ANCHORS -> {

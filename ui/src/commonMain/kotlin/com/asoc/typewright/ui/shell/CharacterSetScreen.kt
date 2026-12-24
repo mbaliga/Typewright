@@ -41,9 +41,11 @@ import androidx.compose.ui.unit.sp
 import com.asoc.typewright.core.font.glyphset.GlyphSetCoverage
 import com.asoc.typewright.core.font.glyphset.GoogleGlyphSet
 import com.asoc.typewright.core.font.glyphset.ToDraw
+import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.project.EditResult
 import com.asoc.typewright.project.FontCommand
 import com.asoc.typewright.project.GlyphSetEdits
+import com.asoc.typewright.project.UseDrawingCurves
 import com.asoc.typewright.ui.deck.DeckSection
 import com.asoc.typewright.ui.project.OpenProject
 import com.asoc.typewright.ui.project.ProjectGlyphInBox
@@ -162,6 +164,33 @@ internal fun CharacterSetLine(
     Column(modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 6.dp)) {
         Words(texture, characterSetSummary(coverage), bold = true)
         Bar(texture, coverage, Modifier.padding(top = 6.dp))
+    }
+}
+
+/**
+ * On Home of a font opened from a TrueType file: a press turns all its outlines into curves to draw with. The line goes once they are;
+ * undo brings both back.
+ */
+@Composable
+internal fun DrawingCurvesLine(
+    texture: CanvasTexture,
+    project: OpenProject,
+) {
+    val master = project.master ?: return
+    val trueType = remember(master.ufo.glyphs) { master.ufo.glyphs.any { glyph -> glyph.contours.any { it.format == CurveFormat.QUADRATIC } } }
+    if (!trueType) return
+    var refused by remember(master.ufo.glyphs) { mutableStateOf<String?>(null) }
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) {
+                    refused = (project.session.execute(UseDrawingCurves(master.id)) as? EditResult.Refused)?.refusal?.message
+                }.padding(vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Words(texture, "Turn its curves into ones to draw with ›", bold = true)
+        Words(texture, refused ?: "It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.", quiet = true)
     }
 }
 
