@@ -1,0 +1,45 @@
+140,440 164x52 [] SPACE
+1420,440 167x52 [] LEARN
+617,-50000 74x10 [] ASCENDER 984
+609,-50000 82x10 [] CAP HEIGHT 700
+622,115 69x10 [] X-HEIGHT 500
+633,403 58x10 [] BASELINE 0
+607,561 83x10 [] DESCENDER -292
+-1156,449 34x10 [] LSB 46
+-945,449 35x10 [] RSB 51
+14,12 39x17 [] Space
+14,31 87x13 [] Hyle Deco · saved
+14,12 69x17 [] Space · n o
+14,31 235x13 [] Sidebearings in font units · advance lines shown
+174,68 407x157 [] Control string nnonnonon, sidebearings under each letter. Selected n: left 46, right 51, advance 469
+174,190 45x22 [] 46 51
+219,190 45x22 [] 46 51
+264,190 46x22 [] 47 48
+310,190 45x22 [] 46 51
+355,190 45x22 [] 46 51
+400,190 46x22 [] 47 48
+446,190 45x22 [] 46 51
+491,190 46x22 [] 47 48
+536,190 45x22 [] 46 51
+174,242 35x11 [] PROOF
+174,263 110x33 [] nnonnonon
+174,306 676x22 [] HHOHOHOH
+254,516 516x15 [] n is approved. Spacing slides or widens it without redrawing it.
+254,540 27x11 [] LEFT
+254,551 22x18 [] 46
+411,540 34x11 [] RIGHT
+415,551 22x18 [] 51
+568,540 52x11 [] ADVANCE
+568,551 32x18 [] 469
+732,540 38x11 [] GROUP
+732,551 14x18 [] —
+331,641 52x52 [button] Back
+641,641 52x52 [button] More
+454,625 58x44 [button] Spacing
+512,625 58x44 [button] Kerning
+300,712 77x44 [button] Trace
+390,690 70x44 [button] Draw
+481,682 62x44 [button] Space
+562,690 77x44 [button] Check
+651,712 70x44 [button] Ship
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

@@ -1,0 +1,97 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 115x17 [] Hyle Deco · glyphs
+14,31 297x13 [] Latin · against 30 Humanist sans · class read by our heuristic
+18,60 51x25 [button] All 339
+75,60 42x27 [button] ● 36
+123,60 36x27 [button] ◐ 9
+165,60 36x27 [button] ✓ 7
+206,60 73x25 [button] Locked 338
+18,124 58x68 [button] .notdef, 8 points, .notdef
+82,124 58x68 [button] space, 0 points, space
+146,124 58x67 [button] A, 517 points, outlier, A
+210,124 58x67 [button] B, 101 points, outlier, B
+273,124 58x67 [button] C, 68 points, outlier, C
+337,124 58x67 [button] D, 60 points, outlier, D
+18,196 58x68 [button] E, 1092 points, outlier, E
+82,196 58x68 [button] F, 911 points, outlier, F
+146,196 58x67 [button] G, 69 points, outlier, G
+210,196 58x67 [button] H, 1252 points, outlier, H
+273,196 58x67 [button] I, 508 points, outlier, I
+337,196 58x67 [button] J, 44 points, outlier, J
+18,267 58x68 [button] K, 37 points, above the box, K
+82,267 58x68 [button] L, 746 points, outlier, L
+146,267 58x67 [button] M, 35 points, above the box, M
+210,267 58x67 [button] N, 43 points, outlier, N
+273,267 58x67 [button] O, 83 points, outlier, O
+337,267 58x67 [button] P, 49 points, outlier, P
+18,339 58x68 [button] Q, 96 points, outlier, Q
+82,339 58x68 [button] R, 124 points, outlier, R
+146,339 58x67 [button] S, 129 points, outlier, S
+210,339 58x67 [button] T, 1763 points, outlier, T
+273,339 58x67 [button] U, 72 points, outlier, U
+337,339 58x67 [button] V, 19 points, above the box, V
+18,410 58x68 [button] W, 131 points, outlier, W
+82,410 58x68 [button] X, 23 points, above the box, X
+146,410 58x67 [button] Y, 986 points, outlier, Y
+210,410 58x67 [button] Z, 1086 points, outlier, Z
+273,410 58x67 [button] zero, 91 points, zero
+337,410 58x67 [button] one, 22 points, one
+18,482 58x68 [button] two, 62 points, two
+82,482 58x68 [button] three, 60 points, three
+146,482 58x67 [button] four, 14 points, four
+210,482 58x67 [button] five, 63 points, five
+273,482 58x67 [button] six, 85 points, six
+337,482 58x67 [button] seven, 862 points, seven
+18,553 58x68 [button] eight, 154 points, eight
+82,553 58x68 [button] nine, 79 points, nine
+146,553 58x67 [button] a, 183 points, outlier, a
+210,553 58x67 [button] b, 73 points, outlier, b
+273,553 58x67 [button] c, 98 points, outlier, c
+337,553 58x67 [button] d, 74 points, outlier, d
+18,625 58x68 [button] e, 224 points, outlier, e
+82,625 58x68 [button] f, 33 points, outlier, f
+146,625 58x67 [button] g, 87 points, above the box, g
+210,625 58x67 [button] h, 44 points, outlier, h
+273,625 58x67 [button] i, 8 points, in range, i
+337,625 58x67 [button] j, 21 points, in range, j
+18,696 58x68 [button] k, 12 points, in range, k
+82,696 58x68 [button] l, 4 points, in range, l
+146,696 58x67 [button] m, 72 points, outlier, m
+210,696 58x67 [button] n, 44 points, outlier, n
+273,696 58x67 [button] o, 80 points, outlier, o
+337,696 58x67 [button] p, 71 points, outlier, p
+18,768 58x13 [button] q, 74 points, outlier, q
+82,768 58x13 [button] r, 21 points, above the box, r
+146,768 58x13 [button] s, 87 points, outlier, s
+210,768 58x13 [button] t, 12 points, in range, t
+273,768 58x13 [button] u, 50 points, outlier, u
+337,768 58x13 [button] v, 14 points, above the box, v
+25,653 52x52 [button] Back
+335,653 52x52 [button] More
+126,638 64x44 [button] Specimen
+190,636 45x44 [button] Proof
+235,639 52x44 [button] Glyphs
+179,694 55x44 [button] Home
+248,702 93x44 [button] Capture
+341,724 77x44 [button] Trace
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

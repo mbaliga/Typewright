@@ -1,0 +1,55 @@
+1420,440 164x52 [] SPACE
+2700,440 167x52 [] LEARN
+0,0 412x780 [] Drawing: nothing open
+47,371 122x18 [] No project is open
+47,395 319x15 [] Open or start a project and its letters appear here to draw.
+32,327 42x11 [] SELECT
+14,12 69x17 [] Typewright
+14,31 83x13 [] Version 1.0.0-rc1
+18,60 105x18 [] No projects yet.
+18,93 376x38 [button] Start from drawings › A new project; photograph the template sheets or draw on screen.
+18,145 376x38 [button] Open a font › A .ttf file. Its licence is checked before anything is imported.
+18,188 106x19 [button] or a UFO, as a .zip ›
+18,213 186x19 [button] or a Typewright project, as a .zip ›
+18,245 376x38 [button] Try the sample (Hyle Deco) › The font this app ships with, opened as a project of your own.
+335,653 52x52 [button] New project
+164,637 52x44 [button] Recent
+210,637 44x44 [button] All
+179,694 55x44 [button] Home
+256,702 77x44 [button] Capture
+349,724 62x44 [button] Trace
+38,116 208x11 [] BEFORE IMPORTING · LICENCE CHECK
+38,131 146x19 [] HyleDeco-Regular.ttf
+38,166 151x56 [] Hamburg
+38,238 116x11 [] LICENCE · NAME ID 13
+38,251 150x15 [] SIL Open Font License 1.1
+38,277 126x11 [] COPYRIGHT · NAME ID 0
+38,289 336x34 [] Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)
+38,334 119x11 [] RESERVED FONT NAME
+38,347 84x15 [] None declared
+38,373 118x11 [] DESIGNER · NAME ID 9
+38,385 61x18 [] ◐ Not set.
+38,414 56x11 [] CONTENTS
+38,426 276x15 [] 338 glyphs · 323 characters mapped (Latin 221)
+38,452 153x11 [] METRICS · HEAD, HHEA, OS/2
+38,465 336x34 [] 1000 units per em · ascender 984 · descender −292 · x-height 500 · cap height 700
+0,0 0x0 [] OUTLINES
+0,0 0x0 [] Quadratic (TrueType) curves, kept exactly as drawn
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] 62 glyphs that the file builds from other glyphs are imported as plain outlines.
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] Hinting instructions are not carried over; a compiler can rebuild them.
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] Ligatures, alternates and other features (GSUB) are not read yet, so the project starts with none.
+0,0 0x0 [] WHERE IT GOES
+0,0 0x0 [] This browser keeps the project on this device, and it is here when you come back. Nothing is uploaded. Download project (.zip), in the command palette, saves a copy as a file.
+38,525 336x48 [] Fine to modify. OFL lets you change and redistribute this font. Keep the copyright line; your changes join its Authors file.
+38,525 13x21 [] ✓
+61,525 95x12 [] FINE TO MODIFY
+61,539 314x33 [] OFL lets you change and redistribute this font. Keep the copyright line; your changes join its Authors file.
+25,653 52x52 [button] Close
+335,653 52x52 [button] Import
+179,694 55x44 [button] Home
+256,702 77x44 [button] Capture
+349,724 62x44 [button] Trace
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

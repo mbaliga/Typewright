@@ -1,0 +1,55 @@
+2607,688 164x52 [] SPACE
+4741,688 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,156 69x10 [] X-HEIGHT 500
+1048,624 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,702 34x10 [] LSB 46
+837,702 35x10 [] RSB 51
+0,0 1440x900 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 23x11 [] ADV
+1150,88 32x18 [] 469
+1212,77 21x11 [] LSB
+1212,88 22x18 [] 46
+1274,77 22x11 [] RSB
+1274,88 22x18 [] 51
+1336,77 16x11 [] ON
+1336,88 22x18 [] 44
+1376,77 22x11 [] OFF
+1376,88 11x18 [] 0
+1150,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 35x16 [] Trace
+14,30 101x13 [] nothing captured yet
+14,59 190x16 [] Nothing has been captured yet
+14,83 708x15 [] Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.
+14,106 53x27 [button] Capture ›
+539,773 52x52 [button] Back
+849,773 52x52 [button] Accept the glyph
+624,760 51x44 [button] Simple
+676,756 77x44 [button] All stages
+764,760 51x44 [button] Raster
+519,843 54x44 [button] Home
+586,821 92x44 [button] Capture
+681,814 77x44 [button] Trace
+773,821 70x44 [button] Draw
+862,843 62x44 [button] Space
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

@@ -1,0 +1,73 @@
+2607,688 164x52 [] SPACE
+4741,688 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,156 69x10 [] X-HEIGHT 500
+1048,624 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,702 34x10 [] LSB 46
+837,702 35x10 [] RSB 51
+0,0 1440x900 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 23x11 [] ADV
+1150,88 32x18 [] 469
+1212,77 21x11 [] LSB
+1212,88 22x18 [] 46
+1274,77 22x11 [] RSB
+1274,88 22x18 [] 51
+1336,77 16x11 [] ON
+1336,88 22x18 [] 44
+1376,77 22x11 [] OFF
+1376,88 11x18 [] 0
+1150,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 36x16 [] Learn
+14,30 218x13 [] lineages · overlay · anatomy lens · scrapbook
+18,73 73x29 [button] Blackletter c. 1450
+107,73 51x29 [button] Garalde c. 1530
+174,73 80x29 [button] Transitional 1757
+270,73 46x29 [button] Didone c. 1790
+332,73 29x29 [button] Slab 1815
+377,73 68x29 [button] Grotesque c. 1830
+461,73 54x29 [button] "Gothic" —
+531,73 58x29 [button] Art Deco 1925
+605,73 68x29 [button] Geometric 1927
+689,73 98x29 [button] Humanist sans 1928
+803,73 97x29 [button] Neo-grotesque 1957
+1345,174 73x11 [] no stress axis
+661,159 118x91 [] ago
+661,159 118x91 [] ago
+18,344 72x18 [] Blackletter
+98,348 40x14 [] c. 1450
+18,366 555x15 [] The first printed letters imitate the scribe: dense, vertical, compressed, every stroke a pen stroke.
+18,385 97x11 [] broad-nib strokes
+129,385 91x11 [] no round shapes
+234,385 69x11 [] tight texture
+18,400 316x11 [] made with a broad nib held steep; then Gutenberg's metal
+539,773 52x52 [button] Back
+849,773 52x52 [button] More
+605,762 64x44 [button] Lineages
+669,756 58x44 [button] Overlay
+724,757 44x44 [button] Lens
+765,762 71x44 [button] Scrapbook
+508,843 77x44 [button] Check
+597,821 70x44 [button] Ship
+689,814 62x44 [button] Learn
+765,821 85x44 [button] Workbook
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

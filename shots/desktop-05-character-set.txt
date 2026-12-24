@@ -1,0 +1,61 @@
+2607,688 164x52 [] SPACE
+4741,688 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,156 69x10 [] X-HEIGHT 500
+1048,624 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,702 34x10 [] LSB 46
+837,702 35x10 [] RSB 51
+0,0 1440x900 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 23x11 [] ADV
+1150,88 32x18 [] 469
+1212,77 21x11 [] LSB
+1212,88 22x18 [] 46
+1274,77 22x11 [] RSB
+1274,88 22x18 [] 51
+1336,77 16x11 [] ON
+1336,88 22x18 [] 44
+1376,77 22x11 [] OFF
+1376,88 11x18 [] 0
+1150,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 84x16 [] Character set
+14,30 223x13 [] What Google Fonts asks for, against your font
+18,59 83x40 [button] Latin Core
+107,59 82x40 [button] Latin Plus
+195,59 93x40 [button] Vietnamese
+18,109 620x15 [] What Google Fonts asks of every Latin font: the languages of Europe and the Americas, and the usual signs.
+18,134 163x40 [] 320 of 324
+18,212 233x15 [] 1 can be built from what you have drawn
+18,231 499x15 [] Accents sit where your letters and marks say, and follow them when you change either.
+18,258 79x44 [button] Build it
+18,316 59x58 [] idotaccent
+18,400 54x15 [] 3 to draw
+18,419 390x15 [] The ones that let most others be built come first. Tap one to draw it.
+18,440 59x65 [button] Draw periodcentered.loclCAT
+83,440 59x65 [button] Draw periodcentered.loclCAT.case
+148,440 58x65 [button] Draw caroncomb.alt
+539,773 52x52 [button] Back
+849,773 52x52 [button] More
+693,814 54x44 [button] Home
+762,821 92x44 [button] Capture
+855,843 77x44 [button] Trace
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

@@ -1,0 +1,37 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 35x17 [] Trace
+14,31 101x13 [] nothing captured yet
+14,60 190x17 [] Nothing has been captured yet
+14,84 384x33 [] Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.
+14,125 53x27 [button] Capture ›
+25,653 52x52 [button] Back
+335,653 52x52 [button] Accept the glyph
+111,640 52x44 [button] Simple
+162,636 77x44 [button] All stages
+251,640 52x44 [button] Raster
+6,724 55x44 [button] Home
+72,702 93x44 [button] Capture
+168,694 77x44 [button] Trace
+259,702 70x44 [button] Draw
+349,724 62x44 [button] Space
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

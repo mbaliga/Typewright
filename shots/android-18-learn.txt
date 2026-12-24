@@ -1,0 +1,55 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 36x17 [] Learn
+14,31 218x13 [] lineages · overlay · anatomy lens · scrapbook
+18,74 73x30 [button] Blackletter c. 1450
+107,74 51x30 [button] Garalde c. 1530
+174,74 80x30 [button] Transitional 1757
+269,74 46x30 [button] Didone c. 1790
+331,74 29x30 [button] Slab 1815
+376,74 19x30 [button] Grotesque c. 1830
+0,0 0x0 [button] "Gothic" —
+0,0 0x0 [button] Art Deco 1925
+0,0 0x0 [button] Geometric 1927
+0,0 0x0 [button] Humanist sans 1928
+0,0 0x0 [button] Neo-grotesque 1957
+317,175 73x11 [] no stress axis
+147,160 118x91 [] ago
+147,160 118x91 [] ago
+18,345 72x18 [] Blackletter
+98,349 40x14 [] c. 1450
+18,367 376x35 [] The first printed letters imitate the scribe: dense, vertical, compressed, every stroke a pen stroke.
+18,405 97x11 [] broad-nib strokes
+129,405 91x11 [] no round shapes
+233,405 69x11 [] tight texture
+18,420 316x11 [] made with a broad nib held steep; then Gutenberg's metal
+25,653 52x52 [button] Back
+335,653 52x52 [button] More
+91,642 64x44 [button] Lineages
+155,637 58x44 [button] Overlay
+210,637 44x44 [button] Lens
+251,642 71x44 [button] Scrapbook
+-6,724 77x44 [button] Check
+84,702 70x44 [button] Ship
+175,694 62x44 [button] Learn
+252,702 85x44 [button] Workbook
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.

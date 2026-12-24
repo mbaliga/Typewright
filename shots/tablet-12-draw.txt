@@ -1,0 +1,57 @@
+2440,622 164x52 [] SPACE
+4573,622 167x52 [] LEARN
+617,-50000 74x10 [] ASCENDER 984
+609,-50000 82x10 [] CAP HEIGHT 700
+622,90 69x10 [] X-HEIGHT 500
+633,558 58x10 [] BASELINE 0
+607,-50000 83x10 [] DESCENDER -292
+250,-50000 34x10 [] LSB 46
+630,-50000 35x10 [] RSB 51
+0,0 1024x768 [] Drawing. n · 44 on · 0 off
+18,18 72x11 [] TYPEWRIGHT
+106,15 82x17 [] Hyle Deco · n
+204,18 144x11 [] 44 on · 0 off · U+006E · locked
+859,18 147x11 [] Command… Ctrl K · shortcuts ?
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+734,60 34x11 [] GLYPH
+734,77 23x11 [] ADV
+734,88 32x18 [] 469
+796,77 21x11 [] LSB
+796,88 22x18 [] 46
+858,77 22x11 [] RSB
+858,88 22x18 [] 51
+920,77 16x11 [] ON
+920,88 22x18 [] 44
+960,77 22x11 [] OFF
+960,88 11x18 [] 0
+734,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+224,50 111x13 [] n · 44 on-curve · ● outlier
+224,63 264x10 [] Humanist sans, n = 30 faces · class read from your letters: our heuristic
+540,46 150x30 [] n: 44 against a box of 16.25 to 21.75, whiskers 12 to 50
+331,641 52x52 [button] Back
+641,641 52x52 [button] More
+413,628 58x44 [button] Outline
+468,625 44x44 [button] Fill
+521,627 90x44 [button] Construction
+293,712 93x44 [button] Capture
+386,690 77x44 [button] Trace
+477,682 70x44 [button] Draw
+569,690 62x44 [button] Space
+647,712 77x44 [button] Check
+0,0 0x0 [] Typewright needs JavaScript and WebAssembly.
