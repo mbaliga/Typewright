@@ -35,7 +35,24 @@ data class KernSuggestion(
 data class KerningProposal(
     val groups: Map<String, List<String>>,
     val pairs: List<KernSuggestion>,
-)
+) {
+    /**
+     * [kerning] with this proposal in it. With [keepSet], a pair that has a value already keeps it, so nothing a person has set by hand
+     * changes; without, the suggested values replace them. Pairs the proposal says nothing of stay as they are either way.
+     */
+    fun appliedTo(
+        kerning: UfoKerning,
+        keepSet: Boolean,
+    ): UfoKerning {
+        val rows = LinkedHashMap<String, MutableMap<String, Double>>()
+        for ((first, seconds) in kerning.kerning) rows[first] = LinkedHashMap(seconds)
+        for (pair in pairs) {
+            val row = rows.getOrPut(pair.first) { LinkedHashMap() }
+            if (!keepSet || pair.second !in row) row[pair.second] = pair.suggested.toDouble()
+        }
+        return kerning.copy(groups = groups, kerning = rows.filterValues { it.isNotEmpty() })
+    }
+}
 
 /**
  * Spacing by the white between letters, as a type designer judges it: how much of it there is between two letters at the heights where

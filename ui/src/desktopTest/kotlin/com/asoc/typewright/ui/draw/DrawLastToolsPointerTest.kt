@@ -160,10 +160,21 @@ class DrawLastToolsPointerTest {
             val before = glyph("u").contours.size
             key(Key.K)
             frames(2)
-            val inside = twoSquares().contours.first().points.filter { it.onCurve }.map { it.point }
+            val inside =
+                twoSquares()
+                    .contours
+                    .first()
+                    .points
+                    .filter { it.onCurve }
+                    .map { it.point }
             val middle = Point(inside.sumOf { it.x } / inside.size, inside.sumOf { it.y } / inside.size)
             drag(at(middle.x, middle.y), at(middle.x, middle.y + 90))
-            assertTrue(controller.strokePath.anchors.single().hasHandles, "a drag is a smooth point, over a letter as beside it")
+            assertTrue(
+                controller.strokePath.anchors
+                    .single()
+                    .hasHandles,
+                "a drag is a smooth point, over a letter as beside it",
+            )
             drag(at(middle.x + 200, middle.y + 200), at(middle.x + 290, middle.y + 200))
             assertEquals(2, controller.centreline.size)
             controller.pickStrokeEnd(PenEnd.LEVEL)

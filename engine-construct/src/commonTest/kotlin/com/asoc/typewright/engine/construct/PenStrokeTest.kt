@@ -36,7 +36,11 @@ class PenStrokeTest {
         line: List<CurveSegment>,
         style: PenStyle,
         closed: Boolean = false,
-    ): List<Contour> = assertIs<StrokeResult.Done>(strokePen(line, style, closed), (strokePen(line, style, closed) as? StrokeResult.Refused)?.reason).contours
+    ): List<Contour> =
+        assertIs<StrokeResult.Done>(
+            strokePen(line, style, closed),
+            (strokePen(line, style, closed) as? StrokeResult.Refused)?.reason,
+        ).contours
 
     private fun Contour.nodes(): List<Point> = points.filter { it.onCurve }.map { it.point }
 
@@ -73,12 +77,22 @@ class PenStrokeTest {
         val hook = listOf(line(v(100, -300), v(100, 0)), quarter)
         val made = drawn(hook, PenStyle(80.0)).single()
         assertEquals(6, made.nodes().size)
-        assertEquals(setOf(Point(60, 0), Point(140, 0)), made.points.filter { it.onCurve && it.smooth }.map { it.point }.toSet())
+        assertEquals(
+            setOf(Point(60, 0), Point(140, 0)),
+            made.points
+                .filter { it.onCurve && it.smooth }
+                .map { it.point }
+                .toSet(),
+        )
     }
 
     @Test
     fun aCornerIsAMitreOutsideAndACutInside() {
-        val made = drawn(listOf(line(v(0, 0), v(200, 400)), line(v(200, 400), v(400, 0))), PenStyle(60.0, start = PenEnd.LEVEL, end = PenEnd.LEVEL)).single()
+        val made =
+            drawn(
+                listOf(line(v(0, 0), v(200, 400)), line(v(200, 400), v(400, 0))),
+                PenStyle(60.0, start = PenEnd.LEVEL, end = PenEnd.LEVEL),
+            ).single()
         assertEquals(6, made.nodes().size)
         assertEquals(4, made.nodes().count { it.y == 0 })
         assertEquals(2, made.nodes().count { it.x == 200 })

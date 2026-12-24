@@ -315,7 +315,7 @@ class ShipScreenshotTest {
         val page = shot("ship-web-phone", platform = web, page = ShipPageState(target = null))
         assertTrue(page.has("A Google Fonts repository, written to a folder".replace("written to a folder", "exported as a zip")))
         assertTrue(page.has("put online without its font compiler"), "why there is no font in the zip")
-        assertTrue(page.has("exports your UFO and the rest of the folder as a zip"))
+        assertTrue(page.has("The zip holds your UFO and the rest of the folder"))
         assertFalse(page.has("(D4)"), "no internal decision id on a page")
         assertTrue(page.has("A zip your browser downloads"))
         assertFalse(page.has("fonts/ttf/"), "no font is made here, so none is promised")

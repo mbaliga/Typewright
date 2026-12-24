@@ -68,7 +68,9 @@ class GlyphBuilder(
     private val byCode = HashMap<Int, Glyph>()
 
     init {
-        for (glyph in glyphs) for (code in glyph.unicodes) byCode.getOrPut(code) { glyph }
+        // A glyph that was started and has nothing in it yet is still to be drawn; a space has nothing in it and is whole.
+        for (glyph in glyphs.filterNot(::isDrawn)) byName.remove(glyph.name)
+        for (glyph in byName.values) for (code in glyph.unicodes) byCode.getOrPut(code) { glyph }
     }
 
     /** Where the font stands with [set]: what it has, what can be built and what is left to draw. */
@@ -102,6 +104,8 @@ class GlyphBuilder(
             is GlyphParts.Undotted -> undotted(entry, parts)
             is GlyphParts.Repeated -> repeated(entry, parts)
         }
+
+    private fun isDrawn(glyph: Glyph): Boolean = glyph.contours.isNotEmpty() || glyph.name in EMPTY_NAMES || glyph.unicodes.any { it in EMPTY_CODES }
 
     private fun add(glyph: Glyph) {
         byName.getOrPut(glyph.name) { glyph }
@@ -437,6 +441,10 @@ class GlyphBuilder(
 
     private companion object {
         const val OGONEK = 0x328
+
+        /** Glyphs that are whole with nothing in them: the spaces, the joiners and the controls Google asks for. */
+        val EMPTY_NAMES = setOf("space", "uni00A0", "nbspace", ".null", "nonmarkingreturn", "NULL", "CR")
+        val EMPTY_CODES = setOf(0x0, 0xD, 0x20, 0xA0, 0x202F) + (0x2000..0x200D)
         const val HORN = 0x31B
         const val COMMA_BELOW = 0x326
         const val RIGHT_QUOTE = 0x2019

@@ -90,7 +90,14 @@ class OpticalSpacingTest {
 
     @Test
     fun lettersOfOneShapeShareAGroupAndAccentedOnesFollowTheirBase() {
-        val accented = Glyph("oacute", 400, o.contours + bar(170, 560, 60, 100), unicodes = listOf(0xF3), components = listOf(GlyphComponent("o"), GlyphComponent("acutecomb")))
+        val accented =
+            Glyph(
+                "oacute",
+                400,
+                o.contours + bar(170, 560, 60, 100),
+                unicodes = listOf(0xF3),
+                components = listOf(GlyphComponent("o"), GlyphComponent("acutecomb")),
+            )
         val overhanging = accented.copy(name = "ocircumflex", contours = o.contours + bar(20, 560, 360, 100), unicodes = listOf(0xF4))
         val groups = spacing(listOf(n, h, o, t, accented, overhanging)).kerning().groups
         assertEquals(listOf("n", "o", "oacute"), groups["public.kern1.n"])
@@ -99,12 +106,29 @@ class OpticalSpacingTest {
 
     @Test
     fun aGroupAPersonMadeStaysAndItsAccentedLettersJoinIt() {
-        val accented = Glyph("Aacute", 500, a.contours + bar(220, 760, 60, 80), unicodes = listOf(0xC1), components = listOf(GlyphComponent("A"), GlyphComponent("acutecomb")))
-        val made = UfoKerning(groups = mapOf("public.kern1.slope" to listOf("A")), kerning = mapOf("public.kern1.slope" to mapOf("V" to -70.0)))
+        val accented =
+            Glyph(
+                "Aacute",
+                500,
+                a.contours + bar(220, 760, 60, 80),
+                unicodes = listOf(0xC1),
+                components = listOf(GlyphComponent("A"), GlyphComponent("acutecomb")),
+            )
+        val made =
+            UfoKerning(
+                groups = mapOf("public.kern1.slope" to listOf("A")),
+                kerning =
+                    mapOf("public.kern1.slope" to mapOf("V" to -70.0)),
+            )
         val proposal = spacing(listOf(n, h, a, v, accented), made).kerning()
         assertEquals(listOf("A", "Aacute"), proposal.groups["public.kern1.slope"])
         val pair = proposal.pairs.first { it.first == "public.kern1.slope" && it.second == "V" }
         assertEquals(-70.0, pair.now, "what the font has now is said beside what is suggested")
+        assertEquals(-70.0, proposal.appliedTo(made, keepSet = true).kerning["public.kern1.slope"]!!["V"], "a value set by hand stays")
+        assertEquals(
+            pair.suggested.toDouble(),
+            proposal.appliedTo(made, keepSet = false).kerning["public.kern1.slope"]!!["V"],
+        )
     }
 
     @Test

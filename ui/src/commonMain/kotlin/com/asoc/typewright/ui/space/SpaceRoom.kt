@@ -350,6 +350,16 @@ private fun SpaceContent(
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     when (panel) {
+                        SpacePanel.SUGGEST -> {
+                            SpaceSuggestPanel(
+                                font = font,
+                                texture = texture,
+                                editable = state.editable,
+                                onKerning = { kerning -> say(editor.useKerning(kerning)) },
+                                onBearings = { bearings -> say(editor.useBearings(bearings)) },
+                            )
+                        }
+
                         SpacePanel.GROUPS -> {
                             SpaceGroupsPanel(
                                 kerning = font.ufo.kerningInfo,
@@ -567,6 +577,7 @@ private fun KerningNotes(
             .isEmpty()
     ) {
         SpaceSentence("no pairs yet. Tap between two letters, then type a value or drag it.", texture, muted = true)
+        SpaceAction("Suggest kerning for the whole font", texture) { state.requestPanel(SpacePanel.SUGGEST) }
     }
     val diff = baseline.master?.let { SpaceDiff.of(it.ufo, font.ufo) }
     if (!state.showAfter) {
@@ -685,6 +696,7 @@ private val SpaceMode.subtitle: String
 private val SpacePanel.title: String
     get() =
         when (this) {
+            SpacePanel.SUGGEST -> "Suggested"
             SpacePanel.GROUPS -> "Groups"
             SpacePanel.FEATURES -> ".fea"
             SpacePanel.STRINGS -> "Control strings"
@@ -693,6 +705,7 @@ private val SpacePanel.title: String
 private val SpacePanel.subtitle: String
     get() =
         when (this) {
+            SpacePanel.SUGGEST -> "Measured from your own letters · nothing changes until you use it"
             SpacePanel.GROUPS -> "Kerning groups · each change is one undo step"
             SpacePanel.FEATURES -> "features.fea · saved only when you say so"
             SpacePanel.STRINGS -> "Set in your own letters, with the project's kerning"
@@ -739,6 +752,9 @@ private fun menuItems(
         PageMenuItem("Command…", "Ctrl or ⌘ K") { onOpenPalette() },
         PageMenuItem("Undo", history.undoLabels.lastOrNull() ?: "Nothing to undo") { session.undo() },
         PageMenuItem("Redo", history.redoLabels.lastOrNull() ?: "Nothing to redo") { session.redo() },
+        PageMenuItem("Suggest spacing and kerning", "From the white between your own letters") {
+            state.requestPanel(SpacePanel.SUGGEST)
+        },
         // Opening a sub-view goes through the same guard as every other way out of the .fea editor.
         PageMenuItem("Groups", "$groupCount kerning ${if (groupCount == 1) "group" else "groups"}") {
             state.requestPanel(SpacePanel.GROUPS)

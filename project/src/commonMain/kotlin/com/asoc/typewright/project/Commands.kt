@@ -145,6 +145,15 @@ data class SetKerning(
     override val coalesceKey: Any = Triple(master, first, second)
 }
 
+/** Replaces every kerning group and pair of [master] at once, as one step; `features.fea` is left as it is. */
+data class ReplaceKerning(
+    val master: String,
+    val groups: Map<String, List<String>>,
+    val kerning: Map<String, Map<String, Double>>,
+) : FontCommand {
+    override val label: String = "Suggested kerning"
+}
+
 /** Sets, or (null members) removes, the group [name] of [master]. */
 data class SetGroup(
     val master: String,

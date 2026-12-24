@@ -113,9 +113,13 @@ fun HomeScreen(
         FontInfoScreen(texture = texture, project = project, onBack = { view = HomeView.SPECIMEN }, modifier = modifier)
         return
     }
+    val onOpenGlyph: (String) -> Unit = { name -> glyphNav?.open?.invoke(name) ?: onOpenDraw() }
+    if (view == HomeView.CHARACTERS && project != null && font != null) {
+        CharacterSetScreen(texture, project, onBack = { view = HomeView.SPECIMEN }, onOpenGlyph = onOpenGlyph, modifier = modifier)
+        return
+    }
     val manifest = project?.manifest
     val style = economy?.style ?: if (manifest != null && font != null) projectStyle(manifest, font) else null
-    val onOpenGlyph: (String) -> Unit = { name -> glyphNav?.open?.invoke(name) ?: onOpenDraw() }
     SectionScaffold(
         texture = texture,
         section = DeckSection.HOME,
@@ -144,6 +148,7 @@ fun HomeScreen(
         onBack = { openProjects?.invoke() },
         menuItems =
             listOfNotNull(
+                font?.let { PageMenuItem("Character set", "what Google Fonts asks for") { view = HomeView.CHARACTERS } },
                 font?.let { PageMenuItem("Font info", "names · metrics · licence") { view = HomeView.FONT_INFO } },
                 openBrief?.let { open -> PageMenuItem("Brief", "Find the visual language") { open(null, DeckSection.HOME) } },
                 LocalOpenSettings.current?.let { open -> PageMenuItem("Settings", "Theme, text size, haptics", open) },
@@ -167,7 +172,7 @@ fun HomeScreen(
             }
 
             else -> {
-                SpecimenView(texture, project, font, economy, style, onOpenGlyph, onOpenWorkbook)
+                SpecimenView(texture, project, font, economy, style, onOpenGlyph, onOpenWorkbook) { view = HomeView.CHARACTERS }
             }
         }
     }
@@ -177,6 +182,7 @@ fun HomeScreen(
 enum class HomeView {
     SPECIMEN,
     GLYPHS,
+    CHARACTERS,
     FONT_INFO,
 }
 
@@ -237,6 +243,7 @@ private fun SpecimenView(
     style: ProjectStyle?,
     onOpenGlyph: (String) -> Unit,
     onOpenWorkbook: () -> Unit,
+    onOpenCharacters: () -> Unit,
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
@@ -270,6 +277,7 @@ private fun SpecimenView(
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, lineHeight = 18.sp, color = fg),
             )
         }
+        CharacterSetLine(texture, project, onOpenCharacters)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Count(texture, "", groupThousands(counts.glyphs), "glyphs")

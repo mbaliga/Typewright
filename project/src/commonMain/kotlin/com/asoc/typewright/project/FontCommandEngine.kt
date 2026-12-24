@@ -152,6 +152,7 @@ internal object FontCommandEngine {
             is RemoveGlyph -> removeGlyph(font, command.glyph)
             is RenameGlyph -> renameGlyph(font, command)
             is SetKerning -> setKerning(font, command)
+            is ReplaceKerning -> replaceKerning(font, command)
             is SetGroup -> setGroup(font, command)
             is SetFeatures -> setFeatures(font, command)
             is UpdateFontInfo -> updateFontInfo(font, command)
@@ -327,6 +328,16 @@ internal object FontCommandEngine {
                 .toMutableMap()
         if (seconds.isEmpty()) pairs.remove(command.first) else pairs[command.first] = seconds
         return replaceMaster(font, master, master.ufo.copy(kerningInfo = master.ufo.kerningInfo.copy(kerning = pairs)), emptySet())
+    }
+
+    private fun replaceKerning(
+        font: FontState,
+        command: ReplaceKerning,
+    ): RawOutcome {
+        val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
+        val info = master.ufo.kerningInfo.copy(groups = command.groups, kerning = command.kerning)
+        if (info == master.ufo.kerningInfo) return RawOutcome.NoChange
+        return replaceMaster(font, master, master.ufo.copy(kerningInfo = info), emptySet())
     }
 
     private fun setGroup(

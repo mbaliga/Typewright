@@ -1,0 +1,74 @@
+// SPDX-License-Identifier: Apache-2.0
+
+package com.asoc.typewright.project
+
+import com.asoc.typewright.core.font.glyphset.GlyphSetEntry
+import com.asoc.typewright.core.font.glyphset.GoogleGlyphSet
+import com.asoc.typewright.core.font.ufo.UfoFontInfo
+import com.asoc.typewright.core.font.ufo.UfoProject
+import com.asoc.typewright.core.geometry.CurveFormat
+import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.Point
+import com.asoc.typewright.core.geometry.polygonContour
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class GlyphSetEditsTest {
+    private fun box(
+        x: Int,
+        y: Int,
+        w: Int,
+        h: Int,
+    ) = polygonContour(listOf(Point(x, y), Point(x + w, y), Point(x + w, y + h), Point(x, y + h)), CurveFormat.CUBIC)
+
+    private val e = Glyph("e", 500, listOf(box(50, 0, 400, 480)), unicodes = listOf('e'.code))
+    private val acute = Glyph("acute", 300, listOf(box(100, 560, 100, 120)), unicodes = listOf(0xB4))
+
+    private fun font(vararg glyphs: Glyph): FontState = Fixtures.fontState(Fixtures.master(ufo = UfoProject(fontInfo = UfoFontInfo(unitsPerEm = 1000), glyphs = glyphs.toList())))
+
+    private val FontState.master get() = masters.first()
+
+    private fun FontState.after(command: FontCommand?): FontState {
+        val (result, state) = FontCommandEngine.applyWithState(this, assertNotNull(command), Fixtures.EPOCH)
+        assertIs<EditResult.Applied>(result)
+        return state
+    }
+
+    @Test
+    fun whatCanBeBuiltGoesInAsOneStepAndIsCountedAfter() {
+        val font = font(e, acute)
+        val before = GlyphSetEdits.coverage(font.master.ufo, GoogleGlyphSet.LATIN_CORE)
+        val filled = font.after(GlyphSetEdits.build(font.master, before.ready))
+        assertEquals(2, filled.master.ufo.glyphs.first { it.name == "eacute" }.components.size)
+        val after = GlyphSetEdits.coverage(filled.master.ufo, GoogleGlyphSet.LATIN_CORE)
+        assertEquals(before.present.size + before.ready.size, after.present.size)
+        assertTrue(after.ready.isEmpty())
+        assertNull(GlyphSetEdits.build(font.master, emptyList()))
+    }
+
+    @Test
+    fun aStartedGlyphIsEmptyAsWideAsTheFontsOwnAndStillToDraw() {
+        val entry = GlyphSetEntry("thorn", 0xFE)
+        val font = font(e.copy(name = "n", unicodes = listOf('n'.code)))
+        val started = font.after(GlyphSetEdits.start(font.master, entry))
+        val thorn = started.master.ufo.glyphs.first { it.name == "thorn" }
+        assertEquals(500, thorn.advanceWidth)
+        assertEquals(listOf(0xFE), thorn.unicodes)
+        val coverage = GlyphSetEdits.coverage(started.master.ufo, GoogleGlyphSet.LATIN_CORE)
+        assertTrue(coverage.toDraw.any { it.entry.name == "thorn" }, "nothing is in it yet")
+        assertNull(GlyphSetEdits.start(started.master, entry), "it is there already, to be opened")
+    }
+
+    @Test
+    fun aStartedGlyphThatCanBeBuiltIsFilledInWhereItStands() {
+        val font = font(e, acute, Glyph("eacute", 700, emptyList(), unicodes = listOf(0xE9)))
+        val ready = GlyphSetEdits.coverage(font.master.ufo, GoogleGlyphSet.LATIN_CORE).ready.filter { it.entry.name in setOf("acutecomb", "eacute") }
+        val eacute = font.after(GlyphSetEdits.build(font.master, ready)).master.ufo.glyphs.single { it.name == "eacute" }
+        assertEquals(500, eacute.advanceWidth)
+        assertTrue(eacute.contours.isNotEmpty())
+    }
+}

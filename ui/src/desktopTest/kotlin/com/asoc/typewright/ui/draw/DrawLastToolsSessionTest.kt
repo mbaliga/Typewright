@@ -234,13 +234,23 @@ class DrawLastToolsSessionTest {
         val editor = DrawTestProjects.editor(session, "l")
         val none = editor.perform(editor.planStroke(PenPath(), false, DrawSelection.EMPTY, PenStyle(60.0), CurveFormat.CUBIC))
         assertTrue(assertIs<EditOutcome.Unchanged>(none).reason.contains("Lay a centreline"))
-        val tooWide = editor.planStroke(corners(listOf(Point(0, 0), Point(10, 0))), false, DrawSelection.EMPTY, PenStyle(5000.0), CurveFormat.CUBIC)
+        val tooWide =
+            editor.planStroke(
+                corners(listOf(Point(0, 0), Point(10, 0))),
+                false,
+                DrawSelection.EMPTY,
+                PenStyle(5000.0),
+                CurveFormat.CUBIC,
+            )
         val wide = editor.perform(tooWide)
         assertTrue(assertIs<EditOutcome.Unchanged>(wide).reason.contains("2000"))
         val bow = listOf(Point(0, 0), Point(100, 100), Point(100, 0), Point(0, 100))
         val crossing = editor.perform(editor.planStroke(corners(bow), false, DrawSelection.EMPTY, PenStyle(10.0), CurveFormat.CUBIC))
         assertTrue(assertIs<EditOutcome.Unchanged>(crossing).reason.contains("crosses itself"))
-        val quadratic = editor.perform(editor.planStroke(corners(bow.take(2)), false, DrawSelection.EMPTY, PenStyle(10.0), CurveFormat.QUADRATIC))
+        val quadratic =
+            editor.perform(
+                editor.planStroke(corners(bow.take(2)), false, DrawSelection.EMPTY, PenStyle(10.0), CurveFormat.QUADRATIC),
+            )
         assertTrue(assertIs<EditOutcome.Unchanged>(quadratic).reason.contains("quadratic"))
         assertEquals(0, session.undoSteps())
     }
@@ -250,7 +260,14 @@ class DrawLastToolsSessionTest {
         val session = sessionOf(Glyph("l", 400, emptyList()))
         val editor = DrawTestProjects.editor(session, "l")
         assertIs<EditOutcome.Done>(editor.approve())
-        val plan = editor.planStroke(corners(listOf(Point(0, 0), Point(0, 300))), false, DrawSelection.EMPTY, PenStyle(40.0), CurveFormat.CUBIC)
+        val plan =
+            editor.planStroke(
+                corners(listOf(Point(0, 0), Point(0, 300))),
+                false,
+                DrawSelection.EMPTY,
+                PenStyle(40.0),
+                CurveFormat.CUBIC,
+            )
         assertIs<EditOutcome.Locked>(editor.perform(plan))
         assertTrue(session.glyph("l").contours.isEmpty())
     }
