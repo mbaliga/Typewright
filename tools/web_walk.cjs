@@ -177,7 +177,9 @@ async function openWhatTheFormerNameKept(walk, address) {
     }
   })
   await walk.page.goto(address)
-  if (!(await walk.find(/Hyle Deco/, 90000))) throw new Error('the project kept under the former name is not listed')
+  // The app opens where it was left, in the Workbook of the same project; Ship says which one that is.
+  await walk.press('Ship', 90000)
+  if (!(await walk.find(/Hyle Deco/, 30000))) throw new Error('the project kept under the former name did not open')
 }
 
 /** What each section says once it is up, in words no other section has. */

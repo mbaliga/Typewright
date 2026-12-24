@@ -145,7 +145,7 @@ class ProjectZipTest {
                 ProjectZip.read(sources, ::toyInflate).keys.toList(),
             )
             val project = rawStoredZip(listOf("Hyle Deco/candlepunch.json" to "{}", "Hyle Deco/notes.txt" to "n"))
-            assertEquals(listOf("notes.txt", "candlepunch.json"), ProjectZip.read(project, ::toyInflate).keys.toList())
+            assertEquals(listOf("candlepunch.json", "notes.txt"), ProjectZip.read(project, ::toyInflate).keys.toList())
             val other = rawStoredZip(listOf("photos/a.jpg" to "a", "photos/b.jpg" to "b"))
             assertEquals(listOf("photos/a.jpg", "photos/b.jpg"), ProjectZip.read(other, ::toyInflate).keys.toList())
         }

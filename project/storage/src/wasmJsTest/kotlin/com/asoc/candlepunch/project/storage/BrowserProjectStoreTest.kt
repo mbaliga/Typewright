@@ -40,7 +40,7 @@ class BrowserProjectStoreTest {
             }
             // A new store reads from the browser and not from the first one's memory, as a new tab does.
             open(name).apply {
-                assertEquals(listOf("A.ufo/glyphs/é.glif", "empty.txt", "candlepunch.json"), list())
+                assertEquals(listOf("A.ufo/glyphs/é.glif", "candlepunch.json", "empty.txt"), list())
                 assertContentEquals(bytes, read("A.ufo/glyphs/é.glif"))
                 assertContentEquals(ByteArray(0), read("empty.txt"))
                 assertNull(read("gone.txt"))

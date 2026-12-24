@@ -5,7 +5,7 @@ them into a font of Google Fonts submission quality, while teaching the user wha
 means. It treats the scripts the incumbents ignore (Devanagari and the other Indic scripts,
 South East Asian scripts, Arabic, kana) as first class, and runs as one Kotlin Multiplatform
 and Compose Multiplatform app on Android, Linux, Mac and Windows (JVM desktop), Ubuntu Touch, iPhone, iPad and the web (Kotlin/Wasm).
-Working name, pending registry clearance. Studio: A System of Cells.
+The name still needs its trademark search. Studio: A System of Cells.
 
 **Status: 1.0.0-rc1, a release candidate that nobody has run on a phone yet.** The golden path of
 `docs/V1_SCOPE.md` runs end to end in CI (`golden-path/`): open a font or photograph a drawn sheet, trace and

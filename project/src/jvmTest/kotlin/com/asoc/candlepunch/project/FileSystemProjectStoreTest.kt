@@ -70,7 +70,7 @@ class FileSystemProjectStoreTest {
             root.resolve(".git/HEAD").writeText("ref: refs/heads/main\n")
 
             assertEquals(
-                listOf("HyleDeco-Regular.ufo/glyphs/a.glif", "scrapbook/pin 1.png", "candlepunch.json"),
+                listOf("HyleDeco-Regular.ufo/glyphs/a.glif", "candlepunch.json", "scrapbook/pin 1.png"),
                 store.list(),
             )
             assertEquals("a2", store.read("HyleDeco-Regular.ufo/glyphs/a.glif")!!.decodeToString())
@@ -315,7 +315,7 @@ class FileSystemProjectStoreTest {
             store.writeAtomic("scrapbook/manifest.json", "{}".encodeToByteArray())
             assertEquals("{}", real.resolve("scrapbook/manifest.json").readText())
             store.delete("HyleDeco-Regular.ufo/glyphs/A_.glif")
-            assertEquals(listOf("scrapbook/manifest.json", "candlepunch.json"), store.list())
+            assertEquals(listOf("candlepunch.json", "scrapbook/manifest.json"), store.list())
             assertNotNull(store.acquireWriteLease()).release()
         }
 

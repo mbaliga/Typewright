@@ -81,7 +81,7 @@ class InMemoryProjectStoreTest {
                 RecoveryReport(rolledForward = listOf("lessons/workbook-latn.json"), discarded = listOf("candlepunch.json.tmp")),
                 report,
             )
-            assertEquals(listOf("lessons/workbook-latn.json", "notes.txt.new", "candlepunch.json"), store.list())
+            assertEquals(listOf("candlepunch.json", "lessons/workbook-latn.json", "notes.txt.new"), store.list())
             assertEquals("complete", store.read("lessons/workbook-latn.json")!!.decodeToString())
         }
 
