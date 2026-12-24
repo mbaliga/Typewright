@@ -16,7 +16,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.asoc.typewright.project.FileAppConfigStore
-import com.asoc.typewright.project.storage.xdgConfigDir
+import com.asoc.typewright.project.storage.desktopConfigDir
 import com.asoc.typewright.ui.TypewrightApp
 import com.asoc.typewright.ui.capture.PlatformCaptureSupport
 import com.asoc.typewright.ui.imports.PlatformImportSupport
@@ -49,9 +49,9 @@ fun main() {
     PlatformImportSupport.filePicker = DesktopFontFilePicker()
     PlatformImportSupport.destination = DesktopImportDestination()
     PlatformImportSupport.chooseProjectFolder = ::chooseProjectFolder
-    // Recent projects, settings and themes live in the XDG config folder, so the app opens where it was left.
+    // Recent projects, settings and themes live in the computer's own folder for settings, so the app opens where it was left.
     val workspace =
-        createProjectWorkspace(workspaceScope, storage = DesktopImportStorage(), config = FileAppConfigStore(xdgConfigDir()))
+        createProjectWorkspace(workspaceScope, storage = DesktopImportStorage(), config = FileAppConfigStore(desktopConfigDir()))
     // Capture: pictures and SVG drawings from a file dialog or dropped on the window, and the sheets saved with a save dialog.
     PlatformCaptureSupport.picker = DesktopCaptureFilePicker()
     PlatformCaptureSupport.exporter = DesktopFileExporter()
@@ -84,8 +84,8 @@ fun main() {
             }
         }
 
-    // The window's close button is not the only way out on Linux: a logout, `kill` or a system
-    // shutdown sends SIGTERM/SIGHUP, which skips onCloseRequest and runs only JVM shutdown hooks.
+    // The window's close button is not the only way out: Quit in a Mac's app menu ends the JVM, and on Linux a logout, `kill` or a
+    // system shutdown sends SIGTERM/SIGHUP, which skips onCloseRequest and runs only JVM shutdown hooks.
     // Flush there too, bounded so a stuck write cannot hang the shutdown. SIGKILL and a crash still
     // lose the last debounced edit; the swap-protocol store keeps what was already written intact.
     val shutdownFlush =

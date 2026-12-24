@@ -55,8 +55,9 @@ why not in a sentence the UI shows as it is. `availability()` never throws and n
 
 | Platform | Backend | What it says when it cannot compile |
 |---|---|---|
-| Linux desktop | `SystemPythonFontmakeBackend`; where there is no Python with fontmake, `FontcBackend` (the app's own compiler) | with neither: `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
+| Desktop (Linux, Mac, Windows) | `SystemPythonFontmakeBackend`; where there is no Python with fontmake, `FontcBackend` (the app's own compiler) | with neither: `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
 | Android | `FontcBackend`: fontc 2.0.1 over JNI | only in an app built without its library, which a release build refuses to be: "This copy of Typewright was built without its font compiler, so it cannot make a font here; build in the desktop app." |
+| iPhone, iPad | `FontcBackend`: the same fontc, a static library the Swift shell hands over (`IosFontc`) | the same sentence, only in an app that did not connect it |
 | Web | `HostedEndpointBackend` | "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app" (it is real only if an endpoint is configured; none is deployed) |
 
 **Which Python.** `TYPEWRIGHT_PYTHON` (a path to an interpreter) first, then `python3` on the PATH. A path with a directory

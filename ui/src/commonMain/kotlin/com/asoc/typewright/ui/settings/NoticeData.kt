@@ -382,6 +382,9 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                 "Skiko arm64 native runtime `skiko-awt-runtime-linux-arm64` (same pin as the x64 one; bundl" +
                     "ed in the Ubuntu Touch click's app-image on an arm64 host) — 0.150.1 — Apache-2.0 — POM (H" +
                     "TTP 200 on Maven Central; licence not re-read)",
+                "Skiko native runtimes for a Mac and Windows, `skiko-awt-runtime-macos-arm64` and `skiko-aw" +
+                    "t-runtime-windows-x64` (same pin; each bundled in that system's installer) — 0.150.1 — Apa" +
+                    "che-2.0 — POM (read on Maven Central, 23 December 2026)",
                 "Android command-line tools zip, downloaded by the Ubuntu Touch workflow on the arm64 runne" +
                     "r (sha256 pinned) — 11076708 — Android Software Development Kit License Agreement — not re" +
                     "-read",
@@ -389,8 +392,8 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "ed (SHA read from the tag with `git ls-remote`)",
                 "Android SDK platform 37.0, build-tools 36.0.0 — — — Android Software Development Kit Licen" +
                     "se Agreement — accepted in the SDK's `licenses/`",
-                "GitHub Actions: `actions/upload-artifact` v4.6.2 (iOS workflow, tags only) — — — MIT — unv" +
-                    "erified (SHA read from the tag with `git ls-remote`; licence file not opened)",
+                "GitHub Actions: `actions/upload-artifact` v4.6.2 — — — MIT — unverified (SHA read from the" +
+                    " tag with `git ls-remote`; licence file not opened)",
                 "GitHub Actions: `actions/checkout` v7, `actions/setup-java` v6 — — — MIT — file (`LICENSE`" +
                     ")",
                 "Rust 1.97.0 (rustc, cargo, clippy, rustfmt), installed by rustup, and the Android NDK's li" +
@@ -398,7 +401,8 @@ val NOTICE_SECTIONS: List<NoticeSection> =
                     "or Rust; the Android SDK licence for the NDK. Rust's standard library is linked into the l" +
                     "ibrary — file (rust-lang/rust `LICENSE-APACHE`)",
                 "GitHub Actions: `actions/cache` v4, `ReactiveCircus/android-emulator-runner` v2 (`fontc` w" +
-                    "orkflow) — — — MIT; Apache-2.0 — file (each repository's `LICENSE`)",
+                    "orkflow; the cache in the iOS workflow too) — — — MIT; Apache-2.0 — file (each repository'" +
+                    "s `LICENSE`)",
                 "GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` — — — " +
                     "MIT for the action and basic caching; its default \"enhanced caching\" is a proprietary comp" +
                     "onent, which CI does not enable — file (`LICENSE`, `DISTRIBUTION.md`)",

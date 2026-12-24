@@ -36,6 +36,10 @@ cd "$here"
 case "$kind" in
   desktop)
     cargo build --release --locked --lib
+    case "$(uname -s)" in
+      Darwin) lib=libtypewright_fontc.dylib ;;
+      MINGW* | MSYS* | CYGWIN*) lib=typewright_fontc.dll ;;
+    esac
     mkdir -p out/desktop
     cp "${CARGO_TARGET_DIR:-target}/release/$lib" out/desktop/
     ls -l out/desktop

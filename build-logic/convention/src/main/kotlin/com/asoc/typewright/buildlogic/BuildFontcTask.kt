@@ -17,11 +17,13 @@ import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.ExecOperations
 import org.gradle.work.DisableCachingByDefault
+import java.io.File
 import javax.inject.Inject
 
 /**
- * Builds the app's own font compiler, `libtypewright_fontc.so`, with `native/fontc-jni/build.sh`, and puts what it made in [libraries]: a
- * folder per ABI for `android`, the one file for `desktop`. Cargo keeps its own record of what is stale, so a second run is quick.
+ * Builds the app's own font compiler (`libtypewright_fontc.so`, or what a Mac and Windows call it) with `native/fontc-jni/build.sh`, and puts
+ * what it made in [libraries]: a folder per ABI for `android`, the one file for `desktop`. Cargo keeps its own record of what is stale, so a
+ * second run is quick.
  *
  * Where [required] is false and the machine has no Rust (or no Android NDK), nothing is made, a warning says so and the app says at run time
  * that it has no compiler. A release requires it.
@@ -67,7 +69,7 @@ abstract class BuildFontcTask
                     .get()
                     .asFile
                     .walk()
-                    .any { it.name == LIBRARY }
+                    .any { it.name in LIBRARIES }
             }
         }
 
@@ -75,16 +77,23 @@ abstract class BuildFontcTask
         fun build() {
             val script = crate.file("build.sh").get().asFile
             processes.exec {
-                commandLine(listOf("bash", script.path, kind.get()) + if (required.get()) emptyList() else listOf("--optional"))
+                commandLine(listOf(bash(), script.path, kind.get()) + if (required.get()) emptyList() else listOf("--optional"))
             }
             files.sync {
                 from(crate.dir("out/${kind.get()}"))
-                include("**/$LIBRARY")
+                LIBRARIES.forEach { include("**/$it") }
                 into(libraries)
             }
         }
 
+        /** The shell for `build.sh`. On Windows a bare "bash" is found in System32 first, which is Linux's, so Git's is named by its path. */
+        private fun bash(): String {
+            if (!System.getProperty("os.name").startsWith("Windows")) return "bash"
+            val git = File(System.getenv("ProgramFiles") ?: "C:\\Program Files", "Git\\bin\\bash.exe")
+            return if (git.isFile) git.path else "bash"
+        }
+
         private companion object {
-            const val LIBRARY = "libtypewright_fontc.so"
+            val LIBRARIES = listOf("libtypewright_fontc.so", "libtypewright_fontc.dylib", "typewright_fontc.dll")
         }
     }

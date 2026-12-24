@@ -20,7 +20,10 @@ kotlin {
         androidMain { kotlin.srcDir("src/jvmSharedMain/kotlin") }
         named("desktopMain") { kotlin.srcDir("src/jvmSharedMain/kotlin") }
         named("androidHostTest") { kotlin.srcDir("src/jvmSharedTest/kotlin") }
-        named("desktopTest") { kotlin.srcDir("src/jvmSharedTest/kotlin") }
+        named("desktopTest") {
+            kotlin.srcDir("src/jvmSharedTest/kotlin")
+            kotlin.srcDir("src/realFontcTest/kotlin")
+        }
         commonMain {
             dependencies {
                 api(project(":core-font"))
@@ -48,6 +51,7 @@ providers.environmentVariable("TYPEWRIGHT_FONTC_IOS").orNull?.let { folder ->
                 includeDirs(header)
             }
             defaultSourceSet.kotlin.srcDir("src/iosFontcTest/kotlin")
+            defaultSourceSet.kotlin.srcDir("src/realFontcTest/kotlin")
         }
         binaries.getTest("DEBUG").linkerOpts("-L$folder", "-ltypewright_fontc", "-framework", "CoreFoundation", "-liconv")
     }
@@ -60,7 +64,10 @@ providers.environmentVariable("TYPEWRIGHT_FONTC_IOS").orNull?.let { folder ->
 val repoRoot = isolated.rootProject.projectDirectory.asFile.absolutePath
 tasks.named<Test>("desktopTest") {
     systemProperty("typewright.repoRoot", repoRoot)
-    filter { excludeTestsMatching("*PythonIntegrationTest") }
+    filter {
+        excludeTestsMatching("*PythonIntegrationTest")
+        excludeTestsMatching("*FontcLibraryIntegrationTest")
+    }
 }
 
 // The same compiled tests as desktopTest, taken from the compilation so that running this task does not
@@ -77,6 +84,19 @@ tasks.register<Test>("pythonIntegrationTest") {
     doNotTrackState("runs fontmake from the Python on this machine")
     filter {
         includeTestsMatching("*PythonIntegrationTest")
+        isFailOnNoMatchingTests = true
+    }
+}
+
+tasks.register<Test>("fontcIntegrationTest") {
+    description =
+        "Builds fonts with the library TYPEWRIGHT_FONTC_LIBRARY names (native/fontc-jni/build.sh desktop); fails, never skips, without it."
+    group = "verification"
+    testClassesDirs = desktopTestCompilation.output.classesDirs
+    classpath = files(desktopTestCompilation.output.allOutputs, desktopTestCompilation.runtimeDependencyFiles)
+    doNotTrackState("runs the native library of this machine")
+    filter {
+        includeTestsMatching("*FontcLibraryIntegrationTest")
         isFailOnNoMatchingTests = true
     }
 }

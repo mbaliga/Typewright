@@ -33,6 +33,7 @@ internal object RealProcessRunner : ProcessRunner {
         command: List<String>,
         timeoutMillis: Long,
     ): ProcessOutcome {
+        if (isAppleToolsOffer(command.first())) return ProcessOutcome(null, "", "is not installed")
         val process =
             try {
                 ProcessBuilder(command).redirectErrorStream(true).also { it.environment()["PYTHONUNBUFFERED"] = "1" }.start()
@@ -77,6 +78,21 @@ internal fun absoluteInterpreter(interpreter: String): String {
         .toAbsolutePath()
         .normalize()
         .toString()
+}
+
+/**
+ * True when running [command] on a Mac would only make macOS offer to install Apple's developer tools: `python3` with no other Python
+ * before Apple's on the PATH, and no tools installed. Looking for a Python must not put that in front of the person.
+ */
+internal fun isAppleToolsOffer(
+    command: String,
+    osName: String = System.getProperty("os.name").orEmpty(),
+    path: String? = System.getenv("PATH"),
+    exists: (String) -> Boolean = { File(it).exists() },
+): Boolean {
+    if (command != "python3" || !osName.startsWith("Mac")) return false
+    val first = path.orEmpty().split(':').firstOrNull { it.isNotBlank() && exists("$it/python3") }
+    return first == "/usr/bin" && !exists("/Library/Developer/CommandLineTools/usr/bin/python3") && !exists("/Applications/Xcode.app")
 }
 
 /** Stops this process and every process it started, which is what cancelling a build has to do. */

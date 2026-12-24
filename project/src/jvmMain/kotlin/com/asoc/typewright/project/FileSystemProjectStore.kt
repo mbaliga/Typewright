@@ -29,7 +29,7 @@ import java.nio.file.attribute.BasicFileAttributes
  * refuse one with a [FileSystemException], so no call reads, writes or deletes anything outside
  * the project.
  *
- * **Write lease.** An OS lock (`FileChannel.tryLock()`) on `build/.session-lock`, so a second
+ * **Write lease.** An OS lock (`FileChannel.tryLock`) on `build/.session-lock`, so a second
  * Typewright, in this process or another, opens the project read-only; the OS frees the lock
  * if the process dies. Releasing unlocks the file but never deletes it: every claimant then
  * locks the same file, whereas deleting it would let one claimant lock the old file while
@@ -141,7 +141,7 @@ class FileSystemProjectStore(
             val channel = FileChannel.open(lockFile, StandardOpenOption.CREATE, StandardOpenOption.WRITE, LinkOption.NOFOLLOW_LINKS)
             val lock: FileLock? =
                 try {
-                    channel.tryLock()
+                    channel.tryLock(LOCKED_BYTE, 1, false)
                 } catch (_: OverlappingFileLockException) {
                     null
                 } catch (e: IOException) {
@@ -212,5 +212,11 @@ class FileSystemProjectStore(
 
     private companion object {
         const val SESSION_LOCK = "build/.session-lock"
+
+        /**
+         * The one byte of the lock file that is locked, far past its end. Windows refuses to read a locked part of a file, so with the
+         * whole of it locked nobody could copy or back up a project that is open.
+         */
+        const val LOCKED_BYTE = Long.MAX_VALUE - 1
     }
 }

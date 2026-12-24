@@ -295,13 +295,14 @@ copyright holder.
 | Clickable (`clickable-ut`), pip-installed in the Ubuntu Touch workflow to build clicks (build tooling only; not shipped) | 8.10.0 | GPL-3.0 (its PyPI metadata; not linked, only run as a tool) | unverified: licence read from the wheel metadata only, file not opened |
 | Clickable CI Docker images `clickable/ci-ut24.04-1.x-arm64` and `-amd64`, used by that workflow to build and click-review (pinned by digest; not shipped) | digest of 2026-11-17 | unverified (image contents not inspected) | unverified |
 | Skiko arm64 native runtime `skiko-awt-runtime-linux-arm64` (same pin as the x64 one; bundled in the Ubuntu Touch click's app-image on an arm64 host) | 0.150.1 | Apache-2.0 | POM (HTTP 200 on Maven Central; licence not re-read) |
+| Skiko native runtimes for a Mac and Windows, `skiko-awt-runtime-macos-arm64` and `skiko-awt-runtime-windows-x64` (same pin; each bundled in that system's installer) | 0.150.1 | Apache-2.0 | POM (read on Maven Central, 23 December 2026) |
 | Android command-line tools zip, downloaded by the Ubuntu Touch workflow on the arm64 runner (sha256 pinned) | 11076708 | Android Software Development Kit License Agreement | not re-read |
 | GitHub Actions: `actions/setup-python` v6.3.0 (Ubuntu Touch workflow) | — | MIT | unverified (SHA read from the tag with `git ls-remote`) |
 | Android SDK platform 37.0, build-tools 36.0.0 | — | Android Software Development Kit License Agreement | accepted in the SDK's `licenses/` |
-| GitHub Actions: `actions/upload-artifact` v4.6.2 (iOS workflow, tags only) | — | MIT | unverified (SHA read from the tag with `git ls-remote`; licence file not opened) |
+| GitHub Actions: `actions/upload-artifact` v4.6.2 | — | MIT | unverified (SHA read from the tag with `git ls-remote`; licence file not opened) |
 | GitHub Actions: `actions/checkout` v7, `actions/setup-java` v6 | — | MIT | file (`LICENSE`) |
 | Rust 1.97.0 (rustc, cargo, clippy, rustfmt), installed by rustup, and the Android NDK's linker, which build `native/fontc-jni` | 1.97.0; the NDK on the runner | MIT OR Apache-2.0 for Rust; the Android SDK licence for the NDK. Rust's standard library is linked into the library | file (rust-lang/rust `LICENSE-APACHE`) |
-| GitHub Actions: `actions/cache` v4, `ReactiveCircus/android-emulator-runner` v2 (`fontc` workflow) | — | MIT; Apache-2.0 | file (each repository's `LICENSE`) |
+| GitHub Actions: `actions/cache` v4, `ReactiveCircus/android-emulator-runner` v2 (`fontc` workflow; the cache in the iOS workflow too) | — | MIT; Apache-2.0 | file (each repository's `LICENSE`) |
 | GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` | — | MIT for the action and basic caching; its default "enhanced caching" is a proprietary component, which CI does not enable | file (`LICENSE`, `DISTRIBUTION.md`) |
 
 Webpack writes its MIT-licensed runtime bootstrap into `typewright.js`. The production bundle

@@ -8,6 +8,7 @@ import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.attribute.AclFileAttributeView
 import java.security.MessageDigest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -39,7 +40,7 @@ class FolderTreeWriterTest {
             .walkTopDown()
             .filter { it.isFile }
             .associate {
-                it.relativeTo(root).path to
+                it.relativeTo(root).invariantSeparatorsPath to
                     MessageDigest.getInstance("SHA-256").digest(it.readBytes()).joinToString("") { b -> "%02x".format(b) }
             }
 
@@ -47,7 +48,7 @@ class FolderTreeWriterTest {
         root
             .walkTopDown()
             .filter { it.isDirectory }
-            .map { it.relativeTo(root).path }
+            .map { it.relativeTo(root).invariantSeparatorsPath }
             .sorted()
             .toList()
 
@@ -61,7 +62,7 @@ class FolderTreeWriterTest {
             repo
                 .walkTopDown()
                 .filter { it.isFile }
-                .map { it.relativeTo(repo).path }
+                .map { it.relativeTo(repo).invariantSeparatorsPath }
                 .sorted()
                 .toList(),
         )
@@ -74,9 +75,17 @@ class FolderTreeWriterTest {
     fun theNewFolderHasTheUsualPermissionsNotTheOwnerOnlyOnesOfATemporaryFolder() {
         val parent = parent()
         write(parent)
-        val permissions = Files.getPosixFilePermissions(File(parent, "repo").toPath())
-        val usual = Files.getPosixFilePermissions(Files.createDirectory(File(parent, "usual").toPath()))
-        assertEquals(usual, permissions)
+        val repo = File(parent, "repo").toPath()
+        val usual = Files.createDirectory(File(parent, "usual").toPath())
+        // Windows has access lists where the others have permission bits.
+        if ("posix" in repo.fileSystem.supportedFileAttributeViews()) {
+            assertEquals(Files.getPosixFilePermissions(usual), Files.getPosixFilePermissions(repo))
+        } else {
+            assertEquals(
+                Files.getFileAttributeView(usual, AclFileAttributeView::class.java).acl,
+                Files.getFileAttributeView(repo, AclFileAttributeView::class.java).acl,
+            )
+        }
     }
 
     @Test

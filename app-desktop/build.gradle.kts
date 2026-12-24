@@ -50,20 +50,38 @@ compose.desktop {
             // no root, no sandbox between the app and the Python on the person's machine that runs fontmake. Gradle builds
             // the jpackage "app-image" directory with the JRE bundled (TargetFormat.AppImage is that directory, not the
             // AppImage file); tools/release/build_appimage.sh wraps it into the single file. packaging/linux/install.sh
-            // installs the same directory from a tarball. Deb and Rpm are the same app for people who want a package. Windows and
-            // macOS are not in V1.
-            targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage)
-            packageName = "typewright"
+            // installs the same directory from a tarball. Deb and Rpm are the same app for people who want a package. Dmg and Msi
+            // are the Mac's and Windows' installers, unsigned (docs/release/MAC_AND_WINDOWS.md); each is made on its own system.
+            targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Dmg, TargetFormat.Msi)
+            // A Linux package and its command are lower case; a Mac and Windows show this name to the person. Windows has no setting of its own.
+            packageName = if (System.getProperty("os.name").startsWith("Linux")) "typewright" else "Typewright"
             packageVersion = versionName.substringBefore('-')
             description = "Hand-made letterforms to fonts of Google Fonts quality"
             vendor = "A System of Cells"
             // The notices ship beside the app as plain files, so they are readable without starting it.
             appResourcesRootDir.set(layout.buildDirectory.dir("legal-resources"))
-            licenseFile.set(isolated.rootProject.projectDirectory.file("LICENSE"))
+            // Linux packages carry it; a Mac or Windows installer would stop to have it agreed to, and it ships beside the app anyway.
+            if (System.getProperty("os.name").startsWith("Linux")) licenseFile.set(isolated.rootProject.projectDirectory.file("LICENSE"))
             linux {
                 iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/app-icon-light.png"))
                 appCategory = "Graphics"
                 menuGroup = "Graphics"
+            }
+            macOS {
+                bundleID = "com.asoc.typewright"
+                dockName = "Typewright"
+                appCategory = "public.app-category.graphics-design"
+                minimumSystemVersion = "12.0"
+                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/typewright.icns"))
+            }
+            windows {
+                menuGroup = "Typewright"
+                menu = true
+                shortcut = true
+                perUserInstall = true
+                // Fixed for the life of the app: it is how a new version finds and replaces the one before.
+                upgradeUuid = "192e31e7-3d9a-44f5-9610-d1117b0a8fb0"
+                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/typewright.ico"))
             }
             // The bundled runtime holds the modules the app needs and no more; `./gradlew :app-desktop:suggestRuntimeModules` lists them.
             modules("java.instrument", "jdk.unsupported")
@@ -94,7 +112,16 @@ val buildFontc =
 val prepareFontcResources =
     tasks.register<Copy>("prepareFontcResources") {
         from(buildFontc)
-        into(layout.buildDirectory.dir("legal-resources/linux"))
+        val system = System.getProperty("os.name")
+        val folder =
+            if (system.startsWith("Mac")) {
+                "macos"
+            } else if (system.startsWith("Windows")) {
+                "windows"
+            } else {
+                "linux"
+            }
+        into(layout.buildDirectory.dir("legal-resources/$folder"))
     }
 tasks.withType<AbstractJPackageTask>().configureEach { dependsOn(prepareLegalResources, prepareFontcResources) }
 tasks.matching { it.name.startsWith("prepareAppResources") }.configureEach { dependsOn(prepareLegalResources, prepareFontcResources) }
