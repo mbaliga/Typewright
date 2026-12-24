@@ -65,8 +65,29 @@
     text.textContent = 'Typewright could not open. Reload the page to try again.'
     if (!document.contains(text)) document.getElementById('typewright').replaceChildren(text.parentElement)
   }
-  window.addEventListener('error', failed)
-  window.addEventListener('unhandledrejection', failed)
+  // A stop later on: the engine under the app has given up, and nothing on the page answers any more. Projects are saved as they are
+  // drawn, so what helps is to open the page again, and to say so.
+  const stopped = (event) => {
+    const cause = event.error || event.reason
+    if (document.documentElement.dataset.typewright !== 'open' || !(cause instanceof WebAssembly.RuntimeError)) return
+    if (document.getElementById('stopped')) return
+    const strip = document.createElement('div')
+    strip.id = 'stopped'
+    strip.setAttribute('role', 'alert')
+    const words = document.createElement('p')
+    words.textContent = 'This browser stopped Typewright partway. Your project is saved here, as you last drew it.'
+    const again = document.createElement('button')
+    again.type = 'button'
+    again.textContent = 'Open it again'
+    again.onclick = () => location.reload()
+    strip.append(words, again)
+    document.body.appendChild(strip)
+    again.focus()
+  }
+  for (const kind of ['error', 'unhandledrejection']) {
+    window.addEventListener(kind, failed)
+    window.addEventListener(kind, stopped)
+  }
   window.typewrightOpened = () => {
     document.documentElement.dataset.typewright = 'open'
     try {

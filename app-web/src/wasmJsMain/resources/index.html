@@ -19,6 +19,11 @@
         #opening { position: absolute; left: 24px; right: 24px; bottom: 24px; max-width: 34em; font: 400 15px/1.5 system-ui, sans-serif; }
         #opening p { margin: 0 0 12px; }
         #opening .bar { height: 1px; background: currentColor; transform-origin: left; transform: scaleX(0); transition: transform .2s linear; }
+        /* Only after the engine has stopped (opening.js): over the foot of the page, where nothing answers any more. */
+        #stopped { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 88px 24px max(24px, env(safe-area-inset-bottom)); font: 400 15px/1.5 system-ui, sans-serif; background: linear-gradient(transparent, var(--ground) 72px); }
+        #stopped p { margin: 0 0 14px; max-width: 34em; }
+        #stopped button { all: unset; box-sizing: border-box; min-height: 48px; padding: 0 20px; background: var(--ink); color: var(--ground); font-weight: 600; cursor: pointer; }
+        #stopped button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
     </style>
 </head>
 <body>
