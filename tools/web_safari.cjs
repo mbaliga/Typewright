@@ -2,11 +2,14 @@
 
 // Goes through the web app in the real Safari of a Mac, which the WebKit that Playwright brings does not stand in for:
 //   safaridriver -p 4444 & node tools/web_safari.cjs <built site> <folder for the pictures>
+// The Macs that can be rented show no WebGL on their screen (a page with one red WebGL square is blank there too), so the pictures are
+// read out of the app's own canvas, where everything it drew is.
 // Opens the sample, builds its accented letters, visits every page, waits for Google's checks and builds the font. Any error on the
 // page fails the run, after a picture.
 const { createServer } = require('node:http')
 const { existsSync, mkdirSync, readFileSync, writeFileSync } = require('node:fs')
 const { extname, join, normalize } = require('node:path')
+const { crc32, deflateSync } = require('node:zlib')
 
 const [site, out] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
@@ -16,8 +19,57 @@ const server = createServer((request, response) => {
   const file = join(site, normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/\/$/, '/index.html'))
   if (!file.startsWith(site) || !existsSync(file)) return response.writeHead(404).end()
   response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream' })
-  response.end(readFileSync(file))
+  response.end(file.endsWith('index.html') ? readFileSync(file, 'utf8').replace('<body>', `<body><script>${KEEP}</script>`) : readFileSync(file))
 })
+
+/** Keeps what the app drew readable after its frame is over. Only here: the app itself does without. */
+const KEEP = `{ const get = HTMLCanvasElement.prototype.getContext
+  HTMLCanvasElement.prototype.getContext = function (kind, asked) { return get.call(this, kind, /webgl/.test(kind) ? { ...asked, preserveDrawingBuffer: true } : asked) } }`
+
+/** The app's canvas as [width, height, its pixels from the bottom row up in base64]. Runs in the page, and leaves WebGL as it was. */
+const PIXELS = `(function () {
+  let canvas = null
+  const walk = (node) => {
+    for (const child of node.children || []) {
+      if (child.tagName === 'CANVAS') canvas = child
+      walk(child)
+      if (child.shadowRoot) walk(child.shadowRoot)
+    }
+  }
+  walk(document.body)
+  const gl = canvas && canvas.getContext('webgl2')
+  if (!gl) return null
+  const bound = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING)
+  const packed = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING)
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null)
+  const bytes = new Uint8Array(canvas.width * canvas.height * 4)
+  gl.readPixels(0, 0, canvas.width, canvas.height, gl.RGBA, gl.UNSIGNED_BYTE, bytes)
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER, bound)
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, packed)
+  let text = ''
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768))
+  return [canvas.width, canvas.height, btoa(text)]
+})()`
+
+/** A PNG of [pixels], RGBA with the bottom row first. */
+function png(width, height, pixels) {
+  const rows = Buffer.alloc((width * 4 + 1) * height)
+  for (let y = 0; y < height; y++) pixels.copy(rows, y * (width * 4 + 1) + 1, (height - 1 - y) * width * 4, (height - y) * width * 4)
+  const chunk = (name, data) => {
+    const body = Buffer.concat([Buffer.from(name), data])
+    const whole = Buffer.alloc(body.length + 8)
+    whole.writeUInt32BE(data.length, 0)
+    body.copy(whole, 4)
+    whole.writeUInt32BE(crc32(body), body.length + 4)
+    return whole
+  }
+  const head = Buffer.alloc(13)
+  head.writeUInt32BE(width, 0)
+  head.writeUInt32BE(height, 4)
+  head.set([8, 6, 0, 0, 0], 8)
+  return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', head), chunk('IDAT', deflateSync(rows)), chunk('IEND', Buffer.alloc(0))])
+}
 
 const DRIVER = 'http://127.0.0.1:4444'
 const rest = (ms) => new Promise((done) => setTimeout(done, ms))
@@ -88,7 +140,14 @@ class Safari {
 
   async picture(name) {
     await rest(1500)
-    writeFileSync(join(out, `safari-${name}.png`), Buffer.from(await driver('GET', `${this.at}/screenshot`), 'base64'))
+    const drawn = await this.run(`return ${PIXELS}`)
+    if (!drawn) throw new Error('there is no canvas to picture')
+    const [width, height, text] = drawn
+    const pixels = Buffer.from(text, 'base64')
+    writeFileSync(join(out, `safari-${name}.png`), png(width, height, pixels))
+    const colours = new Set()
+    for (let i = 0; i < pixels.length; i += 4) colours.add(pixels.readUInt32BE(i))
+    if (colours.size < 20) throw new Error(`${name} is blank: ${colours.size} colours in it`)
   }
 }
 
