@@ -4095,7 +4095,8 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 248. **The Google checks make the phone app larger.** Closed on 24 Dec 2026 as far as running them goes: Fontspector is linked into the phone
     library beside fontc (`native/fontc-jni`, feature `check`). The library for one kind of phone grows to about 32 MB unpacked, 11 MB
-    compressed (measured on the Linux build). If that is too much for a download, the feature can be switched off or the checks moved to a
+    compressed (measured on the Linux build). The release APK that carries all three kinds of phone is 81 MiB, about 33 of which one phone
+    needs; Google Play sends a phone only its own. If that is too much for a download, the feature can be switched off or the checks moved to a
     library of their own. Owner: lead.
 
 249. **Safari 27.2 loses numbers in one kind of call, and the web build works round it.** Watched on 24 Dec 2026 in the real Safari

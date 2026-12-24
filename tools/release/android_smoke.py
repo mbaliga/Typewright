@@ -40,7 +40,10 @@ FORBIDDEN_PERMISSIONS = {"android.permission.INTERNET", "android.permission.ACCE
 # Bounds in bytes. The lower one catches an APK with the app stripped out of it; the upper one catches
 # a debug-sized build or an accidental fixture. Both are loose on purpose: they are alarms, not targets.
 MIN_APK_BYTES = 2 * 1024 * 1024
-MAX_APK_BYTES = 60 * 1024 * 1024
+# The whole APK carries the compiler and Google's checks three times, once for each kind of phone (measured 24 Dec 2026: 81 MiB, 71 of
+# them native code). What one phone needs of it, and all that Google Play sends it, has a bound of its own.
+MAX_APK_BYTES = 95 * 1024 * 1024
+MAX_FOR_ONE_PHONE_BYTES = 40 * 1024 * 1024
 FONTC_ABIS = ("arm64-v8a", "armeabi-v7a", "x86_64")
 PAGE = 16384
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "native" / "fontc-jni"))
@@ -150,10 +153,13 @@ def main() -> None:
             if library not in names:
                 problems.append(f"{library} is not in the APK: the app would have no font compiler on such a phone")
         native = 0
+        by_abi: dict[str, int] = {}
         for entry in archive.infolist():
             if not (entry.filename.startswith("lib/") and entry.filename.endswith(".so")):
                 continue
             native += entry.compress_size
+            abi = entry.filename.split("/")[1]
+            by_abi[abi] = by_abi.get(abi, 0) + entry.compress_size
             if min(load_alignments(archive.read(entry)), default=0) < PAGE:
                 problems.append(f"{entry.filename} is not aligned to 16 KB pages; Google Play refuses it")
             if entry.compress_type == zipfile.ZIP_STORED:
@@ -164,6 +170,10 @@ def main() -> None:
                 if start % PAGE:
                     problems.append(f"{entry.filename} does not start on a 16 KB boundary in the APK")
         notes.append(f"native libraries take {native / 1024 / 1024:.1f} MiB of the APK")
+        one_phone = apk.stat().st_size - native + max(by_abi.values(), default=0)
+        notes.append(f"one phone needs {one_phone / 1024 / 1024:.1f} MiB of it")
+        if one_phone > MAX_FOR_ONE_PHONE_BYTES:
+            problems.append(f"one phone needs {one_phone} bytes of the APK, over {MAX_FOR_ONE_PHONE_BYTES}")
         dex = b"".join(archive.read(n) for n in names if re.fullmatch(r"classes\d*\.dex", n))
         if not dex:
             problems.append("the APK has no classes.dex")
