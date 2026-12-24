@@ -2,10 +2,12 @@
 
 package com.asoc.typewright.ui.space
 
+import com.asoc.typewright.core.font.spacing.BearingSuggestion
 import com.asoc.typewright.core.font.ufo.UfoKerning
 import com.asoc.typewright.core.font.ufo.UfoProject
 import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.sidebearings
+import com.asoc.typewright.project.Batch
 import com.asoc.typewright.project.EditResult
 import com.asoc.typewright.project.FontCommand
 import com.asoc.typewright.project.Gesture
@@ -20,6 +22,7 @@ import com.asoc.typewright.project.MetaChange
 import com.asoc.typewright.project.ProjectPreferences
 import com.asoc.typewright.project.ProjectSession
 import com.asoc.typewright.project.Refusal
+import com.asoc.typewright.project.ReplaceKerning
 import com.asoc.typewright.project.SetAdvance
 import com.asoc.typewright.project.SetFeatures
 import com.asoc.typewright.project.SetSidebearings
@@ -436,6 +439,31 @@ class SpaceEditor(
             is GroupEdit.Unchanged -> SpaceOutcome.Unchanged(edit.reason)
             is GroupEdit.Run -> outcome(session.execute(edit.command), "", "Nothing changed.", note = edit.note)
         }
+    }
+
+    /** Puts [kerning]'s groups and pairs in, as one undo step. */
+    fun useKerning(kerning: UfoKerning): SpaceOutcome {
+        endScrub(commit = true)
+        val count = kerning.kerning.values.sumOf { it.size }
+        val result = session.execute(ReplaceKerning(master, kerning.groups, kerning.kerning))
+        return outcome(result, "", "The kerning is like this already.", note = "$count pairs are in. Undo takes them all out again.")
+    }
+
+    /** Gives every glyph of [bearings] its suggested sides, as one undo step; letters built on them move along. */
+    fun useBearings(bearings: List<BearingSuggestion>): SpaceOutcome {
+        endScrub(commit = true)
+        val commands =
+            bearings.filter { it.changes }.map {
+                SetSidebearings(
+                    GlyphRef(master, it.glyph),
+                    it.suggestedLeft,
+                    it.suggestedRight,
+                )
+            }
+        if (commands.isEmpty()) return SpaceOutcome.Unchanged("The sides are even already.")
+        val result = session.execute(Batch("Suggested side bearings", commands))
+        val note = "${commands.size} ${if (commands.size == 1) "letter has" else "letters have"} new sides. Undo puts them all back."
+        return outcome(result, "", "The sides are even already.", note = note)
     }
 
     /** Replaces `features.fea` with [text]; null removes the file. */

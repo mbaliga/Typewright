@@ -6,6 +6,8 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.staticCompositionLocalOf
 import com.asoc.typewright.project.ProjectLocation
 import com.asoc.typewright.project.imports.UfoFolder
+import com.asoc.typewright.project.imports.UfoFolderRead
+import com.asoc.typewright.project.imports.readUfoZip
 import com.asoc.typewright.ui.project.IN_MEMORY_WORKSPACE_ROOT
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
@@ -47,6 +49,9 @@ interface FontFilePicker {
 
     /** Why a UFO folder cannot be chosen here, in a sentence (null when it can). */
     val ufoFolderUnavailableReason: String?
+
+    /** True where a UFO is chosen as a `.zip` of its folder, because the platform hands an app files and not folders. */
+    val ufoIsZipped: Boolean get() = false
 
     /** Asks for a UFO folder; answers [PickResult.Failed] with [ufoFolderUnavailableReason] where that is not offered. */
     suspend fun pickUfoFolder(): PickResult
@@ -100,20 +105,22 @@ object InMemoryImportDestination : ImportDestination {
 }
 
 /**
- * The destination of the browser build: the project lives in the memory of the tab and nowhere else.
- * The audit says exactly that, in plain words, and names the palette's command that saves a copy out.
+ * The destination of the browser build: the project is kept in the browser's own storage, under [root], which the web app's storage
+ * supplies. The audit says so in plain words, and names the command that saves a copy out.
  */
-object BrowserTabImportDestination : ImportDestination {
-    override val persists: Boolean get() = false
+class BrowserImportDestination(
+    private val root: ProjectLocation,
+) : ImportDestination {
+    override val persists: Boolean get() = true
 
-    override suspend fun parentFolder(): ProjectLocation = IN_MEMORY_WORKSPACE_ROOT
+    override suspend fun parentFolder(): ProjectLocation = root
 
     override fun describe(
         parent: ProjectLocation?,
         folderName: String,
     ): String =
-        "Nothing is written to disk. The browser keeps this project in this tab's memory only, so it is gone when the tab is closed " +
-            "or reloaded. Download project (.zip), in the command palette, saves a copy to your computer."
+        "This browser keeps the project on this device, and it is here when you come back. Nothing is uploaded. " +
+            "Download project (.zip), in the command palette, saves a copy as a file."
 }
 
 /**
@@ -141,6 +148,7 @@ private object CurrentPlatformFilePicker : FontFilePicker {
     override suspend fun pickFont(): PickResult = PlatformImportSupport.filePicker.pickFont()
 
     override val canPickUfoFolder: Boolean get() = PlatformImportSupport.filePicker.canPickUfoFolder
+    override val ufoIsZipped: Boolean get() = PlatformImportSupport.filePicker.ufoIsZipped
     override val ufoFolderUnavailableReason: String? get() = PlatformImportSupport.filePicker.ufoFolderUnavailableReason
 
     override suspend fun pickUfoFolder(): PickResult = PlatformImportSupport.filePicker.pickUfoFolder()
@@ -165,6 +173,17 @@ val LocalFontFilePicker: ProvidableCompositionLocal<FontFilePicker> = staticComp
 
 /** Where imported projects are kept; the platform's own unless a screen or a test provides another. */
 val LocalImportDestination: ProvidableCompositionLocal<ImportDestination> = staticCompositionLocalOf { CurrentPlatformDestination }
+
+/** What a chosen `.zip` of a UFO's folder comes to ([readUfoZip]): the UFO, or why there is none in it. */
+suspend fun pickResultFromUfoZip(
+    name: String,
+    bytes: ByteArray,
+    inflate: suspend (ByteArray) -> ByteArray,
+): PickResult =
+    when (val read = readUfoZip(name, bytes, inflate)) {
+        is UfoFolderRead.Read -> PickResult.Ufo(read.folder)
+        is UfoFolderRead.Failed -> PickResult.Failed(read.message)
+    }
 
 /** The largest font a browser file input's answer is decoded for; real fonts are far smaller. */
 const val MAX_PICKED_FONT_BYTES: Long = 128L * 1024 * 1024

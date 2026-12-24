@@ -10,6 +10,43 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ## [Unreleased]
 
+### Added
+
+- **Copy, cut and paste in Draw**, within a letter, between letters and between projects (Ctrl C, X and V, and in the menu for touch).
+  With one curve copied, or a few in a row, Paste gives its shape to as many curves of another letter: their nodes stay where they are, so
+  a stem keeps its width, and the curve is mirrored or read from its other end to suit the place. Contours can be flipped and turned.
+- **Draw marks what is worth a second look** while the letter is open: a side almost level or upright, a node just off a metric line or in
+  the middle of a straight side, two nodes nearly on top of each other, a curve with no node at its furthest point. A count under the
+  header goes round them one at a time and says what is wrong.
+- **Ctrl D duplicates a contour**, and in an italic the accents stand along the font's slant.
+- **The Workbook's lessons are written for the person learning**, in plain words, with nothing about this repository in them.
+- **Home has a Proof**: your own words in the letters as they stand, from 64 down to 11, dark on light and light on dark, with a Before to
+  flip to in place (the font as it was opened, or as you last kept it). Characters not drawn yet are named.
+- **Ship saves a font to try.** "Save a font to try" builds the project as it stands and saves the one .ttf, also while Check has fails:
+  the release stays blocked, trying the font does not.
+- **Google's checks run in the phone and tablet apps.** Fontspector, with Google Fonts' profile, is linked into the app's own library beside
+  fontc, and runs on a computer that has no Python or Fontspector too. Nothing is sent; the checks that would ask a server are skipped.
+- **The pen holds the font's own slope.** Points and handles catch on level, upright, 45 degrees and the slopes the font's own straight
+  strokes already have (68 degrees in Hyle Deco), as well as on its metric lines.
+- **The browser version opens Learn and the Workbook** and compares letters with the measured faces; its data files are fetched beside the app.
+- **The browser version builds and checks fonts.** Google's compiler (fontc 2.0.1) and its checker (Fontspector) run inside
+  the page, in a worker, on the visitor's own device. Projects are kept in the browser, and a project can be saved and opened
+  as a `.zip`. Nothing is uploaded.
+- **Built glyphs.** An accented letter is its base and its mark, placed by their anchors and redrawn when either changes.
+  A glyph edited by hand stops being built.
+- **Character set**: the font against Google Fonts' own Latin lists, everything that can be built from what is drawn in one
+  press, and the glyphs left to draw, the most useful first.
+- **The Stroke tool draws curves.** It lays a pen path (a tap is a corner, a drag a curve), closes into a ring, cuts its ends
+  square, level, upright or round, and starts at the width of the font's own stem.
+- **Suggested spacing and kerning** from the white between the font's own letters, shown before and after.
+- **Opening a TTF keeps its kerning and its accents' attachment places** (`GPOS`), and one step turns its TrueType outlines
+  into cubic curves with a node at each corner and extreme.
+- **A UFO opens from a `.zip`** on phones, tablets and in the browser.
+
+### Changed
+
+- A composite in an opened TTF stays built from its parts where the file's own numbers allow it.
+
 ## [1.0.0-rc1] - not tagged yet
 
 **This release candidate must not be tagged until the name "Typewright" has been cleared (decision D2;

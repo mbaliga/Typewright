@@ -27,7 +27,6 @@ import com.asoc.typewright.brief.genreByKey
 import com.asoc.typewright.compile.platformCompileBackend
 import com.asoc.typewright.qa.checkNodeEconomy
 import com.asoc.typewright.qa.corpus.NodeEconomyCorpus
-import com.asoc.typewright.qa.platformLayerOneChecker
 import com.asoc.typewright.qa.report.CheckRoute
 import com.asoc.typewright.qa.report.EconomySort
 import com.asoc.typewright.qa.report.FontInfoTarget
@@ -131,7 +130,7 @@ fun CheckScreen(
 ) {
     val project = rememberOpenProject()
     val scope = rememberCoroutineScope()
-    val runner = controller ?: remember { CheckController(scope, platformCompileBackend(), platformLayerOneChecker()) }
+    val runner = controller ?: remember { CheckController(scope, platformCompileBackend(), appLayerOneChecker()) }
     val subject = remember(project?.state?.font) { project?.let { checkSubjectOf(it) } }
     val page = remember { CheckPageState(initialView) }
     LaunchedEffect(subject?.version) { if (subject != null && subject.hasGlyphs) runner.open(subject) }

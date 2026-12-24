@@ -22,6 +22,7 @@ private fun readNodeFileBase64NextToThisModule(resourcePath: String): String =
     js(
         """
         (function () {
+            if (globalThis.typewrightFiles) return globalThis.typewrightFiles.base64(resourcePath);
             var fs = process.getBuiltinModule('fs');
             var url = new URL(resourcePath, import.meta.url);
             return fs.readFileSync(url).toString('base64');

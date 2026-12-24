@@ -4,6 +4,7 @@ package com.asoc.typewright.core.font.sfnt
 
 import com.asoc.typewright.core.font.ufo.PlistValue
 import com.asoc.typewright.core.font.ufo.UfoFontInfo
+import com.asoc.typewright.core.font.ufo.UfoKerning
 import com.asoc.typewright.core.font.ufo.UfoLib
 import com.asoc.typewright.core.font.ufo.UfoProject
 import com.asoc.typewright.core.font.ufo.withoutXmlIllegalCharacters
@@ -39,6 +40,9 @@ import kotlin.math.roundToInt
  * of Work Sans ends in a NUL) and its line breaks are made `\n`, so the font info is already what
  * the `fontinfo.plist` will say.
  *
+ * **Kerning and anchors.** Read from `GPOS` ([toUfoKerning], [toAnchors]) where the font has one: every pair keeps its units, and accents
+ * keep where they attach. Other layout features are not carried.
+ *
  * **Unicodes.** Each glyph's `Glyph.unicodes` are the code points [cmap]'s best subtable maps to
  * it, in ascending order, so the lowest is the primary one (`space` gets U+0020, then U+00A0).
  * A mapping to glyph 0 is skipped, since glyph 0 is the missing glyph and a mapping to it means
@@ -57,11 +61,17 @@ fun SfntFont.toUfoProject(familyName: String? = null): UfoProject {
             codePointsByGlyphId.getOrPut(glyphId) { mutableListOf() } += codePoint
         }
     }
+    val anchors = gpos?.toAnchors { codePointsByGlyphId[it].orEmpty() }.orEmpty()
     val glyphs =
         allGlyphs().mapIndexed { glyphId, glyph ->
-            glyph.copy(unicodes = codePointsByGlyphId[glyphId]?.sorted().orEmpty())
+            glyph.copy(
+                unicodes = codePointsByGlyphId[glyphId]?.sorted().orEmpty(),
+                components = glyphComponents(glyphId),
+                anchors = anchors[glyphId].orEmpty(),
+            )
         }
-    return UfoProject(fontInfo, glyphs, lib = UfoLib(lineContourFormat = CurveFormat.QUADRATIC))
+    val kerning = gpos?.toUfoKerning(::glyphName) ?: UfoKerning()
+    return UfoProject(fontInfo, glyphs, kerningInfo = kerning, lib = UfoLib(lineContourFormat = CurveFormat.QUADRATIC))
 }
 
 /**

@@ -59,8 +59,8 @@ object DrawToolPanel {
             }
 
             Tool.STROKE -> {
-                "Width ${controller.strokeWidth.toInt()} units (a default of ours: no measurement says how wide a stroke should be). " +
-                    "Ends are butt. Limits 2 to 2000 and the miter limit of 4 are our heuristic."
+                "Tap for a corner, drag for a curve. ${controller.strokeWidth.toInt()} units wide" +
+                    (if (controller.strokeWidthIsMeasured) ", as this font's own stem." else ".")
             }
 
             Tool.ANCHORS -> {
@@ -101,7 +101,8 @@ object DrawToolPanel {
         listOf(
             FieldSpec("width", controller.strokeWidth.toInt().toString(), FieldKeys.STROKE_WIDTH),
             FieldSpec("join", controller.strokeJoin.name.lowercase()),
-            FieldSpec("ends", "butt"),
+            FieldSpec("start", controller.strokeStart.label),
+            FieldSpec("end", controller.strokeEnd.label),
             FieldSpec("points", if (controller.centreline.isEmpty()) "—" else controller.centreline.size.toString()),
         )
 

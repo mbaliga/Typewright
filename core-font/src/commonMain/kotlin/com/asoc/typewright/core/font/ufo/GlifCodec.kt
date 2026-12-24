@@ -7,6 +7,7 @@ import com.asoc.typewright.core.geometry.Contour
 import com.asoc.typewright.core.geometry.ContourPoint
 import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.GlyphComponent
 import com.asoc.typewright.core.geometry.Guideline
 import com.asoc.typewright.core.geometry.Point
 import nl.adaptivity.xmlutil.EventType
@@ -74,7 +75,8 @@ fun parseGlif(
 
     var advanceWidth = 0
     val unicodes = mutableListOf<Int>()
-    var rawContours: List<List<RawPoint>> = emptyList()
+    val rawContours = mutableListOf<List<RawPoint>>()
+    val components = mutableListOf<GlyphComponent>()
     val anchors = mutableListOf<Anchor>()
     val guidelines = mutableListOf<Guideline>()
     var glyphLineFormat: CurveFormat? = null
@@ -98,7 +100,7 @@ fun parseGlif(
             }
 
             "outline" -> {
-                rawContours = readOutline(reader)
+                readOutline(reader, rawContours, components)
             }
 
             "anchor" -> {
@@ -134,7 +136,7 @@ fun parseGlif(
                 CurveFormat.CUBIC -> buildCubicContour(raw)
             }
         }
-    return Glyph(name, advanceWidth, contours, anchors, guidelines, unicodes)
+    return Glyph(name, advanceWidth, contours, anchors, guidelines, unicodes, components)
 }
 
 /**
@@ -224,17 +226,46 @@ private fun parseCoordinate(text: String): Int =
     parseRealOrNull(text)?.roundToInt()
         ?: throw IllegalArgumentException("expected a numeric coordinate, found '$text'")
 
-private fun readOutline(reader: XmlReader): List<List<RawPoint>> {
-    val contours = mutableListOf<List<RawPoint>>()
+private fun readOutline(
+    reader: XmlReader,
+    contours: MutableList<List<RawPoint>>,
+    components: MutableList<GlyphComponent>,
+) {
     var event = skipToStartOrEnd(reader, reader.next())
     while (event != EventType.END_ELEMENT) {
-        require(event == EventType.START_ELEMENT && reader.localName == "contour") {
-            "expected <contour> inside <outline>, found <${reader.localName}>"
+        when (reader.localName) {
+            "contour" -> contours += readContourPoints(reader)
+            "component" -> components += readComponent(reader)
+            else -> throw IllegalArgumentException("expected <contour> or <component> inside <outline>, found <${reader.localName}>")
         }
-        contours += readContourPoints(reader)
         event = skipToStartOrEnd(reader, reader.next())
     }
-    return contours
+}
+
+private fun readComponent(reader: XmlReader): GlyphComponent {
+    val base =
+        reader.getAttributeValue(null, "base")
+            ?: throw IllegalArgumentException("<component> is missing its required 'base' attribute")
+
+    fun number(
+        attribute: String,
+        absent: Double,
+    ): Double {
+        val text = reader.getAttributeValue(null, attribute) ?: return absent
+        return parseRealOrNull(text) ?: throw IllegalArgumentException("<component> attribute '$attribute' must be numeric, found '$text'")
+    }
+    val component =
+        GlyphComponent(
+            base = base,
+            xScale = number("xScale", 1.0),
+            xyScale = number("xyScale", 0.0),
+            yxScale = number("yxScale", 0.0),
+            yScale = number("yScale", 1.0),
+            xOffset = number("xOffset", 0.0),
+            yOffset = number("yOffset", 0.0),
+        )
+    reader.skipElement()
+    return component
 }
 
 /** One `<point>` as written: its location, and its segment type, `null` for an off-curve point. */
@@ -358,6 +389,8 @@ private fun buildCubicContour(raw: List<RawPoint>): Contour {
  * fontTools writes: `<advance>`, `<unicode>`s, `<guideline>`s, `<anchor>`s, `<outline>`, `<lib>`.
  * Unicodes are written `%04X`, in list order, so the primary one stays first.
  *
+ * **A glyph built from other glyphs** is written as its `<component>`s alone; what they draw is in the glyphs they name.
+ *
  * **Cubic contours** are written as `curve` and `line` points, a degenerate triple (see
  * [parseGlif]) becoming a plain `line` point with no controls.
  *
@@ -400,7 +433,11 @@ fun writeGlif(
                 .append(escapeXmlAttribute(anchor.name))
                 .append("\"/>\n")
         }
-        if (glyph.contours.isNotEmpty()) {
+        if (glyph.components.isNotEmpty()) {
+            append("  <outline>\n")
+            for (component in glyph.components) writeComponent(this, component)
+            append("  </outline>\n")
+        } else if (glyph.contours.isNotEmpty()) {
             append("  <outline>\n")
             for (contour in glyph.contours) {
                 when (contour.format) {
@@ -431,6 +468,7 @@ private fun glyphLibLineContourFormat(
     glyph: Glyph,
     lineContourDefault: CurveFormat,
 ): CurveFormat? {
+    if (glyph.components.isNotEmpty()) return null // its outline is written in the glyphs it is built from
     val decided = glyph.contours.mapNotNull { it.writtenOwnFormat() }
     val decidedFormat =
         when {
@@ -468,6 +506,36 @@ private fun Contour.writtenOwnFormat(): CurveFormat? =
 private fun Contour.isLineTriple(i: Int): Boolean {
     val m = points.size / 3
     return points[3 * i + 1].point == points[3 * i].point && points[3 * i + 2].point == points[3 * ((i + 1) % m)].point
+}
+
+/** Writes one `<component .../>` element, leaving out every attribute that has the value the spec gives an absent one. */
+private fun writeComponent(
+    out: StringBuilder,
+    component: GlyphComponent,
+) {
+    out.append("    <component base=\"").append(escapeXmlAttribute(component.base)).append('"')
+
+    fun attribute(
+        name: String,
+        value: Double,
+        absent: Double,
+    ) {
+        if (value != absent) {
+            out
+                .append(' ')
+                .append(name)
+                .append("=\"")
+                .append(formatGuidelineNumber(value))
+                .append('"')
+        }
+    }
+    attribute("xScale", component.xScale, 1.0)
+    attribute("xyScale", component.xyScale, 0.0)
+    attribute("yxScale", component.yxScale, 0.0)
+    attribute("yScale", component.yScale, 1.0)
+    attribute("xOffset", component.xOffset, 0.0)
+    attribute("yOffset", component.yOffset, 0.0)
+    out.append("/>\n")
 }
 
 /** Writes one `<guideline .../>` element (self-closing; the spec gives it no child elements), in the attribute order [Guideline] declares them. */

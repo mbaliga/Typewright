@@ -80,7 +80,7 @@ fun runWorkbookGate(
                 WorkbookGates.notImplementedGate(
                     4,
                     spec.summary,
-                    "no style class to compare against yet -- declare the closest class in the brief, " +
+                    "Nothing to compare with yet. Choose the closest kind of font in the brief, " +
                         "or draw enough letters for the app to read one.",
                 )
             } else {
@@ -109,7 +109,7 @@ fun runWorkbookGate(
             WorkbookGates.notImplementedGate(
                 11,
                 spec.summary,
-                "no compiled font to check yet -- compile the project first.",
+                "There is no compiled font to check yet. Open the Check page and it builds one.",
             )
         }
 
@@ -124,7 +124,7 @@ fun runWorkbookGate(
         }
 
         else -> {
-            WorkbookGates.notImplementedGate(task.index, spec.summary, "no gate runner is wired for task ${task.index} yet.")
+            WorkbookGates.notImplementedGate(task.index, spec.summary, "This one is yours to judge.")
         }
     }
 }
@@ -216,7 +216,7 @@ fun campaignProgress(
     return ordered.map { task ->
         val gate =
             gates[task.index]
-                ?: WorkbookGates.notImplementedGate(task.index, task.gate.summary, "no gate result was computed for this task.")
+                ?: WorkbookGates.notImplementedGate(task.index, task.gate.summary, "Not measured yet.")
         val confirmedAndConfirmable = task.index in confirmedTasks && isTaskConfirmable(task, gate)
         val state =
             when {

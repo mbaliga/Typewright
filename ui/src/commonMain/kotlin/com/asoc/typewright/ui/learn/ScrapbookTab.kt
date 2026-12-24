@@ -245,7 +245,7 @@ private fun LiveScrapbookBoard(
         }
         PinGrid(pins = manifest.pins, texture = texture)
         BasicText(
-            text = "${state.meta.manifest.name}'s own scrapbook -- pins and reflections saved with the project.",
+            text = "Kept with ${state.meta.manifest.name}: what you pinned and what you wrote.",
             style = Typography.mono(sizeSp = 9.0).copy(color = texture.muted.toColor()),
         )
     }

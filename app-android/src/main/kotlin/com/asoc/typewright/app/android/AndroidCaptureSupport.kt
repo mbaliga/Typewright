@@ -157,7 +157,7 @@ class AndroidFileExporter(
     private var pending: CancellableContinuation<Uri?>? = null
 
     private val launchers: Map<String, ActivityResultLauncher<String>> =
-        listOf("application/pdf", "application/zip").associateWith { mime ->
+        listOf("application/pdf", "application/zip", "font/ttf").associateWith { mime ->
             registry.register("typewright-export-$mime", ActivityResultContracts.CreateDocument(mime)) { uri -> deliver(uri) }
         }
 

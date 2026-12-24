@@ -291,7 +291,7 @@ private fun ProjectChoices(
                             when (val ufo = ufoFolderOption(fontImport)) {
                                 UfoFolderOption.Offered -> {
                                     BasicText(
-                                        text = "or a UFO folder ›",
+                                        text = if (fontImport.ufoIsZipped) "or a UFO, as a .zip ›" else "or a UFO folder ›",
                                         style = bodyStyle(fg, sizeSp = 12.5, weight = FontWeight.SemiBold),
                                         modifier =
                                             Modifier
@@ -312,7 +312,7 @@ private fun ProjectChoices(
                             }
                             if (onOpenProjectFolder != null) {
                                 BasicText(
-                                    text = "or a Typewright project's folder ›",
+                                    text = "or a Typewright project" + if (fontImport.ufoIsZipped) ", as a .zip ›" else "'s folder ›",
                                     style = bodyStyle(fg, sizeSp = 12.5, weight = FontWeight.SemiBold),
                                     modifier = Modifier.clickable(onClick = onOpenProjectFolder).padding(vertical = 2.dp),
                                 )

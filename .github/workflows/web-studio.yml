@@ -1,0 +1,122 @@
+name: Web studio
+
+# The web app with its own compiler and checker inside: builds both WebAssembly modules, tests them, builds the app and
+# walks through it in Chromium and WebKit at phone, tablet and computer sizes. On a branch of this repository the
+# pictures and the built site go to the branch web-studio-preview, for looking at; nothing is deployed.
+on:
+  push:
+    branches: ["claude/hone-typewright**"]
+  workflow_dispatch:
+
+concurrency:
+  group: web-studio-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/cache/restore@v4
+        id: engines
+        with:
+          path: native/web-engine/out
+          key: web-engine-${{ hashFiles('native/web-engine/**', 'native/gf-check/**', 'native/fontc-jni/**', 'native/vendor/**') }}
+      - name: The compiler and the checker for the browser
+        if: steps.engines.outputs.cache-hit != 'true'
+        run: native/web-engine/build.sh
+      # Kept as soon as they are built, so that a failure further on does not cost another build.
+      - uses: actions/cache/save@v4
+        if: steps.engines.outputs.cache-hit != 'true'
+        with:
+          path: native/web-engine/out
+          key: ${{ steps.engines.outputs.cache-primary-key }}
+      - name: Both build and check a real font
+        run: |
+          python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install fonttools
+          "$RUNNER_TEMP/py/bin/python" tools/ttf_to_ufo.py fonts/HyleDeco-Regular.ttf "$RUNNER_TEMP/deco.ufo"
+          node tools/web_engine_test.mjs native/web-engine/out "$RUNNER_TEMP/deco.ufo"
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          # Kept for this branch too: Maven Central turns shared runners away (429) when everything is fetched again each time.
+          cache-read-only: false
+      - name: The web app
+        run: ./gradlew :app-web:wasmJsBrowserDistribution
+      - name: A walk through every screen
+        id: walk
+        continue-on-error: true
+        run: |
+          mkdir -p "$RUNNER_TEMP/walk" && cd "$RUNNER_TEMP/walk"
+          npm init -y > /dev/null && npm install --silent playwright@1.66.1
+          npx playwright install --with-deps chromium webkit > /dev/null
+          WALK_FONT="$GITHUB_WORKSPACE/fonts/HyleDeco-Regular.ttf" NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
+            "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/shots"
+      - name: Pictures and site to the preview branch
+        run: |
+          mkdir -p "$RUNNER_TEMP/preview"
+          cp -r app-web/build/dist/wasmJs/productionExecutable "$RUNNER_TEMP/preview/site"
+          cd "$RUNNER_TEMP/preview"
+          find site -name '*.map' -delete
+          git init -q -b web-studio-preview
+          git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com \
+            commit -q -m "Web studio at ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" web-studio-preview
+      - name: The walk's verdict
+        if: steps.walk.outcome != 'success'
+        run: exit 1
+
+  safari:
+    name: the real Safari
+    needs: web
+    if: always() && needs.web.result != 'cancelled'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: A walk through every screen
+        run: |
+          git clone -q --depth 1 --branch web-studio-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/preview"
+          sudo safaridriver --enable
+          safaridriver -p 4444 &
+          sleep 3
+          node tools/web_safari.cjs "$RUNNER_TEMP/preview/site" "$RUNNER_TEMP/safari"
+      - name: Pictures to the branch web-safari-preview
+        if: always()
+        run: |
+          cd "$RUNNER_TEMP/safari" && git init -q -b web-safari-preview && git add -A
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -q -m "Safari at ${GITHUB_SHA}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" web-safari-preview
+
+  format:
+    name: format (prints what spotlessApply would change)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+          # Kept for this branch too: Maven Central turns shared runners away (429) when everything is fetched again each time.
+          cache-read-only: false
+      - run: ./gradlew spotlessApply --continue
+      - if: always()
+        run: |
+          git diff --stat
+          echo "PATCH $(git diff | gzip -9 | base64 -w0) END"
+          git diff --quiet

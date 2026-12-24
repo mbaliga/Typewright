@@ -23,6 +23,8 @@ import com.asoc.typewright.qa.report.CheckReport
 import com.asoc.typewright.qa.report.Severity
 import com.asoc.typewright.qa.report.buildCheckReport
 import com.asoc.typewright.qa.ship.ShipMode
+import com.asoc.typewright.ui.capture.ExportOutcome
+import com.asoc.typewright.ui.capture.FileExporter
 import com.asoc.typewright.ui.check.CheckTestProject
 import com.asoc.typewright.ui.check.FakeChecker
 import com.asoc.typewright.ui.check.FakeCompiler
@@ -116,6 +118,35 @@ class ShipControllerTest {
     }
 
     private fun sha(bytes: ByteArray) = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
+
+    // ---- a font to try --------------------------------------------------------------------------------
+
+    @Test
+    fun aFontToTryIsBuiltAndSavedWhateverCheckSays() =
+        runBlocking<Unit> {
+            val saved = mutableMapOf<String, ByteArray>()
+            val exporter =
+                object : FileExporter {
+                    override val describe = "a test"
+
+                    override suspend fun export(
+                        suggestedName: String,
+                        mimeType: String,
+                        bytes: ByteArray,
+                    ): ExportOutcome {
+                        assertEquals("font/ttf", mimeType)
+                        saved[suggestedName] = bytes
+                        return ExportOutcome.Saved(suggestedName)
+                    }
+                }
+            assertTrue(realReport.items.any { it.severity == Severity.FAIL }, "this font has fails, and is still for trying")
+            assertEquals("Saved Fake.ttf.", saveTrialFont(subject, FakeCompiler.succeeding(binary), exporter))
+            assertContentEquals(binary, saved.getValue("Fake.ttf"))
+
+            val refusing = FakeCompiler { _, _ -> CompileResult.Failure("A feature could not be read.", emptyList()) }
+            assertEquals("The font was not built. A feature could not be read.", saveTrialFont(subject, refusing, exporter))
+            assertEquals(1, saved.size)
+        }
 
     // ---- the block rule ------------------------------------------------------------------------------
 

@@ -12,6 +12,7 @@ import com.asoc.typewright.project.ProjectLocation
 import com.asoc.typewright.ui.imports.FontFilePicker
 import com.asoc.typewright.ui.imports.ImportDestination
 import com.asoc.typewright.ui.imports.PickResult
+import com.asoc.typewright.ui.imports.pickResultFromUfoZip
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,20 +21,17 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.io.InputStream
+import java.util.zip.Inflater
+import java.util.zip.InflaterInputStream
 import kotlin.coroutines.resume
 
 /** The largest font file read into memory. Real fonts are far smaller; this only stops a wrong file from filling memory. */
 internal const val MAX_FONT_BYTES: Long = 128L * 1024 * 1024
 
-internal const val NO_UFO_ON_ANDROID: String =
-    "Opening a UFO folder isn't offered on Android: the system file picker gives Typewright one file at a time, " +
-        "not a folder it can read as a UFO, and adopting a UFO in place needs the folder's path, which Android does not give an app. " +
-        "Open the font file itself instead, or open the UFO on a desktop."
-
 /**
  * "Open a font…" on Android: the system document picker (`ActivityResultContracts.OpenDocument`),
  * then a read of the chosen document through the content resolver. Nothing is read until the person
- * has chosen a document (law 3). A UFO folder is not offered ([NO_UFO_ON_ANDROID] says why).
+ * has chosen a document (law 3). A UFO is chosen as a `.zip` of its folder, since the picker gives one file.
  *
  * [registry] must be the host activity's, and this must be built in `onCreate`, before the activity
  * is started, as the registry's contract requires. When the activity is destroyed ([release]) the
@@ -54,15 +52,22 @@ class AndroidFontFilePicker(
     private val launcher: ActivityResultLauncher<Array<String>> =
         registry.register(key, ActivityResultContracts.OpenDocument()) { uri -> deliver(uri) }
 
-    override val canPickUfoFolder: Boolean get() = false
-    override val ufoFolderUnavailableReason: String get() = NO_UFO_ON_ANDROID
+    override val canPickUfoFolder: Boolean get() = true
+    override val ufoIsZipped: Boolean get() = true
+    override val ufoFolderUnavailableReason: String? get() = null
 
-    override suspend fun pickUfoFolder(): PickResult = PickResult.Failed(NO_UFO_ON_ANDROID)
+    override suspend fun pickUfoFolder(): PickResult =
+        when (val picked = pick(ZIP_MIME_TYPES)) {
+            is PickResult.Font -> withContext(io) { pickResultFromUfoZip(picked.name, picked.bytes, ::inflateRaw) }
+            else -> picked
+        }
 
-    override suspend fun pickFont(): PickResult {
+    override suspend fun pickFont(): PickResult = pick(FONT_MIME_TYPES)
+
+    private suspend fun pick(types: Array<String>): PickResult {
         val chosen: Uri? =
             try {
-                chooseDocument()
+                chooseDocument(types)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -79,7 +84,7 @@ class AndroidFontFilePicker(
         pending = null
     }
 
-    private suspend fun chooseDocument(): Uri? =
+    private suspend fun chooseDocument(types: Array<String>): Uri? =
         suspendCancellableCoroutine { continuation ->
             if (pending != null) {
                 continuation.resume(null)
@@ -87,7 +92,7 @@ class AndroidFontFilePicker(
             }
             pending = continuation
             continuation.invokeOnCancellation { pending = null }
-            launcher.launch(FONT_MIME_TYPES)
+            launcher.launch(types)
         }
 
     private fun deliver(uri: Uri?) {
@@ -118,6 +123,9 @@ class AndroidFontFilePicker(
         }
 
     private companion object {
+        /** A `.zip` of a UFO's folder, or a `.ufoz`, which providers do not know. */
+        val ZIP_MIME_TYPES: Array<String> = arrayOf("application/zip", "application/x-zip-compressed", "application/octet-stream")
+
         /** Font files are labelled `font/ttf`, `application/x-font-ttf` or, by providers that do not know, `application/octet-stream`. */
         val FONT_MIME_TYPES: Array<String> =
             arrayOf("font/ttf", "font/otf", "font/sfnt", "application/x-font-ttf", "application/x-font-otf", "application/octet-stream")
@@ -150,6 +158,9 @@ internal fun readFontStream(
     }
     return PickResult.Font(name, out.toByteArray())
 }
+
+/** Undoes raw deflate, as a zip's entries are packed. */
+internal fun inflateRaw(bytes: ByteArray): ByteArray = InflaterInputStream(bytes.inputStream(), Inflater(true)).use { it.readBytes() }
 
 private const val BUFFER_BYTES = 64 * 1024
 private const val BYTES_PER_MEGABYTE = 1024L * 1024

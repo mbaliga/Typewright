@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.typewright.engine.construct.BooleanOp
 import com.asoc.typewright.engine.construct.LineJoin
+import com.asoc.typewright.engine.construct.PenEnd
 import com.asoc.typewright.ui.puck.Tool
 import com.asoc.typewright.ui.tokens.CanvasTexture
 import com.asoc.typewright.ui.tokens.toColor
@@ -81,10 +82,15 @@ fun DrawToolStrip(
                 }
 
                 Tool.STROKE -> {
-                    Chip("Miter", chosen = controller.strokeJoin == LineJoin.MITER) { controller.pickStrokeJoin(LineJoin.MITER) }
-                    Chip("Round", chosen = controller.strokeJoin == LineJoin.ROUND) { controller.pickStrokeJoin(LineJoin.ROUND) }
+                    // One row, so it covers as little of the glyph as it can: the corner and the end each go to the next kind on a tap.
                     Chip("−10") { controller.setStrokeWidth(controller.strokeWidth - WIDTH_STEP) }
                     Chip("+10") { controller.setStrokeWidth(controller.strokeWidth + WIDTH_STEP) }
+                    val round = controller.strokeJoin == LineJoin.ROUND
+                    Chip(
+                        if (round) "Corner round" else "Corner sharp",
+                    ) { controller.pickStrokeJoin(if (round) LineJoin.MITER else LineJoin.ROUND) }
+                    val end = controller.strokeEnd
+                    Chip("End ${end.label}") { controller.pickStrokeEnd(PenEnd.entries[(end.ordinal + 1) % PenEnd.entries.size]) }
                     Chip("Stroke", enabled = !locked) { controller.runStroke() }
                 }
 
@@ -98,6 +104,8 @@ fun DrawToolStrip(
                 }
             }
         }
+        // What it does, until it is being done.
+        if (tool == Tool.STROKE && controller.centrelineInProgress()) return@Column
         BasicText(
             text = hint,
             style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, lineHeight = 15.sp, color = onInk),

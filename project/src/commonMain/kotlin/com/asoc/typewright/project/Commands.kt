@@ -6,6 +6,7 @@ import com.asoc.typewright.core.font.ufo.UfoFontInfo
 import com.asoc.typewright.core.geometry.Anchor
 import com.asoc.typewright.core.geometry.Contour
 import com.asoc.typewright.core.geometry.Glyph
+import com.asoc.typewright.core.geometry.GlyphComponent
 import com.asoc.typewright.core.geometry.Guideline
 import com.asoc.typewright.project.capture.CaptureRecord
 import com.asoc.typewright.project.scrapbook.ScrapbookPin
@@ -46,6 +47,20 @@ data class ReplaceOutline(
     override val label: String,
     override val coalesceKey: Any? = null,
 ) : FontCommand
+
+/**
+ * Builds [glyph] from [components], which name other glyphs of its master: its outline becomes what they draw and follows them from then on.
+ * [advanceWidth] and [anchors] are set with it when given. Refused for a part that is not in the font, and for one that is itself built
+ * from [glyph]. Drawing on the glyph by hand afterwards makes it a drawing of its own again.
+ */
+data class SetComponents(
+    val glyph: GlyphRef,
+    val components: List<GlyphComponent>,
+    val advanceWidth: Int? = null,
+    val anchors: List<Anchor>? = null,
+) : FontCommand {
+    override val label: String = "Build from parts"
+}
 
 /** Replaces [glyph]'s anchors. */
 data class SetAnchors(
@@ -128,6 +143,26 @@ data class SetKerning(
 ) : FontCommand {
     override val label: String = "Set kerning"
     override val coalesceKey: Any = Triple(master, first, second)
+}
+
+/** Replaces every kerning group and pair of [master] at once, as one step; `features.fea` is left as it is. */
+data class ReplaceKerning(
+    val master: String,
+    val groups: Map<String, List<String>>,
+    val kerning: Map<String, Map<String, Double>>,
+) : FontCommand {
+    override val label: String = "Suggested kerning"
+}
+
+/**
+ * Turns every TrueType outline of [master] into the curves a letter is drawn with, as one step: see
+ * [com.asoc.typewright.core.geometry.toDrawingCurves]. Glyphs built from others follow their parts, and an approved glyph stays approved,
+ * redrawn.
+ */
+data class UseDrawingCurves(
+    val master: String,
+) : FontCommand {
+    override val label: String = "Curves to draw with"
 }
 
 /** Sets, or (null members) removes, the group [name] of [master]. */

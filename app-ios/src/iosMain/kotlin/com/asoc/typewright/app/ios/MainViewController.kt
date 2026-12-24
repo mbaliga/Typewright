@@ -36,14 +36,16 @@ private val workspace: ProjectWorkspace by lazy {
 }
 
 /**
- * Gives the app its font compiler: Xcode links fontc into the app, not into this framework, so Swift hands its calls over before
+ * Gives the app its font compiler and Google Fonts' checks: Xcode links fontc into the app, not into this framework, so Swift hands its calls over before
  * [mainViewController]. [compile] takes the UFO's path and the font's, and answers the library's report.
  */
 fun connectFontCompiler(
     version: () -> String?,
     compile: (source: String, output: String) -> String?,
+    check: (font: String, name: String) -> String?,
+    stopChecking: () -> Unit,
 ) {
-    IosFontc.connect(version, compile)
+    IosFontc.connect(version, compile, check, stopChecking)
 }
 
 /** The root view controller for the SwiftUI shell: the existing Typewright app, unchanged, with the system's own pickers behind it. */

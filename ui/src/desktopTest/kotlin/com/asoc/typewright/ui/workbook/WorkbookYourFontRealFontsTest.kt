@@ -97,7 +97,7 @@ class WorkbookYourFontRealFontsTest {
         assertEquals("overshoot +9 at the top, +9 at the bottom", shown.getValue(4)[1])
         assertEquals(
             listOf(
-                "baseline 0 -- x-height 548 (your font's own figure)",
+                "baseline 0 -- x-height 548",
                 "stem 91 units (n)",
                 "o: overshoot +9 at the top, +9 at the bottom",
             ),

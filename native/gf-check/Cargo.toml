@@ -1,0 +1,17 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Google Fonts' own checks (Fontspector's googlefonts profile) as a library, for the app's phones, tablets, browsers and
+# computers without a Python. Every version is pinned here and in the Cargo.lock of the crate that links this one.
+[package]
+name = "typewright-gf-check"
+version = "1.0.0"
+edition = "2024"
+license = "Apache-2.0"
+description = "Runs Fontspector's Google Fonts profile on a compiled font, for Typewright's Kotlin code."
+publish = false
+
+[dependencies]
+fontspector-checkapi = "=1.10.2"
+fontspector-profile-opentype = "=1.9.2"
+fontspector-profile-universal = "=1.10.3"
+fontspector-profile-googlefonts = "=1.10.4"

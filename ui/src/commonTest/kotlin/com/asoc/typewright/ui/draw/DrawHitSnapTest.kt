@@ -11,6 +11,7 @@ import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.Vec2
+import com.asoc.typewright.core.geometry.degreesFromLevel
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segments
 import com.asoc.typewright.core.geometry.withHandleMoved
@@ -199,6 +200,33 @@ class DrawHitTest {
 class DrawSnapTest {
     private val metrics =
         drawMetricsFor(UfoFontInfo(unitsPerEm = 1000, xHeight = 500, capHeight = 700, ascender = 800, descender = -200))
+
+    /** The aim of a pen 60 wide, with its last point at [last], in a font that keeps to 68 degrees. */
+    private fun aim(
+        at: Vec2,
+        last: Vec2,
+    ): Vec2 {
+        val snapper = Snapper(Glyph("l", 600, emptyList()), metrics, 600, emptySet(), 12.0, laid = listOf(last), halfPen = 30.0)
+        val result = aimPen(snapper, at, last, listOf(68.0), 12.0)
+        return Vec2(at.x + result.dx, at.y + result.dy)
+    }
+
+    @Test
+    fun aPenLineIsHeldLevelUprightAndToTheFontsOwnSlope() {
+        assertEquals(Vec2(400.0, 300.0), aim(Vec2(400.0, 307.0), Vec2(200.0, 300.0)))
+        assertEquals(Vec2(200.0, 420.0), aim(Vec2(191.0, 420.0), Vec2(200.0, 300.0)))
+        val leg = aim(Vec2(355.0, 330.0), Vec2(250.0, 70.0))
+        assertEquals(68.0, degreesFromLevel(leg - Vec2(250.0, 70.0)), 1e-6)
+        assertEquals(Vec2(400.0, 420.0), aim(Vec2(400.0, 420.0), Vec2(200.0, 300.0)), "near nothing, it goes where it is put")
+    }
+
+    @Test
+    fun aStrokesEdgeLandsOnTheLineAndASlantedLegMeetsItAtTheSlope() {
+        assertEquals(470.0, aim(Vec2(400.0, 465.0), Vec2(200.0, 300.0)).y, "half the pen under the x-height")
+        val foot = aim(Vec2(95.0, 4.0), Vec2(250.0, 400.0))
+        assertEquals(0.0, foot.y, 1e-9)
+        assertEquals(68.0, degreesFromLevel(foot - Vec2(250.0, 400.0)), 1e-6)
+    }
 
     @Test
     fun aDraggedPointSnapsToTheNearestMetricLineWithinTheBand() {

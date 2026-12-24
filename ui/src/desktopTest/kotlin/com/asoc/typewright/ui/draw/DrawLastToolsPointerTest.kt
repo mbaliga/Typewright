@@ -10,6 +10,7 @@ import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.Vec2
 import com.asoc.typewright.core.geometry.polygonContour
 import com.asoc.typewright.engine.construct.BooleanOp
+import com.asoc.typewright.engine.construct.PenEnd
 import com.asoc.typewright.project.GlyphRef
 import com.asoc.typewright.ui.puck.Tool
 import kotlin.test.Test
@@ -146,11 +147,41 @@ class DrawLastToolsPointerTest {
             assertEquals(0, glyph("l").contours.size, "and nothing is in the glyph yet")
             key(Keys.ENTER)
             val made = glyph("l").contours.single()
-            assertTrue(made.points.count { it.onCurve } == 4, "a butt stroke of a straight line is a rectangle")
+            assertTrue(made.points.count { it.onCurve } == 4, "a square-ended stroke of a straight line is a rectangle")
             assertTrue(controller.centreline.isEmpty())
             assertEquals(1, undoSteps())
             key(Keys.Z, ctrl = true)
             assertEquals(0, glyph("l").contours.size)
+        }
+
+    @Test
+    fun draggingPullsACurveOutOfTheLineEvenOverWhatIsThereAndTheFirstPointClosesIt() =
+        withGlyph(twoSquares()) {
+            val before = glyph("u").contours.size
+            key(Key.K)
+            frames(2)
+            val inside =
+                twoSquares()
+                    .contours
+                    .first()
+                    .points
+                    .filter { it.onCurve }
+                    .map { it.point }
+            val middle = Point(inside.sumOf { it.x } / inside.size, inside.sumOf { it.y } / inside.size)
+            drag(at(middle.x, middle.y), at(middle.x, middle.y + 90))
+            assertTrue(
+                controller.strokePath.anchors
+                    .single()
+                    .hasHandles,
+                "a drag is a smooth point, over a letter as beside it",
+            )
+            drag(at(middle.x + 200, middle.y + 200), at(middle.x + 290, middle.y + 200))
+            assertEquals(2, controller.centreline.size)
+            controller.pickStrokeEnd(PenEnd.LEVEL)
+            assertEquals(PenEnd.SQUARE, controller.strokeStart, "the end being drawn towards, not the one already laid")
+            assertTrue(controller.strokePreview.isNotEmpty())
+            controller.runStroke()
+            assertEquals(before + 1, glyph("u").contours.size)
         }
 
     @Test
@@ -195,7 +226,7 @@ class DrawLastToolsPointerTest {
             assertEquals(120.0, controller.strokeWidth)
             val fields = DrawToolPanel.fields(Tool.STROKE, controller, glyph("l"))!!
             assertEquals(FieldKeys.STROKE_WIDTH, fields.first().key)
-            assertTrue(DrawToolPanel.hint(Tool.STROKE, controller)!!.contains("our heuristic"))
+            assertTrue(DrawToolPanel.hint(Tool.STROKE, controller)!!.contains("120 units wide"))
         }
 
     // ---- anchors --------------------------------------------------------------------------------

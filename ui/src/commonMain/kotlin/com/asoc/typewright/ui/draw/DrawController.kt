@@ -18,12 +18,13 @@ import com.asoc.typewright.core.geometry.Vec2
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segmentLayout
 import com.asoc.typewright.core.geometry.sidebearings
+import com.asoc.typewright.core.geometry.snapDirection
 import com.asoc.typewright.engine.construct.BooleanOp
-import com.asoc.typewright.engine.construct.LineCap
 import com.asoc.typewright.engine.construct.LineJoin
-import com.asoc.typewright.engine.construct.StrokeParameters
+import com.asoc.typewright.engine.construct.PenEnd
+import com.asoc.typewright.engine.construct.PenStyle
 import com.asoc.typewright.engine.construct.StrokeResult
-import com.asoc.typewright.engine.construct.strokeCentreline
+import com.asoc.typewright.engine.construct.strokePen
 import com.asoc.typewright.engine.construct.strokeWidthProblem
 import com.asoc.typewright.project.PointRef
 import com.asoc.typewright.project.ProjectSession
@@ -146,6 +147,7 @@ class DrawController(
     private val session: ProjectSession,
     val editor: DrawEditor,
     private val host: DrawHost,
+    private val habit: PenHabit = PenHabit(),
 ) : DrawHooks {
     private var chosen: DrawSelection by mutableStateOf(DrawSelection.EMPTY)
 
@@ -187,17 +189,31 @@ class DrawController(
     /** The contours tapped with the Boolean tool, in the order they were tapped: the first is what Subtract keeps. */
     private var pickedContours: List<Int> = emptyList()
 
-    /** The width the Stroke tool makes, in font units. The default is our heuristic: nothing measured says how wide a stroke should be. */
-    var strokeWidth: Double by mutableStateOf(DEFAULT_STROKE_WIDTH)
+    /** The width the Stroke tool makes, in font units: the last one used in this project, else what its own letters measure. */
+    var strokeWidth: Double by habit::width
         private set
+
+    /** True while the pen's width is the one measured on the font's own stem, not one a person set. */
+    val strokeWidthIsMeasured: Boolean get() = habit.isMeasured
 
     /** How the Stroke tool joins its corners (miter or round). */
-    var strokeJoin: LineJoin by mutableStateOf(LineJoin.MITER)
+    var strokeJoin: LineJoin by habit::join
         private set
 
-    /** The centreline laid down so far with the Stroke tool, in font units: an open line of straight sides. */
-    var centreline: List<Point> by mutableStateOf(emptyList())
+    /** How the Stroke tool cuts the end where the line begins. */
+    var strokeStart: PenEnd by habit::start
         private set
+
+    /** How the Stroke tool cuts the end where the line stops. */
+    var strokeEnd: PenEnd by habit::end
+        private set
+
+    /** The centreline laid down so far with the Stroke tool: a tap is a corner, a drag pulls a curve out of the point, as with the pen. */
+    var strokePath: PenPath by mutableStateOf(PenPath())
+        private set
+
+    /** The points of [strokePath], in font units. */
+    val centreline: List<Point> get() = strokePath.anchors.map { it.point }
 
     /** The name of the anchor selected with the Anchors tool, or null. */
     var anchorName: String? by mutableStateOf(null)
@@ -250,6 +266,9 @@ class DrawController(
     private var primitiveKind: PrimitiveKind? = null
     private var primitiveSnapper: Snapper? = null
     private var penDragFrom: Vec2? = null
+    private var penDragTo = Vec2(0.0, 0.0)
+    private var penDragHit: Hit = Hit.Nothing
+    private var primitiveTo: Vec2? = null
     var hover: Hit? by mutableStateOf(null)
     var recent: List<String> by mutableStateOf(emptyList())
 
@@ -293,7 +312,7 @@ class DrawController(
             is CanvasOutput.DoubleTap -> doubleTap(output, frame)
             is CanvasOutput.BeginObjectDrag -> beginDrag(output, frame)
             is CanvasOutput.ObjectDragged -> drag(output, frame)
-            is CanvasOutput.EndObjectDrag -> endDrag(output.committed)
+            is CanvasOutput.EndObjectDrag -> endDrag(output.committed, frame)
             is CanvasOutput.BeginSweep -> beginSweep(output)
             is CanvasOutput.SweepMoved -> moveSweep(output)
             is CanvasOutput.EndSweep -> endSweep(output, frame)
@@ -355,7 +374,7 @@ class DrawController(
             }
 
             Tool.STROKE -> {
-                strokeTap(output.position, output.hit, frame)
+                strokePlace(output.position, output.position, output.hit, frame)
                 return
             }
 
@@ -418,9 +437,14 @@ class DrawController(
         frame: DrawFrame,
     ) {
         dragAlive = false
-        if (overlayOpen || !toolIsConnected(frame.tool) || frame.tool == Tool.PEN || frame.tool == Tool.PRIMITIVES ||
-            frame.tool == Tool.MEASURE || frame.tool == Tool.BOOLEAN || frame.tool == Tool.STROKE
-        ) {
+        if (overlayOpen || !toolIsConnected(frame.tool) || frame.tool == Tool.MEASURE || frame.tool == Tool.BOOLEAN) return
+        // The tools that draw something new draw it over what is there too, and with something selected: a crossbar starts on its stem.
+        if (frame.tool == Tool.PEN || frame.tool == Tool.STROKE) {
+            if (knife == null) beginPenDrag(output.from, output.hit)
+            return
+        }
+        if (frame.tool == Tool.PRIMITIVES) {
+            if (knife == null) beginPrimitiveDrag(output.from, frame)
             return
         }
         if (frame.tool == Tool.ANCHORS || frame.tool == Tool.METRICS) {
@@ -488,6 +512,11 @@ class DrawController(
             moveFixtureDrag(output.at, frame)
             return
         }
+        if (movePenDrag(output.at, frame)) return
+        if (primitiveFrom != null) {
+            movePrimitiveDrag(output.at, frame)
+            return
+        }
         if (!dragAlive) return
         val dpu = frame.space.dpPerUnit
         var dx = output.dx / dpu * dragScale
@@ -533,9 +562,17 @@ class DrawController(
         }
     }
 
-    private fun endDrag(committed: Boolean) {
+    private fun endDrag(
+        committed: Boolean,
+        frame: DrawFrame,
+    ) {
         if (fixtureDrag != null) {
             endFixtureDrag(committed)
+            return
+        }
+        if (endPenDrag(committed, frame)) return
+        if (primitiveFrom != null) {
+            finishPrimitiveDrag(CanvasOutput.EndSweep(primitiveTo ?: Vec2(0.0, 0.0), committed), frame)
             return
         }
         editor.endDrag(commit = committed)
@@ -552,10 +589,9 @@ class DrawController(
     private fun beginSweep(output: CanvasOutput.BeginSweep) {
         if (overlayOpen) return
         val frame = lastFrame
-        if (frame != null && frame.tool == Tool.PEN && knife == null) {
-            // With the pen a drag from empty canvas pulls handles out of the new point; it is not a selection sweep.
-            penDragFrom = output.from
-            penLive = null
+        if (frame != null && (frame.tool == Tool.PEN || frame.tool == Tool.STROKE) && knife == null) {
+            // With the pen a drag pulls handles out of the new point; it is not a selection sweep.
+            beginPenDrag(output.from, Hit.Nothing)
             return
         }
         if (frame != null && frame.tool == Tool.PRIMITIVES && knife == null) {
@@ -567,7 +603,6 @@ class DrawController(
             beginFixtureDrag(output.from, frame)
             return
         }
-        if (frame != null && frame.tool == Tool.STROKE && knife == null) return
         sweepPoints = mutableListOf(output.from)
         sweepLasso = output.lasso
         sweepAdditive = output.additive
@@ -575,18 +610,12 @@ class DrawController(
     }
 
     private fun moveSweep(output: CanvasOutput.SweepMoved) {
-        val from = penDragFrom
         val frame = lastFrame
         if (fixtureDrag != null && frame != null) {
             moveFixtureDrag(output.to, frame)
             return
         }
-        if (from != null && frame != null) {
-            val anchor = penPointAt(from, frame)
-            val pull = penPullTo(anchor, output.to, frame)
-            penLive = PenAnchor(anchor, pull.takeIf { it.x != 0 || it.y != 0 })
-            return
-        }
+        if (frame != null && movePenDrag(output.to, frame)) return
         if (primitiveFrom != null && frame != null) {
             movePrimitiveDrag(output.to, frame)
             return
@@ -604,11 +633,9 @@ class DrawController(
             endFixtureDrag(output.committed)
             return
         }
-        val penFrom = penDragFrom
-        if (penFrom != null) {
-            penDragFrom = null
-            penLive = null
-            if (output.committed) penPlace(penFrom, output.to, frame)
+        if (penDragFrom != null) {
+            penDragTo = output.to
+            endPenDrag(output.committed, frame)
             return
         }
         if (primitiveFrom != null) {
@@ -777,7 +804,70 @@ class DrawController(
         command.run()
     }
 
+    // ---- places worth a second look --------------------------------------------------------------
+
+    private var markedFor: Pair<Glyph, List<OutlineMark>>? = null
+    private var lookedAt = -1
+
+    /** What [OutlineMarks] finds in the outline as it stands, worked out once for each state of it. A locked glyph has none: it takes no edit. */
+    val marks: List<OutlineMark>
+        get() {
+            val current = glyph ?: return emptyList()
+            if (editor.isLocked) return emptyList()
+            markedFor?.let { (of, found) -> if (of === current) return found }
+            return OutlineMarks.of(current, metrics()).also { markedFor = current to it }
+        }
+
+    /** Selects the node at the next place worth a look and says what is wrong there, round and round. */
+    fun lookAtNext() {
+        val found = marks
+        val current = glyph ?: return
+        if (found.isEmpty()) return
+        lookedAt = (lookedAt + 1) % found.size
+        val mark = found[lookedAt]
+        selection = OutlineMarks.nodeAt(current, mark)?.let { DrawSelection(setOf(it)) } ?: DrawSelection.EMPTY
+        say(mark.why)
+    }
+
     // ---- the pen -----------------------------------------------------------------------------
+
+    /** The pen (or the Stroke tool) went down at [from] over [hit] and is being pulled: the new point is under the pointer's start. */
+    private fun beginPenDrag(
+        from: Vec2,
+        hit: Hit,
+    ) {
+        penDragFrom = from
+        penDragTo = from
+        penDragHit = hit
+        penLive = null
+    }
+
+    /** Pulls the new point's handles to [to]; false when no pen drag is under way. */
+    private fun movePenDrag(
+        to: Vec2,
+        frame: DrawFrame,
+    ): Boolean {
+        val from = penDragFrom ?: return false
+        penDragTo = to
+        val anchor = if (frame.tool == Tool.STROKE) strokePointAt(from, penDragHit, frame) else penAnchorAt(from, frame)
+        penLive = PenAnchor(anchor, penPullTo(anchor, to, frame).takeIf { it.x != 0 || it.y != 0 })
+        return true
+    }
+
+    /** Puts the pulled point down; false when no pen drag was under way. */
+    private fun endPenDrag(
+        committed: Boolean,
+        frame: DrawFrame,
+    ): Boolean {
+        val from = penDragFrom ?: return false
+        val hit = penDragHit
+        penDragFrom = null
+        penDragHit = Hit.Nothing
+        penLive = null
+        if (committed && frame.tool == Tool.STROKE) strokePlace(from, penDragTo, hit, frame)
+        if (committed && frame.tool == Tool.PEN) penPlace(from, penDragTo, frame)
+        return true
+    }
 
     private fun penTap(
         position: Vec2,
@@ -807,13 +897,37 @@ class DrawController(
         return Point(floor(font.x + 0.5).toInt(), floor(font.y + 0.5).toInt())
     }
 
-    /** How far the handle was pulled, in whole font units, from the new point to where the pointer is now. */
+    private fun snapBand(frame: DrawFrame): Double =
+        (if (frame.pointer == PointerKind.TOUCH) SNAP_BAND_TOUCH_DP else SNAP_BAND_DP) / frame.space.dpPerUnit
+
+    /**
+     * Where the next point of the pen's path, or of the Stroke tool's line, goes for a pointer at [screen]: held to the metric lines, the
+     * nodes there are, and level, upright or the font's own slope from the point before it. Zoomed in, the hold is that much finer.
+     */
+    private fun penAnchorAt(
+        screen: Vec2,
+        frame: DrawFrame,
+    ): Point {
+        val current = glyph ?: return penPointAt(screen, frame)
+        val stroke = frame.tool == Tool.STROKE
+        val laid = (if (stroke) strokePath else penPath).anchors.map { it.point.toVec2() }
+        val band = snapBand(frame)
+        val snapper =
+            Snapper(current, metrics(), current.advanceWidth, emptySet(), band, laid, if (stroke) floor(strokeWidth / 2) else 0.0)
+        val at = frame.space.toFont(screen)
+        val result = aimPen(snapper, at, laid.lastOrNull(), habit.slopes, band)
+        snaps = result.targets
+        return Point(floor(at.x + result.dx + 0.5).toInt(), floor(at.y + result.dy + 0.5).toInt())
+    }
+
+    /** How far the handle was pulled, in whole font units, from the new point to where the pointer is now: level, upright or on a slope when it is near. */
     private fun penPullTo(
         anchor: Point,
         to: Vec2,
         frame: DrawFrame,
     ): Point {
-        val end = penPointAt(to, frame)
+        val held = snapDirection(anchor.toVec2(), frame.space.toFont(to), habit.slopes, snapBand(frame))?.point
+        val end = held?.let { Point(floor(it.x + 0.5).toInt(), floor(it.y + 0.5).toInt()) } ?: penPointAt(to, frame)
         return Point(end.x - anchor.x, end.y - anchor.y)
     }
 
@@ -824,7 +938,7 @@ class DrawController(
         frame: DrawFrame?,
     ) {
         frame ?: return
-        val anchor = penPointAt(from, frame)
+        val anchor = penAnchorAt(from, frame)
         val dragged = (to - from).length() > PEN_DRAG_DP
         val pull = if (dragged) penPullTo(anchor, to, frame).takeIf { it.x != 0 || it.y != 0 } else null
         if (closesPath(from, frame)) {
@@ -832,11 +946,13 @@ class DrawController(
             val closed = penPath.closed(pull, glyphFormat())
             // Two plain corners are not a shape yet: the click is another point, not a close.
             if (closed !is PenClosed.Refused || closed.why != PenRefusal.TOO_FEW) {
+                snaps = emptyList()
                 finishPen(pull)
                 return
             }
         }
         penPath = penPath.plus(anchor, pull)
+        snaps = emptyList()
     }
 
     /** Closes the path in progress into a contour and adds it to the glyph, as one step; the path stays when it cannot close, so the person can go on. */
@@ -853,6 +969,8 @@ class DrawController(
         if (outcome !is EditOutcome.Locked) penPath = PenPath()
         applied(outcome)
     }
+
+    override fun curveFormat(): CurveFormat = glyphFormat()
 
     private fun glyphFormat(): CurveFormat = glyph?.contours?.firstOrNull()?.format ?: projectFormat()
 
@@ -873,8 +991,8 @@ class DrawController(
 
     /** Undo while the pen is drawing steps back one point first, so a mis-click costs one point and the history is untouched. */
     override fun stepBackPen(): Boolean {
-        if (centreline.isNotEmpty()) {
-            centreline = centreline.dropLast(1)
+        if (!strokePath.isEmpty) {
+            strokePath = strokePath.withoutLast()
             return true
         }
         if (penPath.isEmpty) return false
@@ -1072,6 +1190,7 @@ class DrawController(
             return
         }
         primitiveFrom = from
+        primitiveTo = from
         primitiveKind = kind
         val band = (if (frame.pointer == PointerKind.TOUCH) SNAP_BAND_TOUCH_DP else SNAP_BAND_DP) / frame.space.dpPerUnit
         primitiveSnapper = Snapper(current, metrics(), current.advanceWidth, emptySet(), band)
@@ -1102,6 +1221,7 @@ class DrawController(
         frame: DrawFrame,
     ) {
         val shape = primitiveShapeAt(to, frame)
+        primitiveTo = to
         primitiveLive = shape
         val snapper = primitiveSnapper
         snaps =
@@ -1179,49 +1299,71 @@ class DrawController(
         applied(editor.perform(plan))
     }
 
-    /** A tap with the Stroke tool lays the next point of the centreline: on a node if it is tapped, else at the nearest whole font unit. */
-    private fun strokeTap(
-        position: Vec2,
+    /**
+     * The Stroke tool's pointer went down at [from] (over [hit]) and came up at [to]: the next point of the centreline, a corner where it
+     * was only tapped and a smooth point where it was pulled. It goes on a node if one is under it, else at the nearest whole font unit.
+     * On the line's own first point it closes the line, which makes the ring.
+     */
+    private fun strokePlace(
+        from: Vec2,
+        to: Vec2,
         hit: Hit,
         frame: DrawFrame,
     ) {
-        val current = glyph ?: return
-        val at =
-            if (hit is Hit.OnPoint && hit.onCurve) {
-                current.contours[hit.ref.contour]
-                    .points[hit.ref.point]
-                    .point
-            } else {
-                penPointAt(position, frame)
-            }
-        centreline = centreline + at
+        val at = strokePointAt(from, hit, frame)
+        snaps = emptyList()
+        val pull = if ((to - from).length() > PEN_DRAG_DP) penPullTo(at, to, frame).takeIf { it.x != 0 || it.y != 0 } else null
+        val first = strokePath.anchors.firstOrNull()
+        if (first != null && strokePath.anchors.size >= 2 && (frame.space.toScreen(first.point.toVec2()) - from).length() <= PEN_CLOSE_DP) {
+            strokeNow(closed = true)
+            return
+        }
+        strokePath = strokePath.plus(at, pull)
     }
 
-    override fun centrelineInProgress(): Boolean = centreline.isNotEmpty()
+    private fun strokePointAt(
+        screen: Vec2,
+        hit: Hit,
+        frame: DrawFrame,
+    ): Point {
+        val current = glyph
+        return if (current != null && hit is Hit.OnPoint && hit.onCurve) {
+            current.contours[hit.ref.contour]
+                .points[hit.ref.point]
+                .point
+        } else {
+            penAnchorAt(screen, frame)
+        }
+    }
 
-    /** The outline the centreline would make at the current width and join, to be drawn as a preview; empty when it would make none. */
+    override fun centrelineInProgress(): Boolean = !strokePath.isEmpty
+
+    /** The pen as it is set now. */
+    val penStyle: PenStyle get() = PenStyle(strokeWidth, strokeJoin, strokeStart, strokeEnd)
+
+    /** The outline the centreline would make with the pen as it is set, the point being pulled now included; empty when it would make none. */
     val strokePreview: List<com.asoc.typewright.core.geometry.Contour>
         get() {
-            if (centreline.size < 2) return emptyList()
-            val width = strokeWidth
-            if (strokeWidthProblem(width) != null) return emptyList()
-            val params = StrokeParameters(width = width, cap = LineCap.BUTT, join = strokeJoin)
-            return (strokeCentreline(centreline, params) as? StrokeResult.Done)?.contours.orEmpty()
+            val line = strokePath.previewSegments(penLive.takeIf { activeTool == Tool.STROKE })
+            if (line.isEmpty()) return emptyList()
+            return (strokePen(line, penStyle) as? StrokeResult.Done)?.contours.orEmpty()
         }
 
-    /** Strokes the centreline laid down (or, with none, the selected contours) at the current width and join, as one step. */
-    override fun runStroke() {
+    /** Strokes the centreline laid down (or, with none, the selected contours) with the pen as it is set, as one step. */
+    override fun runStroke() = strokeNow(closed = false)
+
+    private fun strokeNow(closed: Boolean) {
         if (editor.isLocked) {
             applied(EditOutcome.Locked(glyph?.name ?: ""))
             return
         }
-        val plan = editor.planStroke(centreline, selection, strokeWidth, strokeJoin, glyphFormat())
+        val plan = editor.planStroke(strokePath, closed, selection, penStyle, glyphFormat())
         if (plan is EditPlan.Blocked) {
             say(plan.reason)
             return
         }
         val outcome = editor.perform(plan)
-        if (outcome is EditOutcome.Done) centreline = emptyList()
+        if (outcome is EditOutcome.Done) strokePath = PenPath()
         applied(outcome)
     }
 
@@ -1234,6 +1376,12 @@ class DrawController(
 
     fun pickStrokeJoin(join: LineJoin) {
         strokeJoin = join
+    }
+
+    /** Picks how the pen's line is cut: both ends before a line is under way, and the end being drawn towards once it is. */
+    fun pickStrokeEnd(end: PenEnd) {
+        strokeEnd = end
+        if (strokePath.anchors.size < 2) strokeStart = end
     }
 
     private fun anchorHit(
@@ -1419,7 +1567,7 @@ class DrawController(
         measureState = MeasureState()
         endPrimitiveDrag()
         dismissProposal()
-        centreline = emptyList()
+        strokePath = PenPath()
         pickedContours = emptyList()
         anchorName = null
         metricKind = null
@@ -1445,9 +1593,9 @@ class DrawController(
 
                 activeTool == Tool.STROKE -> {
                     if (centreline.isEmpty()) {
-                        "Stroke · tap the points of a centreline, then press Enter · or select a contour"
+                        "Stroke · tap for a corner, drag for a curve, then press Enter · or select a contour"
                     } else {
-                        "Stroke · ${centreline.size} point${if (centreline.size == 1) "" else "s"} · Enter strokes it · Esc drops it"
+                        "Stroke · ${centreline.size} point${if (centreline.size == 1) "" else "s"} · Enter strokes it · the first point closes it · Esc drops it"
                     }
                 }
 
@@ -1568,6 +1716,22 @@ class DrawController(
                 selectAll()
             }
 
+            DrawKeyAction.Copy -> {
+                runCommand("copy")
+            }
+
+            DrawKeyAction.Cut -> {
+                runCommand("cut")
+            }
+
+            DrawKeyAction.Paste -> {
+                runCommand("paste")
+            }
+
+            DrawKeyAction.Duplicate -> {
+                runCommand("duplicate")
+            }
+
             is DrawKeyAction.StepNode -> {
                 if (current != null) selection = stepNode(current, selection, action.delta)
             }
@@ -1647,7 +1811,7 @@ class DrawController(
             knife != null -> knife = null
             measureState.first != null -> measureState = MeasureState()
             !penPath.isEmpty -> cancelPen()
-            centreline.isNotEmpty() -> centreline = emptyList()
+            !strokePath.isEmpty -> strokePath = PenPath()
             anchorName != null -> anchorName = null
             metricKind != null -> metricKind = null
             !selection.isEmpty -> selection = DrawSelection.EMPTY
@@ -1953,7 +2117,7 @@ class DrawController(
     override fun openPalette(goToGlyph: Boolean) = host.openPalette(goToGlyph)
 
     /** Puts [text] on the glass as a one-line notice that goes after a moment. */
-    fun say(text: String) {
+    override fun say(text: String) {
         notice = toast(text)
     }
 
@@ -1997,8 +2161,8 @@ class DrawController(
         /** The tools whose every click is a tap of its own, so the second click of a quick pair is not a double-tap. */
         private val TAP_PER_CLICK_TOOLS = setOf(Tool.BOOLEAN, Tool.STROKE, Tool.ANCHORS, Tool.METRICS)
 
-        /** The stroke width the Stroke tool starts with, in font units: our heuristic, no measurement says how wide a stroke should be. */
-        const val DEFAULT_STROKE_WIDTH = 60.0
+        /** The width the Stroke tool starts with when the font has no stem to measure, in font units: our heuristic. */
+        const val DEFAULT_STROKE_WIDTH = PenHabit.UNMEASURED
 
         private const val ANCHOR_REACH_DP = 11.0
         private const val ANCHOR_REACH_TOUCH_DP = 22.0

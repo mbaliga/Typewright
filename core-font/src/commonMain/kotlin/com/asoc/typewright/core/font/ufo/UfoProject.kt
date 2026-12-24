@@ -4,6 +4,8 @@ package com.asoc.typewright.core.font.ufo
 
 import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.Guideline
+import com.asoc.typewright.core.geometry.flattened
+import com.asoc.typewright.core.geometry.placedContours
 import kotlin.math.floor
 
 /**
@@ -254,7 +256,7 @@ fun readUfoProject(files: Map<String, String>): UfoProject {
                     ?: throw IllegalArgumentException("contents.plist references missing file $glifPath (glyph '$glyphName')")
             parseGlif(glifXml, fileLib.lineContourFormat)
         }
-    val glyphs = orderGlyphs(glyphsInContentsOrder, readLib?.glyphOrder)
+    val glyphs = orderGlyphs(drawComponents(glyphsInContentsOrder), readLib?.glyphOrder)
     val glyphNames = glyphs.map { it.name }.toSet()
     val lib =
         fileLib.copy(
@@ -274,6 +276,43 @@ fun readUfoProject(files: Map<String, String>): UfoProject {
         )
 
     return UfoProject(fontInfo, glyphs, kerningInfo, lib)
+}
+
+/**
+ * [glyphs] with every one that is built from others drawn: its contours are what its components draw, however deep they go. A glyph
+ * that has contours of its own beside its components becomes a drawing of its own, with the same outline, because a [Glyph] is one or
+ * the other. Throws [IllegalArgumentException] for a component that names no glyph, and for glyphs built from one another in a circle.
+ */
+internal fun drawComponents(glyphs: List<Glyph>): List<Glyph> {
+    if (glyphs.none { it.components.isNotEmpty() }) return glyphs
+    val read = glyphs.associateBy { it.name }
+    val drawn = HashMap<String, Glyph>()
+
+    fun draw(
+        glyph: Glyph,
+        above: List<String>,
+    ): Glyph {
+        if (glyph.components.isEmpty()) return glyph
+        drawn[glyph.name]?.let { return it }
+        require(glyph.name !in above) { "glyph '${glyph.name}' is built from itself: ${(above + glyph.name).joinToString(" → ")}" }
+        val parts =
+            placedContours(glyph.components) { name ->
+                val base = read[name]
+                requireNotNull(base) { "glyph '${glyph.name}' is built from '$name', which is not in the font" }
+                draw(base, above + glyph.name)
+            }.orEmpty()
+        val whole =
+            if (glyph.contours.isEmpty()) {
+                glyph.copy(
+                    contours = parts,
+                )
+            } else {
+                glyph.flattened().copy(contours = glyph.contours + parts)
+            }
+        drawn[glyph.name] = whole
+        return whole
+    }
+    return glyphs.map { draw(it, emptyList()) }
 }
 
 /**

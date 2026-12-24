@@ -9,6 +9,7 @@ import com.asoc.typewright.core.geometry.Glyph
 import com.asoc.typewright.core.geometry.Point
 import com.asoc.typewright.core.geometry.Vec2
 import com.asoc.typewright.core.geometry.extrema
+import com.asoc.typewright.core.geometry.flattened
 import com.asoc.typewright.core.geometry.pointAt
 import com.asoc.typewright.core.geometry.segments
 import com.asoc.typewright.core.geometry.withSmoothKept
@@ -81,7 +82,7 @@ fun AffineTransform.apply(contour: Contour): Contour =
 
 /** [AffineTransform.apply], applied to every contour and every anchor of [glyph]. [Glyph.advanceWidth] is left unchanged: a scalar advance has no single correct meaning under an arbitrary affine map (rotation, shear), so this function deliberately transforms only geometry — a caller that also wants to rescale the advance (for a pure horizontal [scale], say) does that itself. */
 fun AffineTransform.apply(glyph: Glyph): Glyph =
-    glyph.copy(
+    glyph.flattened().copy(
         contours = glyph.contours.map { apply(it) },
         anchors = glyph.anchors.map { anchor -> Anchor(anchor.name, apply(anchor.point)) },
     )

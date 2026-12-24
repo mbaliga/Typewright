@@ -37,9 +37,16 @@ class AndroidFontFilePickerTest {
         assertEquals(4_096, result.bytes.size)
     }
 
-    // The picker's own refusal of a UFO folder (NO_UFO_ON_ANDROID) needs an ActivityResultRegistry and a ContentResolver, which exist
-    // only on a device, and a test that read the constant back would pass whatever the picker did. The reason reaches the person through
-    // FontFilePicker.ufoFolderUnavailableReason, and what the Projects screen does with it is tested in :ui (ProjectsChoicesScreenshotTest).
+    @Test
+    fun aZipsPackedEntriesAreUnpacked() {
+        val text = "a UFO's glif, packed as a zip packs it ".repeat(40).encodeToByteArray()
+        val deflater = java.util.zip.Deflater(java.util.zip.Deflater.BEST_COMPRESSION, true)
+        val packed =
+            java.util.zip
+                .DeflaterInputStream(ByteArrayInputStream(text), deflater)
+                .readBytes()
+        assertEquals(text.decodeToString(), inflateRaw(packed).decodeToString())
+    }
 
     @Test
     fun theDestinationNeverOpensTheFolderPickerWhileTheAuditIsBeingDrawn() =

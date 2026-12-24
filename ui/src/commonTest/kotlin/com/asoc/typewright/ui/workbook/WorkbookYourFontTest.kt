@@ -129,7 +129,7 @@ class WorkbookYourFontTest {
         val demo = assertNotNull(yourFontDemonstration(3, measureYourFont(fontOf(listOf(n, o, h, b)))))
         assertEquals(
             listOf(
-                "baseline 0 -- x-height 520 (your font's own figure)",
+                "baseline 0 -- x-height 520",
                 "stem 52 units (n)",
                 "o: overshoot +12 at the top, +12 at the bottom",
             ),

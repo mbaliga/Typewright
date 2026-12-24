@@ -10,14 +10,15 @@ import kotlin.js.ExperimentalWasmJsInterop
  * [readCorpusResourceText]'s doc comment in commonMain for why). `process.getBuiltinModule` (not
  * `require`, which Kotlin/Wasm's ESM output forbids at top level, and not a static `import`,
  * which cannot take a dynamic specifier) needs Node >= 22.3.0; this pure module's Wasm target is
- * `wasmJs { nodejs() }` only (`KmpPureConventionPlugin`), never a browser, so `process` is always
- * defined here.
+ * `wasmJs { nodejs() }` only (`KmpPureConventionPlugin`), so `process` is defined in its tests. In the
+ * browser app the page answers instead (app-web's `page-files.js`).
  */
 @OptIn(ExperimentalWasmJsInterop::class)
 private fun readNodeFileNextToThisModule(resourcePath: String): String =
     js(
         """
         (function () {
+            if (globalThis.typewrightFiles) return globalThis.typewrightFiles.text(resourcePath);
             var fs = process.getBuiltinModule('fs');
             var url = new URL(resourcePath, import.meta.url);
             return fs.readFileSync(url, 'utf8');

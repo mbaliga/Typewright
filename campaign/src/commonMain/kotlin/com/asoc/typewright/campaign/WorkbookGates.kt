@@ -118,19 +118,19 @@ public object WorkbookGates {
             glyphNames.map { name ->
                 val glyph = byName[name]
                 if (glyph == null) {
-                    GateCheckResult(name, GateCheckStatus.NOT_IMPLEMENTED, "'$name' is not in this project.")
+                    GateCheckResult(name, GateCheckStatus.NOT_IMPLEMENTED, "'$name' is not drawn yet.")
                 } else {
                     val findings = checkOvershootPresence(glyph, project.fontInfo)
                     val detail =
                         if (findings.isEmpty()) {
-                            "'$name' has no vertical extreme sitting on a metric line to report (not judged round by this heuristic, or no contours)."
+                            "'$name': nothing to put right."
                         } else {
                             findings.joinToString(" ") { it.message }
                         }
                     GateCheckResult(name, GateCheckStatus.INFO, detail)
                 }
             }
-        return WorkbookGateResult(3, "overshoot presence at baseline / x-height / cap-height", checks)
+        return WorkbookGateResult(3, "round letters go a little past the line", checks)
     }
 
     /**
@@ -152,7 +152,7 @@ public object WorkbookGates {
             glyphNames.map { name ->
                 val result = byName[name]
                 if (result == null) {
-                    GateCheckResult(name, GateCheckStatus.NOT_IMPLEMENTED, "'$name' is not in this project.")
+                    GateCheckResult(name, GateCheckStatus.NOT_IMPLEMENTED, "'$name' is not drawn yet.")
                 } else {
                     val status =
                         when (result.onCurveVerdict) {
@@ -164,20 +164,20 @@ public object WorkbookGates {
                     GateCheckResult(name, status, result.rationale)
                 }
             }
-        return WorkbookGateResult(4, "node economy against the geometric box ($styleKey)", checks)
+        return WorkbookGateResult(4, "few enough points for its kind of font ($styleKey)", checks)
     }
 
     /** Task 5, "Derive the family": [geometricSanityGate] over [glyphNames]. */
     public fun task5DeriveTheFamily(
         project: UfoProject,
         glyphNames: List<String> = TASK5_DEFAULT_GLYPHS,
-    ): WorkbookGateResult = geometricSanityGate(5, "geometric sanity on the derived family", project, glyphNames)
+    ): WorkbookGateResult = geometricSanityGate(5, "clean outlines", project, glyphNames)
 
     /** Task 6, "The hard letters": [geometricSanityGate] over [glyphNames]. */
     public fun task6HardLetters(
         project: UfoProject,
         glyphNames: List<String> = TASK6_DEFAULT_GLYPHS,
-    ): WorkbookGateResult = geometricSanityGate(6, "geometric sanity on the hard letters", project, glyphNames)
+    ): WorkbookGateResult = geometricSanityGate(6, "clean outlines", project, glyphNames)
 
     /**
      * The six `GeometricChecks.kt` heuristics (alignment-miss, collinear, jaggy, short, semi-
@@ -198,7 +198,7 @@ public object WorkbookGates {
             glyphNames.map { name ->
                 val glyph = byName[name]
                 if (glyph == null) {
-                    GateCheckResult(name, GateCheckStatus.NOT_IMPLEMENTED, "'$name' is not in this project.")
+                    GateCheckResult(name, GateCheckStatus.NOT_IMPLEMENTED, "'$name' is not drawn yet.")
                 } else {
                     val findings =
                         buildList {
@@ -213,14 +213,15 @@ public object WorkbookGates {
                         GateCheckResult(
                             name,
                             GateCheckStatus.PASS,
-                            "'$name': no alignment-miss, collinear, jaggy, short, semi-vertical or off-curve-extrema findings.",
+                            "'$name': nothing to put right.",
                         )
                     } else {
                         val byCheck = findings.groupingBy { it.checkId }.eachCount()
                         GateCheckResult(
                             name,
                             GateCheckStatus.WARN,
-                            "'$name': " + byCheck.entries.joinToString("; ") { (checkId, count) -> "$checkId=$count" },
+                            "'$name': " +
+                                byCheck.entries.joinToString(", ") { (checkId, count) -> "$count ${OUTLINE_SLIPS[checkId] ?: checkId}" },
                         )
                     }
                 }
@@ -239,7 +240,7 @@ public object WorkbookGates {
                     finding.message,
                 )
             }
-        return WorkbookGateResult(9, "anchors present on the base Latin letters (A-Z, a-z)", checks)
+        return WorkbookGateResult(9, "an anchor on every letter, A to Z and a to z", checks)
     }
 
     /**
@@ -253,13 +254,13 @@ public object WorkbookGates {
         checker: LayerOneChecker,
         compiled: LayerOneInput?,
     ): WorkbookGateResult {
-        val gateSummary = "layer one (${checker.name})"
+        val gateSummary = "Google Fonts' own checks (${checker.name})"
         val availability = checker.availability()
         if (availability is LayerOneAvailability.Unavailable) {
             return notImplementedGate(11, gateSummary, availability.reason)
         }
         if (compiled == null) {
-            return notImplementedGate(11, gateSummary, "no compiled font to check yet -- compile the project first.")
+            return notImplementedGate(11, gateSummary, "There is no compiled font to check yet. Open the Check page and it builds one.")
         }
         val report = checker.check(compiled)
         val checks =
@@ -325,7 +326,7 @@ public object WorkbookGates {
 
         return WorkbookGateResult(
             12,
-            "repository scaffold generation (OFL.txt, DESCRIPTION.en_us.html, METADATA.pb)",
+            "the licence, the description and the details",
             listOf(oflCheck, descriptionCheck, metadataCheck),
         )
     }
@@ -345,3 +346,14 @@ public object WorkbookGates {
             fontInfo.capHeight?.let { put("cap-height", it) }
         }
 }
+
+/** What each outline check of `:qa` found, in words that follow a count ("2 almost level or upright sides"). */
+private val OUTLINE_SLIPS: Map<String, String> =
+    mapOf(
+        "outline/alignment-miss" to "just off a line",
+        "outline/collinear-segments" to "hardly turning",
+        "outline/jaggy-segments" to "small kinks",
+        "outline/short-segments" to "very short sides",
+        "outline/semi-vertical" to "almost level or upright",
+        "outline/extrema-off-curve" to "furthest places with no point",
+    )

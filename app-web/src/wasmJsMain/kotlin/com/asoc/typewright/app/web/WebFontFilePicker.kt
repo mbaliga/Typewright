@@ -4,18 +4,16 @@
 
 package com.asoc.typewright.app.web
 
+import com.asoc.typewright.project.storage.FsaCompression
 import com.asoc.typewright.ui.imports.FontFilePicker
 import com.asoc.typewright.ui.imports.PickResult
 import com.asoc.typewright.ui.imports.pickResultFromBrowserAnswer
+import com.asoc.typewright.ui.imports.pickResultFromUfoZip
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.await
 import kotlin.js.ExperimentalWasmJsInterop
 import kotlin.js.JsString
 import kotlin.js.Promise
-
-internal const val NO_UFO_IN_BROWSER: String =
-    "Opening a UFO folder isn't offered in the browser: a web page can be given a file at a time, " +
-        "but not a folder's contents to read as a UFO and keep in place. Open the font file itself, or open the UFO in the desktop app."
 
 /**
  * A hidden `<input type=file>`, clicked, answering the chosen file as `"<name>\u0000<base64 bytes>"`,
@@ -62,17 +60,29 @@ internal fun browserFilePicker(accept: String): Promise<JsString?> =
 
 /**
  * "Open a font…" in the browser: an `<input type=file>` for a `.ttf` or `.otf` file. The browser
- * hands the page only the file the person chose (law 3), and the page keeps it in memory.
- *
- * **Compile-verified only.** This container has no browser to run it in; `pickResultFromBrowserAnswer`,
- * which does everything after the file has been read, is tested on the JVM. The owner is asked to try
- * it in Chrome and in Firefox, including cancelling the dialog.
+ * hands the page only the file the person chose (law 3), and the page keeps it in memory. `tools/web_walk.cjs` opens a font
+ * through it in Chromium and WebKit.
  */
 class WebFontFilePicker : FontFilePicker {
-    override val canPickUfoFolder: Boolean get() = false
-    override val ufoFolderUnavailableReason: String get() = NO_UFO_IN_BROWSER
+    override val canPickUfoFolder: Boolean get() = true
+    override val ufoIsZipped: Boolean get() = true
+    override val ufoFolderUnavailableReason: String? get() = null
 
-    override suspend fun pickUfoFolder(): PickResult = PickResult.Failed(NO_UFO_IN_BROWSER)
+    /** A UFO's folder as a `.zip` (or `.ufoz`, which is one): a browser gives a page files, not folders. */
+    override suspend fun pickUfoFolder(): PickResult {
+        val answer: JsString? =
+            try {
+                browserFilePicker(".zip,.ufoz,application/zip").await()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                return PickResult.Failed("The browser could not read that file.")
+            }
+        return when (val picked = pickResultFromBrowserAnswer(answer?.toString())) {
+            is PickResult.Font -> pickResultFromUfoZip(picked.name, picked.bytes, FsaCompression::inflateRaw)
+            else -> picked
+        }
+    }
 
     override suspend fun pickFont(): PickResult {
         val answer: JsString? =

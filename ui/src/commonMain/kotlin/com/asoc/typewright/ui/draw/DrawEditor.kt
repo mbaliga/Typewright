@@ -23,6 +23,7 @@ import com.asoc.typewright.core.geometry.enforceContourDirections
 import com.asoc.typewright.core.geometry.handleOwner
 import com.asoc.typewright.core.geometry.reverse
 import com.asoc.typewright.core.geometry.segmentLayout
+import com.asoc.typewright.core.geometry.segments
 import com.asoc.typewright.core.geometry.tidied
 import com.asoc.typewright.core.geometry.tidyReport
 import com.asoc.typewright.core.geometry.withExtremesAdded
@@ -37,13 +38,10 @@ import com.asoc.typewright.core.geometry.writtenCount
 import com.asoc.typewright.engine.construct.BooleanManyResult
 import com.asoc.typewright.engine.construct.BooleanOp
 import com.asoc.typewright.engine.construct.HobbyRunResult
-import com.asoc.typewright.engine.construct.LineCap
-import com.asoc.typewright.engine.construct.LineJoin
-import com.asoc.typewright.engine.construct.StrokeParameters
+import com.asoc.typewright.engine.construct.PenStyle
 import com.asoc.typewright.engine.construct.StrokeResult
 import com.asoc.typewright.engine.construct.booleanMany
-import com.asoc.typewright.engine.construct.strokeCentreline
-import com.asoc.typewright.engine.construct.strokeRing
+import com.asoc.typewright.engine.construct.strokePen
 import com.asoc.typewright.engine.construct.strokeWidthProblem
 import com.asoc.typewright.engine.construct.withHobbyHandles
 import com.asoc.typewright.project.ApprovalOrigin
@@ -794,7 +792,9 @@ class DrawEditor(
         planning {
             val current = glyph ?: return@planning EditPlan.Blocked("There is no glyph to edit.")
             if (format != CurveFormat.CUBIC) {
-                return@planning EditPlan.Blocked("Shapes are cubic curves; this project's outlines are quadratic.")
+                return@planning EditPlan.Blocked(
+                    "Shapes need curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.",
+                )
             }
             var contour = shape.contour
             val inner = current.contours.any { DrawSubject.encloses(it, contour) }
@@ -802,6 +802,36 @@ class DrawEditor(
             if (wantAnticlockwise != (contour.direction() == Direction.COUNTER_CLOCKWISE)) contour = contour.reverse()
             EditPlan.Change("Draw ${shape.kind.label.lowercase()}", current.contours + contour, DrawSelection.EMPTY)
         }
+
+    // ---- copy, paste, flip and turn ----------------------------------------------------------
+
+    /** What Copy would take for [selection] ([OutlineReuse.copied]); reading an outline is no edit, so a locked glyph can be copied from. */
+    fun copied(selection: DrawSelection): CopiedOutline? = glyph?.let { OutlineReuse.copied(it, selection) }
+
+    /** Puts [held] into this glyph: whole contours where they stood, or the shape of curves onto as many selected ones. */
+    fun planPaste(
+        selection: DrawSelection,
+        held: CopiedOutline?,
+        format: CurveFormat,
+    ): EditPlan =
+        planning {
+            glyph?.let { OutlineReuse.paste(it, selection, held, format) }
+                ?: EditPlan.Blocked("There is no glyph to edit.")
+        }
+
+    /** Takes the contours [selection] touches out of the glyph (all of them when it touches none). */
+    fun planCutOut(selection: DrawSelection): EditPlan =
+        planning { glyph?.let { OutlineReuse.cut(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+
+    /** Puts the contours [selection] touches in once more, beside themselves (all of them when it touches none). */
+    fun planDuplicate(selection: DrawSelection): EditPlan =
+        planning { glyph?.let { OutlineReuse.duplicate(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+
+    /** Flips or turns the contours [selection] touches about their own middle (all of them when it touches none). */
+    fun planReshape(
+        selection: DrawSelection,
+        how: Reshape,
+    ): EditPlan = planning { glyph?.let { OutlineReuse.reshape(it, selection, how) } ?: EditPlan.Blocked("There is no glyph to edit.") }
 
     // ---- contours and the glyph --------------------------------------------------------------
 
@@ -1075,34 +1105,38 @@ class DrawEditor(
     ): DrawSelection = DrawSelection(which.flatMap { c -> contours[c].points.indices.map { PointRef(c, it) } }.toSet())
 
     /**
-     * A stroke of [width] font units made as one step. With a [centreline] laid down, the closed outline of that open line is
-     * added to the glyph; with none, each closed contour in [selection] becomes a ring (an outer and an inner contour). Blocked,
-     * with the reason, on a quadratic outline (strokes are cubic), an unusable width, a centreline that crosses itself, a width
-     * too wide for the shape, or when there is neither a centreline nor a selected contour. Only miter and round joins are offered;
-     * ends are butt.
+     * A stroke of the pen [style] made as one step. With a [line] laid down, its outline is added to the glyph: one contour, or an outer
+     * and an inner one when the line is [closed]. With none, each closed contour in [selection] becomes a ring. Blocked, with the reason, on
+     * a quadratic outline (strokes are cubic), an unusable width, a line that crosses itself, a width too wide for the shape, or when there
+     * is neither a line nor a selected contour.
      */
     fun planStroke(
-        centreline: List<Point>,
+        line: PenPath,
+        closed: Boolean,
         selection: DrawSelection,
-        width: Double,
-        join: LineJoin,
+        style: PenStyle,
         format: CurveFormat,
-    ): EditPlan = planning { computeStroke(centreline, selection, width, join, format) }
+    ): EditPlan = planning { computeStroke(line, closed, selection, style, format) }
 
     private fun computeStroke(
-        centreline: List<Point>,
+        line: PenPath,
+        closed: Boolean,
         selection: DrawSelection,
-        width: Double,
-        join: LineJoin,
+        style: PenStyle,
         format: CurveFormat,
     ): EditPlan {
         val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
-        if (format != CurveFormat.CUBIC) return EditPlan.Blocked("Strokes are cubic curves; this project's outlines are quadratic.")
-        strokeWidthProblem(width)?.let { return EditPlan.Blocked(it) }
-        val params = StrokeParameters(width = width, cap = LineCap.BUTT, join = join)
-        val joinWord = join.name.lowercase()
-        if (centreline.isNotEmpty()) {
-            return when (val result = strokeCentreline(centreline, params)) {
+        if (format !=
+            CurveFormat.CUBIC
+        ) {
+            return EditPlan.Blocked(
+                "The pen needs curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.",
+            )
+        }
+        strokeWidthProblem(style.width)?.let { return EditPlan.Blocked(it) }
+        val width = style.width.toInt()
+        if (!line.isEmpty) {
+            return when (val result = strokePen(line.previewSegments(line.anchors.first().takeIf { closed }), style, closed)) {
                 is StrokeResult.Refused -> {
                     EditPlan.Blocked(result.reason)
                 }
@@ -1114,7 +1148,7 @@ class DrawEditor(
                         "Stroke",
                         contours,
                         wholeContours(contours, current.contours.size until contours.size),
-                        "Stroked ${width.toInt()} units wide, $joinWord joins, butt ends: $nodes nodes.",
+                        "Stroked $width units wide with $nodes nodes.",
                     )
                 }
             }
@@ -1128,7 +1162,7 @@ class DrawEditor(
                 rebuilt += contour
                 continue
             }
-            when (val result = strokeRing(contour, params)) {
+            when (val result = strokePen(contour.segments(), style, closed = true)) {
                 is StrokeResult.Refused -> {
                     return EditPlan.Blocked(result.reason)
                 }
@@ -1146,7 +1180,7 @@ class DrawEditor(
             "Stroke contour",
             rebuilt,
             wholeContours(rebuilt, made),
-            "Stroked ${picked.size} contour${plural(picked.size)} into rings ${width.toInt()} units wide: $nodes nodes.",
+            "Stroked ${picked.size} contour${plural(picked.size)} into rings $width units wide: $nodes nodes.",
         )
     }
 
@@ -1466,7 +1500,7 @@ class DrawEditor(
         private const val BOOLEAN_NEEDS_TWO =
             "A boolean needs two or more contours. Tap each contour with the Boolean tool, or sweep over them."
         private const val STROKE_NEEDS_A_LINE =
-            "Lay a centreline first: tap its points with the Stroke tool and press Enter. Or select a closed contour to turn into a ring."
+            "Lay a centreline first: tap for a corner, drag for a curve, and press Enter. Or select a closed contour to turn into a ring."
         private const val METRIC_EFFECT =
             "This changes every glyph's alignment: it is the font's line, not this glyph's, so snapping, align and the checks " +
                 "that read it all follow it. No outline moves."

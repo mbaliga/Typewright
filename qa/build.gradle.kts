@@ -15,6 +15,12 @@ kotlin {
                 implementation(project(":project"))
             }
         }
+        wasmJsMain {
+            dependencies {
+                // The browser checker waits for the page's worker (Promise.await).
+                implementation(libs.kotlinx.coroutines.core)
+            }
+        }
         jvmMain {
             dependencies {
                 // FontspectorCliChecker (LayerOneChecker's desktop actual) parses Fontspector's

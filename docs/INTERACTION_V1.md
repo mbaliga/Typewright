@@ -186,6 +186,7 @@ It shows Ctrl on Linux, Windows, ChromeOS and Android keyboards, and ⌘ on macO
 | Primitives | S | | Tidy, with the live count | Ctrl ⇧ Y |
 | Boolean | B | | Correct path direction | Ctrl ⇧ R |
 | Stroke | K | | Reverse contour | Ctrl Alt R |
+| Copy, cut, paste | Ctrl C, X, V | | | |
 | Measure | M | | Split contour here | Ctrl ⇧ K |
 | Anchors | A | | Next / previous node | Tab / ⇧ Tab |
 | Metrics | T | | Nudge 1 / 10 / 100 | ← ↑ → ↓ / ⇧ / Ctrl |

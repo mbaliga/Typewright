@@ -2,6 +2,7 @@
 
 package com.asoc.typewright.ui.draw
 
+import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.engine.construct.BooleanOp
 
 /** The scope a command acts on, which is also the section of the rich menu it sits in (INTERACTION_V1 §5). */
@@ -84,6 +85,15 @@ interface DrawHooks {
 
     /** Deletes the anchor selected with the Anchors tool. */
     fun deleteSelectedAnchor() = Unit
+
+    /** What was copied last, here or in another glyph. */
+    val clipboard: DrawClipboard get() = DrawClipboard.shared
+
+    /** The kind of curve this glyph is drawn with, or the font's where it is empty. */
+    fun curveFormat(): CurveFormat = CurveFormat.CUBIC
+
+    /** Says [text] on the glass. */
+    fun say(text: String) = Unit
 }
 
 /** Everything the registry reads to decide what each command would do right now. */
@@ -255,6 +265,17 @@ object DrawCommands {
         // This contour
         out += fromPlan("add-extremes", "Add extremes", DrawScope.CONTOUR, editor.planAddExtremes(selection), "Ctrl ⇧ E")
         out += fromPlan("reverse", "Reverse direction", DrawScope.CONTOUR, editor.planReverse(selection), "Ctrl Alt R")
+        for (how in Reshape.entries) {
+            out +=
+                fromPlan(
+                    how.id,
+                    how.label,
+                    DrawScope.CONTOUR,
+                    editor.planReshape(selection, how),
+                    null,
+                    consequenceOverride = "about its own middle · no change in points",
+                )
+        }
         // Tidy is worked out only when its row is shown or it is run, and once per state of the outline (the editor keeps the answer).
         val tidyReason = editor.tidyBlockedReason(selection)
         out +=
@@ -374,6 +395,50 @@ object DrawCommands {
                 false,
             ) { ctx.hooks.selectAll() }
         // Edit
+        val takes = editor.copied(selection)
+        out +=
+            DrawCommand(
+                "copy",
+                "Copy " + (takes?.let(::nameOf) ?: "the outline"),
+                DrawScope.EDIT,
+                "paste it here or in another letter",
+                if (takes == null) "there is no contour to copy" else null,
+                "Ctrl C",
+                null,
+                false,
+            ) {
+                ctx.hooks.clipboard.held = takes
+                takes?.let { ctx.hooks.say("Copied ${nameOf(it)}. ${pasteHint(it)}") }
+            }
+        val cutPlan = editor.planCutOut(selection)
+        out +=
+            fromPlan(
+                "cut",
+                "Cut " + nameOf(CopiedOutline.Contours(OutlineReuse.targets(glyph, selection).map { glyph.contours[it] })),
+                DrawScope.EDIT,
+                cutPlan,
+                "Ctrl X",
+            ) {
+                val contours = CopiedOutline.Contours(OutlineReuse.targets(glyph, selection).map { glyph.contours[it] })
+                val outcome = editor.perform(cutPlan)
+                if (outcome is EditOutcome.Done) ctx.hooks.clipboard.held = contours
+                ctx.hooks.applied(outcome)
+            }
+        val held = ctx.hooks.clipboard.held
+        out +=
+            fromPlan(
+                "paste",
+                when (held) {
+                    is CopiedOutline.Contours -> if (held.contours.size == 1) "Paste the contour" else "Paste ${nameOf(held)}"
+                    is CopiedOutline.Curves -> "Shape this like the copied ${if (held.curves.size == 1) "curve" else "curves"}"
+                    null -> "Paste"
+                },
+                DrawScope.EDIT,
+                editor.planPaste(selection, held, ctx.hooks.curveFormat()),
+                "Ctrl V",
+                consequenceOverride = "the nodes stay, only the handles between them move".takeIf { held is CopiedOutline.Curves },
+            )
+        out += fromPlan("duplicate", "Duplicate", DrawScope.EDIT, editor.planDuplicate(selection), "Ctrl D")
         out +=
             DrawCommand(
                 "undo",
@@ -418,6 +483,23 @@ object DrawCommands {
         out += fromPlan("clear", "Clear glyph", DrawScope.GLYPH, editor.planClear(), null, destructive = true)
         return out
     }
+
+    private fun nameOf(outline: CopiedOutline): String =
+        when (outline) {
+            is CopiedOutline.Contours -> counted(outline.contours.size, "contour")
+            is CopiedOutline.Curves -> counted(outline.curves.size, "curve")
+        }
+
+    private fun counted(
+        n: Int,
+        what: String,
+    ): String = if (n == 1) "this $what" else "$n ${what}s"
+
+    private fun pasteHint(outline: CopiedOutline): String =
+        when (outline) {
+            is CopiedOutline.Contours -> "Paste puts it in any letter, where it stood in this one."
+            is CopiedOutline.Curves -> "Select a curve in any letter and paste to give it this shape."
+        }
 
     /** The radial sweep that triggers [commandId] on the ring [layout] ("hold · ↘"), or null if it is not on the ring. */
     fun gestureFor(

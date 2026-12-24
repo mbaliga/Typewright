@@ -1,0 +1,219 @@
+// SPDX-License-Identifier: Apache-2.0
+
+// Walks through the web app in real browsers and pictures every step, at phone, tablet and computer sizes:
+//   NODE_PATH=<folder with playwright> node tools/web_walk.cjs <built site> <folder for the pictures> [device …]
+// Touch devices are tapped and never clicked. Each step's picture has beside it a .txt with what the page says to a screen
+// reader, which is also how the walk finds what to press. A step that cannot be done fails the walk, after its picture.
+const { chromium, webkit } = require('playwright')
+const { createServer } = require('node:http')
+const { mkdirSync, readFileSync, writeFileSync, existsSync } = require('node:fs')
+const { extname, join, normalize } = require('node:path')
+
+const [site, out, ...only] = process.argv.slice(2)
+mkdirSync(out, { recursive: true })
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' }
+const server = createServer((request, response) => {
+  const path = normalize(decodeURIComponent(new URL(request.url, 'http://x').pathname)).replace(/\/$/, '/index.html')
+  const file = join(site, path)
+  if (!file.startsWith(site) || !existsSync(file)) return response.writeHead(404).end()
+  const body = readFileSync(file)
+  response.writeHead(200, { 'content-type': TYPES[extname(file)] || 'application/octet-stream', 'content-length': body.length })
+  response.end(request.method === 'HEAD' ? undefined : body)
+})
+
+const DEVICES = {
+  desktop: { browser: chromium, options: { viewport: { width: 1440, height: 900 } } },
+  phone: { browser: webkit, options: { viewport: { width: 393, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  tablet: { browser: webkit, options: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  android: { browser: chromium, options: { viewport: { width: 412, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+}
+
+/** Everything the app tells a screen reader: its words and where they are. Runs in the page. */
+function spoken() {
+  const found = []
+  const walk = (node) => {
+    for (const child of node.children || []) {
+      const own = child.getAttribute && (child.getAttribute('aria-label') || [...child.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(' ')).trim()
+      const box = child.getBoundingClientRect && child.getBoundingClientRect()
+      if (own && box && child.tagName !== 'STYLE' && child.tagName !== 'SCRIPT') found.push({ text: own, role: child.getAttribute('role') || '', x: box.x, y: box.y, width: box.width, height: box.height })
+      walk(child)
+      if (child.shadowRoot) walk(child.shadowRoot)
+    }
+  }
+  walk(document.body)
+  return found
+}
+
+class Walk {
+  constructor(name, page, touch) {
+    Object.assign(this, { name, page, touch, count: 0, problems: [] })
+  }
+
+  async picture(label) {
+    await this.settled()
+    const base = join(out, `${this.name}-${String(++this.count).padStart(2, '0')}-${label}`)
+    await this.page.screenshot({ path: `${base}.png` })
+    const said = await this.page.evaluate(spoken)
+    writeFileSync(`${base}.txt`, said.map((s) => `${Math.round(s.x)},${Math.round(s.y)} ${Math.round(s.width)}x${Math.round(s.height)} [${s.role}] ${s.text}`).join('\n'))
+  }
+
+  /** Waits until the page stops changing what it says, and then for the frame that draws it. */
+  async settled(wait = 12000) {
+    const until = Date.now() + wait
+    let before = null
+    for (let same = 0; same < 3 && Date.now() < until; ) {
+      await this.page.waitForTimeout(350)
+      const now = JSON.stringify(await this.page.evaluate(spoken))
+      same = now === before ? same + 1 : 0
+      before = now
+    }
+    await this.page.waitForTimeout(400)
+  }
+
+  async find(text, wait = 8000) {
+    const until = Date.now() + wait
+    for (;;) {
+      const said = await this.page.evaluate(spoken)
+      const same = (s) => (text instanceof RegExp ? text.test(s.text) : s.text === text)
+      const hit = said.filter(same).filter((s) => s.width > 0 && s.height > 0).at(-1)
+      if (hit) return hit
+      if (Date.now() > until) return null
+      await this.page.waitForTimeout(200)
+    }
+  }
+
+  async press(text, wait) {
+    const hit = await this.find(text, wait)
+    if (!hit) throw new Error(`nothing here says ${text}`)
+    await this.pressAt(hit.x + hit.width / 2, hit.y + hit.height / 2)
+  }
+
+  async pressAt(x, y) {
+    if (this.touch) await this.page.touchscreen.tap(x, y)
+    else await this.page.mouse.click(x, y)
+    await this.page.waitForTimeout(400)
+  }
+
+  /** Does [step], then pictures what came of it, whether it worked or not. */
+  async step(label, step) {
+    try {
+      await step()
+      await this.picture(label)
+      return true
+    } catch (error) {
+      this.problems.push(`${label}: ${error.message}`)
+      await this.picture(`${label}-FAILED`)
+      return false
+    }
+  }
+}
+
+const SECTIONS = ['Capture', 'Trace', 'Draw', 'Space', 'Check', 'Ship', 'Learn', 'Workbook']
+
+async function walkThrough(walk) {
+  await walk.step('opened', async () => {
+    if (!(await walk.find(/Projects|Try the sample|New project/, 90000))) throw new Error('the app did not open')
+  })
+  if (!(await walk.step('font-opened', () => openFont(walk)))) return
+  // The licence check is up: the right-hand circle takes the font in.
+  if (!(await walk.step('home', async () => {
+    if (process.env.WALK_FONT) await walk.press('Import')
+    if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('the font did not come up on Home')
+  }))) return
+  await walk.step('drawing-curves', () => walk.press(/^Turn its curves into/))
+  await walk.step('character-set', async () => {
+    await walk.press(/Latin Core: /, 30000)
+    if (!(await walk.find(/^Build (all|it)/, 30000))) throw new Error('the character set did not come up')
+  })
+  await walk.step('built', () => walk.press(/^Build (all|it)/, 30000))
+  await walk.step('back-home', () => walk.press('Back'))
+  await walk.step('proof', async () => {
+    await walk.press('Proof')
+    if (!(await walk.find('Your words', 30000))) throw new Error('the proof did not come up')
+  })
+  await walk.step('glyphs', () => walk.press('Glyphs'))
+  for (const section of SECTIONS) {
+    await walk.step(section.toLowerCase(), async () => {
+      await walk.press(section, 30000)
+      if (!(await walk.find(SAYS[section], 30000))) throw new Error(`${section} did not come up`)
+    })
+    if (section === 'Check') await walk.step('checked-by-google', () => runGooglesChecks(walk))
+    if (section === 'Ship') await walk.step('built-font', () => buildFont(walk))
+  }
+}
+
+/** What each section says once it is up, in words no other section has. */
+const SAYS = {
+  Capture: /^No sheets yet$/,
+  Trace: /Trace/,
+  Draw: /^Drawing\. /,
+  Space: /^Control string /,
+  Check: /^(Report|What these checks do not measure)$/,
+  Ship: /^Save a font to try/,
+  Learn: /Learn/,
+  Workbook: /Workbook/,
+}
+
+/** Google's own checks, which the Check page starts by itself: their findings are in the report when it says which tool ran. */
+async function runGooglesChecks(walk) {
+  if (!(await walk.find(/Layer one: Fontspector/, 180000))) throw new Error("Google's checks did not finish")
+}
+
+/** Ship's "Save a font to try": a real font file has to come down. */
+async function buildFont(walk) {
+  const coming = walk.page.waitForEvent('download', { timeout: 180000 }).catch((error) => error)
+  await walk.press(/^Save a font to try/)
+  const download = await coming
+  if (download instanceof Error) throw download
+  const path = join(out, `${walk.name}-${download.suggestedFilename()}`)
+  await download.saveAs(path)
+  const font = readFileSync(path)
+  if (font.length < 10000 || font.readUInt32BE(0) !== 0x00010000) throw new Error(`${download.suggestedFilename()} is not a font`)
+}
+
+/** Opens the font given in WALK_FONT through the app's own file picker, or its sample where there is none. */
+async function openFont(walk) {
+  const font = process.env.WALK_FONT
+  if (!font) return walk.press(/Try the sample/)
+  const chosen = walk.page.waitForEvent('filechooser', { timeout: 15000 }).catch((error) => error)
+  await walk.press(/Import a font|Open a font|Import/)
+  const chooser = await chosen
+  if (chooser instanceof Error) throw chooser
+  await chooser.setFiles(font)
+  if (!(await walk.find('Import', 30000))) throw new Error('no licence check came up')
+}
+
+;(async () => {
+  await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
+  const address = `http://127.0.0.1:${server.address().port}/`
+  const verdicts = await Promise.all(
+    Object.entries(DEVICES)
+      .filter(([name]) => !only.length || only.includes(name))
+      .map(async ([name, { browser, options }]) => {
+        const running = await browser.launch()
+        const page = await (await running.newContext(options)).newPage()
+        const walk = new Walk(name, page, !!options.hasTouch)
+        const log = []
+        page.on('console', (message) => log.push(`${message.type()}: ${message.text()}`))
+        page.on('pageerror', (error) => {
+          log.push(`error: ${error.message} ${error.stack || ''}`)
+          walk.problems.push(`page error: ${error.message}`)
+        })
+        try {
+          const began = Date.now()
+          await page.goto(address)
+          await walkThrough(walk)
+          log.push(`walked in ${Date.now() - began} ms`)
+        } catch (error) {
+          walk.problems.push(error.message)
+        }
+        writeFileSync(join(out, `${name}-log.txt`), log.join('\n'))
+        await running.close()
+        return { name, problems: walk.problems }
+      }),
+  )
+  server.close()
+  for (const { name, problems } of verdicts) console.log(problems.length ? `${name}: ${problems.join('; ')}` : `${name}: every step done`)
+  process.exit(verdicts.some((v) => v.problems.length) ? 1 : 0)
+})()

@@ -3,9 +3,8 @@
 package com.asoc.typewright.qa
 
 /**
- * iOS actual: always unavailable, honestly labelled (CLAUDE.md law 4). Fontspector is a command
- * line tool and an iOS app cannot spawn processes; linking it in as a Rust static library is the
- * planned route (the porting plan, pull request 4, IOS-6) and is not built. Mirrors the web actual.
+ * iOS actual: always unavailable, because an iOS app cannot start the command line tool this module would look for. The app carries
+ * Fontspector in its own library instead and hands it to [BuiltInFontspectorChecker], which its Check and Ship pages use.
  */
 private class UnavailableOnIosLayerOneChecker : LayerOneChecker {
     override val name: String = "Fontspector (iOS)"
@@ -15,10 +14,7 @@ private class UnavailableOnIosLayerOneChecker : LayerOneChecker {
     override suspend fun check(input: LayerOneInput): LayerOneReport = unavailableReport(REASON)
 
     private companion object {
-        const val REASON =
-            "Unavailable: layer one has no runtime on iOS yet. Fontspector runs as a separate " +
-                "process, which an iOS app cannot start; linking it in as a native library is " +
-                "planned and not built."
+        const val REASON = "Unavailable: an iOS app cannot start Fontspector as a program of its own."
     }
 }
 

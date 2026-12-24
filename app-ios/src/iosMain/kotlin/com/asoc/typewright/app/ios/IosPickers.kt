@@ -15,10 +15,16 @@ import com.asoc.typewright.ui.capture.PickedFile
 import com.asoc.typewright.ui.imports.FontFilePicker
 import com.asoc.typewright.ui.imports.ImportDestination
 import com.asoc.typewright.ui.imports.PickResult
+import com.asoc.typewright.ui.imports.pickResultFromUfoZip
 import com.asoc.typewright.ui.ship.ShipChoice
 import com.asoc.typewright.ui.ship.ShipTarget
+import kotlin.coroutines.resume
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.alloc
+import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.ptr
+import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Dispatchers
@@ -44,22 +50,27 @@ import platform.UIKit.UIImageJPEGRepresentation
 import platform.UIKit.UIViewController
 import platform.UIKit.UIWindow
 import platform.UIKit.UIWindowScene
+import platform.UniformTypeIdentifiers.UTType
 import platform.UniformTypeIdentifiers.UTTypeFont
 import platform.UniformTypeIdentifiers.UTTypeImage
 import platform.UniformTypeIdentifiers.UTTypeSVG
+import platform.UniformTypeIdentifiers.UTTypeZIP
 import platform.darwin.NSObject
 import platform.posix.memcpy
-import kotlin.coroutines.resume
+import platform.zlib.MAX_WBITS
+import platform.zlib.Z_NO_FLUSH
+import platform.zlib.Z_OK
+import platform.zlib.Z_STREAM_END
+import platform.zlib.inflate
+import platform.zlib.inflateEnd
+import platform.zlib.inflateInit2
+import platform.zlib.z_stream
 
 // The iPhone's and iPad's pickers: the system document picker, the photo picker and the "save to Files" sheet. Each asks the person, and
 // nothing is read that they did not choose (law 3). Compile-verified only: none of this has run on a device (CLAUDE.md law 4).
 
 /** "iPhone" or "iPad", as the person and the Files app call it. */
 private val thisDevice: String get() = UIDevice.currentDevice.model
-
-private const val NO_UFO_HERE: String =
-    "the file picker here hands Typewright a copy of one file, not a folder it can keep working in. " +
-        "Open the font file itself, or open the UFO on a desktop."
 
 private const val NO_SCREEN: String = "There is no window to show the picker in."
 
@@ -69,15 +80,23 @@ private const val JPEG_QUALITY: Double = 0.92
 
 /** "Open a font": the document picker, limited to fonts, answering a copy of the file. */
 internal class IosFontFilePicker : FontFilePicker {
-    override val canPickUfoFolder: Boolean get() = false
-    override val ufoFolderUnavailableReason: String get() = NO_UFO_HERE
+    override val canPickUfoFolder: Boolean get() = true
+    override val ufoIsZipped: Boolean get() = true
+    override val ufoFolderUnavailableReason: String? get() = null
 
-    override suspend fun pickUfoFolder(): PickResult = PickResult.Failed("A UFO folder can't be opened here: $NO_UFO_HERE")
+    /** A UFO as a `.zip` of its folder: the document picker hands over a copy of one file. */
+    override suspend fun pickUfoFolder(): PickResult =
+        when (val picked = pick(UTTypeZIP)) {
+            is PickResult.Font -> pickResultFromUfoZip(picked.name, picked.bytes, ::inflateRaw)
+            else -> picked
+        }
 
-    override suspend fun pickFont(): PickResult {
+    override suspend fun pickFont(): PickResult = pick(UTTypeFont)
+
+    private suspend fun pick(type: UTType): PickResult {
         val urls =
             presentPicker {
-                UIDocumentPickerViewController(forOpeningContentTypes = listOf(UTTypeFont), asCopy = true)
+                UIDocumentPickerViewController(forOpeningContentTypes = listOf(type), asCopy = true)
             } ?: return PickResult.Failed(NO_SCREEN)
         val url = urls.firstOrNull() ?: return PickResult.Cancelled
         val name = url.lastPathComponent ?: "font"
@@ -85,6 +104,47 @@ internal class IosFontFilePicker : FontFilePicker {
         return PickResult.Font(name, bytes)
     }
 }
+
+/** Undoes raw deflate, as a zip's entries are packed, with the system's own zlib. Throws [IllegalArgumentException] for damaged data. */
+@OptIn(ExperimentalForeignApi::class)
+internal fun inflateRaw(bytes: ByteArray): ByteArray {
+    if (bytes.isEmpty()) return bytes
+    val out = ArrayList<ByteArray>()
+    memScoped {
+        val stream = alloc<z_stream>()
+        // A negative window says the data has no zlib header.
+        require(inflateInit2(stream.ptr, -MAX_WBITS) == Z_OK) { "zlib could not start" }
+        try {
+            bytes.usePinned { source ->
+                stream.next_in = source.addressOf(0).reinterpret()
+                stream.avail_in = bytes.size.toUInt()
+                var state = Z_OK
+                while (state != Z_STREAM_END) {
+                    val piece = ByteArray(INFLATE_PIECE)
+                    piece.usePinned { target ->
+                        stream.next_out = target.addressOf(0).reinterpret()
+                        stream.avail_out = piece.size.toUInt()
+                        state = inflate(stream.ptr, Z_NO_FLUSH)
+                    }
+                    val made = piece.size - stream.avail_out.toInt()
+                    require(state == Z_STREAM_END || state == Z_OK && made > 0) { "damaged compressed data" }
+                    out += piece.copyOf(made)
+                }
+            }
+        } finally {
+            inflateEnd(stream.ptr)
+        }
+    }
+    val whole = ByteArray(out.sumOf { it.size })
+    var at = 0
+    for (piece in out) {
+        piece.copyInto(whole, at)
+        at += piece.size
+    }
+    return whole
+}
+
+private const val INFLATE_PIECE = 65_536
 
 /** Capture's pictures: the photo picker for Gallery, the document picker for File. A photo library's HEIC is handed on as JPEG. */
 internal class IosCaptureFilePicker : CaptureFilePicker {

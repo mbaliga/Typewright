@@ -117,19 +117,19 @@ fun strokeRing(
     return StrokeResult.Done(pair)
 }
 
-private fun tooWide(width: Double): String = "A stroke ${width.toInt()} units wide folds over itself on this shape. Try a narrower width."
+internal fun tooWide(width: Double): String = "A stroke ${width.toInt()} units wide folds over itself on this shape. Try a narrower width."
 
-private fun Contour.selfCrosses(tolerance: Double): Boolean = polylineCrossesItself(flattenToPolyline(tolerance), closed = true)
+internal fun Contour.selfCrosses(tolerance: Double): Boolean = polylineCrossesItself(flattenToPolyline(tolerance), closed = true)
 
 // ---- building the outline directly --------------------------------------------------------------
 
 /** A corner of the outline and the controls of the curve that leaves it for the next ([out]); null is a straight side. */
-private class Corner(
+internal class Corner(
     val at: Vec2,
     var out: Pair<Vec2, Vec2>? = null,
 )
 
-private const val QUARTER_ARC_HANDLE = 0.5522847498307936
+internal const val QUARTER_ARC_HANDLE = 0.5522847498307936
 
 private fun outlineOf(
     points: List<Vec2>,
@@ -198,7 +198,7 @@ private fun withinMiterLimit(
 ): Boolean = sqrt(2.0 / (1.0 + n1.dot(n2))) <= miterLimit
 
 /** An arc round [vertex] from the offset of the incoming side to the offset of the outgoing one, [sweep] radians anticlockwise, in cubic pieces of at most a quarter turn. */
-private fun roundJoin(
+internal fun roundJoin(
     out: MutableList<Corner>,
     vertex: Vec2,
     incoming: Vec2,
@@ -250,7 +250,7 @@ private fun capAt(
     }
 }
 
-private fun contourOf(corners: List<Corner>): Contour {
+internal fun contourOf(corners: List<Corner>): Contour {
     val kept = withoutRedundantCorners(corners)
     val points = mutableListOf<ContourPoint>()
     for ((i, corner) in kept.withIndex()) {
@@ -281,6 +281,8 @@ private fun withoutRedundantCorners(corners: List<Corner>): List<Corner> {
                     abs((here.at - before.at).cross(after.at - here.at)) < COLLINEAR_EPSILON &&
                     (here.at - before.at).dot(after.at - here.at) > 0.0
             if (repeat || straightOn) {
+                // The curve that leaves a repeated corner leaves the one that stays.
+                before.out = before.out ?: here.out
                 current.removeAt(i)
                 changed = true
                 break
@@ -313,9 +315,9 @@ private fun Contour.withStraightSidesAsLines(): Contour {
     return copy(points = rewritten)
 }
 
-private fun Vec2.unit(): Vec2 = this * (1.0 / length())
+internal fun Vec2.unit(): Vec2 = this * (1.0 / length())
 
-private fun Vec2.rightNormal(): Vec2 = Vec2(y, -x)
+internal fun Vec2.rightNormal(): Vec2 = Vec2(y, -x)
 
 private fun Vec2.rotated(angle: Double): Vec2 = Vec2(x * cos(angle) - y * sin(angle), x * sin(angle) + y * cos(angle))
 

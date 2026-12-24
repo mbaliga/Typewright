@@ -14,16 +14,33 @@ publish = false
 name = "typewright_fontc"
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = ["rayon", "check"]
+# Links the checker beside the compiler. A browser gets the two apart (native/web-engine), so that it fetches each when it is needed.
+check = ["dep:typewright-gf-check"]
+# Compiles the glyphs on every core the phone has. A browser's build (native/web-engine) leaves it out: it has one thread.
+rayon = ["fontc/rayon"]
+
 [dependencies]
-# No "cli": the library entry point only. "rayon" compiles the glyphs on every core the phone has.
-fontc = { version = "=2.0.1", default-features = false, features = ["rayon"] }
+# No "cli": the library entry point only.
+fontc = { version = "=2.0.1", default-features = false }
 # Named only to tell an error in the feature file from the rest; it is the one fontc itself links.
 fontbe = "=2.0.0"
 log = "0.4"
+# Google Fonts' own checks, for the phones and for a computer with no Python.
+typewright-gf-check = { path = "../gf-check", optional = true }
 
-# iOS has no Java: the app calls the C functions instead (include/typewright_fontc.h).
-[target.'cfg(not(target_os = "ios"))'.dependencies]
+# iOS has no Java: the app calls the C functions instead (include/typewright_fontc.h). Neither has a browser.
+[target.'cfg(not(any(target_os = "ios", target_family = "wasm")))'.dependencies]
 jni = { version = "=0.21.1", default-features = false }
+
+# Changed so that nothing is fetched while building, or stand-ins for what the checks would link and never use here: an HTTP client,
+# FreeType and an HTML reader (native/vendor).
+[patch.crates-io]
+fontspector-checkapi = { path = "../vendor/fontspector-checkapi" }
+freetype-rs = { path = "../vendor/freetype-rs" }
+reqwest = { path = "../vendor/reqwest" }
+scraper = { path = "../vendor/scraper" }
 
 [profile.release]
 # fontc turns a panicking job into an error by unwinding, and so does this crate, so panic must stay "unwind" (the default).

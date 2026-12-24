@@ -25,7 +25,6 @@ import com.asoc.typewright.compile.BackendAvailability
 import com.asoc.typewright.compile.CompileLocation
 import com.asoc.typewright.compile.platformCompileBackend
 import com.asoc.typewright.project.TreeReplacement
-import com.asoc.typewright.qa.platformLayerOneChecker
 import com.asoc.typewright.qa.report.CheckReport
 import com.asoc.typewright.qa.report.buildCheckReport
 import com.asoc.typewright.qa.ship.GfCategory
@@ -40,8 +39,10 @@ import com.asoc.typewright.qa.ship.ShipItem
 import com.asoc.typewright.qa.ship.ShipMark
 import com.asoc.typewright.qa.ship.ShipMode
 import com.asoc.typewright.qa.ship.ShipRoute
+import com.asoc.typewright.ui.capture.LocalFileExporter
 import com.asoc.typewright.ui.check.CheckMemory
 import com.asoc.typewright.ui.check.LayerOneState
+import com.asoc.typewright.ui.check.appLayerOneChecker
 import com.asoc.typewright.ui.check.sentenceStyle
 import com.asoc.typewright.ui.deck.DeckLeft
 import com.asoc.typewright.ui.deck.DeckRight
@@ -71,6 +72,7 @@ internal class ShipFrameActions(
     val onTryAgain: () -> Unit,
     val onCopy: (String) -> Unit,
     val onDone: () -> Unit,
+    val onSaveTrial: () -> Unit = {},
 )
 
 private const val PAGE_MAX_WIDTH_DP = 720
@@ -96,12 +98,13 @@ fun ShipScreen(
     val project = rememberOpenProject()
     val scope = rememberCoroutineScope()
     val backend = remember { platformCompileBackend() }
-    val runner = controller ?: remember { ShipController(scope, backend, platformLayerOneChecker()) }
+    val runner = controller ?: remember { ShipController(scope, backend, appLayerOneChecker()) }
     val where = destination ?: remember { platformShipDestination() }
     val subject = remember(project?.state?.font) { project?.let { shipSubjectOf(it) } }
     val page = remember { ShipPageState() }
     val clipboard = LocalClipboardManager.current
     val nav = LocalSectionNav.current
+    val exporter = LocalFileExporter.current
 
     val layerTwo by produceState<CheckReport?>(null, subject?.version) {
         value = null
@@ -195,6 +198,20 @@ fun ShipScreen(
         }
     }
 
+    fun saveTrial() {
+        val s = subject ?: return
+        if (page.trialBuilding) return
+        page.trialBuilding = true
+        page.trialSaid = null
+        scope.launch {
+            try {
+                page.trialSaid = saveTrialFont(s, backend, exporter)
+            } finally {
+                page.trialBuilding = false
+            }
+        }
+    }
+
     fun choose(thenShip: Boolean) {
         val s = subject ?: return
         scope.launch {
@@ -228,6 +245,7 @@ fun ShipScreen(
                 onTryAgain = { if (page.target == null) choose(thenShip = true) else start(page.target) },
                 onCopy = { clipboard.setText(AnnotatedString(it)) },
                 onDone = runner::reset,
+                onSaveTrial = ::saveTrial,
             ),
         replacements = replacements,
         onChoice = { kind, id -> choice(project, page, kind, id) },
@@ -361,6 +379,7 @@ internal fun ShipFrame(
             onTryAgain = actions.onTryAgain,
             onToggleDetails = { page.showDetails = !page.showDetails },
             onInput = onInput,
+            onSaveTrial = actions.onSaveTrial,
         )
     val title = subject?.title.orEmpty()
     val primary = sheet?.primary ?: shipPrimary(ShipGate(emptyList()), platform)

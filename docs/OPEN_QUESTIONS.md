@@ -4075,3 +4075,33 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 243. **iOS could take the same crate.** The Rust half (`compile` in `native/fontc-jni/src/lib.rs`) knows nothing of Java; an
     iOS build would need a C function beside the JNI ones and a static library. Not built. Owner: lead.
+
+## The browser version and built glyphs (24 Dec 2026)
+
+244. **The name.** A free, open source font editor for the browser and desktop already goes by TypeWright
+    (github.com/OliverLeenders/TypeWright, typewright.io), and two App Store apps use the word. Seen by web search and on
+    those pages on 24 Dec 2026; the trademark registers themselves were not searched. The application id is permanent after
+    the first upload. Owner: Madhav.
+
+245. **Names of anchors read from a font file are ours.** A compiled font keeps where accents attach and not what the places are
+    called, so `GposToUfo.kt` names each set by the marks in it (`top`, `bottom`, `ogonek`, `horn`, else a number). Glyphs with
+    marks above and below on one letter work; a font's own unusual sets come out numbered. Owner: lead.
+
+246. **The spacing suggestions are our heuristic.** `OpticalSpacing` aims every gap at the white the font's own n and H have, and
+    how far kerning may go is a share of the em. No measurement of reference faces stands behind those shares yet. Owner: lead.
+
+247. **A stroke's centreline is not kept.** Once stroked, the outline is what the project holds; changing the pen's width later means
+    drawing the line again. Keeping it would need a place in the UFO's lib. Owner: lead.
+
+248. **The Google checks make the phone app larger.** Closed on 24 Dec 2026 as far as running them goes: Fontspector is linked into the phone
+    library beside fontc (`native/fontc-jni`, feature `check`). The library for one kind of phone grows to about 32 MB unpacked, 11 MB
+    compressed (measured on the Linux build). The release APK that carries all three kinds of phone is 81 MiB, about 33 of which one phone
+    needs; Google Play sends a phone only its own. If that is too much for a download, the feature can be switched off or the checks moved to a
+    library of their own. Owner: lead.
+
+249. **Safari 27.2 loses numbers in one kind of call, and the web build works round it.** Watched on 24 Dec 2026 in the real Safari
+    27.2 on a Mac: a number handed to a WebAssembly function by a JavaScript wrapper that calls it as its last act arrives wrong. Every
+    drawing call of Skiko goes through such a wrapper, so the app stopped on its first page at the first dashed line. Known as WebKit bug
+    329421 and JetBrains CMP-10986; WebKit is said to have fixed it on its main branch in November. `app-web/build.gradle.kts` rewrites
+    the wrappers in the finished file, and the Web studio workflow opens the app in the real Safari. Take it out when the Safari people
+    have carries the fix. Owner: lead.

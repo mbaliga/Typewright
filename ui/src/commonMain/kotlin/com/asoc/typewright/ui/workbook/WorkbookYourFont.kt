@@ -195,7 +195,7 @@ private fun metricsLines(r: YourFontReading): List<String> =
     buildList {
         add(
             if (r.xHeight != null) {
-                "baseline 0 -- x-height ${r.xHeight} (your font's own figure)"
+                "baseline 0 -- x-height ${r.xHeight}"
             } else {
                 "baseline 0 -- x-height not stated in your font's info"
             },

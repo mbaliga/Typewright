@@ -14,25 +14,25 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-/** What the audit tells a person about where their project will live, for the destinations that keep it in memory. */
+/** What the audit tells a person about where their project will live, for the browser's destination. The storage itself is tested in a browser (:project:storage). */
 class ImportDestinationsTest {
+    private val browser = BrowserImportDestination(IN_MEMORY_WORKSPACE_ROOT)
+
     @Test
-    fun theBrowserBuildSaysTheProjectLivesInThisTabAndNamesTheCommandThatSavesACopy() {
-        val text = BrowserTabImportDestination.describe(IN_MEMORY_WORKSPACE_ROOT, "Poppins")
-        assertTrue("Nothing is written to disk" in text, text)
-        assertTrue("this tab's memory" in text, text)
-        assertTrue("closed or reloaded" in text, text)
+    fun theBrowserBuildSaysTheProjectStaysOnThisDeviceAndNamesTheCommandThatSavesACopy() {
+        val text = browser.describe(IN_MEMORY_WORKSPACE_ROOT, "Poppins")
+        assertTrue("on this device" in text, text)
+        assertTrue("Nothing is uploaded" in text, text)
         // The command it names hands the zip to the browser as a download (ProjectPaletteActionsTest).
         assertTrue("Download project (.zip)" in text, text)
-        assertFalse(BrowserTabImportDestination.persists)
+        assertTrue(browser.persists)
     }
 
     @Test
-    fun theAuditShownOnTheBrowserBuildCarriesThatSentenceAndMakesTheProjectInMemory() =
+    fun theAuditShownOnTheBrowserBuildCarriesThatSentenceAndMakesTheProjectUnderItsRoot() =
         runBlocking {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val poppins = ImportFixtures.fontBytes("data/learn-faces/poppins/Poppins-Regular.ttf")
@@ -46,16 +46,16 @@ class ImportDestinationsTest {
                     override suspend fun pickUfoFolder(): PickResult = pickFont()
                 }
             val workspace = createProjectWorkspace(scope)
-            val controller = FontImportController(workspace, picker, BrowserTabImportDestination, scope)
+            val controller = FontImportController(workspace, picker, browser, scope)
             controller.openFont(DeckSection.HOME)
             val auditing = withTimeout(20_000) { controller.state.first { it is ImportState.Auditing } } as ImportState.Auditing
-            assertEquals(BrowserTabImportDestination.describe(null, "Poppins"), auditing.where)
+            assertEquals(browser.describe(null, "Poppins"), auditing.where)
             assertEquals(IN_MEMORY_WORKSPACE_ROOT, auditing.parent)
 
             controller.confirm()
             withTimeout(20_000) { controller.state.first { it == ImportState.Idle } }
             val session = workspace.current.value
-            assertIs<ProjectLocation.InMemory>(session?.store?.location, "the project is held in memory, as the audit said")
+            assertIs<ProjectLocation.InMemory>(session?.store?.location, "under the root the destination was given")
             Unit
         }
 }

@@ -2,6 +2,8 @@
 
 package com.asoc.typewright.ui.draw
 
+import com.asoc.typewright.core.geometry.Contour
+import com.asoc.typewright.core.geometry.ContourPoint
 import com.asoc.typewright.core.geometry.CurveFormat
 import com.asoc.typewright.core.geometry.CutPlace
 import com.asoc.typewright.core.geometry.Glyph
@@ -12,6 +14,7 @@ import com.asoc.typewright.core.geometry.count
 import com.asoc.typewright.core.geometry.outlineBounds
 import com.asoc.typewright.core.geometry.polygonContour
 import com.asoc.typewright.core.geometry.signedArea
+import com.asoc.typewright.engine.construct.boundingBox
 import com.asoc.typewright.project.GlyphRef
 import com.asoc.typewright.project.PointRef
 import com.asoc.typewright.project.ProjectSession
@@ -19,6 +22,7 @@ import com.asoc.typewright.ui.puck.Tool
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -115,6 +119,164 @@ class DrawToolsSessionTest {
         val path = PenPath().plus(Point(0, 0)).plus(Point(100, 0)).plus(Point(100, 100))
         assertIs<EditOutcome.Locked>(editor.perform(editor.planPen(path, null, CurveFormat.CUBIC)))
         assertTrue(session.glyph("a").contours.isEmpty())
+    }
+
+    // ---- copy, paste, flip and turn --------------------------------------------------------------
+
+    private fun commands(
+        editor: DrawEditor,
+        selection: DrawSelection,
+        clipboard: DrawClipboard,
+    ): Map<String, DrawCommand> {
+        val hooks =
+            object : DrawHooks {
+                override val clipboard = clipboard
+
+                override fun applied(outcome: EditOutcome) = Unit
+
+                override fun fitGlyph() = Unit
+
+                override fun actualSize() = Unit
+
+                override fun selectAll() = Unit
+
+                override fun openPalette(goToGlyph: Boolean) = Unit
+            }
+        return DrawCommands.build(DrawCommandContext(editor, selection, DrawMetrics.NONE, hooks)).associateBy { it.id }
+    }
+
+    /** Leaves (0, 0) level, turns through a corner and comes back straight: one curve, two sides. */
+    private fun corner(
+        name: String,
+        full: Int,
+        size: Int,
+    ) = Glyph(
+        name,
+        500,
+        listOf(
+            Contour(
+                listOf(
+                    ContourPoint(Point(0, 0), true),
+                    ContourPoint(Point(0, 0), false),
+                    ContourPoint(Point(size, 0), false),
+                    ContourPoint(Point(size, 0), true),
+                    ContourPoint(Point(size, full), false),
+                    ContourPoint(Point(full, size), false),
+                    ContourPoint(Point(0, size), true),
+                    ContourPoint(Point(0, size), false),
+                    ContourPoint(Point(0, 0), false),
+                ),
+                CurveFormat.CUBIC,
+            ),
+        ),
+    )
+
+    @Test
+    fun aCurveCopiedInOneLetterShapesACurveOfAnotherAndTheNodesStay() {
+        val session = sessionOf(corner("h", 90, 100), corner("n", 20, 200))
+        val clipboard = DrawClipboard()
+        val h = DrawTestProjects.editor(session, "h")
+        assertIs<EditOutcome.Done>(h.approve())
+        val curve = DrawSelection.EMPTY.onlySegment(SegmentKey(0, 1), 0.5)
+        val copy = commands(h, curve, clipboard).getValue("copy")
+        assertTrue(copy.enabled, "a locked letter can be copied from")
+        assertEquals("Copy this curve", copy.label)
+        copy.run()
+        val n = DrawTestProjects.editor(session, "n")
+        assertFalse(commands(n, DrawSelection.EMPTY, clipboard).getValue("paste").enabled, "a curve needs a curve to go to")
+        val before = session.glyph("n")
+        commands(n, curve, clipboard).getValue("paste").run()
+        val after = session.glyph("n")
+        assertEquals(before.contours[0].points.filter { it.onCurve }, after.contours[0].points.filter { it.onCurve })
+        assertEquals(
+            listOf(Point(200, 180), Point(180, 200)),
+            after.contours[0]
+                .points
+                .subList(4, 6)
+                .map { it.point },
+        )
+        assertEquals(1, session.undoSteps() - 1, "one step beside the approval")
+    }
+
+    @Test
+    fun aContourIsCutHereAndPastedThere() {
+        val session = sessionOf(slabGlyph("I"), Glyph("a", 500, emptyList()))
+        val clipboard = DrawClipboard()
+        val slab = session.glyph("I").contours
+        val from = DrawTestProjects.editor(session, "I")
+        commands(from, DrawSelection.EMPTY, clipboard).getValue("cut").run()
+        assertTrue(session.glyph("I").contours.isEmpty())
+        val to = DrawTestProjects.editor(session, "a")
+        commands(to, DrawSelection.EMPTY, clipboard).getValue("paste").run()
+        assertEquals(slab, session.glyph("a").contours)
+    }
+
+    @Test
+    fun aFlipKeepsTheBoxAndTheWindingAndTwiceIsNothing() {
+        val session = sessionOf(corner("n", 90, 101))
+        val editor = DrawTestProjects.editor(session, "n")
+        val before = session.glyph("n").contours.single()
+        for (how in listOf(Reshape.ACROSS, Reshape.OVER, Reshape.HALF)) {
+            assertIs<EditOutcome.Done>(editor.perform(editor.planReshape(DrawSelection.EMPTY, how)))
+            val once = session.glyph("n").contours.single()
+            assertEquals(before.signedArea(), once.signedArea(), 0.001, "$how")
+            assertEquals(before.boundingBox(), once.boundingBox(), "$how")
+            assertIs<EditOutcome.Done>(editor.perform(editor.planReshape(DrawSelection.EMPTY, how)))
+            val points =
+                session
+                    .glyph("n")
+                    .contours
+                    .single()
+                    .points
+            assertEquals(before.points.toSet(), points.toSet(), "$how twice")
+        }
+        assertIs<EditOutcome.Done>(editor.perform(editor.planReshape(DrawSelection.EMPTY, Reshape.QUARTER)))
+        assertEquals(
+            before.signedArea(),
+            session
+                .glyph("n")
+                .contours
+                .single()
+                .signedArea(),
+            0.001,
+        )
+    }
+
+    private fun bar(
+        x: Int,
+        y: Int,
+        w: Int,
+        h: Int,
+    ) = polygonContour(listOf(Point(x, y), Point(x + w, y), Point(x + w, y + h), Point(x, y + h)), CurveFormat.CUBIC)
+
+    @Test
+    fun aDuplicateStandsBesideWhatItWasMadeOfAndIsSelected() {
+        val glyph = Glyph("i", 300, listOf(bar(50, 0, 100, 500), bar(50, 600, 100, 100)))
+        val plan = assertIs<EditPlan.Change>(OutlineReuse.duplicate(glyph, DrawSelection(setOf(PointRef(1, 0)))))
+        assertEquals(3, plan.contours.size)
+        assertEquals(glyph.contours, plan.contours.take(2))
+        assertEquals(glyph.contours[1].signedArea(), plan.contours[2].signedArea())
+        assertTrue(plan.contours[2] != glyph.contours[1], "it can be told from the first")
+        assertEquals(setOf(2), plan.selection.contours)
+    }
+
+    // ---- places worth a second look ----------------------------------------------------------------
+
+    @Test
+    fun theSlipsOfAHandAreFoundAndACleanLetterHasNone() {
+        val clean = polygonContour(listOf(Point(50, 0), Point(150, 0), Point(150, 700), Point(50, 700)), CurveFormat.CUBIC)
+        val metrics = DrawMetrics(1000, listOf(MetricLine(MetricKind.CAP_HEIGHT, 700), MetricLine(MetricKind.BASELINE, 0)), emptyList())
+        assertTrue(OutlineMarks.of(Glyph("l", 200, listOf(clean)), metrics).isEmpty())
+        val slips =
+            polygonContour(
+                listOf(Point(50, 0), Point(150, 0), Point(150, 350), Point(150, 699), Point(100, 700), Point(50, 700)),
+                CurveFormat.CUBIC,
+            )
+        val glyph = Glyph("l", 200, listOf(slips))
+        val found = OutlineMarks.of(glyph, metrics)
+        assertTrue(found.any { it.at == Point(150, 350) && "straight side" in it.why }, "a node nothing needs: $found")
+        assertTrue(found.any { it.at == Point(150, 699) }, "a node one unit off the capitals' line: $found")
+        assertEquals(PointRef(0, 6), OutlineMarks.nodeAt(glyph, found.first { it.at == Point(150, 350) }))
     }
 
     // ---- the knife -------------------------------------------------------------------------------

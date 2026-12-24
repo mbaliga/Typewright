@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -290,46 +291,48 @@ private fun WorkbookBody(
     val muted = texture.muted.toColor()
     val font = snapshot.font
 
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 4.dp),
-    ) {
-        BasicText(
-            text = "TASK ${task.index} OF $WORKBOOK_TASK_COUNT",
-            style = Typography.mono(sizeSp = 10.0).copy(color = muted),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)) {
+    Box(modifier = modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+        Column(
+            modifier =
+                Modifier
+                    .widthIn(max = READING_WIDTH_DP.dp)
+                    .fillMaxWidth()
+                    .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 4.dp),
+        ) {
             BasicText(
-                text = task.title,
-                style =
-                    TextStyle(
-                        fontFamily = FontFamily.Default,
-                        fontSize = 18.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        letterSpacing = (-0.01).em,
-                        color = fg,
-                    ),
+                text = "TASK ${task.index} OF $WORKBOOK_TASK_COUNT",
+                style = Typography.mono(sizeSp = 10.0).copy(color = muted),
             )
-            if (task.scaffold) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)) {
                 BasicText(
-                    text = "SCAFFOLD",
-                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.sp, letterSpacing = 0.12.em, color = muted),
-                    modifier = Modifier.padding(start = 10.dp),
+                    text = task.title,
+                    style =
+                        TextStyle(
+                            fontFamily = FontFamily.Default,
+                            fontSize = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            letterSpacing = (-0.01).em,
+                            color = fg,
+                        ),
                 )
+                if (task.scaffold) {
+                    BasicText(
+                        text = "DRAFT",
+                        style = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.sp, letterSpacing = 0.12.em, color = muted),
+                        modifier = Modifier.padding(start = 10.dp),
+                    )
+                }
             }
+            WorkbookProgressStrip(progress = snapshot.progress, texture = texture, modifier = Modifier.padding(top = 10.dp, bottom = 18.dp))
+
+            WorkbookProseSection(heading = "Why", body = task.why, texture = texture)
+            WorkbookDemonstrationSection(taskIndex = task.index, demonstration = task.demonstration, texture = texture, font = font)
+            WorkbookTaskSection(task = task, texture = texture, font = font)
+            WorkbookGateSection(progress = progress, task4Report = snapshot.task4Report, texture = texture, font = font)
+            WorkbookReflectionSection(task = task, texture = texture)
+
+            Spacer(modifier = Modifier.height(24.dp))
         }
-        WorkbookProgressStrip(progress = snapshot.progress, texture = texture, modifier = Modifier.padding(top = 10.dp, bottom = 18.dp))
-
-        WorkbookProseSection(heading = "Why", body = task.why, texture = texture)
-        WorkbookDemonstrationSection(taskIndex = task.index, demonstration = task.demonstration, texture = texture, font = font)
-        WorkbookTaskSection(task = task, texture = texture, font = font)
-        WorkbookGateSection(progress = progress, task4Report = snapshot.task4Report, texture = texture, font = font)
-        WorkbookReflectionSection(task = task, texture = texture)
-
-        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
@@ -444,11 +447,11 @@ private fun WorkbookDemonstrationSection(
                 // side-by-side row: the note line wraps to several lines at phone width.
                 Column {
                     BasicText(
-                        text = demonstration.sceneId,
+                        text = sceneName(demonstration.sceneId),
                         style = Typography.mono(sizeSp = 15.0, weight = FontWeight.SemiBold).copy(color = texture.ink.toColor()),
                     )
                     BasicText(
-                        text = "Live scene from Learn — open Learn › Lineages/Craft to play it for real.",
+                        text = "Open the Learn page to move through it yourself.",
                         style =
                             TextStyle(
                                 fontFamily = FontFamily.Default,
@@ -462,6 +465,13 @@ private fun WorkbookDemonstrationSection(
             }
         }
     }
+}
+
+/** What a lesson scene is called to a person: its strand on the Learn page, then its own name ("Lineages · transitional"). */
+internal fun sceneName(sceneId: String): String {
+    val strand = sceneId.substringBefore('.').replaceFirstChar { it.uppercase() }
+    val name = sceneId.substringAfter('.', "").replace(Regex("^c\\d+-"), "").replace('-', ' ')
+    return if (name.isEmpty()) strand else "$strand · $name"
 }
 
 /** `.demo`: the sample [YourFontDemonstration.heroText] set in the person's own outlines (when the font can set it), and the measured lines beside it. */
@@ -852,13 +862,14 @@ private fun WorkbookReflectionSection(
 /** The workbook key [MetaChange.AddReflection] and [WorkbookLessons][com.asoc.typewright.project.WorkbookLessons] use for the Latin workbook (docs/PROJECT_MODEL.md §12's golden-path fixture: `AddReflection("latn", ...)`). */
 private const val WORKBOOK_SCRIPT_KEY = "latn"
 
+/** As wide as a line of a lesson stays easy to read on a computer. */
+private const val READING_WIDTH_DP = 720
+
 private const val WORKBOOK_REFLECTION_DISCLOSURE =
-    "Saves to this session's own scrapbook only -- no project is open, so this stays in memory and is lost on " +
-        "recomposition or process death, the same limit ScrapbookTab's own \"+ note\" already discloses with no project open."
+    "No project is open, so this is kept only until you close Typewright."
 
 private const val WORKBOOK_REFLECTION_LIVE_DISCLOSURE =
-    "Saves a real reflection to the open project's own lessons file, and confirms this task if it is a judgment " +
-        "call the project can't gate by itself (docs/PROJECT_MODEL.md §10.3)."
+    "Kept with the project. Where a task is yours to judge, saving this marks it done."
 
 /** A gate cell's glyph, large, drawn from the project's own outline for the glyph named [glyphName]; the name itself, in the UI's face, where the project has no such glyph. */
 @Composable

@@ -12,6 +12,7 @@ import com.asoc.typewright.compile.CompileRequest
 import com.asoc.typewright.compile.CompileResult
 import com.asoc.typewright.compile.CompileSource
 import com.asoc.typewright.compile.platformCompileBackend
+import com.asoc.typewright.compile.platformFontChecks
 import com.asoc.typewright.core.font.sfnt.NameId
 import com.asoc.typewright.core.font.sfnt.readSfntFont
 import com.asoc.typewright.project.CreateResult
@@ -88,6 +89,12 @@ class FontcDeviceTest {
                 val bytes = success.binaries.single().bytes
                 Log.i("FontcDeviceTest", "${success.compiler} made ${bytes.size} bytes in $millis ms")
                 assertTrue(success.compiler.orEmpty().startsWith("fontc "), "made by ${success.compiler}")
+
+                val checks = checkNotNull(platformFontChecks())
+                val checking = System.nanoTime()
+                val findings = checks.run("Sample-Regular.ttf", bytes).substringBefore('\u0000').lines()
+                Log.i("FontcDeviceTest", "${findings.size} findings by Google's checks in ${(System.nanoTime() - checking) / 1_000_000} ms")
+                assertTrue(findings.size > 50, "Google's checks ran: ${findings.take(3)}")
 
                 val font = readSfntFont(bytes)
                 assertEquals(master.ufo.fontInfo.familyName, font.name.get(NameId.FAMILY))

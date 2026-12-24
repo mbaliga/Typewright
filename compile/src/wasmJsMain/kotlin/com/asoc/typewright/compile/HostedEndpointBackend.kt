@@ -3,7 +3,8 @@
 package com.asoc.typewright.compile
 
 /**
- * Web backend: the project is sent to a hosted fontmake endpoint when the user starts a build.
+ * A hosted build: the project is sent to a hosted fontmake endpoint when the user starts a build. The app does not use it (the
+ * browser builds with its own fontc, [BrowserFontcBackend]); it is kept for a site that wants fontmake's own output.
  * Whatever UI calls this **must** name the endpoint to the user every time it is used (brief §3,
  * prompt P9, CLAUDE.md law 3) -- not wired yet: no Ship room or other caller in `ui` invokes
  * [CompileBackend] at all yet, so nothing currently shows that name. The wire contract this class
@@ -56,5 +57,3 @@ class HostedEndpointBackend(
             "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app."
     }
 }
-
-actual fun platformCompileBackend(): CompileBackend = HostedEndpointBackend()

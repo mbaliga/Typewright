@@ -88,9 +88,9 @@ import kotlinx.coroutines.delay
  * Home (S04) from what the open project really holds, never a stand-in: its name, style, version and
  * save state; the hero word and a pangram set in its own outlines with its own kerning; what it
  * counts and how its letters fare against its style class; the workbook's next task; the glyphs
- * with the most points; and where the pipeline stands. The deck's two views are Specimen and Glyphs
- * (every glyph, filterable, a tap opens it in Draw). The ⋯ menu adds Font info, where the names, metrics and licence
- * lines are changed. With no project open it says so and offers Projects.
+ * with the most points; and where the pipeline stands. The deck's three views are Specimen, Proof (your own words
+ * at every size, [ProofView]) and Glyphs (every glyph, filterable, a tap opens it in Draw). The ⋯ menu adds
+ * Font info, where the names, metrics and licence lines are changed. With no project open it says so and offers Projects.
  */
 @Composable
 fun HomeScreen(
@@ -108,14 +108,20 @@ fun HomeScreen(
     val glyphNav = LocalGlyphNav.current
     val project = rememberOpenProject()
     val font = project?.font
+    // Home is the first page of an opened project, so this is the font as it was opened.
+    LaunchedEffect(project?.session) { project?.let { ProofMemory.shared.seen(it.session, it.master) } }
     val economy = rememberProjectEconomy(project)
     if (view == HomeView.FONT_INFO && project != null && font != null) {
         FontInfoScreen(texture = texture, project = project, onBack = { view = HomeView.SPECIMEN }, modifier = modifier)
         return
     }
+    val onOpenGlyph: (String) -> Unit = { name -> glyphNav?.open?.invoke(name) ?: onOpenDraw() }
+    if (view == HomeView.CHARACTERS && project != null && font != null) {
+        CharacterSetScreen(texture, project, onBack = { view = HomeView.SPECIMEN }, onOpenGlyph = onOpenGlyph, modifier = modifier)
+        return
+    }
     val manifest = project?.manifest
     val style = economy?.style ?: if (manifest != null && font != null) projectStyle(manifest, font) else null
-    val onOpenGlyph: (String) -> Unit = { name -> glyphNav?.open?.invoke(name) ?: onOpenDraw() }
     SectionScaffold(
         texture = texture,
         section = DeckSection.HOME,
@@ -123,11 +129,13 @@ fun HomeScreen(
             when {
                 manifest == null -> "Typewright"
                 glyphsView -> "${manifest.name} · glyphs"
+                view == HomeView.PROOF -> "${manifest.name} · proof"
                 else -> manifest.name
             },
         subtitle =
             when {
                 font == null -> projectStatusText()
+                view == HomeView.PROOF -> "Your words, in the letters as they stand"
                 glyphsView -> glyphsSubtitle(manifest?.scripts.orEmpty(), economy, style)
                 else -> specimenSubtitle(font, projectStatusText())
             },
@@ -138,12 +146,13 @@ fun HomeScreen(
             ) {
                 emptyList()
             } else {
-                listOf(DeckToggle("Specimen", on = !glyphsView), DeckToggle("Glyphs", on = glyphsView))
+                TOGGLES.map { (name, of) -> DeckToggle(name, on = view == of) }
             },
-        onToggle = { view = if (it == 1) HomeView.GLYPHS else HomeView.SPECIMEN },
+        onToggle = { view = TOGGLES[it].second },
         onBack = { openProjects?.invoke() },
         menuItems =
             listOfNotNull(
+                font?.let { PageMenuItem("Character set", "what Google Fonts asks for") { view = HomeView.CHARACTERS } },
                 font?.let { PageMenuItem("Font info", "names · metrics · licence") { view = HomeView.FONT_INFO } },
                 openBrief?.let { open -> PageMenuItem("Brief", "Find the visual language") { open(null, DeckSection.HOME) } },
                 LocalOpenSettings.current?.let { open -> PageMenuItem("Settings", "Theme, text size, haptics", open) },
@@ -162,23 +171,32 @@ fun HomeScreen(
                 )
             }
 
+            view == HomeView.PROOF -> {
+                ProofView(texture, project, font)
+            }
+
             glyphsView -> {
                 GlyphsView(texture, project, font, economy, style, onOpenGlyph)
             }
 
             else -> {
-                SpecimenView(texture, project, font, economy, style, onOpenGlyph, onOpenWorkbook)
+                SpecimenView(texture, project, font, economy, style, onOpenGlyph, onOpenWorkbook) { view = HomeView.CHARACTERS }
             }
         }
     }
 }
 
-/** The views of Home: the deck's two toggles, and Font info, which the ⋯ menu opens over them. */
+/** The views of Home: the deck's three toggles, and the two the ⋯ menu opens over them. */
 enum class HomeView {
     SPECIMEN,
+    PROOF,
     GLYPHS,
+    CHARACTERS,
     FONT_INFO,
 }
+
+/** The deck's toggles, in the order they sit on the arc. */
+private val TOGGLES = listOf("Specimen" to HomeView.SPECIMEN, "Proof" to HomeView.PROOF, "Glyphs" to HomeView.GLYPHS)
 
 /** The header line under the project's name on the Specimen view: style, version when it has one, then the save state. */
 internal fun specimenSubtitle(
@@ -237,6 +255,7 @@ private fun SpecimenView(
     style: ProjectStyle?,
     onOpenGlyph: (String) -> Unit,
     onOpenWorkbook: () -> Unit,
+    onOpenCharacters: () -> Unit,
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
@@ -270,6 +289,8 @@ private fun SpecimenView(
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, lineHeight = 18.sp, color = fg),
             )
         }
+        CharacterSetLine(texture, project, onOpenCharacters)
+        DrawingCurvesLine(texture, project)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Count(texture, "", groupThousands(counts.glyphs), "glyphs")

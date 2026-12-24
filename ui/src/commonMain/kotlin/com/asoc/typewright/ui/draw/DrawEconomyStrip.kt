@@ -2,6 +2,7 @@
 
 package com.asoc.typewright.ui.draw
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -156,6 +157,14 @@ fun DrawEconomyStrip(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val looks = remember(glyph) { controller.marks.size }
+        if (looks > 0) {
+            BasicText(
+                text = "$looks to look at ›",
+                style = Typography.mono(sizeSp = 9.0).copy(color = fg, letterSpacing = 0.04.em),
+                modifier = Modifier.clickable(onClickLabel = "Show the next one") { controller.lookAtNext() }.padding(vertical = 6.dp),
+            )
+        }
         when (strip) {
             is EconomyStrip.Judged -> {
                 Column(modifier = Modifier.weight(1f)) {

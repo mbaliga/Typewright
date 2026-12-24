@@ -12,7 +12,9 @@ struct TypewrightIosApp: App {
     init() {
         MainViewControllerKt.connectFontCompiler(
             version: { taken(typewright_fontc_version()) },
-            compile: { source, output in taken(typewright_fontc_compile(source, output)) }
+            compile: { source, output in taken(typewright_fontc_compile(source, output)) },
+            check: { font, name in taken(typewright_fontc_check(font, name)) },
+            stopChecking: { typewright_fontc_stop_checking() }
         )
     }
 

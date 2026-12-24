@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: Apache-2.0
+
+# Stands in for the FreeType bindings of the same name, which one check of Fontspector's universal profile links to see whether FreeType
+# can draw the font. The real crate compiles FreeType, libpng and zlib in C for every phone and computer, and a browser has none of them,
+# so that one check (`freetype_rasterizer`) is left out on every device (native/gf-check) and this is never called. Our own code, not a
+# copy.
+[package]
+name = "freetype-rs"
+version = "0.39.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "Typewright's stand-in for freetype-rs: there is no FreeType behind it."
+publish = false
+
+[lib]
+name = "freetype"
+
+[features]
+default = []
+bundled = []

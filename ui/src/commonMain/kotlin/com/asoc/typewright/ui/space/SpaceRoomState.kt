@@ -15,7 +15,7 @@ import com.asoc.typewright.ui.deck.DeckToggle
 enum class SpaceMode { SPACING, KERNING }
 
 /** A sub-view of Space that replaces the string: reached from the ⋯ menu, left with Back. */
-enum class SpacePanel { GROUPS, FEATURES, STRINGS }
+enum class SpacePanel { SUGGEST, GROUPS, FEATURES, STRINGS }
 
 /** One line on the glass about the last edit; [unlockGlyph] is set when the project refused because that glyph is locked, and the screen offers Unlock. */
 data class SpaceNotice(

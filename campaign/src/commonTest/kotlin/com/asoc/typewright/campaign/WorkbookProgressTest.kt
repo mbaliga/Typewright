@@ -342,7 +342,7 @@ class WorkbookProgressTest {
         val result = runWorkbookGate(task(4), project, fixtureCorpus(), task4StyleKey = null)
         val check = result.checks.single()
         assertEquals(GateCheckStatus.NOT_IMPLEMENTED, check.status)
-        assertTrue("no style class" in check.detail, check.detail)
+        assertTrue("Choose the closest kind of font" in check.detail, check.detail)
     }
 
     @Test

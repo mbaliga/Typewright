@@ -79,6 +79,8 @@ internal class ShipPageActions(
     val onToggleDetails: () -> Unit,
     /** Sets the short text of the line [ShipInput.Kind]; answers a sentence when it is refused, null when it was taken. */
     val onInput: (ShipInput.Kind, String) -> String?,
+    /** Builds the font as it stands and saves it as one file. */
+    val onSaveTrial: () -> Unit,
 )
 
 private val MARK_WIDTH = 14.dp
@@ -99,6 +101,8 @@ internal fun ChecklistPage(
     message: String?,
     showDetails: Boolean,
     actions: ShipPageActions,
+    trialSaid: String? = null,
+    trialBuilding: Boolean = false,
 ) {
     val muted = texture.muted.toColor()
     val main = sheet.checklist.mainRows()
@@ -107,6 +111,17 @@ internal fun ChecklistPage(
         if (message != null) Notice(texture, message)
         ShipText.withoutFontWhy(sheet.platform.exit, sheet.platform.compiles)?.let { why ->
             BasicText(text = why, style = sentenceStyle(muted, size = 12.0))
+        }
+        // First, because trying the font is what a person comes here for most often, long before it can be released.
+        if (sheet.platform.compiles) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                if (trialBuilding) {
+                    BasicText(text = "Building a font to try…", style = sentenceStyle(texture.fg.toColor(), size = 12.5))
+                } else {
+                    ActionLink("Save a font to try", texture, onClick = actions.onSaveTrial)
+                }
+                BasicText(text = trialSaid ?: ShipText.TRIAL_NOTE, style = sentenceStyle(muted, size = 12.0))
+            }
         }
         for (item in main) ChecklistRow(texture, item, sheet, actions)
         TargetBlock(texture, sheet, targetLabel, actions)
