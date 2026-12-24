@@ -162,9 +162,10 @@ async function runGooglesChecks(walk) {
 
 /** Ship's "Save a font to try": a real font file has to come down. */
 async function buildFont(walk) {
-  const coming = walk.page.waitForEvent('download', { timeout: 180000 })
+  const coming = walk.page.waitForEvent('download', { timeout: 180000 }).catch((error) => error)
   await walk.press(/^Save a font to try/)
   const download = await coming
+  if (download instanceof Error) throw download
   const path = join(out, `${walk.name}-${download.suggestedFilename()}`)
   await download.saveAs(path)
   const font = readFileSync(path)
@@ -175,9 +176,11 @@ async function buildFont(walk) {
 async function openFont(walk) {
   const font = process.env.WALK_FONT
   if (!font) return walk.press(/Try the sample/)
-  const chosen = walk.page.waitForEvent('filechooser', { timeout: 15000 })
+  const chosen = walk.page.waitForEvent('filechooser', { timeout: 15000 }).catch((error) => error)
   await walk.press(/Import a font|Open a font|Import/)
-  await (await chosen).setFiles(font)
+  const chooser = await chosen
+  if (chooser instanceof Error) throw chooser
+  await chooser.setFiles(font)
   if (!(await walk.find('Import', 30000))) throw new Error('no licence check came up')
 }
 
@@ -194,7 +197,7 @@ async function openFont(walk) {
         const log = []
         page.on('console', (message) => log.push(`${message.type()}: ${message.text()}`))
         page.on('pageerror', (error) => {
-          log.push(`error: ${error.message}`)
+          log.push(`error: ${error.message} ${error.stack || ''}`)
           walk.problems.push(`page error: ${error.message}`)
         })
         try {

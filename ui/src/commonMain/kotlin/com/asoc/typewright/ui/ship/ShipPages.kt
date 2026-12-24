@@ -112,10 +112,7 @@ internal fun ChecklistPage(
         ShipText.withoutFontWhy(sheet.platform.exit, sheet.platform.compiles)?.let { why ->
             BasicText(text = why, style = sentenceStyle(muted, size = 12.0))
         }
-        for (item in main) ChecklistRow(texture, item, sheet, actions)
-        TargetBlock(texture, sheet, targetLabel, actions)
-        ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
-        if (sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
+        // First, because trying the font is what a person comes here for most often, long before it can be released.
         if (sheet.platform.compiles) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (trialBuilding) {
@@ -126,6 +123,10 @@ internal fun ChecklistPage(
                 BasicText(text = trialSaid ?: ShipText.TRIAL_NOTE, style = sentenceStyle(muted, size = 12.0))
             }
         }
+        for (item in main) ChecklistRow(texture, item, sheet, actions)
+        TargetBlock(texture, sheet, targetLabel, actions)
+        ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
+        if (sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
         if (details.isNotEmpty()) {
             val needYou = details.count { it.mark == ShipMark.WARN }
             ActionLink(
