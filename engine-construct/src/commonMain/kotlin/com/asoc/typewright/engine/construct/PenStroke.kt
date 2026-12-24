@@ -66,7 +66,10 @@ fun strokePen(
 
     // A line that crosses itself is refused for that whichever step gave up on it: no narrower pen would help.
     fun refused(): StrokeResult {
-        val spine = line.flatMap { span -> if (span.isStraight()) listOf(span.start) else (0 until ODD).map { span.at(it.toDouble() / ODD) } }
+        val spine =
+            line.flatMap { span ->
+                if (span.isStraight()) listOf(span.start) else (0 until ODD).map { span.at(it.toDouble() / ODD) }
+            }
         val crosses = if (closed) polylineCrossesItself(spine, closed = true) else polylineCrossesItself(spine + line.last().end)
         return StrokeResult.Refused(if (crosses) FOLDS else tooWide(style.width))
     }
