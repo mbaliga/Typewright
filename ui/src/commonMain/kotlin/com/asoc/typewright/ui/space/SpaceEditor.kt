@@ -452,7 +452,14 @@ class SpaceEditor(
     /** Gives every glyph of [bearings] its suggested sides, as one undo step; letters built on them move along. */
     fun useBearings(bearings: List<BearingSuggestion>): SpaceOutcome {
         endScrub(commit = true)
-        val commands = bearings.filter { it.changes }.map { SetSidebearings(GlyphRef(master, it.glyph), it.suggestedLeft, it.suggestedRight) }
+        val commands =
+            bearings.filter { it.changes }.map {
+                SetSidebearings(
+                    GlyphRef(master, it.glyph),
+                    it.suggestedLeft,
+                    it.suggestedRight,
+                )
+            }
         if (commands.isEmpty()) return SpaceOutcome.Unchanged("The sides are even already.")
         val result = session.execute(Batch("Suggested side bearings", commands))
         val note = "${commands.size} ${if (commands.size == 1) "letter has" else "letters have"} new sides. Undo puts them all back."

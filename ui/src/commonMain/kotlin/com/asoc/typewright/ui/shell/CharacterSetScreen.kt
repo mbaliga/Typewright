@@ -112,10 +112,17 @@ internal fun CharacterSetScreen(
                 whole {
                     Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Words(texture, "${coverage.ready.size} can be built from what you have drawn", bold = true)
-                        Words(texture, "Accents sit where your letters and marks say, and follow them when you change either.", quiet = true)
+                        Words(
+                            texture,
+                            "Accents sit where your letters and marks say, and follow them when you change either.",
+                            quiet = true,
+                        )
                         Press(texture, if (coverage.ready.size == 1) "Build it" else "Build all ${coverage.ready.size}") {
                             val count = coverage.ready.size
-                            if (run(GlyphSetEdits.build(master, coverage.ready))) note = "$count built. Undo takes them out again in one step."
+                            if (run(GlyphSetEdits.build(master, coverage.ready))) {
+                                note =
+                                    "$count built. Undo takes them out again in one step."
+                            }
                         }
                     }
                 }
@@ -162,8 +169,12 @@ internal fun CharacterSetLine(
 internal fun characterSetSummary(coverage: GlyphSetCoverage): String =
     listOfNotNull(
         "${coverage.set.title}: ${coverage.present.size} of ${coverage.total}",
-        coverage.ready.size.takeIf { it > 0 }?.let { "$it can be built now" },
-        coverage.toDraw.size.takeIf { it > 0 }?.let { "$it to draw" },
+        coverage.ready.size
+            .takeIf { it > 0 }
+            ?.let { "$it can be built now" },
+        coverage.toDraw.size
+            .takeIf { it > 0 }
+            ?.let { "$it to draw" },
     ).joinToString(" · ") + " ›"
 
 /** The coverage of the font as it stands, worked out off the frame that asks for it; null until it is known. */
@@ -218,7 +229,13 @@ private fun Heading(
         Words(texture, set.covers, quiet = true)
         BasicText(
             text = "${coverage.present.size} of ${coverage.total}",
-            style = TextStyle(fontFamily = FontFamily.Default, fontSize = 34.sp, fontWeight = FontWeight.SemiBold, color = texture.ink.toColor()),
+            style =
+                TextStyle(
+                    fontFamily = FontFamily.Default,
+                    fontSize = 34.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = texture.ink.toColor(),
+                ),
         )
         Bar(texture, coverage)
     }
@@ -275,7 +292,12 @@ private fun MissingCell(
         if (waiting > 0) {
             BasicText(
                 text = "+$waiting",
-                style = Typography.mono(sizeSp = 9.0, weight = FontWeight.SemiBold).copy(color = texture.fg.toColor(), letterSpacing = 0.sp),
+                style =
+                    Typography
+                        .mono(
+                            sizeSp = 9.0,
+                            weight = FontWeight.SemiBold,
+                        ).copy(color = texture.fg.toColor(), letterSpacing = 0.sp),
             )
         }
     }
@@ -327,7 +349,13 @@ private fun Press(
     ) {
         BasicText(
             text = text,
-            style = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = texture.canvas.toColor()),
+            style =
+                TextStyle(
+                    fontFamily = FontFamily.Default,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = texture.canvas.toColor(),
+                ),
         )
     }
 }

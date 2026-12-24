@@ -64,7 +64,10 @@ internal fun SpaceSuggestPanel(
     modifier: Modifier = Modifier,
 ) {
     var keepSet by remember { mutableStateOf(true) }
-    val suggested by produceState<SpacingSuggestions?>(null, font) { value = withContext(Dispatchers.Default) { SpacingSuggestions.of(font) } }
+    val suggested by produceState<SpacingSuggestions?>(null, font) {
+        value =
+            withContext(Dispatchers.Default) { SpacingSuggestions.of(font) }
+    }
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         val found = suggested
         if (found == null) {
@@ -72,12 +75,17 @@ internal fun SpaceSuggestPanel(
             return@Column
         }
         if (!found.measured) {
-            SpaceSentence("Draw an n or an H first. The white between two of them is what everything else is measured against.", texture, bold = true)
+            SpaceSentence(
+                "Draw an n or an H first. The white between two of them is what everything else is measured against.",
+                texture,
+                bold = true,
+            )
             return@Column
         }
         val now = font.ufo.kerningInfo
         val next = remember(found, now, keepSet) { found.kerning.appliedTo(now, keepSet) }
-        val changed = remember(found, now, keepSet) { found.kerning.pairs.filter { !keepSet || now.kerning[it.first]?.get(it.second) == null } }
+        val changed =
+            remember(found, now, keepSet) { found.kerning.pairs.filter { !keepSet || now.kerning[it.first]?.get(it.second) == null } }
         val kerned = remember(font, next) { ProjectFont(font.master.copy(ufo = font.ufo.copy(kerningInfo = next))) }
         val sample = remember(font) { SAMPLE_WORDS.filter(font::canSet).take(SAMPLE_COUNT).joinToString(" ") }
 
@@ -115,7 +123,9 @@ internal fun kerningSentence(
             .sortedByDescending { abs(it.suggested - it.now) }
             .distinctBy { it.first }
             .take(MOST_SHOWN)
-            .joinToString(" · ") { "${KerningGroups.displayName(it.first)} ${KerningGroups.displayName(it.second)} ${signed(it.suggested)}" }
+            .joinToString(
+                " · ",
+            ) { "${KerningGroups.displayName(it.first)} ${KerningGroups.displayName(it.second)} ${signed(it.suggested)}" }
     val pairs = if (changed.size == 1) "1 pair" else "${changed.size} pairs"
     return "$pairs, in $groups groups. The most: $most. Accented letters share their letter's values, and no two letters touch."
 }
@@ -138,7 +148,8 @@ private fun signed(units: Int): String =
         else -> "0"
     }
 
-private val SAMPLE_WORDS = listOf("AVATAR", "Type", "Water", "Yolk", "flows", "Loft", "Tokyo", "LAVA", "very", "away", "ragged", "nonna", "HOOT", "no")
+private val SAMPLE_WORDS =
+    listOf("AVATAR", "Type", "Water", "Yolk", "flows", "Loft", "Tokyo", "LAVA", "very", "away", "ragged", "nonna", "HOOT", "no")
 private const val SAMPLE_COUNT = 6
 private const val SAMPLE_SP = 30f
 private const val MOST_SHOWN = 4

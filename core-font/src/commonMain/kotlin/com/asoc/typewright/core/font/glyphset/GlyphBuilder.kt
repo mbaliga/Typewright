@@ -105,7 +105,8 @@ class GlyphBuilder(
             is GlyphParts.Repeated -> repeated(entry, parts)
         }
 
-    private fun isDrawn(glyph: Glyph): Boolean = glyph.contours.isNotEmpty() || glyph.name in EMPTY_NAMES || glyph.unicodes.any { it in EMPTY_CODES }
+    private fun isDrawn(glyph: Glyph): Boolean =
+        glyph.contours.isNotEmpty() || glyph.name in EMPTY_NAMES || glyph.unicodes.any { it in EMPTY_CODES }
 
     private fun add(glyph: Glyph) {
         byName.getOrPut(glyph.name) { glyph }

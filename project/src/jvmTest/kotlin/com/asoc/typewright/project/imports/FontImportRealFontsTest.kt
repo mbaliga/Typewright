@@ -83,7 +83,7 @@ class FontImportRealFontsTest {
             candidate.report.scripts,
         )
         assertEquals("Ninad Kale (Devanagari), Jonny Pinhorn (Latin)", candidate.audit.designer)
-        assertTrue(candidate.report.notes.any { "Kerning and layout features" in it })
+        assertTrue(candidate.report.notes.any { "Ligatures, alternates" in it })
     }
 
     @Test

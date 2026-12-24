@@ -26,7 +26,12 @@ object GlyphSetEdits {
         val em = info.unitsPerEm?.takeIf { it > 0 } ?: DEFAULT_EM
 
         fun heightOf(vararg names: String): Int? =
-            names.firstNotNullOfOrNull { name -> ufo.glyphs.firstOrNull { it.name == name }?.outlineBounds()?.yMax }
+            names.firstNotNullOfOrNull { name ->
+                ufo.glyphs
+                    .firstOrNull { it.name == name }
+                    ?.outlineBounds()
+                    ?.yMax
+            }
         return BuildMetrics(
             unitsPerEm = em,
             xHeight = heightOf("x", "v", "z") ?: info.xHeight ?: (em * X_HEIGHT_SHARE).toInt(),

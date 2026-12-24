@@ -32,6 +32,8 @@ class SfntFont internal constructor(
     val tableTags: Set<String> = emptySet(),
     /** The `xMin` of each glyph's `glyf` header (null for a glyph with no outline), by glyph id; empty where unknown, which leaves every outline where `glyf` put it. */
     private val glyphXMin: List<Int?> = emptyList(),
+    /** Kerning and accents' attachment points, where the font has a `GPOS` table that can be read. */
+    val gpos: GposTable? = null,
 ) {
     /** Number of glyphs in the font, i.e. `maxp.numGlyphs`. */
     val numGlyphs: Int get() = maxp.numGlyphs
@@ -126,6 +128,18 @@ fun readSfntFont(fontBytes: ByteArray): SfntFont {
     val os2 = directory.cursor(fontBytes, "OS/2")?.let { readOs2Table(it) }
     val post = directory.cursor(fontBytes, "post")?.let { readPostTable(it, maxp.numGlyphs) }
 
+    // Kerning is worth having and never worth refusing a font for: a table that cannot be read is as if it were not there.
+    val gpos =
+        directory.cursor(fontBytes, "GPOS")?.let { cursor ->
+            try {
+                readGposTable(cursor, maxp.numGlyphs)
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: IndexOutOfBoundsException) {
+                null
+            }
+        }
+
     val postNames = post?.glyphNames
     val glyphOrder =
         List(maxp.numGlyphs) { gid ->
@@ -145,6 +159,7 @@ fun readSfntFont(fontBytes: ByteArray): SfntFont {
         rawGlyphs = rawGlyphs,
         tableTags = directory.tables.keys.toSet(),
         glyphXMin = glyphXMin,
+        gpos = gpos,
     )
 }
 
