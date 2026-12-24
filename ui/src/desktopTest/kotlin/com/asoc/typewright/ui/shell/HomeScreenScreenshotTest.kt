@@ -8,10 +8,12 @@ import androidx.compose.ui.graphics.toPixelMap
 import com.asoc.typewright.ui.Screenshot
 import com.asoc.typewright.ui.ScreenshotHarness
 import com.asoc.typewright.ui.project.LocalProjectWorkspace
+import com.asoc.typewright.ui.project.ProjectFont
 import com.asoc.typewright.ui.project.SampleProject
 import com.asoc.typewright.ui.tokens.CanvasTextures
 import java.io.File
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
@@ -82,6 +84,14 @@ class HomeScreenScreenshotTest {
             assertTrue(s.file.length() > 0)
             assertTrue(inkFraction(s) > 0.02, "${s.file.name} is nearly blank")
         }
+    }
+
+    @Test
+    fun theProofSetsTheWordsAtEverySizeAndNamesWhatIsNotDrawn() {
+        val proof = shot("home-proof", sample, HomeView.PROOF, height = 2400)
+        assertTrue(inkFraction(proof) > 0.05, "the words are there, and a panel of them light on dark")
+        val font = checkNotNull(sample.current.value).let { ProjectFont.of(it.state.value.font.masters.first()) }
+        assertEquals(listOf('\u4E2D'), notDrawn(font, "nn \u4E2D\u4E2D"))
     }
 
     @Test

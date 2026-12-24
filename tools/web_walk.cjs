@@ -128,6 +128,10 @@ async function walkThrough(walk) {
   })
   await walk.step('built', () => walk.press(/^Build (all|it)/, 30000))
   await walk.step('back-home', () => walk.press('Back'))
+  await walk.step('proof', async () => {
+    await walk.press('Proof')
+    if (!(await walk.find('Your words', 30000))) throw new Error('the proof did not come up')
+  })
   await walk.step('glyphs', () => walk.press('Glyphs'))
   for (const section of SECTIONS) {
     await walk.step(section.toLowerCase(), async () => {

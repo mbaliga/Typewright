@@ -15,6 +15,8 @@ only" are built and compile-checked and wait for the owner to try them.
 - **Copy, cut and paste in Draw**, within a letter, between letters and between projects (Ctrl C, X and V, and in the menu for touch).
   With one curve copied, or a few in a row, Paste gives its shape to as many curves of another letter: their nodes stay where they are, so
   a stem keeps its width, and the curve is mirrored or read from its other end to suit the place. Contours can be flipped and turned.
+- **Home has a Proof**: your own words in the letters as they stand, from 64 down to 11, dark on light and light on dark, with a Before to
+  flip to in place (the font as it was opened, or as you last kept it). Characters not drawn yet are named.
 - **Ship saves a font to try.** "Save a font to try" builds the project as it stands and saves the one .ttf, also while Check has fails:
   the release stays blocked, trying the font does not.
 - **Google's checks run in the phone and tablet apps.** Fontspector, with Google Fonts' profile, is linked into the app's own library beside
