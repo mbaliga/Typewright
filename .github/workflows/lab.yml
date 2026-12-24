@@ -13,7 +13,6 @@ jobs:
         include:
           - { os: macos-26, pw: 1.66.1, kind: safari }
           - { os: macos-15, pw: 1.66.1, kind: safari }
-          - { os: macos-14, pw: 1.66.1, kind: safari }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
