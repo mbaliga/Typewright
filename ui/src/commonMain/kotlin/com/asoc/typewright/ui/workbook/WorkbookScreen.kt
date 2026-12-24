@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
@@ -295,6 +296,7 @@ private fun WorkbookBody(
             modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
+                .widthIn(max = READING_WIDTH_DP.dp)
                 .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 4.dp),
     ) {
         BasicText(
@@ -857,6 +859,9 @@ private fun WorkbookReflectionSection(
 }
 
 /** The workbook key [MetaChange.AddReflection] and [WorkbookLessons][com.asoc.typewright.project.WorkbookLessons] use for the Latin workbook (docs/PROJECT_MODEL.md §12's golden-path fixture: `AddReflection("latn", ...)`). */
+/** As wide as a line of a lesson stays easy to read on a computer. */
+private const val READING_WIDTH_DP = 720
+
 private const val WORKBOOK_SCRIPT_KEY = "latn"
 
 private const val WORKBOOK_REFLECTION_DISCLOSURE =
