@@ -60,12 +60,13 @@ import com.asoc.candlepunch.ui.check.logText
 import com.asoc.candlepunch.ui.check.sentenceStyle
 import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.ProjectText
+import com.asoc.candlepunch.ui.shell.TwoPanes
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.accent
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.delay
 import kotlin.time.TimeMark
+import kotlinx.coroutines.delay
 
 /** What the pages can do: follow a link, choose a category or a licence, choose where the folder goes, show output or the request text. */
 internal class ShipPageActions(
@@ -107,12 +108,7 @@ internal fun ChecklistPage(
     val muted = texture.muted.toColor()
     val main = sheet.checklist.mainRows()
     val details = sheet.checklist.detailRows()
-    Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
-        if (message != null) Notice(texture, message)
-        ShipText.withoutFontWhy(sheet.platform.exit, sheet.platform.compiles)?.let { why ->
-            BasicText(text = why, style = sentenceStyle(muted, size = 12.0))
-        }
-        // First, because trying the font is what a person comes here for most often, long before it can be released.
+    val trial: @Composable () -> Unit = {
         if (sheet.platform.compiles) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 if (trialBuilding) {
@@ -123,28 +119,57 @@ internal fun ChecklistPage(
                 BasicText(text = trialSaid ?: ShipText.TRIAL_NOTE, style = sentenceStyle(muted, size = 12.0))
             }
         }
-        for (item in main) ChecklistRow(texture, item, sheet, actions)
-        TargetBlock(texture, sheet, targetLabel, actions)
-        ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
-        if (sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
-        if (details.isNotEmpty()) {
-            val needYou = details.count { it.mark == ShipMark.WARN }
-            ActionLink(
-                label = (if (showDetails) "Hide details" else "Details") + if (needYou > 0) " · $needYou still need you" else "",
-                texture = texture,
-                onClick = actions.onToggleDetails,
-            )
-            if (showDetails) {
-                for (item in details) ChecklistRow(texture, item, sheet, actions)
-                if (sheet.preview.alsoWritten.isNotEmpty()) {
-                    BasicText(
-                        text = "Also written: " + sheet.preview.alsoWritten.joinToString(" · "),
-                        style = Typography.mono(sizeSp = 10.5).copy(color = muted, letterSpacing = 0.sp),
-                    )
-                }
+    }
+    TwoPanes(
+        // What is ready and what is not; beside or under it, the folder it all goes into.
+        main = { wide ->
+            if (message != null) Notice(texture, message)
+            ShipText.withoutFontWhy(sheet.platform.exit, sheet.platform.compiles)?.let { why ->
+                BasicText(text = why, style = sentenceStyle(muted, size = 12.0))
             }
-        }
-        BasicText(text = ShipText.GITHUB_NOTE.uppercase(), style = labelStyle(muted, size = 9.0, tracking = 0.1))
+            // First on a phone, because trying the font is what a person comes here for most often, long before it can be released.
+            if (!wide) trial()
+            if (wide && sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
+            for (item in main) ChecklistRow(texture, item, sheet, actions)
+            if (wide) Details(texture, sheet, details, showDetails, actions)
+        },
+        side = { wide ->
+            if (wide) trial()
+            TargetBlock(texture, sheet, targetLabel, actions)
+            ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
+            if (!wide) {
+                if (sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
+                Details(texture, sheet, details, showDetails, actions)
+            }
+            BasicText(text = ShipText.GITHUB_NOTE.uppercase(), style = labelStyle(muted, size = 9.0, tracking = 0.1))
+        },
+        spacing = 15.dp,
+    )
+}
+
+/** The rows that are not the board's, behind a line that counts how many of them still need the person. */
+@Composable
+private fun Details(
+    texture: CanvasTexture,
+    sheet: ShipSheet,
+    details: List<ShipItem>,
+    shown: Boolean,
+    actions: ShipPageActions,
+) {
+    if (details.isEmpty()) return
+    val needYou = details.count { it.mark == ShipMark.WARN }
+    ActionLink(
+        label = (if (shown) "Hide details" else "Details") + if (needYou > 0) " · $needYou still need you" else "",
+        texture = texture,
+        onClick = actions.onToggleDetails,
+    )
+    if (!shown) return
+    for (item in details) ChecklistRow(texture, item, sheet, actions)
+    if (sheet.preview.alsoWritten.isNotEmpty()) {
+        BasicText(
+            text = "Also written: " + sheet.preview.alsoWritten.joinToString(" · "),
+            style = Typography.mono(sizeSp = 10.5).copy(color = texture.muted.toColor(), letterSpacing = 0.sp),
+        )
     }
 }
 

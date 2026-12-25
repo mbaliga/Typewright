@@ -8,6 +8,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -47,6 +48,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.engine.trace.capture.CellStatus
+import com.asoc.candlepunch.scripts.sheets.GuideStyle
+import com.asoc.candlepunch.scripts.sheets.PaperSize
 import com.asoc.candlepunch.scripts.sheets.PrintScript
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
@@ -58,11 +61,12 @@ import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.TwoPanes
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.launch
 import kotlin.math.atan2
+import kotlinx.coroutines.launch
 
 /** The views of Capture: its deck's two toggles. */
 enum class CaptureView { SHEETS, CELLS }
@@ -279,6 +283,7 @@ fun CaptureFrame(
                 have,
                 acceptsDrops,
                 CaptureSource.CAMERA in sources,
+                script,
                 page,
                 actions,
                 horizontal,
@@ -337,53 +342,62 @@ private fun SheetsView(
     have: Int,
     acceptsDrops: Boolean,
     cameraOffered: Boolean,
+    script: PrintScript,
     page: CapturePageState,
     actions: CaptureActions,
     horizontal: androidx.compose.ui.unit.Dp,
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(
-                    rememberScrollState(),
-                ).padding(horizontal = horizontal)
-                .padding(bottom = LocalDeckClearance.current),
-        verticalArrangement = Arrangement.spacedBy(26.dp),
-    ) {
-        failure?.let { FailureCard(texture, it, actions) }
-        if (busy) BasicText("READING THE PICTURE…", style = mono(muted, 9.5))
-        note?.let { BasicText(it, style = sentence(muted)) }
-        for (item in items) {
-            when (item) {
-                is CaptureItem.Sheet -> SheetRow(texture, item, page)
-                is CaptureItem.SvgBatch -> SvgRow(texture, item, page)
-            }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = if (items.isEmpty()) 0.dp else 6.dp)) {
-            val left = total - have
-            val headline =
-                when {
-                    items.isEmpty() -> "No sheets yet"
-                    left > 0 -> "$left sheets to go"
-                    else -> "All $total sheets are in"
+    TwoPanes(
+        // What has come in, or before anything has, the sheets to print and draw on.
+        main = {
+            failure?.let { FailureCard(texture, it, actions) }
+            if (busy) BasicText("Reading the picture…", style = sentence(muted))
+            note?.let { BasicText(it, style = sentence(muted)) }
+            for (item in items) {
+                when (item) {
+                    is CaptureItem.Sheet -> SheetRow(texture, item, page)
+                    is CaptureItem.SvgBatch -> SvgRow(texture, item, page)
                 }
-            BasicText(headline, style = sentence(fg, 14.0, FontWeight.SemiBold))
-            BasicText(
-                text =
-                    (if (items.isEmpty()) "Print the sheets and draw on them, then " else "") +
-                        (if (items.isEmpty()) "photograph" else "Photograph") +
-                        " them, pick them from the gallery, or " +
-                        (if (acceptsDrops) "drop scans and SVG drawings in" else "choose scans and SVG drawings") +
-                        ". Nothing is traced until you open Trace.",
-                style = sentence(muted),
-            )
-            if (cameraOffered) BasicText(CAMERA_UNVERIFIED, style = sentence(muted, 11.5))
-            LinkText("Print the sheets", texture, actions.openTemplates, Modifier.padding(top = 4.dp))
-        }
-    }
+            }
+            if (items.isEmpty()) {
+                SheetPictures(
+                    texture,
+                    script,
+                    PaperSize.A4,
+                    GuideStyle.LIGHT,
+                    Modifier.clickable(onClickLabel = "Print the sheets", onClick = actions.openTemplates),
+                )
+            }
+        },
+        side = {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                val left = total - have
+                val headline =
+                    when {
+                        items.isEmpty() -> "No sheets yet"
+                        left > 0 -> "${if (left == 1) "1 sheet" else "$left sheets"} to go"
+                        else -> "All $total sheets are in"
+                    }
+                BasicText(headline, style = sentence(fg, 14.0, FontWeight.SemiBold))
+                BasicText(
+                    text =
+                        (if (items.isEmpty()) "Print the sheets and draw on them, then " else "") +
+                            (if (items.isEmpty()) "photograph" else "Photograph") +
+                            " them, pick them from the gallery, or " +
+                            (if (acceptsDrops) "drop scans and SVG drawings in" else "choose scans and SVG drawings") +
+                            ". Nothing is traced until you open Trace.",
+                    style = sentence(muted),
+                )
+                if (cameraOffered) BasicText(CAMERA_UNVERIFIED, style = sentence(muted, 11.5))
+                LinkText("Print the sheets", texture, actions.openTemplates, Modifier.padding(top = 4.dp))
+            }
+        },
+        sideFirst = items.isEmpty(),
+        horizontal = horizontal,
+        spacing = 26.dp,
+    )
 }
 
 @Composable
@@ -595,7 +609,9 @@ private fun CellsView(
     horizontal: androidx.compose.ui.unit.Dp,
 ) {
     val script = ready.sheet.identity.script
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // Four boxes across on a phone, and as many of the same size as a wider page holds.
+        val across = (maxWidth.value / CELL_DP).toInt().coerceAtLeast(CELL_COLUMNS)
         Column(
             modifier =
                 Modifier
@@ -606,12 +622,12 @@ private fun CellsView(
                     .padding(bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            for (row in ready.cells.chunked(CELL_COLUMNS)) {
+            for (row in ready.cells.chunked(across)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     for (cell in row) {
                         CellTile(texture, script, cell, Modifier.weight(1f)) { page.relabelCell = cell.index }
                     }
-                    repeat(CELL_COLUMNS - row.size) { Box(Modifier.weight(1f)) }
+                    repeat(across - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
         }
@@ -623,6 +639,7 @@ private fun CellsView(
 }
 
 private const val CELL_COLUMNS = 4
+private const val CELL_DP = 104
 
 @Composable
 private fun CellTile(

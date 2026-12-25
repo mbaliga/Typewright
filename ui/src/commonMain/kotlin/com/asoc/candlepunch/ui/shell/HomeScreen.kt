@@ -9,6 +9,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -24,10 +25,8 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -57,6 +56,7 @@ import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.deck.StationStatus
+import com.asoc.candlepunch.ui.deck.ownsDeckKeys
 import com.asoc.candlepunch.ui.glass.projectStatusText
 import com.asoc.candlepunch.ui.project.GlyphCell
 import com.asoc.candlepunch.ui.project.GlyphFilter
@@ -216,7 +216,7 @@ internal fun specimenSubtitle(
     saveState: String,
 ): String = listOfNotNull(font.styleName, fontVersionText(font.ufo.fontInfo), saveState).joinToString(" · ")
 
-/** The header line on the Glyphs view: the first script, then what the letters are judged against, and where that class came from. */
+/** The header line on the Glyphs view: the first script, then what the letters are compared with, and whether that style is our guess. */
 internal fun glyphsSubtitle(
     scripts: List<String>,
     economy: ProjectEconomy?,
@@ -225,23 +225,23 @@ internal fun glyphsSubtitle(
     val script = scriptName(scripts.firstOrNull() ?: "Latn")
     val against =
         when {
-            economy != null -> "against ${economy.classFaces} ${economy.style.name}"
-            style != null -> "${style.name}, with no measured faces here"
-            else -> "no style class to judge against"
+            economy != null -> "compared with ${economy.classFaces} ${economy.style.name} fonts"
+            style != null -> "${style.name}, with no fonts here to compare with"
+            else -> "no style chosen to compare with"
         }
-    val reading = if (style?.isHeuristic == true) " · class read by our heuristic" else ""
+    val reading = if (style?.isHeuristic == true) " · the style is our own estimate" else ""
     return "$script · $against$reading"
 }
 
-/** Why the letters were not judged, in one sentence; used under the counts when [ProjectEconomy] is null. */
+/** Why the letters were not compared, in one sentence; used in place of the counts when [ProjectEconomy] is null. */
 internal fun notJudgedReason(
     corpusAvailable: Boolean,
     style: ProjectStyle?,
 ): String =
     when {
-        !corpusAvailable -> "this build cannot read the measured fonts on this device"
-        style == null -> "no style class is declared and too few letters are drawn for our heuristic to read one; declare one in the Brief"
-        else -> "the measured fonts have no ${style.name} class"
+        !corpusAvailable -> "the fonts to compare with cannot be read on this device"
+        style == null -> "there are too few letters to tell the style from; choose one in the Brief"
+        else -> "there are no ${style.name} fonts here to compare with"
     }
 
 internal fun scriptName(code: String): String =
@@ -279,15 +279,7 @@ private fun SpecimenView(
     val coverage = remember(font) { scriptCoverage(font.glyphs.flatMapTo(HashSet()) { it.unicodes }) }
     val word = remember(font) { font.showWord(HERO_WORD) }
     val snapshot = remember(project.state) { loadWorkbookCampaignSnapshot(project) }
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(
-                    rememberScrollState(),
-                ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
-    ) {
+    val facts: @Composable (Boolean) -> Unit = {
         said?.let {
             BasicText(text = it, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = fg))
         }
@@ -300,10 +292,35 @@ private fun SpecimenView(
                 BasicText(text = text, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, color = fg))
             }
         }
+        CharacterSetLine(texture, project, onOpenCharacters)
+        DrawingCurvesLine(texture, project)
+        LettersToTidy(texture, font, cells, economy, style, onOpenGlyph)
+        if (snapshot is WorkbookCampaignSnapshot.Loaded) NextTask(texture, snapshot, onOpenWorkbook)
+        WhereThingsStand(texture, economy)
+        BasicText(
+            text =
+                listOf(
+                    counted(counts.glyphs, "character"),
+                    counted(counts.points, "point"),
+                    counted(counts.curves, "curve"),
+                ).joinToString(" · "),
+            style = Typography.mono(sizeSp = 10.5).copy(color = muted, letterSpacing = 0.sp),
+        )
+    }
+    val letters: @Composable (Boolean) -> Unit = { big ->
         if (word != null) {
-            ProjectText(font = font, text = word, sizeSp = 54f, color = texture.ink.toColor(), shrinkToFit = true)
+            val ink = texture.ink.toColor()
+            ProjectText(font = font, text = word, sizeSp = if (big) BIG_WORD else 54f, color = ink, shrinkToFit = true)
             if (font.canSet(PANGRAM.filter { it.isLetter() })) {
-                ProjectText(font = font, text = PANGRAM, sizeSp = 18f, color = texture.ink.toColor(), wrap = true, lineHeight = 1.25f)
+                ProjectText(font = font, text = PANGRAM, sizeSp = if (big) 34f else 18f, color = ink, wrap = true, lineHeight = 1.25f)
+            }
+            if (big) {
+                for (line in ALPHABETS) {
+                    val drawn = line.filter { font.canSet(it.toString()) }
+                    if (drawn.isNotEmpty()) {
+                        ProjectText(font = font, text = drawn.toList().joinToString(" "), sizeSp = 24f, color = ink, wrap = true, lineHeight = 1.5f)
+                    }
+                }
             }
         } else {
             BasicText(
@@ -311,125 +328,156 @@ private fun SpecimenView(
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, lineHeight = 18.sp, color = fg),
             )
         }
-        CharacterSetLine(texture, project, onOpenCharacters)
-        DrawingCurvesLine(texture, project)
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    }
+    // The letters take the larger part, and what there is to do about them stands beside or under them.
+    TwoPanes(main = letters, side = facts)
+}
+
+private const val BIG_WORD = 150f
+
+private val ALPHABETS = listOf("ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz", "0123456789&?!@")
+
+/** "338 characters", "1 point". */
+internal fun counted(
+    count: Int,
+    one: String,
+): String = "${groupThousands(count)} $one${if (count == 1) "" else "s"}"
+
+/** The letters with the most points to spare, the worst first, and how many there are of them; a tap opens one in Draw. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LettersToTidy(
+    texture: CanvasTexture,
+    font: ProjectFont,
+    cells: List<GlyphCell>,
+    economy: ProjectEconomy?,
+    style: ProjectStyle?,
+    onOpenGlyph: (String) -> Unit,
+) {
+    val muted = texture.muted.toColor()
+    val note = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, lineHeight = 16.sp, color = muted)
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (economy != null) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Count(texture, "", groupThousands(counts.glyphs), "glyphs")
-                Count(texture, "", groupThousands(counts.points), "points")
-                Count(texture, "", groupThousands(counts.curves), "curves")
-                if (economy != null) {
-                    Count(texture, "● ", economy.outliers.toString(), "outliers")
-                    Count(texture, "◐ ", economy.above.toString(), "above")
-                    Count(texture, "✓ ", economy.inRange.toString(), "in range")
-                }
+                Count(texture, "● ", economy.outliers.toString(), "with too many points")
+                Count(texture, "◐ ", economy.above.toString(), "with a few to spare")
+                Count(texture, "✓ ", economy.inRange.toString(), "as they should be")
             }
-            BasicText(
-                text =
-                    if (economy != null) {
-                        "Of ${economy.judged} letters judged against ${economy.classFaces} ${economy.style.name} faces. " +
-                            "Class ${economy.style.provenance}. The fence's 0.25 · Q3 minimum is our heuristic."
-                    } else {
-                        "Not judged: ${notJudgedReason(ProjectDataPacks.corpus != null, style)}."
-                    },
-                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, lineHeight = 16.sp, color = muted),
-            )
-        }
-        if (snapshot is WorkbookCampaignSnapshot.Loaded) {
-            snapshot.tasks.firstOrNull { it.index == snapshot.currentTaskIndex }?.let { task ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).clickable(onClick = onOpenWorkbook),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        BasicText(
-                            text = "Task ${task.index} · ${task.title}",
-                            style =
-                                TextStyle(
-                                    fontFamily = FontFamily.Default,
-                                    fontSize = 13.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = texture.canvas.toColor(),
-                                ),
-                            modifier = Modifier.background(texture.ink.toColor()).padding(horizontal = 5.dp, vertical = 1.dp),
-                        )
-                        BasicText(
-                            text = "gate: ${task.gate.summary}",
-                            style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, lineHeight = 16.sp, color = muted),
-                            maxLines = 2,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    BasicText(text = "›", style = TextStyle(fontSize = 18.sp, color = fg))
-                }
-            }
+            BasicText(text = comparedWith(economy), style = note)
+        } else {
+            BasicText(text = "Points not compared yet: ${notJudgedReason(ProjectDataPacks.corpus != null, style)}.", style = note)
         }
         val heaviest = heaviestGlyphs(cells)
         if (heaviest.isNotEmpty()) {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-                Label(texture, "Worst first")
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    for (cell in heaviest) {
-                        Column(
-                            modifier = Modifier.clickable { onOpenGlyph(cell.glyph.name) },
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                            ProjectGlyphInBox(font, cell.glyph, 34f, texture.ink.toColor(), Modifier.width(52.dp).height(52.dp))
-                            CountBadge(texture, cell)
-                        }
+            BasicText(
+                text = "Tidy these first",
+                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = texture.fg.toColor()),
+                modifier = Modifier.padding(top = 8.dp),
+            )
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (cell in heaviest) {
+                    Column(
+                        modifier = Modifier.clickable { onOpenGlyph(cell.glyph.name) },
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                    ) {
+                        ProjectGlyphInBox(font, cell.glyph, 34f, texture.ink.toColor(), Modifier.width(50.dp).height(52.dp))
+                        CountBadge(texture, cell)
                     }
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 4.dp)) {
-            Label(texture, "Pipeline")
-            val statusOf: (DeckSection) -> StationStatus? = LocalSectionNav.current?.statusOf ?: { null }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                for (step in pipelineSteps(economy, statusOf)) {
-                    BasicText(text = step, style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.sp))
-                }
+    }
+}
+
+/** What the letters' point counts are compared with, in one sentence that says which part of it is only our estimate (CLAUDE.md law 5). */
+internal fun comparedWith(economy: ProjectEconomy): String =
+    "Compared with the same letters in ${economy.classFaces} ${economy.style.name} fonts. " +
+        if (economy.style.isHeuristic) "That style, and where too many begins, are our own estimate." else "Where too many begins is our own estimate."
+
+/** The task of the Workbook the person is on. */
+@Composable
+private fun NextTask(
+    texture: CanvasTexture,
+    snapshot: WorkbookCampaignSnapshot.Loaded,
+    onOpenWorkbook: () -> Unit,
+) {
+    val task = snapshot.tasks.firstOrNull { it.index == snapshot.currentTaskIndex } ?: return
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(onClick = onOpenWorkbook).padding(vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            BasicText(
+                text = "Next in the Workbook: ${task.title}",
+                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = texture.fg.toColor()),
+            )
+            BasicText(
+                text = doneWhen(task.gate.summary),
+                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, lineHeight = 16.sp, color = texture.muted.toColor()),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        BasicText(text = "›", style = TextStyle(fontSize = 18.sp, color = texture.fg.toColor()))
+    }
+}
+
+/** When a task is done, in words: the task's own measure, or that it is for the person to say. */
+internal fun doneWhen(summary: String): String =
+    if (summary == "yours to judge") "Done when you say it is" else "What decides it: $summary"
+
+/** Where Capture, Trace and Check stand, each a line that opens it. */
+@Composable
+private fun WhereThingsStand(
+    texture: CanvasTexture,
+    economy: ProjectEconomy?,
+) {
+    val nav = LocalSectionNav.current
+    Column {
+        for ((section, words) in standing(economy, nav?.statusOf ?: { null })) {
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable { nav?.goTo?.invoke(section) }.padding(vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                BasicText(
+                    text = section.label,
+                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = texture.fg.toColor()),
+                    modifier = Modifier.width(60.dp),
+                )
+                BasicText(text = words, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, color = texture.muted.toColor()))
             }
         }
     }
 }
 
-/** The pipeline line's steps, each with where it stands: the same statuses the deck's section arc draws as shapes. */
-internal fun pipelineSteps(
+/** Capture, Trace and Check, each with where it stands in plain words: the same statuses the navbar draws as marks. */
+internal fun standing(
     economy: ProjectEconomy?,
     statusOf: (DeckSection) -> StationStatus?,
-): List<String> =
+): List<Pair<DeckSection, String>> =
     listOf(
-        "Capture · " +
+        DeckSection.CAPTURE to
             when (statusOf(DeckSection.CAPTURE)) {
-                StationStatus.DONE -> "captured"
-                StationStatus.TO_REFIT -> "sheets to come"
-                StationStatus.NOT_STARTED, null -> "not started"
+                StationStatus.DONE -> "every sheet is in"
+                StationStatus.TO_REFIT -> "more sheets to photograph"
+                StationStatus.NOT_STARTED, null -> "nothing captured yet"
             },
-        "Trace · ${traceStatusWords(economy)}",
-        "Check · " +
+        DeckSection.TRACE to
+            when {
+                economy == null -> "nothing to go by yet"
+                economy.outliers == 1 -> "1 letter to trace again"
+                economy.outliers > 0 -> "${economy.outliers} letters to trace again"
+                else -> "no letter needs tracing again"
+            },
+        DeckSection.CHECK to
             when (statusOf(DeckSection.CHECK)) {
-                StationStatus.DONE -> "no fails"
-                StationStatus.TO_REFIT -> "has fails"
-                StationStatus.NOT_STARTED, null -> "not measured"
+                StationStatus.DONE -> "no problems found"
+                StationStatus.TO_REFIT -> "problems to put right"
+                StationStatus.NOT_STARTED, null -> "not run yet"
             },
     )
-
-private fun traceStatusWords(economy: ProjectEconomy?): String =
-    when {
-        economy == null -> "not measured"
-        economy.outliers > 0 -> "${economy.outliers} to refit"
-        else -> "none to refit"
-    }
-
-@Composable
-private fun Label(
-    texture: CanvasTexture,
-    text: String,
-) {
-    BasicText(text = text.uppercase(), style = Typography.mono(sizeSp = 9.0).copy(color = texture.muted.toColor()))
-}
 
 /** One figure of the counts line: [shape] (a word as well as a colour, never colour alone), the bold number, then what it counts. */
 @Composable
@@ -511,9 +559,11 @@ private fun GlyphsView(
             boxNote = null
         }
     }
-    Box(modifier = Modifier.fillMaxSize()) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        // As many letters as the width holds, each large enough to tell from its neighbour and to press.
+        val roomy = maxWidth >= TWO_PANES_DP.dp
         LazyVerticalGrid(
-            columns = GridCells.Fixed(GRID_COLUMNS),
+            columns = GridCells.Adaptive(if (roomy) 70.dp else 50.dp),
             modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
             contentPadding = PaddingValues(bottom = LocalDeckClearance.current),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -550,6 +600,7 @@ private fun GlyphsView(
                     texture = texture,
                     font = font,
                     cell = cell,
+                    sizeSp = if (roomy) 38f else 28f,
                     onOpen = { onOpenGlyph(cell.glyph.name) },
                     onBox = {
                         val result = economy?.result(cell.glyph.name)
@@ -561,9 +612,9 @@ private fun GlyphsView(
                 BasicText(
                     text =
                         if (shown.isEmpty()) {
-                            "No glyph matches. Clear the search or choose All."
+                            "No letter matches. Clear the search or choose All."
                         } else {
-                            "Tap a glyph to draw it · long-press for its box"
+                            "Tap a letter to draw it · hold it to see how many points it has and how many it needs"
                         },
                     style = Typography.mono(sizeSp = 9.5).copy(color = texture.muted.toColor(), letterSpacing = 0.sp),
                     modifier = Modifier.padding(top = 10.dp),
@@ -607,12 +658,12 @@ private fun SearchField(
             singleLine = true,
             textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, color = fg),
             cursorBrush = SolidColor(fg),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().ownsDeckKeys(),
             decorationBox = { inner ->
                 Box {
                     if (query.isEmpty()) {
                         BasicText(
-                            text = "Search a glyph name or character",
+                            text = "Find a letter by its name or itself",
                             style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, color = texture.muted.toColor()),
                         )
                     }
@@ -630,14 +681,15 @@ private fun GlyphGridCell(
     texture: CanvasTexture,
     font: ProjectFont,
     cell: GlyphCell,
+    sizeSp: Float,
     onOpen: () -> Unit,
     onBox: () -> Unit,
 ) {
     val verdictWord =
         when (cell.verdict) {
-            NodeEconomyVerdict.OUTLIER -> ", outlier"
-            NodeEconomyVerdict.ABOVE -> ", above the box"
-            NodeEconomyVerdict.IN_RANGE -> ", in range"
+            NodeEconomyVerdict.OUTLIER -> ", too many"
+            NodeEconomyVerdict.ABOVE -> ", a few to spare"
+            NodeEconomyVerdict.IN_RANGE -> ", as it should be"
             null -> ""
         }
     Column(
@@ -653,12 +705,11 @@ private fun GlyphGridCell(
         verticalArrangement = Arrangement.Bottom,
     ) {
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-            ProjectGlyphInBox(font, cell.glyph, 28f, texture.ink.toColor(), Modifier.fillMaxSize())
+            ProjectGlyphInBox(font, cell.glyph, sizeSp, texture.ink.toColor(), Modifier.fillMaxSize())
         }
         CountBadge(texture, cell)
     }
 }
 
-private const val GRID_COLUMNS = 6
 private const val CELL_HEIGHT_RATIO = 1.16f
 private const val BOX_NOTE_MILLIS = 7000L

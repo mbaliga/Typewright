@@ -6,14 +6,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,7 +36,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -59,7 +61,9 @@ import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalOpenProjects
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.SIDE_DP
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.MeaningColors
@@ -124,43 +128,66 @@ public fun WorkbookScreen(
     onBack: () -> Unit = {},
     uiState: WorkbookScreenUiState = rememberWorkbookScreenUiState(),
 ) {
-    SectionScaffold(
-        texture = texture,
-        section = DeckSection.WORKBOOK,
-        title = "Workbook · Latin",
-        subtitle = "$WORKBOOK_TASK_COUNT tasks · a submission-ready font at the end",
-        modifier = modifier,
-        views = listOf(DeckToggle("This task", on = !uiState.allTasks), DeckToggle("All tasks", on = uiState.allTasks)),
-        onView = { uiState.allTasks = it == 1 },
-        onBack = onBack,
-    ) {
-        when (val snapshot = uiState.snapshot) {
-            is WorkbookCampaignSnapshot.NoProject -> {
-                WorkbookNoProjectBody(texture = texture, modifier = Modifier.fillMaxSize())
-            }
-
-            is WorkbookCampaignSnapshot.Loading -> {
-                WorkbookLoadingBody(texture = texture, modifier = Modifier.fillMaxSize())
-            }
-
-            is WorkbookCampaignSnapshot.Unavailable -> {
-                WorkbookUnavailableBody(texture = texture, reason = snapshot.reason, modifier = Modifier.fillMaxSize())
-            }
-
-            is WorkbookCampaignSnapshot.Loaded -> {
-                if (uiState.allTasks) {
-                    WorkbookAllTasks(
-                        texture = texture,
-                        snapshot = snapshot,
-                        current = uiState.taskIndex,
-                        onPick = {
-                            uiState.taskIndex = it
-                            uiState.allTasks = false
-                        },
-                    )
+    BoxWithConstraints(modifier) {
+        // With the room for both, the list of tasks stands beside the task, and there is nothing to switch between.
+        val both = maxWidth >= TWO_PANES_DP.dp
+        SectionScaffold(
+            texture = texture,
+            section = DeckSection.WORKBOOK,
+            title = "Workbook · Latin",
+            subtitle = "$WORKBOOK_TASK_COUNT tasks · a submission-ready font at the end",
+            views =
+                if (both) {
+                    emptyList()
                 } else {
+                    listOf(DeckToggle("This task", on = !uiState.allTasks), DeckToggle("All tasks", on = uiState.allTasks))
+                },
+            onView = { uiState.allTasks = it == 1 },
+            onBack = onBack,
+        ) {
+            when (val snapshot = uiState.snapshot) {
+                is WorkbookCampaignSnapshot.NoProject -> {
+                    WorkbookNoProjectBody(texture = texture, modifier = Modifier.fillMaxSize())
+                }
+
+                is WorkbookCampaignSnapshot.Loading -> {
+                    WorkbookLoadingBody(texture = texture, modifier = Modifier.fillMaxSize())
+                }
+
+                is WorkbookCampaignSnapshot.Unavailable -> {
+                    WorkbookUnavailableBody(texture = texture, reason = snapshot.reason, modifier = Modifier.fillMaxSize())
+                }
+
+                is WorkbookCampaignSnapshot.Loaded -> {
                     val progress = snapshot.progress.firstOrNull { it.task.index == uiState.taskIndex } ?: snapshot.progress.first()
-                    WorkbookBody(texture = texture, snapshot = snapshot, progress = progress, modifier = Modifier.fillMaxSize())
+                    val list: @Composable (Modifier) -> Unit = { room ->
+                        WorkbookAllTasks(
+                            texture = texture,
+                            snapshot = snapshot,
+                            current = uiState.taskIndex,
+                            onPick = {
+                                uiState.taskIndex = it
+                                uiState.allTasks = false
+                            },
+                            modifier = room,
+                        )
+                    }
+                    when {
+                        both -> {
+                            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+                                list(Modifier.width(SIDE_DP.dp).fillMaxHeight())
+                                WorkbookBody(texture = texture, snapshot = snapshot, progress = progress, modifier = Modifier.weight(1f).fillMaxHeight())
+                            }
+                        }
+
+                        uiState.allTasks -> {
+                            list(Modifier.fillMaxSize())
+                        }
+
+                        else -> {
+                            WorkbookBody(texture = texture, snapshot = snapshot, progress = progress, modifier = Modifier.fillMaxSize())
+                        }
+                    }
                 }
             }
         }
@@ -174,11 +201,11 @@ private fun WorkbookAllTasks(
     snapshot: WorkbookCampaignSnapshot.Loaded,
     current: Int,
     onPick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     Column(
         modifier =
-            Modifier
-                .fillMaxSize()
+            modifier
                 .verticalScroll(rememberScrollState())
                 .padding(start = SpacingTokens.GUTTER_DP.dp, end = SpacingTokens.GUTTER_DP.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -332,7 +359,7 @@ private fun WorkbookBody(
             WorkbookGateSection(progress = progress, task4Report = snapshot.task4Report, texture = texture, font = font)
             WorkbookReflectionSection(task = task, texture = texture)
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(LocalDeckClearance.current))
         }
     }
 }

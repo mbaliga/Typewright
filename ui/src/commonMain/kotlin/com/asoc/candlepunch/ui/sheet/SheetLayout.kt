@@ -18,6 +18,8 @@ data class SheetLayout(
     val wide: Boolean,
     /** The navbar's height as drawn for this screen. */
     val deckVisibleDp: Double,
+    /** How wide the inspector column is on a desktop frame: what the navbar in the middle leaves it, up to [INSPECTOR_COLUMN_DP]. */
+    val inspectorColumnDp: Double,
     /** How far above the bottom the inspector row's lower edge sits: 12 dp above the deck (SCREENS_V1 §2.5). */
     val inspectorBottomDp: Double,
     /** What the glyph may use. */
@@ -31,6 +33,9 @@ data class SheetLayout(
         const val TOOL_RAIL_DP: Double = 210.0
         const val INSPECTOR_COLUMN_DP: Double = 320.0
 
+        /** The narrowest the column gets: three fields still stand side by side in it. */
+        const val INSPECTOR_COLUMN_MIN_DP: Double = 230.0
+
         /** The header block of a phone: 12 above, a 14 sp title and an 11 sp line, 16 below. */
         const val PHONE_HEADER_DP: Double = 62.0
 
@@ -41,6 +46,9 @@ data class SheetLayout(
         const val INSPECTOR_ROW_DP: Double = 44.0
 
         const val DECK_TO_INSPECTOR_DP: Double = 12.0
+
+        /** The air between the navbar's right end and the inspector column. */
+        const val BESIDE_DECK_DP: Double = 10.0
         const val INSPECTOR_TO_GLYPH_DP: Double = 8.0
 
         /** How much of the glyph's side the puck covers (its radius and a little more) when it is pinned there. */
@@ -54,23 +62,26 @@ data class SheetLayout(
             val wide = canvasSizeDp.x >= WIDE_DP
             val deckVisible = DeckGeometry.frame(canvasSizeDp.x, canvasSizeDp.y).height
             val inspectorBottom = deckVisible + DECK_TO_INSPECTOR_DP
+            val column = (canvasSizeDp.x / 2.0 - DeckGeometry.MAX_WIDTH / 2.0 - BESIDE_DECK_DP).coerceIn(INSPECTOR_COLUMN_MIN_DP, INSPECTOR_COLUMN_DP)
             return if (wide) {
                 SheetLayout(
                     wide = true,
                     deckVisibleDp = deckVisible,
+                    inspectorColumnDp = column,
                     inspectorBottomDp = inspectorBottom,
                     free =
                         DrawInsets(
                             top = TOP_BAR_DP + ECONOMY_STRIP_DP,
                             bottom = inspectorBottom,
                             left = TOOL_RAIL_DP,
-                            right = INSPECTOR_COLUMN_DP,
+                            right = column,
                         ),
                 )
             } else {
                 SheetLayout(
                     wide = false,
                     deckVisibleDp = deckVisible,
+                    inspectorColumnDp = column,
                     inspectorBottomDp = inspectorBottom,
                     free =
                         DrawInsets(

@@ -251,10 +251,10 @@ enum class GlyphFilter(
     val label: String,
 ) {
     ALL("All"),
-    OUTLIERS("●"),
-    ABOVE("◐"),
-    IN_RANGE("✓"),
-    LOCKED("Locked"),
+    OUTLIERS("● Too many points"),
+    ABOVE("◐ A few to spare"),
+    IN_RANGE("✓ As they should be"),
+    LOCKED("Approved"),
     NOT_DRAWN("Not drawn"),
 }
 

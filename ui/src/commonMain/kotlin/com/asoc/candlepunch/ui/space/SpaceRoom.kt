@@ -50,6 +50,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.compile.FeaChecker
 import com.asoc.candlepunch.compile.platformFeaChecker
@@ -84,6 +85,7 @@ import com.asoc.candlepunch.ui.shell.PageHeader
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.PageSwitches
+import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.GridToken
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -184,6 +186,7 @@ private fun SpacePage(
                 .onKeyEvent { event -> pageKey(event, state, editor, session, leave) },
     ) {
         val layout = SheetLayout.of(Vec2(maxWidth.value.toDouble(), maxHeight.value.toDouble()))
+        val roomy = maxWidth >= TWO_PANES_DP.dp && maxHeight >= ROOMY_HEIGHT_DP.dp
         if (project == null || master == null || font == null || editor == null) {
             Column(Modifier.fillMaxSize()) {
                 PageHeader(
@@ -195,7 +198,7 @@ private fun SpacePage(
                 NoProjectState(texture = texture, what = "the control string", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
             }
         } else {
-            SpaceContent(project, master, font, editor, state, baseline, texture, layout, feaChecker)
+            SpaceContent(project, master, font, editor, state, baseline, texture, layout, roomy, feaChecker)
         }
 
         ControlDeck(
@@ -257,6 +260,7 @@ private fun SpaceContent(
     baseline: SpaceBaseline,
     texture: CanvasTexture,
     layout: SheetLayout,
+    roomy: Boolean,
     feaChecker: FeaChecker,
 ) {
     val glyphNav = LocalGlyphNav.current
@@ -373,7 +377,8 @@ private fun SpaceContent(
                 Column(
                     modifier =
                         Modifier
-                            .widthIn(max = CONTENT_MAX_DP.dp)
+                            // The string takes the page's width; a sub-view is read, so it keeps a line's length.
+                            .widthIn(max = if (panel == null && roomy) Dp.Unspecified else CONTENT_MAX_DP.dp)
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(
@@ -466,7 +471,7 @@ private fun SpaceContent(
                                 state = state,
                                 baseline = baseline,
                                 texture = texture,
-                                wide = layout.wide,
+                                wide = roomy,
                                 onSelect = select,
                                 say = say,
                             )
@@ -587,10 +592,11 @@ private fun StringView(
     if (state.mode == SpaceMode.KERNING) KerningNotes(font, pair, blend, editor, state, baseline, texture, say)
 
     SpaceLabel("Proof", texture, modifier = Modifier.padding(top = 8.dp))
+    val larger = if (wide) WIDE_PROOF else 1f
     val others = strings.map { it.text }.filter { it != activeText }
-    ProjectText(proofFont, activeText, sizeSp = PROOF_BIG_SP, color = texture.ink.toColor(), shrinkToFit = true)
+    ProjectText(proofFont, activeText, sizeSp = PROOF_BIG_SP * larger, color = texture.ink.toColor(), shrinkToFit = true)
     if (others.isNotEmpty()) {
-        ProjectText(proofFont, others.joinToString(" "), sizeSp = PROOF_SMALL_SP, color = texture.ink.toColor(), wrap = true)
+        ProjectText(proofFont, others.joinToString(" "), sizeSp = PROOF_SMALL_SP * larger, color = texture.ink.toColor(), wrap = true)
     }
 }
 
@@ -887,7 +893,9 @@ private const val DOCK_NOTICE_DP = 24.0
 /** The room a sub-view leaves for its notice: two lines of it, so a long one does not climb over what is being edited. */
 private const val PANEL_NOTICE_DP = 44.0
 private const val SCROLL_END_DP = 12
-private const val WIDE_EM_DP = 96.0
+private const val WIDE_EM_DP = 170.0
+private const val ROOMY_HEIGHT_DP = 560
+private const val WIDE_PROOF = 1.7f
 private const val PROOF_BIG_SP = 26f
 private const val PROOF_SMALL_SP = 17f
 private const val BIG_STEP = 10

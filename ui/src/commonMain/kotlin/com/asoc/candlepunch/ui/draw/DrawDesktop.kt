@@ -264,6 +264,7 @@ fun InspectorColumn(
     modifier: Modifier = Modifier,
     /** Changes to put away an open field without committing it (the deck's Close circle). */
     cancelEditing: Int = 0,
+    widthDp: Double = SheetLayout.INSPECTOR_COLUMN_DP,
 ) {
     val panel = panelColor(texture)
     val muted = texture.muted.toColor()
@@ -271,7 +272,7 @@ fun InspectorColumn(
     Column(
         modifier =
             modifier
-                .width(SheetLayout.INSPECTOR_COLUMN_DP.dp)
+                .width(widthDp.dp)
                 .fillMaxHeight()
                 .background(Brush.horizontalGradient(0f to panel.copy(alpha = 0f), 1f - PANEL_SOLID to panel, 1f to panel))
                 .padding(start = 30.dp, end = 18.dp, top = 14.dp),

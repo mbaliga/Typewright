@@ -122,12 +122,13 @@ object TraceView {
     ): String {
         val verdict =
             when (verdictFor(count, box)) {
-                NodeEconomyVerdict.IN_RANGE -> "✓ in range"
-                NodeEconomyVerdict.ABOVE -> "◐ above the middle half"
-                NodeEconomyVerdict.OUTLIER -> "● outlier"
+                NodeEconomyVerdict.IN_RANGE -> "✓ As it should be"
+                NodeEconomyVerdict.ABOVE -> "◐ A few points to spare"
+                NodeEconomyVerdict.OUTLIER -> "● Too many points"
             }
         val span = "${plain(box.q1)}–${plain(box.q3)}"
-        return "${box.n} $styleName · $glyph $span · max ${plain(box.max)} · $verdict" + if (heuristic) " · class: our heuristic" else ""
+        return "$verdict. Most of ${box.n} $styleName fonts draw $glyph with $span points, and none with more than ${plain(box.max)}." +
+            if (heuristic) " The style is our own estimate." else ""
     }
 
     private fun plain(x: Double): String {

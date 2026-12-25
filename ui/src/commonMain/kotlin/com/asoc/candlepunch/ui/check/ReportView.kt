@@ -8,15 +8,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -43,7 +39,7 @@ import com.asoc.candlepunch.qa.report.Severity
 import com.asoc.candlepunch.qa.report.SeverityBar
 import com.asoc.candlepunch.qa.report.statText
 import com.asoc.candlepunch.qa.report.withThousands
-import com.asoc.candlepunch.ui.shell.LocalDeckClearance
+import com.asoc.candlepunch.ui.shell.TwoPanes
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -109,42 +105,47 @@ internal fun ReportPage(
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
     val counts = report.counts
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, top = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        LayerOneNotice(texture, run, showOutput, actions)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            CountStat(counts.fail, Severity.FAIL, fg)
-            CountStat(counts.warn, Severity.WARN, fg)
-            CountStat(counts.pass, Severity.PASS, fg)
-            if (counts.notMeasured > 0) CountStat(counts.notMeasured, Severity.NOT_MEASURED, fg)
-            BasicText(
-                text = "${counts.total} layer-two checks, sorted by what a reviewer attacks first",
-                style = sentenceStyle(muted, size = 12.0),
-                modifier = Modifier.widthIn(max = 130.dp),
-            )
-        }
-        SeverityBarView(counts.bar(), texture)
-        (run.layerOne as? LayerOneState.Done)?.report?.counts?.let { layerOne ->
-            BasicText(
-                text = "Layer one · ${layerOne.fail} fail · ${layerOne.warn} warn · ${layerOne.pass} pass".uppercase(),
-                style = labelStyle(fg, size = 9.5, tracking = 0.06),
-            )
-        }
-        for (group in report.groups) {
-            Spacer(Modifier.height(10.dp))
-            BasicText(text = group.group.title.uppercase(), style = labelStyle(muted))
-            Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                for (item in group.items) CheckItemView(texture, item, raw, actions.onRoute)
+    TwoPanes(
+        main = {
+            for (group in report.groups) {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BasicText(text = group.group.title.uppercase(), style = labelStyle(muted))
+                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        for (item in group.items) CheckItemView(texture, item, raw, actions.onRoute)
+                    }
+                }
             }
-        }
-        Spacer(Modifier.height(10.dp))
-        LayerOneSection(texture, run, raw, showPasses, actions)
-        Spacer(Modifier.height(10.dp))
-        NotMeasuredView(texture)
-        Spacer(Modifier.height(LocalDeckClearance.current))
-    }
+            LayerOneSection(texture, run, raw, showPasses, actions)
+            NotMeasuredView(texture)
+        },
+        side = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                LayerOneNotice(texture, run, showOutput, actions)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    CountStat(counts.fail, Severity.FAIL, fg)
+                    CountStat(counts.warn, Severity.WARN, fg)
+                    CountStat(counts.pass, Severity.PASS, fg)
+                    if (counts.notMeasured > 0) CountStat(counts.notMeasured, Severity.NOT_MEASURED, fg)
+                    BasicText(
+                        text = "${counts.total} layer-two checks, sorted by what a reviewer attacks first",
+                        style = sentenceStyle(muted, size = 12.0),
+                        modifier = Modifier.widthIn(max = 130.dp),
+                    )
+                }
+                SeverityBarView(counts.bar(), texture)
+                (run.layerOne as? LayerOneState.Done)?.report?.counts?.let { layerOne ->
+                    BasicText(
+                        text = "Layer one · ${layerOne.fail} fail · ${layerOne.warn} warn · ${layerOne.pass} pass".uppercase(),
+                        style = labelStyle(fg, size = 9.5, tracking = 0.06),
+                    )
+                }
+            }
+        },
+        modifier = modifier.padding(top = 4.dp),
+        sideFirst = true,
+        horizontal = 22.dp,
+        spacing = 26.dp,
+    )
 }
 
 @Composable

@@ -429,6 +429,7 @@ fun CandlepunchSheet(
                 onEditingChanged = { editingField = it },
                 modifier = Modifier.align(Alignment.TopEnd).padding(top = SheetLayout.TOP_BAR_DP.dp),
                 cancelEditing = cancelEditTick,
+                widthDp = layout.inspectorColumnDp,
             )
         }
         if (layersOpen && section == DeckSection.DRAW) {
@@ -439,7 +440,7 @@ fun CandlepunchSheet(
                 modifier =
                     Modifier.align(Alignment.TopEnd).padding(
                         top = if (layout.wide) (layout.free.top + SpacingTokens.GUTTER_DP).dp else LayersPanelTopPaddingDp.dp,
-                        end = if (layout.wide) (SheetLayout.INSPECTOR_COLUMN_DP + SpacingTokens.GUTTER_DP).dp else 0.dp,
+                        end = if (layout.wide) (layout.inspectorColumnDp + SpacingTokens.GUTTER_DP).dp else 0.dp,
                     ),
             )
         }
@@ -451,7 +452,7 @@ fun CandlepunchSheet(
                     Modifier.align(Alignment.TopStart).padding(
                         top = (layout.free.top - ECONOMY_STRIP_DP).dp,
                         start = if (layout.wide) SheetLayout.TOOL_RAIL_DP.dp else 0.dp,
-                        end = if (layout.wide) SheetLayout.INSPECTOR_COLUMN_DP.dp else 0.dp,
+                        end = if (layout.wide) layout.inspectorColumnDp.dp else 0.dp,
                     ),
             )
         }

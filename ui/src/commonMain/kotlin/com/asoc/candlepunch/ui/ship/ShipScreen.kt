@@ -75,7 +75,7 @@ internal class ShipFrameActions(
     val onSaveTrial: () -> Unit = {},
 )
 
-private const val PAGE_MAX_WIDTH_DP = 720
+private const val PAGE_MAX_WIDTH_DP = 1080
 private const val NO_GLYPHS = "This project has no glyphs yet, so there is nothing to ship. Draw a letter or open a font, then come back."
 private const val CHECKING = "Checking the outlines…"
 
@@ -508,16 +508,16 @@ internal fun ShipFrame(
                     }
 
                     else -> {
-                        Box(body) {
-                            ChecklistPage(
-                                texture = texture,
-                                sheet = sheet,
-                                targetLabel = page.target?.label,
-                                message = page.message ?: ShipText.CANCELLED.takeIf { run is ShipRunState.Cancelled },
-                                showDetails = page.showDetails,
-                                actions = pageActions,
-                            )
-                        }
+                        ChecklistPage(
+                            texture = texture,
+                            sheet = sheet,
+                            targetLabel = page.target?.label,
+                            message = page.message ?: ShipText.CANCELLED.takeIf { run is ShipRunState.Cancelled },
+                            showDetails = page.showDetails,
+                            actions = pageActions,
+                            trialSaid = page.trialSaid,
+                            trialBuilding = page.trialBuilding,
+                        )
                     }
                 }
             }

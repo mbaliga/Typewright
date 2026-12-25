@@ -5,9 +5,13 @@ package com.asoc.candlepunch.ui.capture
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -27,6 +31,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.scripts.sheets.GuideStyle
@@ -161,9 +166,7 @@ fun TemplatesFrame(
                         style = sentence(muted),
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    for (sheet in sheets) SheetThumbnail(texture, sheet, state.paper, state.guides)
-                }
+                SheetPictures(texture, state.script, state.paper, state.guides)
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                         for (paper in PaperSize.entries) ChoiceChip(paper.label, state.paper == paper, texture, { state.paper = paper })
@@ -202,13 +205,39 @@ fun TemplatesFrame(
 private const val THUMB_W = 58
 private const val THUMB_H = 82
 
+/** The [script]'s sheets as they print, side by side and as large as the width allows, up to [SHEET_MAX_DP] each. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun SheetPictures(
+    texture: CanvasTexture,
+    script: PrintScript,
+    paper: PaperSize,
+    guides: GuideStyle,
+    modifier: Modifier = Modifier,
+) {
+    val sheets = remember(script) { TemplatePack.sheets(script) }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val across = sheets.size.coerceIn(1, if (maxWidth >= SHEET_MAX_DP.dp * 2) MANY_ACROSS else FEW_ACROSS)
+        val width = ((maxWidth - SHEET_GAP_DP.dp * (across - 1)) / across).coerceAtMost(SHEET_MAX_DP.dp)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(SHEET_GAP_DP.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+            for (sheet in sheets) SheetThumbnail(texture, sheet, paper, guides, width)
+        }
+    }
+}
+
+private const val SHEET_MAX_DP = 230
+private const val SHEET_GAP_DP = 16
+private const val MANY_ACROSS = 4
+private const val FEW_ACROSS = 2
+
 /** One sheet, drawn from the model that prints it: the paper, the four corner marks, the boxes, and each box's glyph faint inside it. */
 @Composable
-private fun SheetThumbnail(
+internal fun SheetThumbnail(
     texture: CanvasTexture,
     sheet: PrintSheetSpec,
     paper: PaperSize,
     guides: GuideStyle,
+    width: Dp = THUMB_W.dp,
 ) {
     val layout = remember(paper, sheet.script) { SheetLayout.of(paper, sheet.script) }
     val measurer = rememberTextMeasurer()
@@ -216,7 +245,7 @@ private fun SheetThumbnail(
     val muted = texture.muted.toColor()
     val sheetColor = texture.canvas.toColor()
     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        Canvas(Modifier.size(width = THUMB_W.dp, height = THUMB_H.dp).background(sheetColor)) {
+        Canvas(Modifier.size(width = width, height = width * THUMB_H / THUMB_W).background(sheetColor)) {
             val k = size.width / layout.pageWidthMm.toFloat()
             drawRect(
                 ink.copy(alpha = HAIRLINE),
@@ -232,7 +261,7 @@ private fun SheetThumbnail(
             }
             val style =
                 TextStyle(
-                    fontSize = 6.sp,
+                    fontSize = (6f * (width.value / THUMB_W)).sp,
                     color =
                         ink.copy(
                             alpha =

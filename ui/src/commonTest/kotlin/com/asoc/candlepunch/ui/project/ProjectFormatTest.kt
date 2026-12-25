@@ -82,22 +82,22 @@ class ProjectFormatTest {
     }
 
     @Test
-    fun theGlyphsHeaderNamesWhatTheLettersAreJudgedAgainstAndSaysWhenThatIsOurHeuristic() {
+    fun theGlyphsHeaderNamesWhatTheLettersAreJudgedAgainstAndSaysWhenThatIsOurOwnEstimate() {
         val detected = ProjectStyle("sans-geometric", StyleOrigin.DETECTED)
-        assertEquals("Latin · no style class to judge against", glyphsSubtitle(listOf("Latn"), null, null))
-        assertEquals("Latin · Geometric sans, with no measured faces here", glyphsSubtitle(listOf("Latn"), null, geometric))
+        assertEquals("Latin · no style chosen to compare with", glyphsSubtitle(listOf("Latn"), null, null))
+        assertEquals("Latin · Geometric sans, with no fonts here to compare with", glyphsSubtitle(listOf("Latn"), null, geometric))
         assertEquals(
-            "Latin · Geometric sans, with no measured faces here · class read by our heuristic",
+            "Latin · Geometric sans, with no fonts here to compare with · the style is our own estimate",
             glyphsSubtitle(listOf("Latn"), null, detected),
         )
-        assertEquals("Devanagari · no style class to judge against", glyphsSubtitle(listOf("Deva"), null, null))
+        assertEquals("Devanagari · no style chosen to compare with", glyphsSubtitle(listOf("Deva"), null, null))
     }
 
     @Test
     fun theReasonNothingWasJudgedIsSpecific() {
-        assertTrue("cannot read the measured fonts" in notJudgedReason(corpusAvailable = false, style = geometric))
-        assertTrue("declare one in the Brief" in notJudgedReason(corpusAvailable = true, style = null))
-        assertTrue("no Geometric sans class" in notJudgedReason(corpusAvailable = true, style = geometric))
+        assertTrue("cannot be read on this device" in notJudgedReason(corpusAvailable = false, style = geometric))
+        assertTrue("choose one in the Brief" in notJudgedReason(corpusAvailable = true, style = null))
+        assertTrue("no Geometric sans fonts here" in notJudgedReason(corpusAvailable = true, style = geometric))
     }
 
     @Test

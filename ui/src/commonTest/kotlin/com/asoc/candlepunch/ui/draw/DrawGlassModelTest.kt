@@ -9,6 +9,7 @@ import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.project.PointRef
+import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.puck.PuckEdge
 import com.asoc.candlepunch.ui.puck.Tool
 import com.asoc.candlepunch.ui.sheet.SheetLayout
@@ -262,6 +263,16 @@ class DrawGlassModelTest {
         assertEquals(SheetLayout.TOOL_RAIL_DP, desktop.free.left, "the rail, not the puck, is on the left")
         assertEquals(SheetLayout.INSPECTOR_COLUMN_DP, desktop.free.right)
         assertEquals(SheetLayout.TOP_BAR_DP + SheetLayout.ECONOMY_STRIP_DP, desktop.free.top)
+    }
+
+    @Test
+    fun theInspectorColumnStandsBesideTheNavbarAndNotOverIt() {
+        for (width in listOf(1024.0, 1112.0, 1280.0, 1440.0)) {
+            val layout = SheetLayout.of(Vec2(width, 768.0))
+            val deckRight = width / 2 + DeckGeometry.frame(width, 768.0).width / 2
+            assertTrue(width - layout.inspectorColumnDp >= deckRight, "at $width the column starts at ${width - layout.inspectorColumnDp}, the navbar ends at $deckRight")
+        }
+        assertEquals(SheetLayout.INSPECTOR_COLUMN_DP, SheetLayout.of(Vec2(1440.0, 900.0)).inspectorColumnDp)
     }
 
     @Test

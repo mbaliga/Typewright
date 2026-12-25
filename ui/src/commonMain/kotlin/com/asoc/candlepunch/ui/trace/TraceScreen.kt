@@ -5,14 +5,19 @@ package com.asoc.candlepunch.ui.trace
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -57,7 +62,10 @@ import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.SIDE_DP
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
+import com.asoc.candlepunch.ui.shell.TwoPanes
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 import kotlinx.coroutines.Dispatchers
@@ -341,17 +349,25 @@ private fun NothingToTrace(
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
-    Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        BasicText(
-            if (sourceCount == 0) "Nothing has been captured yet" else "This glyph has no captured drawing",
-            style = sentence(fg, 14.0, FontWeight.SemiBold),
-        )
-        BasicText(
-            "Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.",
-            style = sentence(muted),
-        )
-        LinkText("Capture", texture, actions.capture)
-    }
+    TwoPanes(
+        main = { wide -> TraceIdea(texture, Modifier.fillMaxWidth().padding(top = if (wide) 10.dp else 0.dp)) },
+        side = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                BasicText(
+                    if (sourceCount == 0) "Nothing has been captured yet" else "This glyph has no captured drawing",
+                    style = sentence(fg, 14.0, FontWeight.SemiBold),
+                )
+                BasicText(
+                    "Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.",
+                    style = sentence(muted),
+                )
+                LinkText("Capture", texture, actions.capture)
+            }
+        },
+        sideFirst = true,
+        horizontal = 14.dp,
+        spacing = 26.dp,
+    )
 }
 
 @Composable
@@ -371,54 +387,68 @@ private fun TraceBody(
 ) {
     val muted = texture.muted.toColor()
     val fg = texture.fg.toColor()
-    Column(Modifier.fillMaxSize()) {
+    val points: @Composable () -> Unit = {
         if (box != null && liveOnCurve != null) {
-            Column(Modifier.padding(horizontal = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 BoxPlot(BoxPlotSpec.of(box, liveOnCurve), source.glyphName, texture, Modifier.fillMaxWidth(), height = 24.dp)
                 BasicText(
-                    TraceView.boxLine(source.glyphName, liveOnCurve, box, styleName.orEmpty(), styleIsHeuristic).uppercase(),
-                    style = mono(muted, 8.5, 0.08),
+                    TraceView.boxLine(source.glyphName, liveOnCurve, box, styleName.orEmpty(), styleIsHeuristic),
+                    style = sentence(muted, 11.5),
                 )
             }
         } else if (liveOnCurve != null) {
             BasicText(
-                "NO MEASURED BOX FOR ${source.glyphName.uppercase()} IN THIS CLASS, SO NOTHING JUDGES THE COUNT",
-                style = mono(muted, 8.5, 0.08),
-                modifier = Modifier.padding(horizontal = 14.dp),
+                "There are no fonts here to compare the points of ${source.glyphName} with.",
+                style = sentence(muted, 11.5),
             )
         }
-        TraceCanvas(
-            texture,
-            source,
-            outcome,
-            page.stage,
-            page.raster,
-            metricLabels,
-            metricLines,
-            Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp),
-        )
-        Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = LocalDeckClearance.current),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            if (outcome == null) {
-                BasicText("TRACING…", style = mono(muted, 9.5))
-            } else {
-                val stage = page.stage ?: TraceStage.FIT
-                Scrubber(texture, outcome, page, stage)
-                BasicText(outcome.stage(stage)?.sentence ?: "", style = sentence(fg, 12.5))
-                if (outcome.flatRound && stage in OVERSHOOT_NOTE_STAGES) {
-                    BasicText(
-                        "Flat ${if (outcome.flatTop) "top" else "bottom"} on a round glyph: overshoot does not apply there.",
-                        style = sentence(muted, 12.0),
-                    )
-                }
-                Inspector(texture, outcome, stage, page)
+    }
+    val controls: @Composable () -> Unit = {
+        if (outcome == null) {
+            BasicText("Tracing…", style = sentence(muted, 12.5))
+        } else {
+            val stage = page.stage ?: TraceStage.FIT
+            Scrubber(texture, outcome, page, stage)
+            BasicText(outcome.stage(stage)?.sentence ?: "", style = sentence(fg, 12.5))
+            if (outcome.flatRound && stage in OVERSHOOT_NOTE_STAGES) {
+                BasicText(
+                    "Flat ${if (outcome.flatTop) "top" else "bottom"} on a round glyph: overshoot does not apply there.",
+                    style = sentence(muted, 12.0),
+                )
             }
-            page.message?.let { BasicText(it, style = sentence(fg, 12.5, FontWeight.SemiBold)) }
-            Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                if (locked) LinkText("Unlock to re-trace", texture, actions.unlock)
-                LinkText("Hand edit", texture, actions.handEdit)
+            Inspector(texture, outcome, stage, page)
+        }
+        page.message?.let { BasicText(it, style = sentence(fg, 12.5, FontWeight.SemiBold)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            if (locked) LinkText("Unlock to re-trace", texture, actions.unlock)
+            LinkText("Hand edit", texture, actions.handEdit)
+        }
+    }
+    val drawing: @Composable (Modifier) -> Unit = { room ->
+        TraceCanvas(texture, source, outcome, page.stage, page.raster, metricLabels, metricLines, room)
+    }
+    val foot = LocalDeckClearance.current
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        if (maxWidth >= TWO_PANES_DP.dp) {
+            // The drawing keeps the page's full height, and its settings stand beside it instead of pushing it up.
+            Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                drawing(Modifier.weight(1f).fillMaxHeight().padding(top = 10.dp, bottom = foot))
+                Column(
+                    modifier = Modifier.width(SIDE_DP.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 10.dp, bottom = foot),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
+                    points()
+                    controls()
+                }
+            }
+        } else {
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.padding(horizontal = 14.dp)) { points() }
+                drawing(Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp))
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = foot),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) { controls() }
             }
         }
     }

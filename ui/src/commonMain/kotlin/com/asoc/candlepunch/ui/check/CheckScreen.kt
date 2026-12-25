@@ -157,7 +157,7 @@ private const val TAP_A_STYLE = "Tap a style to compare against a different box.
 private const val CHOOSE_A_STYLE = "Choose a style above to compare."
 
 /** How wide the page's text and plots grow on a wide screen, so a line stays readable. */
-private const val PAGE_MAX_WIDTH_DP = 720
+private const val PAGE_MAX_WIDTH_DP = 1080
 
 /** Why the right circle cannot run again just now. */
 private const val RUNNING_NOW = "Running now. Cancel layer one on the page, or wait for it to finish."
