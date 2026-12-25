@@ -17,6 +17,10 @@ import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.project.InMemoryProjectFiles
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -28,10 +32,6 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.runBlocking
 
 /**
  * [FontcBackend] around a stand-in for the native library: what fontc is given to read, what the person is told, and what a cancelled, a
@@ -240,7 +240,8 @@ class FontcBackendTest {
     @Test
     fun severalWeightsMakeOneFontWithTheirOverlapsKept() {
         val fontc = FakeFontc()
-        val request = CompileRequest(family("Regular" to 400.0, "Bold" to 700.0), CompileSource.Designspace("Fixture.designspace"), variable)
+        val request =
+            CompileRequest(family("Regular" to 400.0, "Bold" to 700.0), CompileSource.Designspace("Fixture.designspace"), variable)
         val result = assertIs<CompileResult.Success>(runBlocking { FontcBackend(fontc, where).compile(request) })
         val binary = result.binaries.single()
         assertEquals("Fixture[wght].ttf", binary.fileName)
@@ -250,7 +251,14 @@ class FontcBackendTest {
         assertEquals(listOf("weight-1.ufo" to 400.0, "weight-2.ufo" to 700.0), space.sources.map { it.filename to it.weight })
         for (folder in listOf("weight-1.ufo", "weight-2.ufo")) {
             val ufo = fontc.read.filterKeys { it.startsWith("$folder/") }.mapKeys { it.key.removePrefix("$folder/") }
-            assertEquals(2, readUfoProject(ufo).glyphs.single { it.name == "plus" }.contours.size, "the crossing bars of $folder stay two")
+            assertEquals(
+                2,
+                readUfoProject(ufo)
+                    .glyphs
+                    .single { it.name == "plus" }
+                    .contours.size,
+                "the crossing bars of $folder stay two",
+            )
             assertTrue(ufo.keys.all(::isPlainAscii), "$folder has plain file names")
         }
         assertTrue(result.log.any { "One font from 2 weights (Regular, Bold)" in it.message })
@@ -258,7 +266,8 @@ class FontcBackendTest {
 
     @Test
     fun aDesignspaceThatNamesADrawingTheProjectLacksIsRefusedInWords() {
-        val request = CompileRequest(family("Regular" to 400.0, "Black" to 900.0), CompileSource.Designspace("Fixture.designspace"), variable)
+        val request =
+            CompileRequest(family("Regular" to 400.0, "Black" to 900.0), CompileSource.Designspace("Fixture.designspace"), variable)
         val result = runBlocking { FontcBackend(FakeFontc(), where).compile(request) }
         assertContains(assertIs<CompileResult.Failure>(result).reason, "names Fixture-Black.ufo, which the project does not have")
     }

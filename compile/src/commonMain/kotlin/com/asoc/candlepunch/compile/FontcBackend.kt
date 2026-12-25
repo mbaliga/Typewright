@@ -67,7 +67,9 @@ class FontcBackend internal constructor(
         if (unsupported.isNotEmpty()) {
             return failure(
                 log,
-                "Only ${format.name} builds are available from ${source.path}; ${unsupported.joinToString { it.name }} cannot be built yet.",
+                "Only ${format.name} builds are available from ${source.path}; ${unsupported.joinToString {
+                    it.name
+                }} cannot be built yet.",
             )
         }
         val path = source.path.trim('/')
@@ -92,7 +94,9 @@ class FontcBackend internal constructor(
         log.info("Using $compiler, built into the app.")
         if (drawn.space != null) {
             log.info(
-                "One font from ${drawn.weights.size} weights (${drawn.weights.joinToString { it.styleName }}). Overlapping contours are kept, " +
+                "One font from ${drawn.weights.size} weights (${drawn.weights.joinToString {
+                    it.styleName
+                }}). Overlapping contours are kept, " +
                     "as fonts with a weight axis need: joining them would leave the weights with different points.",
             )
         }
@@ -126,7 +130,16 @@ class FontcBackend internal constructor(
                 }
             return failure(log, explainFontcFailure(outcome, inProjectWords(said, copy)))
         }
-        val finished = if (request.options.googleFontsFixes) googleFontsFixes(font, GoogleFontsFixes.statedBy(prepared[drawn.default]), log) else font
+        val finished =
+            if (request.options.googleFontsFixes) {
+                googleFontsFixes(
+                    font,
+                    GoogleFontsFixes.statedBy(prepared[drawn.default]),
+                    log,
+                )
+            } else {
+                font
+            }
         return CompileResult.Success(
             listOf(FontBinary(drawn.binaryName(path), format, finished)),
             log.lines(),

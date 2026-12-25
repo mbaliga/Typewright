@@ -56,7 +56,16 @@ internal class FamilySources private constructor(
             project: ProjectDirectory,
             path: String,
         ): FamilySources {
-            val text = requireNotNull(if (path in project.listFiles()) project.readBytes(path) else null) { "The project has no designspace at \"$path\", so there is nothing to build." }
+            val text =
+                requireNotNull(
+                    if (path in
+                        project.listFiles()
+                    ) {
+                        project.readBytes(path)
+                    } else {
+                        null
+                    },
+                ) { "The project has no designspace at \"$path\", so there is nothing to build." }
             val space =
                 requireNotNull(readDesignspace(text.decodeToString())) {
                     "The designspace at \"$path\" has no weight axis, or another axis beside it, and only weight can be built here."
@@ -69,7 +78,9 @@ internal class FamilySources private constructor(
                     DrawnWeight(source.styleName, source.weight, files)
                 }
             require(weights.size > 1) { "The designspace at \"$path\" names one drawing, and a weight axis needs two." }
-            require(weights.any { it.weight == space.defaultWeight }) { "None of the weights is drawn at the axis's default, ${space.defaultWeight}." }
+            require(
+                weights.any { it.weight == space.defaultWeight },
+            ) { "None of the weights is drawn at the axis's default, ${space.defaultWeight}." }
             return FamilySources(space, weights)
         }
     }

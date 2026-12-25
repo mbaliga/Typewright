@@ -65,8 +65,8 @@ import com.asoc.candlepunch.ui.shell.TwoPanes
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlin.math.atan2
 import kotlinx.coroutines.launch
+import kotlin.math.atan2
 
 /** The views of Capture: its deck's two toggles. */
 enum class CaptureView { SHEETS, CELLS }

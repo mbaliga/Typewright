@@ -62,7 +62,11 @@ data class SheetLayout(
             val wide = canvasSizeDp.x >= WIDE_DP
             val deckVisible = DeckGeometry.frame(canvasSizeDp.x, canvasSizeDp.y).height
             val inspectorBottom = deckVisible + DECK_TO_INSPECTOR_DP
-            val column = (canvasSizeDp.x / 2.0 - DeckGeometry.MAX_WIDTH / 2.0 - BESIDE_DECK_DP).coerceIn(INSPECTOR_COLUMN_MIN_DP, INSPECTOR_COLUMN_DP)
+            val column =
+                (canvasSizeDp.x / 2.0 - DeckGeometry.MAX_WIDTH / 2.0 - BESIDE_DECK_DP).coerceIn(
+                    INSPECTOR_COLUMN_MIN_DP,
+                    INSPECTOR_COLUMN_DP,
+                )
             return if (wide) {
                 SheetLayout(
                     wide = true,

@@ -87,7 +87,9 @@ fun DrawHeader(
         else -> {
             title = DrawSubject.glyphLine(glyph)
             val unicode = room.directory.entry(glyph.name)?.unicodeLabel ?: "no unicode"
-            subtitle = controller.modeLine ?: "$unicode · ${if (locked) "approved" else "not approved yet"} · ${projectLine.substringBefore(" · ")}"
+            subtitle =
+                controller.modeLine
+                    ?: "$unicode · ${if (locked) "approved" else "not approved yet"} · ${projectLine.substringBefore(" · ")}"
         }
     }
     Row(

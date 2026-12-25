@@ -4,8 +4,8 @@ package com.asoc.candlepunch.ui.trace
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -48,7 +48,12 @@ internal fun TraceIdea(
             drawPath(penRing(first, radius), ink)
             for (inner in listOf(false, true)) {
                 val r = Size(radius * WIDTH * (if (inner) INNER_X else 1f), radius * (if (inner) INNER_Y else 1f))
-                drawOval(ink, Offset(second.x - r.width, second.y - r.height), Size(r.width * 2, r.height * 2), style = Stroke(1.2.dp.toPx()))
+                drawOval(
+                    ink,
+                    Offset(second.x - r.width, second.y - r.height),
+                    Size(r.width * 2, r.height * 2),
+                    style = Stroke(1.2.dp.toPx()),
+                )
                 points(second, r, inner, ink)
             }
         }
@@ -88,7 +93,9 @@ private fun penRing(
             for (i in 0..STEPS) {
                 val t = i * 2.0 * PI / STEPS
                 val wander = 1.0 + WANDER * (sin(3 * t + (if (inner) 2.1 else 0.4)) + 0.6 * sin(7 * t + 1.3) + 0.3 * sin(17 * t))
-                val x = centre.x + (radius * WIDTH * (if (inner) INNER_X else 1f) * wander * cos(t)).toFloat() + if (inner) radius * LEAN else 0f
+                val x =
+                    centre.x + (radius * WIDTH * (if (inner) INNER_X else 1f) * wander * cos(t)).toFloat() +
+                        if (inner) radius * LEAN else 0f
                 val y = centre.y + (radius * (if (inner) INNER_Y else 1f) * wander * sin(t)).toFloat()
                 if (i == 0) moveTo(x, y) else lineTo(x, y)
             }

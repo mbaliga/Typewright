@@ -107,7 +107,9 @@ class EconomyStripTest {
         assertTrue(
             assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(Glyph("o", 500, emptyList()), declared, corpus)).line.contains("nothing drawn"),
         )
-        assertTrue(assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), declared, null)).line.contains("cannot be read"))
+        assertTrue(
+            assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), declared, null)).line.contains("cannot be read"),
+        )
         assertTrue(assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), null, corpus)).line.contains("No style"))
         val noBox = assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("q", 14), declared, corpus))
         assertTrue(noBox.line.contains("to compare q with"), noBox.line)

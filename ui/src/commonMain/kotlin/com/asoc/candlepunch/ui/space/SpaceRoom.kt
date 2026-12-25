@@ -199,7 +199,19 @@ private fun SpacePage(
                 NoProjectState(texture = texture, what = "the control string", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
             }
         } else {
-            SpaceContent(project, master, font, editor, state, baseline, texture, layout, roomy, maxHeight < DeckGeometry.SHORT_DP.dp, feaChecker)
+            SpaceContent(
+                project,
+                master,
+                font,
+                editor,
+                state,
+                baseline,
+                texture,
+                layout,
+                roomy,
+                maxHeight < DeckGeometry.SHORT_DP.dp,
+                feaChecker,
+            )
         }
 
         ControlDeck(

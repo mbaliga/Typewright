@@ -1441,7 +1441,19 @@ class DrawEditor(
                     val after = current.copy(contours = plan.contours).writtenCount()
                     val on = after.onCurveEquivalent - before.onCurveEquivalent
                     val off = after.offCurve - before.offCurve
-                    if (on == 0 && off == 0) "no change in points" else listOfNotNull("${signed(on)} points".takeIf { on != 0 }, "${signed(off)} handles".takeIf { off != 0 }).joinToString(" · ")
+                    if (on == 0 &&
+                        off == 0
+                    ) {
+                        "no change in points"
+                    } else {
+                        listOfNotNull(
+                            "${signed(on)} points".takeIf { on != 0 },
+                            "${signed(off)} handles".takeIf {
+                                off !=
+                                    0
+                            },
+                        ).joinToString(" · ")
+                    }
                 }
             }
         }
@@ -1519,7 +1531,9 @@ class DrawEditor(
             session: ProjectSession,
             name: String,
         ): DrawEditor? {
-            val master = session.state.value.font.masterOrDefault(session.openMaster.value) ?: return null
+            val master =
+                session.state.value.font
+                    .masterOrDefault(session.openMaster.value) ?: return null
             if (master.ufo.glyphs.none { it.name == name }) return null
             return DrawEditor(session, GlyphRef(master.id, name))
         }

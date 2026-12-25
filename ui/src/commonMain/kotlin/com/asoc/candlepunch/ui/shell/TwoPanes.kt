@@ -42,17 +42,34 @@ internal fun TwoPanes(
         if (maxWidth >= TWO_PANES_DP.dp) {
             Row(Modifier.fillMaxSize().padding(horizontal = horizontal), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = foot),
+                    modifier =
+                        Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 6.dp, bottom = foot),
                     verticalArrangement = Arrangement.spacedBy(spacing),
                 ) { main(true) }
                 Column(
-                    modifier = Modifier.width(SIDE_DP.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 6.dp, bottom = foot),
+                    modifier =
+                        Modifier
+                            .width(
+                                SIDE_DP.dp,
+                            ).fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 6.dp, bottom = foot),
                     verticalArrangement = Arrangement.spacedBy(spacing),
                 ) { side(true) }
             }
         } else {
             Column(
-                modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = horizontal).padding(bottom = foot),
+                modifier =
+                    Modifier
+                        .fillMaxSize()
+                        .verticalScroll(
+                            rememberScrollState(),
+                        ).padding(horizontal = horizontal)
+                        .padding(bottom = foot),
                 verticalArrangement = Arrangement.spacedBy(spacing),
             ) {
                 if (sideFirst) side(false)

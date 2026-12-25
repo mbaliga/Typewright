@@ -434,7 +434,13 @@ private fun TraceBody(
             Row(Modifier.fillMaxSize().padding(horizontal = 14.dp), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                 drawing(Modifier.weight(1f).fillMaxHeight().padding(top = 10.dp, bottom = foot))
                 Column(
-                    modifier = Modifier.width(SIDE_DP.dp).fillMaxHeight().verticalScroll(rememberScrollState()).padding(top = 10.dp, bottom = foot),
+                    modifier =
+                        Modifier
+                            .width(
+                                SIDE_DP.dp,
+                            ).fillMaxHeight()
+                            .verticalScroll(rememberScrollState())
+                            .padding(top = 10.dp, bottom = foot),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     points()

@@ -176,7 +176,12 @@ public fun WorkbookScreen(
                         both -> {
                             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
                                 list(Modifier.width(SIDE_DP.dp).fillMaxHeight())
-                                WorkbookBody(texture = texture, snapshot = snapshot, progress = progress, modifier = Modifier.weight(1f).fillMaxHeight())
+                                WorkbookBody(
+                                    texture = texture,
+                                    snapshot = snapshot,
+                                    progress = progress,
+                                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                                )
                             }
                         }
 

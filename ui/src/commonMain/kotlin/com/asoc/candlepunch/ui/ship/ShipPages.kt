@@ -65,8 +65,8 @@ import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.accent
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlin.time.TimeMark
 import kotlinx.coroutines.delay
+import kotlin.time.TimeMark
 
 /** What the pages can do: follow a link, choose a category or a licence, choose where the folder goes, show output or the request text. */
 internal class ShipPageActions(
