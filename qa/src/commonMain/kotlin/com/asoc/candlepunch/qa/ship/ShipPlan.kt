@@ -187,7 +187,12 @@ class ShipPlan(
         fun line(vararg wanted: (String) -> Boolean): String? {
             val found = wanted.flatMap { match -> entries.filter(match) }.distinct()
             taken += found
-            return found.takeIf { it.isNotEmpty() }?.joinToString(" · ")
+            // Files of one folder name it once: `sources/HyleSans-Bold.ufo · HyleSans-Regular.ufo`.
+            val folder = found.firstOrNull()?.substringBeforeLast('/', "").orEmpty()
+            val shared = folder.isNotEmpty() && found.all { it.substringBeforeLast('/', "") == folder }
+            return found.takeIf { it.isNotEmpty() }?.let { all ->
+                if (shared) "$folder/" + all.joinToString(" · ") { it.substringAfterLast('/') } else all.joinToString(" · ")
+            }
         }
         val lines =
             listOfNotNull(

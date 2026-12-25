@@ -306,9 +306,12 @@ private fun knownFamilyNames(inputs: CheckInputs): Map<String, String> {
             for (face in corpus.families(key)) taken.getOrPut(face.family.lowercase()) { "a Google Fonts family (${face.family})" }
         }
     }
+    val info = inputs.project.fontInfo
     for (master in inputs.otherMasters) {
         val name = master.familyName?.trim().orEmpty()
-        if (name.isNotEmpty()) taken[name.lowercase()] = "another master in this project"
+        // The weights of a family share its name, and are told apart by the style's.
+        val sibling = name.equals(info.familyName?.trim(), ignoreCase = true) && !master.styleName.equals(info.styleName, ignoreCase = true)
+        if (name.isNotEmpty() && !sibling) taken[name.lowercase()] = "another weight of this project with the same style name"
     }
     return taken
 }

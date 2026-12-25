@@ -106,6 +106,8 @@ fun SectionScaffold(
     onView: (Int) -> Unit = {},
     switches: List<DeckToggle> = emptyList(),
     onSwitch: (Int) -> Unit = {},
+    /** False on a page that is about the whole font whichever weight is open, and so has no switch between weights. */
+    weights: Boolean = true,
     left: DeckLeft = DeckLeft.BACK,
     onBack: (() -> Unit)? = null,
     /** What the ‹ says to a screen reader; null where something else on the page goes back and no ‹ is drawn. */
@@ -206,7 +208,7 @@ fun SectionScaffold(
                 onBack = onBack.takeIf { !closing && backLabel != null },
                 backLabel = backLabel ?: "Back",
                 onMenu = { menuOpen = !menuOpen },
-                weights = section != null && places && !closing,
+                weights = weights && section != null && onBack == null && places && !closing,
                 switches =
                     if (switches.isEmpty()) {
                         null
@@ -316,7 +318,7 @@ fun PageHeader(
                     }
                 }
                 if (besideTitle) switches?.invoke()
-                if (weights) WeightSwitch(texture)
+                if (weights) WeightSwitch(texture, Modifier.padding(start = if (besideTitle && switches != null) 14.dp else 0.dp))
                 if (onMenu != null) HeaderMark("Menu", texture, onMenu) { ink -> drawDots(ink) }
             }
             if (!besideTitle && switches != null) Box(Modifier.padding(start = 11.dp, bottom = 8.dp)) { switches() }

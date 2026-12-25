@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.core.font.sfnt.readSfntFont
 import com.asoc.candlepunch.ui.project.NoProjectState
 import com.asoc.candlepunch.ui.project.rememberOpenProject
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.MeaningColors
 import com.asoc.candlepunch.ui.tokens.SpacingTokens
@@ -96,7 +97,8 @@ public fun LensTab(
                 .fillMaxSize()
                 .background(canvasColor)
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 14.dp),
+                .padding(horizontal = SpacingTokens.GUTTER_DP.dp)
+                .padding(top = 14.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         val glyphSet = glyphSetResult.getOrNull()

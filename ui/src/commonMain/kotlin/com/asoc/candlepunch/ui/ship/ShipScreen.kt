@@ -422,6 +422,7 @@ internal fun ShipFrame(
     SectionScaffold(
         texture = texture,
         section = DeckSection.SHIP,
+        weights = false,
         title = chrome.title,
         subtitle = chrome.subtitle,
         modifier = modifier,

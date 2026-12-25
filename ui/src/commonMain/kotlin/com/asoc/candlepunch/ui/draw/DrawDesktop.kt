@@ -286,16 +286,18 @@ fun InspectorColumn(
         for (group in groups) {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 BasicText(text = group.title.uppercase(), style = Typography.mono(sizeSp = 9.0).copy(color = muted))
-                InspectorRow(
-                    fields = group.fields.map { it.toInspectorField(snapTint) },
-                    texture = texture,
-                    edit = edit,
-                    bottomInsetDp = 0.0,
-                    horizontalPaddingDp = 0.0,
-                    gapDp = COLUMN_GAP_DP,
-                    onEditingChanged = onEditingChanged,
-                    cancelEditing = cancelEditing,
-                )
+                for (fields in group.fields.chunked(FIELDS_ACROSS)) {
+                    InspectorRow(
+                        fields = fields.map { it.toInspectorField(snapTint) },
+                        texture = texture,
+                        edit = edit,
+                        bottomInsetDp = 0.0,
+                        horizontalPaddingDp = 0.0,
+                        gapDp = COLUMN_GAP_DP,
+                        onEditingChanged = onEditingChanged,
+                        cancelEditing = cancelEditing,
+                    )
+                }
             }
         }
         if (groups.isNotEmpty()) {
@@ -312,3 +314,6 @@ private const val PANEL_SOLID = 0.8f
 private const val ROW_DP = 30.0
 private const val SHAPE_ROW_DP = 24.0
 private const val COLUMN_GAP_DP = 18.0
+
+/** How many values stand side by side in the column before their names run out of room. */
+private const val FIELDS_ACROSS = 3

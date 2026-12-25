@@ -46,6 +46,7 @@ import com.asoc.candlepunch.project.scrapbook.stablePinHash
 import com.asoc.candlepunch.project.scrapbook.stablePinRotationDegrees
 import com.asoc.candlepunch.project.scrapbookBoard
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.MeaningColors
 import com.asoc.candlepunch.ui.tokens.SpacingTokens
@@ -134,7 +135,8 @@ private fun SampleScrapbookBoard(
                 .fillMaxSize()
                 .background(texture.canvas.toColor())
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 14.dp),
+                .padding(horizontal = SpacingTokens.GUTTER_DP.dp)
+                .padding(top = 14.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScrapbookHeader(
@@ -202,7 +204,8 @@ private fun LiveScrapbookBoard(
                 .fillMaxSize()
                 .background(texture.canvas.toColor())
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 14.dp),
+                .padding(horizontal = SpacingTokens.GUTTER_DP.dp)
+                .padding(top = 14.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ScrapbookHeader(

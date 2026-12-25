@@ -19,6 +19,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -102,13 +103,17 @@ internal fun WeightSlider(
         fun at(weight: Int): Float = margin + room * (weight - lightest) / (heaviest - lightest).coerceAtLeast(1)
 
         // The line itself says light to heavy.
-        val from = 1.2.dp.toPx()
-        val to = 7.dp.toPx()
-        val steps = 48
-        for (i in 0 until steps) {
-            val thick = from + (to - from) * i / (steps - 1)
-            drawRect(ink.copy(alpha = 0.3f), Offset(margin + room * i / steps, middle - thick / 2), Size(room / steps + 0.6f, thick))
-        }
+        val thin = 0.6.dp.toPx()
+        val thick = 3.5.dp.toPx()
+        val line =
+            Path().apply {
+                moveTo(margin, middle - thin)
+                lineTo(margin + room, middle - thick)
+                lineTo(margin + room, middle + thick)
+                lineTo(margin, middle + thin)
+                close()
+            }
+        drawPath(line, ink.copy(alpha = 0.3f))
         for (weight in NAMED_WEIGHTS.keys.filter { it in lightest..heaviest && it !in drawn }) {
             drawRect(ink, Offset(at(weight) - 0.75.dp.toPx(), middle - 7.dp.toPx()), Size(1.5.dp.toPx(), 14.dp.toPx()))
         }

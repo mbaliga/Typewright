@@ -264,10 +264,11 @@ class RecordChecksTest {
     }
 
     @Test
-    fun anotherMasterWithTheSameFamilyNameIsAClash() {
-        val clash = names(masters = listOf(MasterNames("Fixture Sans", "Bold")))
+    fun anotherWeightClashesOnlyUnderTheSameStyleName() {
+        val clash = names(masters = listOf(MasterNames("Fixture Sans", clean.styleName)))
         assertEquals(Severity.FAIL, clash.severity)
-        assertTrue("another master in this project" in clash.summary, clash.summary)
+        assertTrue("another weight of this project" in clash.summary, clash.summary)
+        assertEquals(Severity.PASS, names(masters = listOf(MasterNames("Fixture Sans", "Bold"))).severity, "a family's bold has its name")
     }
 
     // ---- licence ----------------------------------------------------------------------------------------------

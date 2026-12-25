@@ -217,7 +217,7 @@ internal fun SheetPictures(
 ) {
     val sheets = remember(script) { TemplatePack.sheets(script) }
     BoxWithConstraints(modifier.fillMaxWidth()) {
-        val across = sheets.size.coerceIn(1, if (maxWidth >= SHEET_MAX_DP.dp * 2) MANY_ACROSS else FEW_ACROSS)
+        val across = sheets.size.coerceIn(1, (maxWidth / SHEET_MIN_DP.dp).toInt().coerceIn(FEW_ACROSS, MANY_ACROSS))
         val width = ((maxWidth - SHEET_GAP_DP.dp * (across - 1)) / across).coerceAtMost(SHEET_MAX_DP.dp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(SHEET_GAP_DP.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
             for (sheet in sheets) SheetThumbnail(texture, sheet, paper, guides, width)
@@ -226,6 +226,9 @@ internal fun SheetPictures(
 }
 
 private const val SHEET_MAX_DP = 230
+
+/** Under this a sheet's letters are too small to make out. */
+private const val SHEET_MIN_DP = 150
 private const val SHEET_GAP_DP = 16
 private const val MANY_ACROSS = 4
 private const val FEW_ACROSS = 2

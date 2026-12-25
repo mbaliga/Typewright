@@ -12,6 +12,7 @@ import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -40,10 +41,14 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.coerceIn
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.learn.scenes.Callout
@@ -52,6 +57,7 @@ import com.asoc.candlepunch.learn.scenes.Scene
 import com.asoc.candlepunch.learn.scenes.SceneFrame
 import com.asoc.candlepunch.learn.scenes.SceneRenderer
 import com.asoc.candlepunch.learn.scenes.StrandSequencer
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.MeaningColors
 import com.asoc.candlepunch.ui.tokens.MotionTokens
@@ -109,14 +115,18 @@ public fun LineagesTab(
     val scene = scenes[selectScene(sceneIndex, scenes.size)]
     val frame = remember(scene, t) { SceneRenderer.frameAt(scene, t) }
     val isLastScene = sceneIndex == scenes.lastIndex
+    var tall by remember { mutableStateOf(true) }
+    val density = LocalDensity.current
 
     Column(
         modifier =
             modifier
                 .fillMaxSize()
                 .background(texture.canvas.toColor())
+                .onSizeChanged { tall = with(density) { it.height.toDp() } >= TALL_DP.dp }
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 14.dp),
+                .padding(horizontal = SpacingTokens.GUTTER_DP.dp)
+                .padding(top = 14.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         ErasStrip(
@@ -128,7 +138,11 @@ public fun LineagesTab(
                 t = 0.0
             },
         )
-        StageArea(scene = scene, frame = frame, texture = texture)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            // A wide page gives the letters more room, unless it is a phone on its side.
+            val stage = if (tall) (maxWidth * STAGE_SHARE).coerceIn(STAGE_DP.dp, STAGE_MOST_DP.dp) else STAGE_DP.dp
+            StageArea(scene = scene, frame = frame, texture = texture, height = stage)
+        }
         ScrubBar(
             t = t,
             texture = texture,
@@ -146,6 +160,15 @@ public fun LineagesTab(
         }
     }
 }
+
+/** The stage's height in dp on a phone, the most it grows to, and the page height from which it grows. */
+private const val STAGE_DP = 180
+private const val STAGE_MOST_DP = 380
+private const val TALL_DP = 560
+private const val STAGE_SHARE = 0.4f
+
+/** The letters' size as a share of the stage. */
+private const val LETTERS_SHARE = 0.49f
 
 @Composable
 internal fun ErasStrip(
@@ -192,12 +215,14 @@ internal fun StageArea(
     scene: Scene,
     frame: SceneFrame,
     texture: CanvasTexture,
+    height: Dp = STAGE_DP.dp,
 ) {
+    val letters = (height.value * LETTERS_SHARE).sp
     val fromFamily = rememberLearnFaceFamily(scene.stage.from)
     val toFamily = rememberLearnFaceFamily(scene.stage.to)
     val ink = texture.ink.toColor()
 
-    Box(modifier = Modifier.fillMaxWidth().height(180.dp)) {
+    Box(modifier = Modifier.fillMaxWidth().height(height)) {
         StressDial(
             angle = frame.stressAngle,
             texture = texture,
@@ -209,13 +234,13 @@ internal fun StageArea(
                 style =
                     TextStyle(
                         fontFamily = fromFamily,
-                        fontSize = 88.sp,
+                        fontSize = letters,
                         color = ink.copy(alpha = frame.crossfade.fromOpacity.toFloat()),
                     ),
             )
             BasicText(
                 text = scene.stage.sample,
-                style = TextStyle(fontFamily = toFamily, fontSize = 88.sp, color = ink.copy(alpha = frame.crossfade.toOpacity.toFloat())),
+                style = TextStyle(fontFamily = toFamily, fontSize = letters, color = ink.copy(alpha = frame.crossfade.toOpacity.toFloat())),
             )
         }
         if (frame.calloutsVisible && scene.callouts.isNotEmpty()) {

@@ -293,12 +293,17 @@ fun TraceFrame(
         title = title,
         subtitle = subtitle,
         modifier = modifier,
+        // Ways to look at a trace, so there are none until there is one.
         switches =
-            listOf(
-                DeckToggle("Simple", on = !page.all),
-                DeckToggle("All stages", on = page.all),
-                DeckToggle("Raster", on = page.raster, groupStart = true),
-            ),
+            if (source == null) {
+                emptyList()
+            } else {
+                listOf(
+                    DeckToggle("Simple", on = !page.all),
+                    DeckToggle("All stages", on = page.all),
+                    DeckToggle("Raster", on = page.raster, groupStart = true),
+                )
+            },
         onSwitch = { index ->
             when (index) {
                 0 -> page.all = false

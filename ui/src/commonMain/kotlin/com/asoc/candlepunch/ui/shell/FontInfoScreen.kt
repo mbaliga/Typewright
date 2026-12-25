@@ -10,17 +10,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -147,90 +144,88 @@ private fun FontInfoPage(
         typed: String,
     ): String? = settle(field, editor.commit(field, typed))
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .verticalScroll(
-                    rememberScrollState(),
-                ).padding(start = 22.dp, end = 22.dp, bottom = LocalDeckClearance.current),
-        verticalArrangement = Arrangement.spacedBy(22.dp),
-    ) {
-        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                for (field in listOf(FontInfoField.FAMILY, FontInfoField.STYLE)) {
+    TwoPanes(
+        main = {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                    for (field in listOf(FontInfoField.FAMILY, FontInfoField.STYLE)) {
+                        InfoField(
+                            texture = texture,
+                            field = field,
+                            value = FontInfoRules.textIn(info, field),
+                            editing = editing == field,
+                            onOpen = { editing = field },
+                            onCancel = { editing = null },
+                            onCommit = { commit(field, it) },
+                            modifier = Modifier.weight(1f).bringIntoViewRequester(requesters.getValue(field)),
+                            unset = "◐ Not set",
+                        )
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     InfoField(
                         texture = texture,
-                        field = field,
-                        value = FontInfoRules.textIn(info, field),
-                        editing = editing == field,
-                        onOpen = { editing = field },
+                        field = FontInfoField.VERSION,
+                        value = FontInfoRules.textIn(info, FontInfoField.VERSION),
+                        editing = editing == FontInfoField.VERSION,
+                        onOpen = { editing = FontInfoField.VERSION },
                         onCancel = { editing = null },
-                        onCommit = { commit(field, it) },
-                        modifier = Modifier.weight(1f).bringIntoViewRequester(requesters.getValue(field)),
-                        unset = "◐ Not set",
+                        onCommit = { commit(FontInfoField.VERSION, it) },
+                        modifier = Modifier.weight(1f).bringIntoViewRequester(requesters.getValue(FontInfoField.VERSION)),
+                        unset = "—",
                     )
+                    ReadOnlyField(texture, "Units per em", font.unitsPerEm.toString(), Modifier.weight(1f))
                 }
+                Muted(texture, "Units per em is fixed when a project begins.")
+                notice?.takeIf { it.section == FontInfoSection.IDENTITY }?.let { Muted(texture, it.text) }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                InfoField(
-                    texture = texture,
-                    field = FontInfoField.VERSION,
-                    value = FontInfoRules.textIn(info, FontInfoField.VERSION),
-                    editing = editing == FontInfoField.VERSION,
-                    onOpen = { editing = FontInfoField.VERSION },
-                    onCancel = { editing = null },
-                    onCommit = { commit(FontInfoField.VERSION, it) },
-                    modifier = Modifier.weight(1f).bringIntoViewRequester(requesters.getValue(FontInfoField.VERSION)),
-                    unset = "—",
-                )
-                ReadOnlyField(texture, "Units per em", font.unitsPerEm.toString(), Modifier.weight(1f))
+            Metrics(
+                texture,
+                editor,
+                info,
+                font,
+                editing,
+                requesters,
+                notice?.takeIf { it.section == FontInfoSection.METRICS }?.text,
+            ) { field, typed ->
+                commit(field, typed)
             }
-            Muted(texture, "Units per em is fixed when a project begins.")
-            notice?.takeIf { it.section == FontInfoSection.IDENTITY }?.let { Muted(texture, it.text) }
-        }
-        Metrics(
-            texture,
-            editor,
-            info,
-            font,
-            editing,
-            requesters,
-            notice?.takeIf { it.section == FontInfoSection.METRICS }?.text,
-        ) { field, typed ->
-            commit(field, typed)
-        }
-        PeopleAndLicence(
-            texture = texture,
-            info = info,
-            editing = editing,
-            requesters = requesters,
-            notice = notice?.takeIf { it.section == FontInfoSection.PEOPLE_AND_LICENCE }?.text,
-            onOpen = { editing = it },
-            onCancel = { editing = null },
-            onCommit = ::commit,
-            onChoose = { choice ->
-                when (val outcome = editor.chooseLicence(choice)) {
-                    is FontInfoOutcome.Done -> {
-                        notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, "The ${choice.label} lines are written to name IDs 13 and 14.")
-                        editing = null
-                    }
+        },
+        side = {
+            PeopleAndLicence(
+                texture = texture,
+                info = info,
+                editing = editing,
+                requesters = requesters,
+                notice = notice?.takeIf { it.section == FontInfoSection.PEOPLE_AND_LICENCE }?.text,
+                onOpen = { editing = it },
+                onCancel = { editing = null },
+                onCommit = ::commit,
+                onChoose = { choice ->
+                    when (val outcome = editor.chooseLicence(choice)) {
+                        is FontInfoOutcome.Done -> {
+                            notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, "The ${choice.label} lines are written to name IDs 13 and 14.")
+                            editing = null
+                        }
 
-                    is FontInfoOutcome.Unchanged -> {
-                        // The person's own words: open the text to type.
-                        notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, outcome.reason)
-                        editing =
-                            if (choice == LicenceChoice.PROPRIETARY || choice == LicenceChoice.OTHER) FontInfoField.LICENCE_TEXT else null
-                    }
+                        is FontInfoOutcome.Unchanged -> {
+                            // The person's own words: open the text to type.
+                            notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, outcome.reason)
+                            editing =
+                                if (choice == LicenceChoice.PROPRIETARY || choice == LicenceChoice.OTHER) FontInfoField.LICENCE_TEXT else null
+                        }
 
-                    is FontInfoOutcome.Refused -> {
-                        notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, outcome.message)
+                        is FontInfoOutcome.Refused -> {
+                            notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, outcome.message)
+                        }
                     }
-                }
-            },
-        )
-        NameTable(texture, info)
-    }
+                },
+            )
+            NameTable(texture, info)
+        },
+        horizontal = 22.dp,
+        spacing = 22.dp,
+    )
 }
 
 @Composable
