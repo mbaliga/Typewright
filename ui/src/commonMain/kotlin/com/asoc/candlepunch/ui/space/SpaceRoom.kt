@@ -138,7 +138,9 @@ fun SpaceRoom(
     val session = project?.session
     val state = remember(session) { SpaceRoomState() }
     LaunchedEffect(state) { onState(state) }
-    val baseline = remember(session) { SpaceBaseline(project?.master) }
+    // Each weight has a Before of its own.
+    val baselines = remember(session) { HashMap<String, SpaceBaseline>() }
+    val baseline = baselines.getOrPut(project?.master?.id.orEmpty()) { SpaceBaseline(project?.master) }
     if (baseline.master == null && project?.master != null) baseline.master = project.master
     if (!active) return
     SpacePage(project, state, baseline, texture, modifier, onOpenPalette, paletteOpen, feaChecker)

@@ -166,6 +166,10 @@ async function walkThrough(walk) {
       for (const press of presses) await walk.press(press, 30000)
       if (!(await walk.find(SAYS[section], 30000))) throw new Error(`${section} did not come up`)
     })
+    // The new weight's letters are nobody's yet, while the opened font's are approved: this is how Draw shows which of the two it is on.
+    if (section === 'Draw') await walk.step('draws-the-open-weight', async () => {
+      if (!(await walk.find(/not approved yet/, 15000))) throw new Error('Draw is not on the weight the header names')
+    })
     if (section === 'Draw') await walk.step('words-from-draw', async () => {
       await walk.press('See it in words')
       if (!(await walk.find(/^With /, 30000))) throw new Error('the words did not start on the letter in hand')

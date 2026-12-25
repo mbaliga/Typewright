@@ -131,7 +131,7 @@ fun CheckScreen(
     val project = rememberOpenProject()
     val scope = rememberCoroutineScope()
     val runner = controller ?: remember { CheckController(scope, platformCompileBackend(), appLayerOneChecker()) }
-    val subject = remember(project?.state?.font) { project?.let { checkSubjectOf(it) } }
+    val subject = remember(project?.state?.font, project?.master?.id) { project?.let { checkSubjectOf(it) } }
     val page = remember { CheckPageState(initialView) }
     LaunchedEffect(subject?.version) { if (subject != null && subject.hasGlyphs) runner.open(subject) }
     DisposableEffect(runner) { onDispose { runner.cancel() } }
