@@ -1,0 +1,81 @@
+2415,788 164x52 [] SPACE
+4548,788 167x52 [] LEARN
+733,-50000 74x10 [] ASCENDER 984
+725,-50000 82x10 [] CAP HEIGHT 700
+738,256 69x10 [] X-HEIGHT 500
+749,724 58x10 [] BASELINE 0
+723,-50000 83x10 [] DESCENDER -292
+0,0 820x1140 [] Drawing. n · 44 points
+32,471 42x11 [] SELECT
+18,925 52x11 [] ADVANCE
+18,936 32x18 [] 469
+208,925 27x11 [] LEFT
+208,936 22x18 [] 46
+390,925 34x11 [] RIGHT
+390,936 22x18 [] 51
+572,925 41x11 [] POINTS
+572,936 22x18 [] 44
+750,925 52x11 [] HANDLES
+750,936 11x18 [] 0
+18,12 56x17 [] Font info
+18,31 268x13 [] Names, measures and licence · tap a value to change it
+717,4 60x44 [button] Weight: Bold. Press for Regular
+776,4 44x44 [button] Menu
+22,62 40x11 [] FAMILY
+22,76 68x22 [button] Hyle Deco
+259,62 35x11 [] STYLE
+259,76 30x22 [button] Bold
+22,111 49x11 [] VERSION
+22,125 38x22 [button] 1.024
+259,111 79x11 [] UNITS PER EM
+259,125 34x18 [] 1000
+22,161 231x14 [] Units per em is fixed when a project begins.
+22,197 107x11 [] VERTICAL METRICS
+22,218 59x11 [] ASCENDER
+22,229 32x18 [] 984
+127,218 23x11 [] CAP
+131,229 32x18 [] 700
+216,218 53x11 [] X-HEIGHT
+216,229 32x18 [] 500
+315,218 66x11 [] DESCENDER
+315,229 43x18 [] −292
+426,218 52x11 [] LINE GAP
+426,229 11x18 [] 0
+22,276 456x61 [] Hamburgefonstiv
+quartz judge vow
+22,347 246x14 [] Line spacing preview at 1.276 em (984 + 292).
+22,371 326x14 [] A number, or = and a name: =xheight, =capheight/2, =n.rsb+4.
+518,62 120x11 [] PEOPLE AND LICENCE
+518,83 79x10 [] DESIGNER · ID 9
+518,96 122x23 [button] ◐ Not set · add one
+518,129 107x10 [] DESIGNER URL · ID 12
+518,142 11x19 [button] —
+518,171 87x10 [] COPYRIGHT · ID 0
+518,184 280x38 [button] Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)
+518,232 70x10 [] LICENCE KIND
+518,245 34x27 [button] OFL
+555,245 55x27 [button] APACHE
+613,245 84x27 [button] PROPRIETARY
+700,245 48x27 [button] OTHER
+518,281 78x10 [] LICENCE · ID 13
+518,294 280x79 [button] This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+518,383 100x10 [] LICENCE URL · ID 14
+518,396 158x19 [button] https://openfontlicense.org
+518,425 54x10 [] VENDOR ID
+518,438 27x21 [button] ????
+518,469 280x42 [] Candlepunch writes only what you type here, or the standard lines of the licence you choose. It never fills in a name for you.
+518,533 71x11 [] NAME TABLE
+518,550 98x13 [] 1 Hyle Deco · 2 Bold
+518,569 172x13 [] 4 Hyle Deco Bold · 6 HyleDeco-Bold
+518,588 280x28 [] What the keys above say. This is a preview of the names a compiler would write, not a build.
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,994 90x51 [button] Overview
+346,989 76x51 [button] Glyphs
+422,990 84x51 [button] Weights
+505,996 59x51 [button] Info
+191,1003 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

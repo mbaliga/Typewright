@@ -1,0 +1,75 @@
+2464,628 164x52 [] SPACE
+4597,628 167x52 [] LEARN
+665,-50000 74x10 [] ASCENDER 984
+657,-50000 82x10 [] CAP HEIGHT 700
+670,96 69x10 [] X-HEIGHT 500
+681,564 58x10 [] BASELINE 0
+655,-50000 83x10 [] DESCENDER -292
+274,-50000 40x10 [] LEFT 46
+643,-50000 46x10 [] RIGHT 51
+0,0 1024x768 [] Drawing. n · 44 points
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+782,60 34x11 [] GLYPH
+782,77 52x11 [] ADVANCE
+782,88 32x18 [] 469
+852,77 27x11 [] LEFT
+852,88 22x18 [] 46
+914,77 34x11 [] RIGHT
+914,88 22x18 [] 51
+782,127 41x11 [] POINTS
+782,138 22x18 [] 44
+841,127 52x11 [] HANDLES
+841,138 11x18 [] 0
+782,171 224x48 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+0,4 44x44 [button] Back
+44,12 36x17 [] Learn
+44,31 218x13 [] lineages · overlay · anatomy lens · scrapbook
+980,4 44x44 [button] Menu
+18,70 73x30 [button] Blackletter c. 1450
+107,70 51x30 [button] Garalde c. 1530
+174,70 80x30 [button] Transitional 1757
+269,70 46x30 [button] Didone c. 1790
+331,70 29x30 [button] Slab 1815
+376,70 68x30 [button] Grotesque c. 1830
+459,70 54x30 [button] "Gothic" —
+529,70 58x30 [button] Art Deco 1925
+602,70 68x30 [button] Geometric 1927
+686,70 98x30 [button] Humanist sans 1928
+800,70 97x30 [button] Neo-grotesque 1957
+929,171 73x11 [] no stress axis
+388,205 250x193 [] ago
+388,205 250x193 [] ago
+18,541 72x18 [] Blackletter
+98,545 40x14 [] c. 1450
+18,563 555x15 [] The first printed letters imitate the scribe: dense, vertical, compressed, every stroke a pen stroke.
+18,582 97x11 [] broad-nib strokes
+129,582 91x11 [] no round shapes
+233,582 69x11 [] tight texture
+18,597 316x11 [] made with a broad nib held steep; then Gutenberg's metal
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 83x51 [button] Lineages
+442,617 73x51 [button] Overlay
+515,617 57x51 [button] Lens
+572,622 93x51 [button] Scrapbook
+293,631 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

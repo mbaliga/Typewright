@@ -1,0 +1,57 @@
+2415,788 164x52 [] SPACE
+4548,788 167x52 [] LEARN
+733,-50000 74x10 [] ASCENDER 984
+725,-50000 82x10 [] CAP HEIGHT 700
+738,256 69x10 [] X-HEIGHT 500
+749,724 58x10 [] BASELINE 0
+723,-50000 83x10 [] DESCENDER -292
+0,0 820x1140 [] Drawing. n · 44 points
+32,471 42x11 [] SELECT
+18,925 52x11 [] ADVANCE
+18,936 32x18 [] 469
+208,925 27x11 [] LEFT
+208,936 22x18 [] 46
+390,925 34x11 [] RIGHT
+390,936 22x18 [] 51
+572,925 41x11 [] POINTS
+572,936 22x18 [] 44
+750,925 52x11 [] HANDLES
+750,936 11x18 [] 0
+18,12 63x17 [] Hyle Deco
+18,31 153x13 [] Bold · 1.024 · Hyle Deco · saved
+717,4 60x44 [button] Weight: Bold. Press for Regular
+776,4 44x44 [button] Menu
+18,62 464x92 [] Hamburgefonstiv
+18,172 464x86 [] Sphinx of black quartz, judge my vow.
+18,276 464x67 [] A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+18,360 464x31 [] a b c d e f g h i j k l m n o p q r s t u v w x y z
+18,409 464x31 [] 0 1 2 3 4 5 6 7 8 9 & ? ! @
+522,62 54x14 [] Latin · 221
+522,93 280x39 [button] Latin Core: 321 of 324 · 3 to draw ›
+522,150 130x15 [] ● 36 with too many points
+668,150 114x15 [] ◐ 9 with a few to spare
+522,171 107x15 [] ✓ 7 as they should be
+522,192 280x46 [] Compared with the same letters in 30 Humanist sans fonts. That style, and where too many begins, are our own estimate.
+522,252 86x15 [] Tidy these first
+522,273 50x67 [button] uni021A
+578,273 50x67 [button] uni0164
+634,273 50x69 [button] T
+690,273 50x69 [button] H
+746,273 50x67 [button] uni0126
+522,360 280x44 [button] Next in the Workbook: Choose your reference Done when you say it is ›
+522,421 280x27 [button] Capture nothing captured yet
+522,448 280x27 [button] Trace 36 letters to trace again
+522,474 280x27 [button] Check problems to put right
+522,519 189x13 [] 339 characters · 68,948 points · 0 curves
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,994 90x51 [button] Overview
+346,989 76x51 [button] Glyphs
+422,990 84x51 [button] Weights
+505,996 59x51 [button] Info
+191,1003 55x55 [button] See it in words
+575,1003 55x55 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,74 @@
+2607,694 164x52 [] SPACE
+4741,694 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,162 69x10 [] X-HEIGHT 500
+1048,630 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,708 40x10 [] LEFT 46
+826,708 46x10 [] RIGHT 51
+0,0 1440x900 [] Drawing. n · 44 points
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 52x11 [] ADVANCE
+1150,88 32x18 [] 469
+1220,77 27x11 [] LEFT
+1220,88 22x18 [] 46
+1282,77 34x11 [] RIGHT
+1282,88 22x18 [] 51
+1150,127 41x11 [] POINTS
+1150,138 22x18 [] 44
+1209,127 52x11 [] HANDLES
+1209,138 11x18 [] 0
+1150,172 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+18,12 120x16 [] Hyle Deco in words
+18,30 189x13 [] Your words, in the letters as they stand
+1396,4 44x44 [button] Menu
+18,61 1404x16 [textbox] Your words
+18,102 214x13 [] Nothing has changed since you opened it.
+18,129 13x11 [] 64
+18,142 1404x152 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,308 13x11 [] 36
+18,321 1404x46 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,381 13x11 [] 24
+18,394 1404x31 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,439 13x11 [] 18
+18,452 1404x23 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,489 13x11 [] 14
+18,502 1404x18 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,534 13x11 [] 11
+18,547 1404x14 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+32,591 13x11 [] 36
+32,604 1376x46 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+32,662 13x11 [] 18
+32,675 1376x23 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+32,710 13x11 [] 14
+32,723 1376x18 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,754 72x51 [button] Words
+638,749 71x51 [button] With n
+709,748 87x51 [button] Alphabet
+796,754 78x51 [button] Figures
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

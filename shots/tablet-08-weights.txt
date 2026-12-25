@@ -1,0 +1,57 @@
+2464,628 164x52 [] SPACE
+4597,628 167x52 [] LEARN
+665,-50000 74x10 [] ASCENDER 984
+657,-50000 82x10 [] CAP HEIGHT 700
+670,96 69x10 [] X-HEIGHT 500
+681,564 58x10 [] BASELINE 0
+655,-50000 83x10 [] DESCENDER -292
+274,-50000 40x10 [] LEFT 46
+643,-50000 46x10 [] RIGHT 51
+0,0 1024x768 [] Drawing. n · 44 points
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+782,60 34x11 [] GLYPH
+782,77 52x11 [] ADVANCE
+782,88 32x18 [] 469
+852,77 27x11 [] LEFT
+852,88 22x18 [] 46
+914,77 34x11 [] RIGHT
+914,88 22x18 [] 51
+782,127 41x11 [] POINTS
+782,138 22x18 [] 44
+841,127 52x11 [] HANDLES
+841,138 11x18 [] 0
+782,171 224x48 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+18,12 123x17 [] Hyle Deco · weights
+18,31 85x13 [] one weight so far
+980,4 44x44 [button] Menu
+18,62 668x157 [button] Regular, open, Hamburgefonstiv
+726,62 280x37 [] Draw a second weight and the font has every weight between the two.
+726,104 80x23 [button] Add a weight ›
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 90x51 [button] Overview
+448,617 76x51 [button] Glyphs
+524,618 84x51 [button] Weights
+607,624 59x51 [button] Info
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Add a weight
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

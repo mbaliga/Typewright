@@ -1,0 +1,43 @@
+140,440 164x52 [] SPACE
+1420,440 167x52 [] LEARN
+273,-50000 74x10 [] ASCENDER 984
+265,-50000 82x10 [] CAP HEIGHT 700
+278,115 69x10 [] X-HEIGHT 500
+289,403 58x10 [] BASELINE 0
+263,-50000 83x10 [] DESCENDER -292
+32,263 42x11 [] SELECT
+18,12 69x17 [] Space · n o
+18,31 235x13 [] Sidebearings in font units · advance lines shown
+257,4 60x44 [button] Weight: Bold. Press for Regular
+316,4 44x44 [button] Menu
+28,64 305x126 [] Control string nnonnonon, sidebearings under each letter. Selected n: left 46, right 51, advance 469
+28,156 34x22 [] 46 51
+62,156 34x22 [] 46 51
+95,156 34x22 [] 47 48
+129,156 34x22 [] 46 51
+163,156 34x22 [] 46 51
+197,156 34x22 [] 47 48
+231,156 34x22 [] 46 51
+265,156 34x22 [] 47 48
+299,156 34x22 [] 46 51
+22,208 35x11 [] PROOF
+22,228 110x33 [] nnonnonon
+22,271 316x22 [] HHOHOHOH
+22,427 27x11 [] LEFT
+22,438 22x18 [] 46
+112,427 34x11 [] RIGHT
+116,438 22x18 [] 51
+202,427 52x11 [] ADVANCE
+202,438 32x18 [] 469
+300,427 38x11 [] GROUP
+300,438 14x18 [] —
+15,552 67x57 [button] Font
+81,544 67x57 [button] Capture
+147,542 67x57 [button] Draw
+213,544 67x57 [button] Space
+279,552 67x57 [button] Finish
+70,492 112x44 [button] Spacing
+182,493 109x44 [button] Kerning
+11,501 48x48 [button] See it in words
+302,501 48x48 [button] Suggest spacing
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

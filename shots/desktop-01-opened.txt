@@ -1,0 +1,35 @@
+1380,440 164x52 [] SPACE
+2660,440 167x52 [] LEARN
+0,0 1440x900 [] Drawing: nothing open
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+561,431 122x18 [] No project is open
+561,455 319x15 [] Open or start a project and its letters appear here to draw.
+18,12 82x16 [] Candlepunch
+18,30 83x13 [] Version 1.0.0-rc1
+1396,4 44x44 [button] Menu
+18,55 105x18 [] No projects yet.
+18,89 1404x38 [button] Start from drawings › A new project; photograph the template sheets or draw on screen.
+18,141 1404x38 [button] Open a font › A .ttf file. Its licence is checked before anything is imported.
+18,185 106x19 [button] or a UFO, as a .zip ›
+18,210 197x19 [button] or a Candlepunch project, as a .zip ›
+18,243 1404x38 [button] Try the sample (Hyle Deco) › The font this app ships with, opened as a project of your own.
+567,750 166x51 [button] Recent
+733,751 140x51 [button] All
+884,762 55x55 [button] New project
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

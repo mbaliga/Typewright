@@ -1,0 +1,53 @@
+1446,433 164x52 [] SPACE
+2800,433 167x52 [] LEARN
+273,-50000 74x10 [] ASCENDER 984
+265,-50000 82x10 [] CAP HEIGHT 700
+278,90 69x10 [] X-HEIGHT 500
+289,393 58x10 [] BASELINE 0
+263,-50000 83x10 [] DESCENDER -292
+0,0 360x620 [] Drawing. n · 44 points
+32,263 42x11 [] SELECT
+18,427 52x11 [] ADVANCE
+18,438 32x18 [] 469
+93,427 27x11 [] LEFT
+93,438 22x18 [] 46
+160,427 34x11 [] RIGHT
+160,438 22x18 [] 51
+227,427 41x11 [] POINTS
+227,438 22x18 [] 44
+290,427 52x11 [] HANDLES
+290,438 11x18 [] 0
+18,12 63x17 [] Hyle Deco
+18,31 168x13 [] Regular · 1.024 · Hyle Deco · saved
+316,4 44x44 [button] Menu
+18,56 324x64 [] Hamburgefonstiv
+18,138 324x23 [] Sphinx of black quartz, judge my vow.
+18,179 54x14 [] Latin · 221
+18,210 324x39 [button] Latin Core: 320 of 324 · 1 can be built now · 3 to draw ›
+18,267 130x15 [] ● 36 with too many points
+164,267 114x15 [] ◐ 9 with a few to spare
+18,288 107x15 [] ✓ 7 as they should be
+18,309 324x30 [] Compared with the same letters in 30 Humanist sans fonts. That style, and where too many begins, are our own estimate.
+18,353 86x15 [] Tidy these first
+18,374 50x67 [button] uni021A
+74,374 50x67 [button] uni0164
+130,374 50x69 [button] T
+186,374 50x69 [button] H
+242,374 50x67 [button] uni0126
+18,461 324x44 [button] Next in the Workbook: Choose your reference Done when you say it is ›
+18,522 324x27 [button] Capture nothing captured yet
+18,549 324x27 [button] Trace 36 letters to trace again
+18,575 324x27 [button] Check problems to put right
+18,620 189x1 [] 338 characters · 68,940 points · 0 curves
+15,552 67x57 [button] Font
+81,544 67x57 [button] Capture
+147,542 67x57 [button] Draw
+213,544 67x57 [button] Space
+279,552 67x57 [button] Finish
+70,494 68x44 [button] Overview
+138,491 54x44 [button] Glyphs
+191,492 62x44 [button] Weights
+249,495 44x44 [button] Info
+11,501 48x48 [button] See it in words
+302,501 48x48 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

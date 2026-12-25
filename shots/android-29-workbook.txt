@@ -1,0 +1,53 @@
+1810,554 164x52 [] SPACE
+3521,554 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,125 69x10 [] X-HEIGHT 500
+341,504 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+0,0 412x780 [] Drawing. n · 44 points
+32,327 42x11 [] SELECT
+18,572 52x11 [] ADVANCE
+18,583 32x18 [] 469
+106,572 27x11 [] LEFT
+106,583 22x18 [] 46
+186,572 34x11 [] RIGHT
+186,583 22x18 [] 51
+266,572 41x11 [] POINTS
+266,583 22x18 [] 44
+342,572 52x11 [] HANDLES
+342,583 11x18 [] 0
+0,4 44x44 [button] Back
+44,12 105x17 [] Workbook · Latin
+44,31 219x13 [] 12 tasks · a submission-ready font at the end
+368,4 44x44 [button] Menu
+18,60 78x12 [] TASK 1 OF 12
+18,73 177x21 [] Choose your reference
+205,78 37x12 [] DRAFT
+18,138 27x12 [] WHY
+18,158 376x70 [] Pick a font you admire and work out why it looks like itself. Serif or sans, for reading or for headlines, and what gives it away: the angle of its thin parts, how much thick and thin differ, how its strokes end, how open its round letters are.
+18,232 376x33 [] Everything after this is easier with one clear example in front of you than with a vague idea.
+18,289 199x12 [] DEMONSTRATION · LESSON SCENE
+18,306 195x18 [] Lineages · transitional
+18,330 238x13 [] Open the Learn page to move through it yourself.
+18,367 30x12 [] TASK
+18,386 376x70 [] Choose one font and say what makes it that font: its time, the tool that shaped it, and one or two things you can measure. The Learn page shows how a few eras differ, with the tool that made each. Then keep a photo, a specimen or a note in the scrapbook.
+18,464 107x13 [button] Pick in the Brief ›
+18,501 142x12 [] GATE · YOURS TO JUDGE
+39,525 99x14 [] yours to judge
+144,526 53x13 [] BY EYE
+39,541 145x15 [] This one is yours to judge.
+18,585 241x12 [] REFLECTION · SAVES TO THE SCRAPBOOK
+18,600 376x33 [] In your own words: what makes your example itself? Name its time, its tool, and one or two things you can measure.
+18,641 124x14 [] Write three sentences…
+18,663 111x13 [button] Save to scrapbook
+18,686 376x21 [] Kept with the project. Where a task is yours to judge, saving this marks it done.
+14,704 78x65 [button] Font
+90,695 78x65 [button] Capture
+168,691 78x65 [button] Draw
+245,695 78x65 [button] Space
+321,704 78x65 [button] Finish
+75,638 134x48 [button] This task
+208,638 131x48 [button] All tasks
+11,648 52x52 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,47 @@
+2258,688 164x52 [] SPACE
+4391,688 167x52 [] LEARN
+420,-50000 74x10 [] ASCENDER 984
+412,-50000 82x10 [] CAP HEIGHT 700
+425,156 69x10 [] X-HEIGHT 500
+436,624 58x10 [] BASELINE 0
+410,-50000 83x10 [] DESCENDER -292
+0,0 507x940 [] Drawing. n · 44 points
+32,391 42x11 [] SELECT
+18,725 52x11 [] ADVANCE
+18,736 32x18 [] 469
+130,725 27x11 [] LEFT
+130,736 22x18 [] 46
+233,725 34x11 [] RIGHT
+233,736 22x18 [] 51
+337,725 41x11 [] POINTS
+337,736 22x18 [] 44
+437,725 52x11 [] HANDLES
+437,736 11x18 [] 0
+18,12 123x17 [] Hyle Deco · weights
+18,31 85x13 [] one weight so far
+463,4 44x44 [button] Menu
+18,56 471x89 [button] Regular, open, Hamburgefonstiv
+18,166 433x17 [] Draw a second weight and the font has every weight between the two.
+18,189 80x23 [button] Add a weight ›
+33,861 89x68 [button] Font
+121,850 89x68 [button] Capture
+210,846 89x68 [button] Draw
+298,850 89x68 [button] Space
+386,861 89x68 [button] Finish
+101,794 90x51 [button] Overview
+190,789 76x51 [button] Glyphs
+265,790 84x51 [button] Weights
+348,796 59x51 [button] Info
+35,803 55x55 [button] See it in words
+418,803 55x55 [button] Add a weight
+242,275 230x50 [button] Bold 700 · START FROM REGULAR
+242,327 230x50 [button] Open a font file A .TTF OF THE SAME FONT
+242,378 230x50 [button] Open a drawing A UFO IN A .ZIP
+242,430 230x50 [button] Thin 100 · START FROM REGULAR
+242,481 230x50 [button] ExtraLight 200 · START FROM REGULAR
+242,533 230x50 [button] Light 300 · START FROM REGULAR
+242,584 230x50 [button] Medium 500 · START FROM REGULAR
+242,636 230x50 [button] SemiBold 600 · START FROM REGULAR
+242,687 230x50 [button] ExtraBold 800 · START FROM REGULAR
+242,739 230x50 [button] Black 900 · START FROM REGULAR
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

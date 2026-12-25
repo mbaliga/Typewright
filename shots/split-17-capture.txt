@@ -1,0 +1,38 @@
+2258,688 164x52 [] SPACE
+4391,688 167x52 [] LEARN
+420,-50000 74x10 [] ASCENDER 984
+412,-50000 82x10 [] CAP HEIGHT 700
+425,156 69x10 [] X-HEIGHT 500
+436,624 58x10 [] BASELINE 0
+410,-50000 83x10 [] DESCENDER -292
+0,0 507x940 [] Drawing. n · 44 points
+32,391 42x11 [] SELECT
+18,725 52x11 [] ADVANCE
+18,736 32x18 [] 469
+130,725 27x11 [] LEFT
+130,736 22x18 [] 46
+233,725 34x11 [] RIGHT
+233,736 22x18 [] 51
+337,725 41x11 [] POINTS
+337,736 22x18 [] 44
+437,725 52x11 [] HANDLES
+437,736 11x18 [] 0
+18,12 49x17 [] Capture
+18,31 121x13 [] Hyle Deco · 0 of 5 sheets
+404,4 60x44 [button] Weight: Bold. Press for Regular
+463,4 44x44 [button] Menu
+14,56 85x17 [] No sheets yet
+14,78 479x33 [] Print the sheets and draw on them, then photograph them, pick them from the gallery, or drop scans and SVG drawings in. Nothing is traced until you open Trace.
+14,121 98x27 [button] Print the sheets ›
+14,174 479x470 [button] 1 · A–X 2 · Y–V 3 · W–? 4 · #–· 5 · …–º
+33,861 89x68 [button] Font
+121,850 89x68 [button] Capture
+210,846 89x68 [button] Draw
+298,850 89x68 [button] Space
+386,861 89x68 [button] Finish
+100,793 109x51 [button] Sheets
+209,789 97x51 [button] Cells
+306,793 101x51 [button] Trace
+35,803 55x55 [button] See it in words
+418,803 55x55 [button] Add a sheet
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

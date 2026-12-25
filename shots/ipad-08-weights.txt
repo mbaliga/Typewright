@@ -1,0 +1,37 @@
+2415,788 164x52 [] SPACE
+4548,788 167x52 [] LEARN
+733,-50000 74x10 [] ASCENDER 984
+725,-50000 82x10 [] CAP HEIGHT 700
+738,256 69x10 [] X-HEIGHT 500
+749,724 58x10 [] BASELINE 0
+723,-50000 83x10 [] DESCENDER -292
+0,0 820x1140 [] Drawing. n · 44 points
+32,471 42x11 [] SELECT
+18,925 52x11 [] ADVANCE
+18,936 32x18 [] 469
+208,925 27x11 [] LEFT
+208,936 22x18 [] 46
+390,925 34x11 [] RIGHT
+390,936 22x18 [] 51
+572,925 41x11 [] POINTS
+572,936 22x18 [] 44
+750,925 52x11 [] HANDLES
+750,936 11x18 [] 0
+18,12 123x17 [] Hyle Deco · weights
+18,31 85x13 [] one weight so far
+776,4 44x44 [button] Menu
+18,62 464x117 [button] Regular, open, Hamburgefonstiv
+522,62 280x37 [] Draw a second weight and the font has every weight between the two.
+522,104 80x23 [button] Add a weight ›
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,994 90x51 [button] Overview
+346,989 76x51 [button] Glyphs
+422,990 84x51 [button] Weights
+505,996 59x51 [button] Info
+191,1003 55x55 [button] See it in words
+575,1003 55x55 [button] Add a weight
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

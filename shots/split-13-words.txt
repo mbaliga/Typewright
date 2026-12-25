@@ -1,0 +1,54 @@
+2258,688 164x52 [] SPACE
+4391,688 167x52 [] LEARN
+420,-50000 74x10 [] ASCENDER 984
+412,-50000 82x10 [] CAP HEIGHT 700
+425,156 69x10 [] X-HEIGHT 500
+436,624 58x10 [] BASELINE 0
+410,-50000 83x10 [] DESCENDER -292
+0,0 507x940 [] Drawing. n · 44 points
+32,391 42x11 [] SELECT
+18,725 52x11 [] ADVANCE
+18,736 32x18 [] 469
+130,725 27x11 [] LEFT
+130,736 22x18 [] 46
+233,725 34x11 [] RIGHT
+233,736 22x18 [] 51
+337,725 41x11 [] POINTS
+337,736 22x18 [] 44
+437,725 52x11 [] HANDLES
+437,736 11x18 [] 0
+18,12 120x17 [] Hyle Deco in words
+18,31 189x13 [] Your words, in the letters as they stand
+463,4 44x44 [button] Menu
+18,62 471x37 [textbox] Your words
+18,123 214x14 [] Nothing has changed since you opened it.
+18,151 13x11 [] 64
+18,163 471x434 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,611 13x11 [] 36
+18,623 471x125 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,762 13x11 [] 24
+18,775 471x63 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,852 13x11 [] 18
+18,864 471x48 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+18,926 13x11 [] 14
+18,938 471x2 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 11
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 36
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 18
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+0,0 0x0 [] 14
+0,0 0x0 [] Sphinx of black quartz, judge my vow. HAMBURGEFONSTIV 0123456789 «How? Now!»
+33,861 89x68 [button] Font
+121,850 89x68 [button] Capture
+210,846 89x68 [button] Draw
+298,850 89x68 [button] Space
+386,861 89x68 [button] Finish
+101,795 72x51 [button] Words
+172,790 71x51 [button] With n
+243,789 87x51 [button] Alphabet
+329,795 78x51 [button] Figures
+35,803 55x55 [button] See it in words
+418,803 55x55 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
