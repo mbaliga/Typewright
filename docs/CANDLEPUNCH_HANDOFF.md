@@ -3,7 +3,7 @@
 # Candlepunch: build handoff
 
 Working name Candlepunch, pending registry clearance (see the name-clearance report).
-Icon: isometric Doric capital whose profile reads as a serifed T. Studio: A System of
+Icon: a candle that is also a lowercase i, with the flame for its dot. Studio: A System of
 Cells. Targets: Android, Linux, Web. Licence: section 9, decision pending.
 
 Status markers: [CANON] decided, [CONFIRM] needs Madhav, [SCAFFOLD] placeholder.

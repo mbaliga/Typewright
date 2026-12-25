@@ -3,7 +3,7 @@
 > Draft written from `docs/LICENSING.md` §1. The owner's own draft from the V1 pack replaces
 > this file when it lands, and a lawyer reads it before v1.0.0.
 
-"Candlepunch" and the isometric Doric-capital T icon identify the app made by Madhav Baliga
+"Candlepunch" and the icon of a candle drawn as a lowercase i identify the app made by Madhav Baliga
 (A System of Cells). Name clearance is in progress. Neither code licence grants any right to
 the name or the icon: FSL-1.1-ALv2 excludes trademarks explicitly, and Apache-2.0 §6 does the
 same.

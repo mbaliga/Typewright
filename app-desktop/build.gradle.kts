@@ -63,7 +63,7 @@ compose.desktop {
             // Linux packages carry it; a Mac or Windows installer would stop to have it agreed to, and it ships beside the app anyway.
             if (System.getProperty("os.name").startsWith("Linux")) licenseFile.set(isolated.rootProject.projectDirectory.file("LICENSE"))
             linux {
-                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/app-icon-light.png"))
+                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/app-icon.png"))
                 appCategory = "Graphics"
                 menuGroup = "Graphics"
             }

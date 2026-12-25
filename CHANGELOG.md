@@ -45,6 +45,7 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Changed
 
+- **The app has its own icon**: a candle that is also a lowercase i, with the flame for its dot, drawn again for the smallest sizes.
 - **The app is called Candlepunch.** It was Typewright, a name another font editor already had. Its application id is now
   `com.asoc.candlepunch`. Projects, themes and settings saved by Typewright still open; a project's `typewright.json` becomes
   `candlepunch.json` the first time it is saved.

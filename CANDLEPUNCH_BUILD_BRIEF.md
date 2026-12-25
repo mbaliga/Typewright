@@ -26,8 +26,8 @@ quality means. It covers the scripts the incumbents ignore (Devanagari and the o
 scripts, South East Asian scripts, Arabic, kana). Phone first, for a finger, a stylus, or
 mouse and keyboard; the same app on Linux and the web.
 
-Working name Candlepunch, pending registry clearance. Studio: A System of Cells. Icon: an
-isometric Doric capital whose profile reads as a serifed T.
+Working name Candlepunch, pending registry clearance. Studio: A System of Cells. Icon: a
+candle that is also a lowercase i, with the flame for its dot (`docs/branding/mark.svg`).
 
 ## 2. Principles [CANON]
 

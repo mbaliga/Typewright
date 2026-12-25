@@ -4120,4 +4120,6 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     app's settings folder (renamed the first time). A test Android or iPhone build is a different app now, so it is installed beside the
     old one and starts empty; projects in a folder the person chose open from there. Owner: lead.
 
-252. **The icon is still the Doric column that reads as a T.** It was drawn for the old name. Owner: Madhav.
+252. **Settled: the icon is the candle i.** Madhav picked it from three on 25 December 2026: a lowercase slab-serif i whose flag is a run of
+    wax and whose dot is the flame. `tools/branding/build_icons.py` draws every size from `docs/branding/mark.svg`, with a second drawing
+    for 48 px and under. It replaces the Doric column that read as a T. Owner: lead.
