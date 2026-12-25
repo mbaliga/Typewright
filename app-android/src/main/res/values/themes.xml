@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 <!-- The window before and behind the app: no title bar (the app draws its own header) and the System theme's day ground, Paper. -->
 <resources>
-    <style name="Theme.Typewright" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Theme.Candlepunch" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/window_ground</item>
     </style>
     <color name="window_ground">#EFE9DC</color>

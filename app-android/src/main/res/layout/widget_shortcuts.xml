@@ -5,7 +5,7 @@
      WORKBOOK fits a pad from a 270 dp wide widget. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:baselineAligned="false"
     android:gravity="center_vertical"
     android:orientation="horizontal"
@@ -22,7 +22,7 @@
 
         <TextView
             android:id="@+id/widget_pad_0_label"
-            style="@style/TypewrightWidget.Text.Block"
+            style="@style/CandlepunchWidget.Text.Block"
             android:layout_width="match_parent"
             android:gravity="center"
             android:minHeight="@dimen/widget_touch_target"
@@ -32,7 +32,7 @@
 
         <TextView
             android:id="@+id/widget_pad_0_sub"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_width="match_parent"
             android:layout_marginTop="4dp"
             android:maxLines="2"
@@ -49,7 +49,7 @@
 
         <TextView
             android:id="@+id/widget_pad_1_label"
-            style="@style/TypewrightWidget.Text.Block"
+            style="@style/CandlepunchWidget.Text.Block"
             android:layout_width="match_parent"
             android:gravity="center"
             android:minHeight="@dimen/widget_touch_target"
@@ -59,7 +59,7 @@
 
         <TextView
             android:id="@+id/widget_pad_1_sub"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_width="match_parent"
             android:layout_marginTop="4dp"
             android:maxLines="2"
@@ -76,7 +76,7 @@
 
         <TextView
             android:id="@+id/widget_pad_2_label"
-            style="@style/TypewrightWidget.Text.Block"
+            style="@style/CandlepunchWidget.Text.Block"
             android:layout_width="match_parent"
             android:gravity="center"
             android:minHeight="@dimen/widget_touch_target"
@@ -86,7 +86,7 @@
 
         <TextView
             android:id="@+id/widget_pad_2_sub"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_width="match_parent"
             android:layout_marginTop="4dp"
             android:maxLines="2"

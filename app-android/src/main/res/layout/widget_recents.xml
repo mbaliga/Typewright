@@ -3,7 +3,7 @@
 <!-- W3 Recent projects (docs/SCREENS_V1.md §9.2): up to five fixed rows, unused rows hidden. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <LinearLayout
@@ -14,7 +14,7 @@
 
         <TextView
             android:id="@+id/widget_label"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:text="@string/widget_recents_label" />
 
         <LinearLayout
@@ -34,16 +34,16 @@
 
                 <TextView
                     android:id="@+id/widget_recent_0_name"
-                    style="@style/TypewrightWidget.Text.Title" />
+                    style="@style/CandlepunchWidget.Text.Title" />
 
                 <TextView
                     android:id="@+id/widget_recent_0_meta"
-                    style="@style/TypewrightWidget.Text.Label" />
+                    style="@style/CandlepunchWidget.Text.Label" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/widget_recent_0_open"
-                style="@style/TypewrightWidget.Text.Block"
+                style="@style/CandlepunchWidget.Text.Block"
                 android:layout_marginStart="8dp"
                 android:text="@string/widget_recents_open"
                 android:visibility="gone" />
@@ -66,16 +66,16 @@
 
                 <TextView
                     android:id="@+id/widget_recent_1_name"
-                    style="@style/TypewrightWidget.Text.Title" />
+                    style="@style/CandlepunchWidget.Text.Title" />
 
                 <TextView
                     android:id="@+id/widget_recent_1_meta"
-                    style="@style/TypewrightWidget.Text.Label" />
+                    style="@style/CandlepunchWidget.Text.Label" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/widget_recent_1_open"
-                style="@style/TypewrightWidget.Text.Block"
+                style="@style/CandlepunchWidget.Text.Block"
                 android:layout_marginStart="8dp"
                 android:text="@string/widget_recents_open"
                 android:visibility="gone" />
@@ -98,16 +98,16 @@
 
                 <TextView
                     android:id="@+id/widget_recent_2_name"
-                    style="@style/TypewrightWidget.Text.Title" />
+                    style="@style/CandlepunchWidget.Text.Title" />
 
                 <TextView
                     android:id="@+id/widget_recent_2_meta"
-                    style="@style/TypewrightWidget.Text.Label" />
+                    style="@style/CandlepunchWidget.Text.Label" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/widget_recent_2_open"
-                style="@style/TypewrightWidget.Text.Block"
+                style="@style/CandlepunchWidget.Text.Block"
                 android:layout_marginStart="8dp"
                 android:text="@string/widget_recents_open"
                 android:visibility="gone" />
@@ -130,16 +130,16 @@
 
                 <TextView
                     android:id="@+id/widget_recent_3_name"
-                    style="@style/TypewrightWidget.Text.Title" />
+                    style="@style/CandlepunchWidget.Text.Title" />
 
                 <TextView
                     android:id="@+id/widget_recent_3_meta"
-                    style="@style/TypewrightWidget.Text.Label" />
+                    style="@style/CandlepunchWidget.Text.Label" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/widget_recent_3_open"
-                style="@style/TypewrightWidget.Text.Block"
+                style="@style/CandlepunchWidget.Text.Block"
                 android:layout_marginStart="8dp"
                 android:text="@string/widget_recents_open"
                 android:visibility="gone" />
@@ -162,16 +162,16 @@
 
                 <TextView
                     android:id="@+id/widget_recent_4_name"
-                    style="@style/TypewrightWidget.Text.Title" />
+                    style="@style/CandlepunchWidget.Text.Title" />
 
                 <TextView
                     android:id="@+id/widget_recent_4_meta"
-                    style="@style/TypewrightWidget.Text.Label" />
+                    style="@style/CandlepunchWidget.Text.Label" />
             </LinearLayout>
 
             <TextView
                 android:id="@+id/widget_recent_4_open"
-                style="@style/TypewrightWidget.Text.Block"
+                style="@style/CandlepunchWidget.Text.Block"
                 android:layout_marginStart="8dp"
                 android:text="@string/widget_recents_open"
                 android:visibility="gone" />
@@ -179,7 +179,7 @@
 
         <TextView
             android:id="@+id/widget_more"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_marginTop="@dimen/widget_gap"
             android:visibility="gone" />
     </LinearLayout>
@@ -193,12 +193,12 @@
 
         <TextView
             android:id="@+id/widget_message_title"
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:maxLines="2" />
 
         <TextView
             android:id="@+id/widget_message_body"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="2dp" />
     </LinearLayout>
 </LinearLayout>

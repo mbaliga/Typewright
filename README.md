@@ -1,11 +1,11 @@
-# Typewright
+# Candlepunch
 
-Typewright takes hand-made letterforms (a scan, a photo, a drawing on the device) and turns
+Candlepunch takes hand-made letterforms (a scan, a photo, a drawing on the device) and turns
 them into a font of Google Fonts submission quality, while teaching the user what quality
 means. It treats the scripts the incumbents ignore (Devanagari and the other Indic scripts,
 South East Asian scripts, Arabic, kana) as first class, and runs as one Kotlin Multiplatform
 and Compose Multiplatform app on Android, Linux, Mac and Windows (JVM desktop), Ubuntu Touch, iPhone, iPad and the web (Kotlin/Wasm).
-Working name, pending registry clearance. Studio: A System of Cells.
+The name still needs its trademark search. Studio: A System of Cells.
 
 **Status: 1.0.0-rc1, a release candidate that nobody has run on a phone yet.** The golden path of
 `docs/V1_SCOPE.md` runs end to end in CI (`golden-path/`): open a font or photograph a drawn sheet, trace and
@@ -21,7 +21,7 @@ The Workbook's lessons are still being written, and Devanagari, kana and Arabic 
 six home-screen widgets (`docs/widgets.md`). The build environment has no phone, tablet or display, so everything
 about a real device is the owner's to verify (`docs/DEVICE_CHECKS.md`) and is not claimed here.
 
-Read `CLAUDE.md` (the laws) before changing anything, then `TYPEWRIGHT_BUILD_BRIEF.md` and
+Read `CLAUDE.md` (the laws) before changing anything, then `CANDLEPUNCH_BUILD_BRIEF.md` and
 `UI_SPEC.md`. Open questions live in `docs/OPEN_QUESTIONS.md`, licences in `THIRD_PARTY.md`.
 
 The Linux desktop app ships as an AppImage, `.deb`, `.rpm`, tarball or Flatpak bundle
@@ -29,7 +29,7 @@ The Linux desktop app ships as an AppImage, `.deb`, `.rpm`, tarball or Flatpak b
 
 ## Licence
 
-Typewright is licensed in parts (`docs/LICENSING.md`):
+Candlepunch is licensed in parts (`docs/LICENSING.md`):
 
 - **The app** (`ui`, `learn`, `campaign`, the three app shells, the Workbook and lesson text) is
   fair source under **FSL-1.1-ALv2** (`LICENSE`). Each release becomes Apache-2.0 two years
@@ -37,7 +37,7 @@ Typewright is licensed in parts (`docs/LICENSING.md`):
 - **The engine** (`core-*`, `engine-*`, `qa`, `scripts`, `shape-preview`, `compile`,
   `build-logic`, `tools`, `data/scripts`) is **Apache-2.0** (`LICENSES/Apache-2.0.txt`).
 - **Template sheets and data packs** are **CC0-1.0**.
-- **Fonts you make with Typewright are yours.**
+- **Fonts you make with Candlepunch are yours.**
 
 Contributions come in under Apache-2.0 with a DCO sign-off (`CONTRIBUTING.md`). The name and
 icon are covered by `TRADEMARKS.md`.
@@ -67,7 +67,7 @@ build-tools it needs if the SDK licences are accepted.
 | what | command | result |
 |---|---|---|
 | Everything: all tests on every target, ktlint, Android lint | `./gradlew check` | passes; `app-web`'s browser test needs Chrome or Chromium (set `CHROME_BIN` if it is not on the path) |
-| Pure modules only, **no Android SDK** | `./gradlew -Ptypewright.android=false jvmTest spotlessCheck` | passes with `ANDROID_HOME` unset and no `local.properties` |
+| Pure modules only, **no Android SDK** | `./gradlew -Pcandlepunch.android=false jvmTest spotlessCheck` | passes with `ANDROID_HOME` unset and no `local.properties` |
 | Format the code | `./gradlew spotlessApply` | rewrites files in place |
 | Android debug APK | `./gradlew :app-android:assembleDebug` | `app-android/build/outputs/apk/debug/app-android-debug.apk` (installs on API 31+; on-device behaviour is owner-verified) |
 | Desktop app | `./gradlew :app-desktop:run` | opens the window (seen under Xvfb) |
@@ -81,7 +81,7 @@ build-tools it needs if the SDK licences are accepted.
 Notes:
 
 - **Without an Android SDK.** AGP 9.4.1 does configure the Android projects with no SDK
-  present, and `jvmTest spotlessCheck` never touches them. `-Ptypewright.android=false`
+  present, and `jvmTest spotlessCheck` never touches them. `-Pcandlepunch.android=false`
   additionally leaves `compile`, `shape-preview`, `ui` and the three apps out of the build,
   so CI's `core` job does not depend on AGP's behaviour staying that way. The pure modules'
   Wasm tests also run in that reduced build (`wasmJsNodeTest`); it skips storing the npm
@@ -89,7 +89,7 @@ Notes:
 - **Binaryen and GitHub.** Production Wasm builds run Binaryen's `wasm-opt`, which KGP
   downloads from Binaryen's GitHub releases. Where github.com is unreachable, install the
   npm package (`npm install binaryen@130.0.0`, the version KGP 2.4.20 expects) and pass
-  `-Ptypewright.wasmOpt=$PWD/node_modules/binaryen/bin/wasm-opt`; its output was
+  `-Pcandlepunch.wasmOpt=$PWD/node_modules/binaryen/bin/wasm-opt`; its output was
   byte-identical to the native build's. Yarn is not used (`kotlin.js.yarn=false`), so the
   web build needs no other download from GitHub; KGP's npm tooling does fetch its Karma
   fork from GitHub for `app-web`'s browser test.
@@ -116,7 +116,7 @@ Notes:
 | `scripts/` | `:scripts` | JVM, Wasm | per-script metrics, inventories, features; `scripts/templates/` holds the capture sheets |
 | `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake via system Python (desktop) and fontc over JNI (Android, and a desktop with no Python) are real; the hosted-endpoint backend (web) is not deployed, and the web says so (`compile/README.md`) |
 | `shape-preview/` | `:shape-preview` | Android, desktop JVM, Wasm | `Shaper`: TextRunShaper on Android, Skiko on the desktop, the browser's `FontFace` on the web |
-| `ui/` | `:ui` | Android, desktop JVM, Wasm | Compose UI; `TypewrightApp()`; the screenshot harness |
+| `ui/` | `:ui` | Android, desktop JVM, Wasm | Compose UI; `CandlepunchApp()`; the screenshot harness |
 | `app-android/` | `:app-android` | Android | application shell |
 | `app-desktop/` | `:app-desktop` | desktop JVM | application shell, Linux packaging (`docs/LINUX_PORT.md`) |
 | `app-web/` | `:app-web` | Wasm (browser) | application shell and `index.html` |
@@ -129,11 +129,11 @@ their JVM variant (`app-android` resolves `core-geometry`'s `jvmRuntimeElements`
 Conventions:
 
 - Kotlin packages and Android namespaces come from the Gradle path (the convention plugins
-  derive the namespaces; packages follow by hand): `com.asoc.typewright.` plus
-  the path with `:` and `-` turned into `.` (`:qa:corpus` is `com.asoc.typewright.qa.corpus`,
-  `:shape-preview` is `com.asoc.typewright.shape.preview`). The group is provisional.
-- A new pure module needs only `plugins { id("typewright.kmp.pure") }`; a module with
-  platform actuals uses `typewright.kmp.platform`. Both live in `build-logic/`. Pure modules
+  derive the namespaces; packages follow by hand): `com.asoc.candlepunch.` plus
+  the path with `:` and `-` turned into `.` (`:qa:corpus` is `com.asoc.candlepunch.qa.corpus`,
+  `:shape-preview` is `com.asoc.candlepunch.shape.preview`). The group is provisional.
+- A new pure module needs only `plugins { id("candlepunch.kmp.pure") }`; a module with
+  platform actuals uses `candlepunch.kmp.platform`. Both live in `build-logic/`. Pure modules
   name their JVM target `jvm`; platform modules name it `desktop`, because their JVM
   actuals are desktop-specific and Android has its own.
 - Wasm tests run under Node except where Compose is involved (Skiko loads only in a
@@ -141,11 +141,11 @@ Conventions:
 
 ## iPhone and iPad (experimental, unsigned)
 
-`app-ios/` holds one app for both: build it with the `iOS` workflow or see `docs/IOS_PORT.md`. It makes the font itself, with fontc. CI starts it on a simulated iPad and iPhone; nothing has run on a real one. If you use a TestFlight or App Store build, Apple collects crash reports and tester usage on its side; that is outside Typewright's code and is the only egress this app accepts.
+`app-ios/` holds one app for both: build it with the `iOS` workflow or see `docs/IOS_PORT.md`. It makes the font itself, with fontc. CI starts it on a simulated iPad and iPhone; nothing has run on a real one. If you use a TestFlight or App Store build, Apple collects crash reports and tester usage on its side; that is outside Candlepunch's code and is the only egress this app accepts.
 
 ## Ubuntu Touch (experimental, unsigned)
 
-`packaging/ubuntu-touch/` holds a native click (the desktop app and a bundled JRE under Lomiri) and a separate, labelled "Typewright Preview" click (the browser build in a web container; not the port). Build them with the `Ubuntu Touch` workflow or see `docs/UBUNTU_TOUCH_PORT.md`. Neither has run on a phone yet.
+`packaging/ubuntu-touch/` holds a native click (the desktop app and a bundled JRE under Lomiri) and a separate, labelled "Candlepunch Preview" click (the browser build in a web container; not the port). Build them with the `Ubuntu Touch` workflow or see `docs/UBUNTU_TOUCH_PORT.md`. Neither has run on a phone yet.
 
 ## CI
 
@@ -180,19 +180,19 @@ because their files are what a person installs.
 
 ## The build pack
 
-The repository started as the Typewright build pack: everything a Claude Code session needs
+The repository started as the Candlepunch build pack: everything a Claude Code session needs
 to build the app, unzipped into the repository root.
 
 ```
 README.md                      this file
 CLAUDE.md                      repo-level instructions for Claude Code (laws, conventions)
-TYPEWRIGHT_BUILD_BRIEF.md      the consolidated brief; supersedes the handoff where they differ
+CANDLEPUNCH_BUILD_BRIEF.md      the consolidated brief; supersedes the handoff where they differ
 UI_SPEC.md                     layers, tokens, components, states, motion, derived from the explorer
 PROMPTS_CLAUDE_CODE.md         P0–P9 with Sonnet/Opus routing
 ui/
-  typewright-explorer.html     the UI source of truth (open in a browser; phone-first; try Draw)
+  candlepunch-explorer.html     the UI source of truth (open in a browser; phone-first; try Draw)
 docs/
-  TYPEWRIGHT_HANDOFF.md        original handoff (still canon for trace chain, geometry, scripts, pipeline)
+  CANDLEPUNCH_HANDOFF.md        original handoff (still canon for trace chain, geometry, scripts, pipeline)
   KNOWLEDGE.md                 what went wrong with Hyle Deco, and what the app teaches
   RESEARCH_font_quality.md     the research corpus with sources
   COMPETITOR_ANALYSIS.md       why this and not another tracer
@@ -218,7 +218,7 @@ tools/
 
 ### How to use it
 
-1. Open `ui/typewright-explorer.html` on a phone and on a desktop. Use the Draw sheet: swipe
+1. Open `ui/candlepunch-explorer.html` on a phone and on a desktop. Use the Draw sheet: swipe
    the puck, tap it, hold it and spin, drag its grip, swipe the header, open the map. Read
    the Notes for each screen. This is the app. In a plain browser the explorer needs a
    `[hidden]{display:none!important}` rule its usual host supplies;
@@ -251,4 +251,4 @@ score only.
 ### Status markers
 
 [CANON] decided · [CONFIRM] needs Madhav · [SCAFFOLD] placeholder content shipped marked as
-such. The list of open items is `TYPEWRIGHT_BUILD_BRIEF.md` §15.
+such. The list of open items is `CANDLEPUNCH_BUILD_BRIEF.md` §15.

@@ -1,4 +1,4 @@
-# Typewright: from P9 to a V1 release (prompts P10–P19)
+# Candlepunch: from P9 to a V1 release (prompts P10–P19)
 
 Put this file in the repo root next to `PROMPTS_CLAUDE_CODE.md`. Run the prompts in order.
 Each one stands alone and starts by reading files. Model routing follows brief §14: **Opus**
@@ -46,7 +46,7 @@ a labelled preview.**
 
 The golden path is the acceptance test for the release. It must run on each V1 target.
 
-1. **New project** from a photo or scan of a filled Typewright template sheet, **or open**
+1. **New project** from a photo or scan of a filled Candlepunch template sheet, **or open**
    an existing TTF/OTF/UFO.
 2. **Capture → Trace**: detect the cells, trace and fit them, review on the scrubber, and
    accept. An accepted glyph is locked (law 1).
@@ -73,8 +73,8 @@ marked "Preview".
 | # | Decision | Needed by | Recommendation |
 |---|---|---|---|
 | D1 | **Licence** | — | **Decided:** FSL-1.1-ALv2 for the app, Apache-2.0 for the engine, CC0 for templates and data, and users' fonts are theirs. See `docs/LICENSING.md`. Applied in P10. The lawyer reads it before v1.0.0. |
-| D2 | **Name clearance** for "Typewright" (the same TM-A route as the other marks) | before P18 | Start the search now. The Android application id carries the name. |
-| D3 | **Application id / package** | — | **Decided:** `com.asoc.typewright`, applied in P10. |
+| D2 | **Name clearance** for "Candlepunch" (the same TM-A route as the other marks) | before P18 | Start the search now. The Android application id carries the name. |
+| D3 | **Application id / package** | — | **Decided:** `com.asoc.candlepunch`, applied in P10. |
 | D4 | **Web V1 compile.** The hosted endpoint conflicts with law 3's "no backend of ours" (OQ 10). | before P14 | V1 web = preview with no compile. It exports UFO plus the Ship folder, and the user builds on desktop. Revisit the hosted endpoint as the paid product later. |
 | D5 | **Android compile route** | after the P14 spike | Chaquopy is MIT since 12.0.1 (Jul 2022), which closes brief §15 item 7. The real risk is native wheels (skia-pathops, cffsubr, booleanOperations) on Android. If the spike fails, fall back to fontc (Rust, Apache-2.0) over JNI. fontc is still maturing. |
 | D6 | **Workbook in V1:** "Early", or hidden until Domestika | before P18 | Ship it as Early. The gates are real and they set the app apart. |
@@ -104,7 +104,7 @@ marked "Preview".
 ## P10. Land the engine, triage, and set up the V1 harness [Opus]
 
 ```
-Read CLAUDE.md, TYPEWRIGHT_BUILD_BRIEF.md §1–4, §12–16, PROMPTS_V1.md in full, and
+Read CLAUDE.md, CANDLEPUNCH_BUILD_BRIEF.md §1–4, §12–16, PROMPTS_V1.md in full, and
 docs/OPEN_QUESTIONS.md in full.
 
 0. FIRST, before anything else is pushed (the repo is public): apply docs/LICENSING.md.
@@ -115,11 +115,11 @@ docs/OPEN_QUESTIONS.md in full.
    LICENSING.md §4 says. Close OQ 1.
 1. Review PR #1 as a reviewer, not its author. Fix anything that blocks merging, then merge
    it to main. From now on, work in one branch and PR per prompt.
-2. Rename the application id to com.asoc.typewright, the Kotlin packages to
-   com.asoc.typewright.*, and the Maven group to com.asoc. One commit, every module. Close
+2. Rename the application id to com.asoc.candlepunch, the Kotlin packages to
+   com.asoc.candlepunch.*, and the Maven group to com.asoc. One commit, every module. Close
    OQ 2.
 3. Add PROMPTS_V1.md §3's standing rules to CLAUDE.md. Record SCREENS_V1 §1's canon changes
-   C1–C7 in TYPEWRIGHT_BUILD_BRIEF.md, UI_SPEC.md and CLAUDE.md. Law 8 gains the one-red
+   C1–C7 in CANDLEPUNCH_BUILD_BRIEF.md, UI_SPEC.md and CLAUDE.md. Law 8 gains the one-red
    exception (C3), and law 6 names docs/SCREENS_V1.md and ui/v1-screens/ as the look source
    for V1 screens.
 4. Triage every item in docs/OPEN_QUESTIONS.md into exactly one of: V1-BLOCKING (name the
@@ -147,7 +147,7 @@ Read brief §11, CLAUDE.md laws 1 and 7, core-font's UfoProject, and docs/SCREEN
 S01, S02 and S06, with ui/v1-screens/Main, NewProject and FontInfo.
 
 Design (Opus) and write docs/PROJECT_MODEL.md: a single ProjectSession that owns the open
-project directory (one UFO 3 per master, typewright.json, scrapbook/, comparisons/,
+project directory (one UFO 3 per master, candlepunch.json, scrapbook/, comparisons/,
 lessons/, build/). Cover its undo/redo history (every edit in Draw, Space and Trace goes
 through it), autosave (debounced, atomic write-then-rename), and how locks on approved
 glyphs are recorded (law 1: an edit to a locked glyph needs an unlock and produces a
@@ -275,7 +275,7 @@ with no FAIL for a font that passed Check in-app, on desktop.
 
 ```
 Read brief §7, docs/SCREENS_V1.md S07–S10, ui/v1-screens/Templates, Capture, Cells, Camera
-and Trace, docs/TYPEWRIGHT_HANDOFF.md §4 M1, scripts/templates, and engine-trace.
+and Trace, docs/CANDLEPUNCH_HANDOFF.md §4 M1, scripts/templates, and engine-trace.
 
 1. Pure (engine-trace, no android.*): fiducial detection on the template sheets,
    homography and perspective correction, per-cell detection mapped to the template
@@ -365,7 +365,7 @@ expected result, and a blank for the owner's result. Do not fix anything in this
 1. Answer what's left of D2, D4, D5, D6, D8 and D9, and confirm the four points in
    SCREENS_V1 §8. Edit the Design canvas directly wherever a screen should change, then
    re-export the changed boards into `ui/v1-screens/` before the UI prompt that uses them.
-2. Start the TYPEWRIGHT name clearance with Shiva (D2), and set up the merchant-of-record
+2. Start the CANDLEPUNCH name clearance with Shiva (D2), and set up the merchant-of-record
    account for the support link (LICENSING §3).
 3. Print the template sheets (P16 generates them) and draw the Hyle Deco redraw. It's the fixture for P16 and the
    dogfood for V1.

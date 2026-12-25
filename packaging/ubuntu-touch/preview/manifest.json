@@ -1,15 +1,15 @@
 {
-    "name": "typewright-preview.asoc",
-    "title": "Typewright Preview",
-    "description": "PREVIEW, not the Typewright app: the browser build in a web container. No compile, no layer-one check.",
+    "name": "candlepunch-preview.asoc",
+    "title": "Candlepunch Preview",
+    "description": "PREVIEW, not the Candlepunch app: the browser build in a web container. No compile, no layer-one check.",
     "version": "1.0.0",
     "framework": "@CLICK_FRAMEWORK@",
     "architecture": "@CLICK_ARCH@",
-    "maintainer": "A System of Cells <typewright@invalid.example>",
+    "maintainer": "A System of Cells <candlepunch@invalid.example>",
     "hooks": {
-        "typewright-preview": {
-            "apparmor": "typewright-preview.apparmor.json",
-            "desktop": "typewright-preview.desktop"
+        "candlepunch-preview": {
+            "apparmor": "candlepunch-preview.apparmor.json",
+            "desktop": "candlepunch-preview.desktop"
         }
     }
 }

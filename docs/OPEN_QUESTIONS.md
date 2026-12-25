@@ -16,16 +16,16 @@ says what was done in the meantime, and names who decides. Answered entries move
    deleting it is not the build's call, and neither is keeping it. Separately, the generated
    Gradle wrapper scripts (`gradlew`, `gradlew.bat`) carry Gradle's own Apache-2.0 notice
    with an `SPDX-License-Identifier` line. That declares the licence of Gradle's script, not
-   Typewright's, and Apache-2.0 requires it to stay, so it is kept despite the "no SPDX
+   Candlepunch's, and Apache-2.0 requires it to stay, so it is kept despite the "no SPDX
    headers" convention. *Madhav.*
 
-2. **RESOLVED (P10, 25 Sep 2026): the application id is `com.asoc.typewright`, the Kotlin
-   packages are `com.asoc.typewright.*` and the Maven group is `com.asoc`** (PROMPTS_V1 D3).
-   Original entry: **Maven group and package `dev.aarso.typewright` are provisional.** They
+2. **RESOLVED (P10, 25 Sep 2026): the application id is `com.asoc.candlepunch`, the Kotlin
+   packages are `com.asoc.candlepunch.*` and the Maven group is `com.asoc`** (PROMPTS_V1 D3).
+   Original entry: **Maven group and package `dev.aarso.candlepunch` are provisional.** They
    follow the constellation's group. Renaming later touches every package line and the Android
-   application id (`dev.aarso.typewright`), so it is cheaper before P1 than after. *Madhav.*
+   application id (`dev.aarso.candlepunch`), so it is cheaper before P1 than after. *Madhav.*
 
-3. **The explorer does not render standalone.** `ui/typewright-explorer.html` relies on its
+3. **The explorer does not render standalone.** `ui/candlepunch-explorer.html` relies on its
    host for a `[hidden]{display:none!important}` rule: its `.screen{display:flex}` outranks
    the browser's own `[hidden]` rule, so every screen shows at once in a plain browser.
    `tools/explorer-shots.mjs` injects the rule. Adding it to the explorer itself would be a
@@ -76,12 +76,12 @@ says what was done in the meantime, and names who decides. Answered entries move
     endpoint and says "not chosen yet; nothing is sent" until this is answered. *Madhav.*
 
 11. **Composite builds with Shared-Libraries-asoc.** That repository pins AGP 8.9.1 and
-    Kotlin 2.1.0 for composite builds ("AGP lockstep"). Typewright is on AGP 9.4.1 and
-    Kotlin 2.4.20 and does not depend on it. An `includeBuild` of it into Typewright (or the
+    Kotlin 2.1.0 for composite builds ("AGP lockstep"). Candlepunch is on AGP 9.4.1 and
+    Kotlin 2.4.20 and does not depend on it. An `includeBuild` of it into Candlepunch (or the
     reverse) would force one side to move: Gradle loads one AGP and one KGP per build, and
     AGP 9 replaced `com.android.library` in KMP modules with
     `com.android.kotlin.multiplatform.library`. Consume it as published artifacts instead,
-    or move it to AGP 9 first. *Madhav, if Typewright ever needs it.*
+    or move it to AGP 9 first. *Madhav, if Candlepunch ever needs it.*
 
 12. **compileSdk 37.** Compose Multiplatform 1.12.1 pulls androidx Compose 1.12.1, whose AAR
     metadata requires compileSdk 37 or later; the build uses 37 and keeps targetSdk at 36
@@ -124,9 +124,9 @@ says what was done in the meantime, and names who decides. Answered entries move
     count, composites counted as zero, families with no Latin letters silently shrinking a
     box's n — docs/ARCHITECTURE_REVIEW.md section 5 items 13–15) and `data/node-economy-latin.json`
     / `.compact.json` were regenerated from it, pinned to google/fonts commit
-    `b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04`. CLAUDE.md, TYPEWRIGHT_BUILD_BRIEF.md §7/§8.1 and
+    `b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04`. CLAUDE.md, CANDLEPUNCH_BUILD_BRIEF.md §7/§8.1 and
     docs/DECISIONS.md D15 were updated to match in the same commit. Per law 6,
-    `ui/typewright-explorer.html` was **not** touched here — it changes in the chat app first —
+    `ui/candlepunch-explorer.html` was **not** touched here — it changes in the chat app first —
     so its worked examples are now wrong in specific places:
     - the geometric o box's worked example number, "10", is a leftover of the old double-count
       bug; the corrected sans-geometric 'o' box is min 20 · Q1 23.25 · med 24 · Q3 24 · max 100
@@ -141,7 +141,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       out), not a bug to hide;
     - any copy repeating the old CLAUDE.md/D15 fixture totals as single numbers (o 80 → 32,
       n 44 → 22) should read the on-curve/off-curve/total split now in CLAUDE.md and
-      TYPEWRIGHT_BUILD_BRIEF.md §7 (o 80·0·80 → 16·16·32, n 44·0·44 → 14·8·22).
+      CANDLEPUNCH_BUILD_BRIEF.md §7 (o 80·0·80 → 16·16·32, n 44·0·44 → 14·8·22).
 
     *Madhav, in the chat app, per law 6.*
 
@@ -154,7 +154,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       (needs Node >= 22.3.0; this container's Kotlin-tooling Node is 26.2.0, comfortably above
       that) resolved relative to the compiled module's own `import.meta.url`, verified empirically
       by probing `process.cwd()` and the module's resource layout under
-      `build/wasm/packages/typewright-qa-corpus-test/kotlin/typewright/corpus/` before writing
+      `build/wasm/packages/candlepunch-qa-corpus-test/kotlin/candlepunch/corpus/` before writing
       the real code. This only works because `qa:corpus` is a pure module whose Wasm target is
       Node-only (`KmpPureConventionPlugin`); it uses the `process` global, which does not exist in
       a browser, so a future `app-web` (a `wasmJs { browser {} }` target) cannot reuse this actual
@@ -178,7 +178,7 @@ says what was done in the meantime, and names who decides. Answered entries move
     *Data point for P1b and the `qa` checks task; not a product decision, so no owner tag.*
 
 19. **P1b's style detector is built, and honestly does not classify most sans sub-styles
-    correctly yet (P1b).** `com.asoc.typewright.qa.corpus.style` (in `qa:corpus`) adds a feature
+    correctly yet (P1b).** `com.asoc.candlepunch.qa.corpus.style` (in `qa:corpus`) adds a feature
     extractor (contrast ratio, stress angle, serif presence/bracket, a/g storeys, terminal style,
     aperture openness, o roundness as a superellipse exponent, x-height/cap-height ratio, width
     class — brief 8.4's nine) and a hand-written, explainable scorer (`rankStyleClasses`) over the
@@ -250,17 +250,17 @@ says what was done in the meantime, and names who decides. Answered entries move
       A straight side this fitter correctly detects as needing no interior split (`T`'s 8 real
       corners, `H`'s 12) is therefore still emitted as a cubic with two **on-line, degenerate**
       control points, never as a 2-point line: `T` fits to exactly 8 on-curve (matching
-      `TYPEWRIGHT_BUILD_BRIEF.md` section 7's target on the nose) but 16 off-curve, not the
+      `CANDLEPUNCH_BUILD_BRIEF.md` section 7's target on the nose) but 16 off-curve, not the
       target's 0; `H` similarly reaches 16 on-curve (target 12) with 32 off-curve (target 0).
       Closing this gap needs either a new `Contour`/point-kind capable of a true line segment, or a
-      later cleanup pass (plausibly the M1 "Snap" stage, `docs/TYPEWRIGHT_HANDOFF.md` section 4)
+      later cleanup pass (plausibly the M1 "Snap" stage, `docs/CANDLEPUNCH_HANDOFF.md` section 4)
       that detects an all-collinear cubic and collapses it to a control-point-free line on write.
       Neither exists yet; P2a's own scope (corner-detect + fit, DATA and LOGIC only in
       `core-geometry`) does not include adding one, and doing so was judged out of scope for this
       task rather than decided against.
     - **Honest fixture results (fitter tuned once, globally, against every fixture together —
       `DEFAULT_FIT_ERROR_TOLERANCE`'s KDoc in `CubicFitting.kt` has the full comparison table).**
-      Against `TYPEWRIGHT_BUILD_BRIEF.md` section 7's on-curve targets: `T` 8/8 exact, `o` 28
+      Against `CANDLEPUNCH_BUILD_BRIEF.md` section 7's on-curve targets: `T` 8/8 exact, `o` 28
       against 16, `n` 17 against 14, `H` 16 against 12. Against `docs/ARCHITECTURE_REVIEW.md`
       section 5 item 22's circle targets: the disc and ring hit their named counts exactly (4+8,
       8+16), at a max deviation from the true circle of about 1.3-1.5 units — over the "about 1
@@ -276,7 +276,7 @@ says what was done in the meantime, and names who decides. Answered entries move
     `DEFAULT_FIT_ERROR_TOLERANCE`; not a product decision, so no owner tag.*
 
 21. **The Snap stage's "insert on-curve points at extrema" makes `H`, `n` and `o` honestly worse,
-    not better, against `TYPEWRIGHT_BUILD_BRIEF.md` section 7's targets, and a global tuning knob
+    not better, against `CANDLEPUNCH_BUILD_BRIEF.md` section 7's targets, and a global tuning knob
     only partly closes that gap (P2b).** `TypeConstraints.kt` (`core-geometry`, this task) adds the
     "Snap" stage brief section 7 stage 6 describes — insert on-curve points at extrema
     (`insertExtremaOnCurvePoints`), snap near-axis tangents (`snapNearAxisTangents`), snap points
@@ -347,7 +347,7 @@ says what was done in the meantime, and names who decides. Answered entries move
 
 22. **Two real limitations measured directly while building `engine-trace`'s pure "Clean"/"Contour"
     chain (P3-core), both documented honestly in the code rather than tuned around.**
-    `com.asoc.typewright.engine.trace` adds a raster type (`GrayscaleRaster`/`BinaryRaster`, a
+    `com.asoc.candlepunch.engine.trace` adds a raster type (`GrayscaleRaster`/`BinaryRaster`, a
     plain `IntArray`/`BooleanArray` wrapper, no platform bitmap type), `adaptiveThreshold`
     (integral-image local-mean threshold), `despeckle`/`fillHoles` (a general connected-component
     labeler, `labelComponents`, written here, 4- and 8-connectivity used per the standard
@@ -556,7 +556,7 @@ says what was done in the meantime, and names who decides. Answered entries move
     interactions the brief and UI_SPEC name for this surface are not yet wired — disclosed here
     rather than left implicit.** P4a built the pure logic (`SheetCamera`/`SheetDepth`, room
     layout, motion tokens, `PuckGestureEvents`/`PuckGestureConfig`/`reducePuckGesture`) and P4b
-    built the Compose composables on top of it (`TypewrightSheet`, `Puck`/`RadialDial`/
+    built the Compose composables on top of it (`CandlepunchSheet`, `Puck`/`RadialDial`/
     `UnfoldedToolList`, `Bloom`, `GridAndMetrics`, `Header`/`Inspector`/`EdgeMarks`). Screenshot
     comparison against the explorer's own reference screenshots (`ui/src/desktopTest/.../
     SheetScreenshotTest.kt`) covers the chrome only — grid, puck, header, inspector, bloom and
@@ -565,7 +565,7 @@ says what was done in the meantime, and names who decides. Answered entries move
     - **`SheetDepth` (brief §4.2: "zoom is depth... pinch out from a glyph → the word proof → the
       specimen") is computed but never read.** `SheetCamera.depth` derives the right enum value
       from `zoom` and is unit-tested in isolation, but nothing in P4b's composables reads it —
-      `TypewrightSheet` renders one room's content the same way at every zoom level; there is no
+      `CandlepunchSheet` renders one room's content the same way at every zoom level; there is no
       map/specimen/proof rendering keyed to depth yet.
     - **`PointerType` (stylus vs. mouse vs. finger) has zero occurrences in `ui`.** Brief §5.2
       ("Three hands over one geometry") asks for different behaviour per input kind (stylus
@@ -601,7 +601,7 @@ says what was done in the meantime, and names who decides. Answered entries move
 
 ## P5b: Palette commands (core-geometry)
 
-26. **The eight Palette commands (`TYPEWRIGHT_BUILD_BRIEF.md` line 372-373) are built as pure
+26. **The eight Palette commands (`CANDLEPUNCH_BUILD_BRIEF.md` line 372-373) are built as pure
     functions in `core-geometry`, with two honest scope cuts disclosed here rather than forced into
     a false symmetry or a silent guess.** New: `Curvature.kt` (`curvatureAt`, `harmoniseCurvatureAtJoin`
     — two overloads, segment-pair and contour-level — `HarmoniseFixedSide`), `ContourSimplify.kt`
@@ -676,7 +676,7 @@ says what was done in the meantime, and names who decides. Answered entries move
 27. **Every primitive and entry method the handoff's M2 list asks for is built except Serif and
     Terminal, deferred because nothing in this codebase defines the "font-wide serif style" they
     would derive from — a real, disclosed scope gap, not a shortcut.** `engine-construct` adds the
-    construction grammar itself (brief section 10 M2; `docs/TYPEWRIGHT_HANDOFF.md`'s own M2 list),
+    construction grammar itself (brief section 10 M2; `docs/CANDLEPUNCH_HANDOFF.md`'s own M2 list),
     each primitive a data type holding its own entry method's parameters plus a pure `realize()`
     recomputed fresh from them on every call — no caching anywhere, so "stays parametric until
     baked" is exactly "call `realize()` again after changing a field"; "baked" is a caller keeping
@@ -890,7 +890,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       something has been created.** `InspectorRow`'s own "never more than six pairs" rule cannot
       fit both sets (5 + 4 = 9), and camera X/Y/zoom reads as far less useful while
       parameterizing a primitive -- a judged call, not a coin flip, stated in
-      `TypewrightSheet.kt`'s own `inspectorFields` KDoc. `contrast`/`exponent` render as "--" for a
+      `CandlepunchSheet.kt`'s own `inspectorFields` KDoc. `contrast`/`exponent` render as "--" for a
       kind that genuinely has neither (a plain line, arc, circle, rectangle); `width` is read as
       directly as each kind allows (a stroke/stem width for Bowl/Stem, a line's own length, an
       arc's own diameter, or a shape's own realized bounding-box width for Circle/Ellipse/
@@ -899,9 +899,9 @@ says what was done in the meantime, and names who decides. Answered entries move
       own value) -- there is still no UFO `fontinfo` this app reads a real font-wide stem from
       (the same gap `StemPrimitive`'s own P5b-construction-grammar entry already names).
     - **"Parametric · bake" has no explorer look to reproduce, stated plainly rather than
-      invented.** The phrase is `TYPEWRIGHT_BUILD_BRIEF.md`/`docs/TYPEWRIGHT_HANDOFF.md`'s own
+      invented.** The phrase is `CANDLEPUNCH_BUILD_BRIEF.md`/`docs/CANDLEPUNCH_HANDOFF.md`'s own
       wording; the explorer's own CSS carries a dead, never-instantiated `.bake` rule
-      (`ui/typewright-explorer.html` line 224) with no markup anywhere using it. The inspector's
+      (`ui/candlepunch-explorer.html` line 224) with no markup anywhere using it. The inspector's
       own STATE field (`constructInspectorFields`) is this task's own reasonable reading of
       `InspectorField`'s existing label/value/emphasize pattern applied to that phrase. Nothing in
       this task's own flow ever sets `ActiveConstruction.baked = true` -- there is no bake action
@@ -926,11 +926,11 @@ says what was done in the meantime, and names who decides. Answered entries move
       apparent contradiction in the computed task text, not something this agent could resolve by
       re-reading it more carefully.** Built here, in new, small, isolated files
       (`ui/sheet/Layers.kt`/`LayersPanel.kt`, one `rememberLayersState()` call and one
-      `LayersPanel(...)` composable added to `TypewrightSheet.kt`) specifically so the orchestrator
+      `LayersPanel(...)` composable added to `CandlepunchSheet.kt`) specifically so the orchestrator
       can drop this half cleanly if the sibling's own diff already covers it, rather than a change
       threaded through shared files that would be costly to unpick. *Orchestrator, to deduplicate
       against the sibling agent's own diff before merging.*
-    - **`TypewrightSheet.kt`'s own exact diff, for the orchestrator's merge against the sibling
+    - **`CandlepunchSheet.kt`'s own exact diff, for the orchestrator's merge against the sibling
       agent's diff:** 5 import lines added (`padding`, `dp`, `constructInspectorFields`, `Tool`,
       `viewCentreFontUnits`, alphabetised into the existing block); one `val layers =
       rememberLayersState()` line (plus a one-line comment) after `val pin =
@@ -957,11 +957,11 @@ says what was done in the meantime, and names who decides. Answered entries move
     core-font guides/kerning reports, with several honest scope cuts logged here rather than
     invented.** New: `ui/.../sheet/GuidesLayer.kt` (`WorldGuidesPass`, `sampleGuidelines`),
     `ui/.../sheet/SpaceRoomContent.kt` (`SpaceRoomGlass`, `sampleKerning`), `ui/.../glass/
-    CommandPalette.kt` (`CommandPalette`, `commandPaletteShortcut`, `PaletteEntry`). `TypewrightSheet.kt`
+    CommandPalette.kt` (`CommandPalette`, `commandPaletteShortcut`, `PaletteEntry`). `CandlepunchSheet.kt`
     itself changed by 19 lines across 7 small locations (two new imports, a `paletteOpen` state
     var, one modifier chained onto the existing gesture chain, and three new composable calls) —
     merged by hand against the sibling puck/primitives/Construct-inspector piece's own
-    TypewrightSheet.kt changes (a separate parallel worktree touching the same file) -- both
+    CandlepunchSheet.kt changes (a separate parallel worktree touching the same file) -- both
     landed cleanly since they touch disjoint lines. `SpaceRoomGlass` itself was moved from this
     task's own `Alignment.Center` to `Alignment.TopCenter` (matching `LayersPanel`'s own "just
     below the header" offset) during that merge: centred, it visibly collided with `RoomInk.kt`'s
@@ -975,7 +975,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       light and a dark texture, at the right line colour and weight, with no regression to the
       existing puck/radial/grid chrome.
     - **The explorer shows no guide precedent at all, not only for creation.** `grep -ni guide
-      ui/typewright-explorer.html` returns zero matches anywhere in the file — no guide markup, no
+      ui/candlepunch-explorer.html` returns zero matches anywhere in the file — no guide markup, no
       guide CSS, no mention of the word (an orchestrator verification pass re-grepped this directly
       and found the same; the original wording here, "no guide-creation interaction anywhere,"
       undersold it — the entire rendered *look* of a guide, not only the affordance to create one,
@@ -984,7 +984,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       else; no creation gesture (drag-from-edge, a palette "Add guide" command, or otherwise) was
       built. Guide creation is left for a follow-up task.
     - **No real project/font data flows into `ui` at this layer yet**, confirmed by reading
-      `TypewrightSheet.kt`'s own existing scope before writing anything (only a camera and placeholder
+      `CandlepunchSheet.kt`'s own existing scope before writing anything (only a camera and placeholder
       ink exist). `sampleGuidelines()` and `sampleKerning()` are small, honestly-labelled in-memory
       `Guideline`/`UfoKerning` values, not a loaded `.ufo` project — stated plainly in both files' own
       KDoc and in each function's name (`sample*`), not disguised as real data.
@@ -997,7 +997,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       `.fea` text all render and read correctly.
     - **The explorer shows no kerning-groups panel and no `.fea` editor anywhere** — Space's own
       design notes mention only "classes link (=n × 0.65, min) so one value moves a family" as
-      intent, never a worked screen (checked directly against `ui/typewright-explorer.html`'s own
+      intent, never a worked screen (checked directly against `ui/candlepunch-explorer.html`'s own
       `#s-space` markup). What is built is the plainest possible functional surface per this task's
       own instructions: a list of group-name/members rows in the same mono label-plus-value row
       language `InspectorRow`/`UnfoldedToolList` already use (not a new list-row style), and a
@@ -1017,7 +1017,7 @@ says what was done in the meantime, and names who decides. Answered entries move
       click highlight, Enter-to-run and Escape-to-close are all real (`onPreviewKeyEvent` on the
       palette's own outer `Box`, ahead of its inner `BasicTextField`'s focus).
     - **Palette copy: three rows reuse the explorer's own exact copy and shortcuts** ("Add extremes"
-      ⇧E, "Correct path direction" ⇧R, "Round coordinates" — `ui/typewright-explorer.html` lines
+      ⇧E, "Correct path direction" ⇧R, "Round coordinates" — `ui/candlepunch-explorer.html` lines
       929-931, grepped directly) plus its own two non-Palette rows ("Run the gate on this glyph" ⌘⏎,
       "Compare with…" — lines 932-933), reused verbatim for visual completeness. **The five remaining
       brief commands the explorer's own worked example does not show** — harmonise curvature, tidy/
@@ -1090,7 +1090,7 @@ says what was done in the meantime, and names who decides. Answered entries move
 
 33. **wasmJs loading of `data/learn-faces/` is out of this task's scope.** This task is data/
    logic only (no UI); the sibling P6 task that builds the actual Lineages/Overlay/Lens/
-   Scrapbook screens (`ui/typewright-explorer.html`'s `#s-learn`) is the one that reads these
+   Scrapbook screens (`ui/candlepunch-explorer.html`'s `#s-learn`) is the one that reads these
    files at runtime. `qa/corpus` already hit the same fork in the road for
    `data/node-economy-*.json` and left it open (open question 8, "Corpus data on Wasm":
    "Kotlin/Wasm has no classpath: the web loader will need to fetch the pack from the app's
@@ -1103,7 +1103,7 @@ says what was done in the meantime, and names who decides. Answered entries move
    task, per open question 8's own precedent.*
 
    **Partially resolved by the P6 UI task's Lineages font-rendering half** (`ui/src/commonMain/
-   kotlin/com/asoc/typewright/ui/learn/LearnFaceFonts.kt`): the `Sync`-into-resources option was
+   kotlin/com/asoc/candlepunch/ui/learn/LearnFaceFonts.kt`): the `Sync`-into-resources option was
    taken, in `learn:scenes` (`LearnFaceResources.kt`, following `SceneResources.kt`'s own
    convention) rather than `ui`, with a jvm-classpath actual and a wasmJs actual that reads via
    Node's `fs` — real and tested (`LearnFaceResourcesJvmTest`, `LearnFaceResourcesWasmJsTest`),
@@ -1400,7 +1400,7 @@ The four Craft before/after scenes P6's own content-authoring prompt names expli
    *Whoever wires a Lineages/Craft scene that actually requests a non-default weight or style
    from one of these faces — check the rendered result, not just that it compiles.*
 
-## P6: Anatomy Lens data API (`ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/AnatomyLensData.kt`)
+## P6: Anatomy Lens data API (`ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/learn/AnatomyLensData.kt`)
 
 50. **`qa:corpus`'s style package (P1b) had zero consumers anywhere outside `:qa:corpus` and was
     entirely `internal`, which is a Kotlin *module* boundary, not a file one — `:ui` could not
@@ -1440,7 +1440,7 @@ The four Craft before/after scenes P6's own content-authoring prompt names expli
     instructions explicitly named `Storeys.kt`, `Roundness.kt` and `Proportions.kt`'s
     `xHeightToCapHeightRatio` as features to wire, and `qa/corpus` measures all three for real, so
     they were included as three extra lens terms rather than left unwired — but section 3's own
-    list (and `TYPEWRIGHT_BUILD_BRIEF.md` section 9's strand description) never names them as
+    list (and `CANDLEPUNCH_BUILD_BRIEF.md` section 9's strand description) never names them as
     Anatomy Lens content; storeys and roundness read instead as Lineages-strand classification
     features that happen to share `qa/corpus`'s style package with the lens. `widthClass` (the
     ninth style feature) was *not* wired for the same reason, deliberately, and section 3 never
@@ -1509,23 +1509,23 @@ The four Craft before/after scenes P6's own content-authoring prompt names expli
     plainly: "wiring...
     into a small, real API," with the deliverable list at the end naming the API, its tests and
     `:ui:spotlessCheck`/`:ui:check` — never a composable. The standalone Learn screen itself
-    (matching `ui/typewright-explorer.html`'s `#s-learn` station, law 6) and its own entry point
+    (matching `ui/candlepunch-explorer.html`'s `#s-learn` station, law 6) and its own entry point
     are explicitly later work ("the 'Shell' phase," per this task's own instructions), so this is
     the correct, disclosed boundary for this slice rather than an accidental gap — but at the time
     it meant the Anatomy Lens was not yet visible or usable in the app itself (see the Update
     below for how that changed).
     *Whoever builds the Learn screen's Lens tab composable: `anatomyLensEntry(term, glyphSet)` is
     the one function to call per term; `AnatomyLensValue`'s sealed variants are what there is to
-    format and draw, following `ui/typewright-explorer.html`'s own `#ln-lens` look (the `.lens` SVG
+    format and draw, following `ui/candlepunch-explorer.html`'s own `#ln-lens` look (the `.lens` SVG
     diagram with leader lines, the `.defs` definition list below it) per law 6.*
-    **Update:** `LearnScreen` (`ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/
+    **Update:** `LearnScreen` (`ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/learn/
     LearnScreen.kt`) now composes all four already-built tabs — including `LensTab` — behind a
-    real `#s-learn`-matching header and `#lnTabs` tab row, and `TypewrightApp` now has a real,
+    real `#s-learn`-matching header and `#lnTabs` tab row, and `CandlepunchApp` now has a real,
     minimal, always-visible entry point to it. See items 79–84 below for the full account
     (header/tabs shell, the entry-point design and its reasoning, a real bug found and fixed, and
     what this task did and did not test).
 
-## P6: Learn UI — Lineages tab composable (`ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/LineagesTab.kt`)
+## P6: Learn UI — Lineages tab composable (`ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/learn/LineagesTab.kt`)
 
 The real, self-contained `LineagesTab(texture: CanvasTexture, modifier: Modifier = Modifier)`
 composable: the eras strip, crossfade stage, stress dial, scrub bar, caption and identify-it
@@ -1536,7 +1536,7 @@ this task touched (`:ui:desktopTest`: 161 tests, 0 failures across `:ui` except 
 unrelated failure — see item 63); `:ui:compileKotlinWasmJs`/`:ui:compileTestKotlinWasmJs` also
 succeed.
 
-57. **The explorer's own Lineages scrubber (`ui/typewright-explorer.html`'s `#scrub`, `min=0
+57. **The explorer's own Lineages scrubber (`ui/candlepunch-explorer.html`'s `#scrub`, `min=0
     max=900`) is one continuous range walking all ten eras at once; the real `SceneRenderer`
     contract (its own KDoc, read plainly) is a normalised `t` in `0.0..1.0` for *one scene*, never
     a block-wide position.** The two are genuinely different shapes, not a rendering detail — the
@@ -1588,7 +1588,7 @@ succeed.
 60. **`Stage.align` (`xheight`/`capheight`/`baseline`) is read but not acted on — the crossfading
     `from`/`to` renderings share one fixed font size and one Compose `Box`'s natural text
     baseline, not the explorer's own per-face size compensation.** The explorer's own mock
-    (`ui/typewright-explorer.html`'s `EXX` object) hand-carries a measured x-height-to-em ratio per
+    (`ui/candlepunch-explorer.html`'s `EXX` object) hand-carries a measured x-height-to-em ratio per
     face and scales each face's own `font-size` so the two renderings' x-heights visually line up
     despite the faces having different real metrics — this task's own instructions describe only
     "two overlapping `BasicText`s..., each its own font, each its own alpha" and do not ask for
@@ -1612,7 +1612,7 @@ succeed.
     `SceneRenderer`; only the driving clock and its pause-on-touch interaction are missing.*
 
 62. **`Scene.callouts` (era 3/Transitional's own `a`/terminal label) has no visual design in the
-    explorer at all — `ui/typewright-explorer.html` never renders a callout anywhere.** This
+    explorer at all — `ui/candlepunch-explorer.html` never renders a callout anywhere.** This
     task's own instructions still name `calloutsVisibleAt` among the four `SceneRenderer`
     functions to drive, so `StageArea` renders each visible callout as a small violet mono chip
     (`"${glyph} · ${part}: ${label}"`) stacked at the stage's bottom-start once
@@ -1620,7 +1620,7 @@ succeed.
     own minimal, honestly-improvised design (law 6 has nothing to reproduce here), not a
     transcription of anything drawn.
     *Whoever owns the explorer/UI_SPEC: a real `.callout` look (the scaffold's own text: "optional
-    labels on the stage, resolved on the `to` face") belongs in `ui/typewright-explorer.html`
+    labels on the stage, resolved on the `to` face") belongs in `ui/candlepunch-explorer.html`
     first, per law 6, with this composable then reproducing it exactly instead of the placeholder
     chip built here.*
 
@@ -1660,7 +1660,7 @@ succeed.
     happened during P6's concurrent-agent window stays intact.*
 
 65. **The Overlay tab's comparison layers use `MeaningColors.AMBER`/`.MAGENTA`, not
-    `ui/typewright-explorer.html`'s own literal violet/cyan swatches for `#ln-ov`'s `l2`/`l3`
+    `ui/candlepunch-explorer.html`'s own literal violet/cyan swatches for `#ln-ov`'s `l2`/`l3`
     layers.** `ui/tokens/CanvasTokens.kt`'s own `MeaningColors` object (built before this task)
     already documents `VIOLET` as "selected node or contour" and `CYAN` as "the thing you are
     snapping to" — both real, distinct meanings this app uses elsewhere (the Draw/Space rooms'
@@ -1702,7 +1702,7 @@ succeed.
 67. **The Overlay tab's redline/divergence check and stroke probe are scoped to single glyphs
     (`'H'` for redline, `'b'`/`'H'`/`'o'` for the probe), not the whole rendered word or an
     arbitrary user-selected glyph, and the word field's own "per glyph ›" label
-    (`ui/typewright-explorer.html`'s own `#ln-ov` markup, reproduced verbatim) does nothing when
+    (`ui/candlepunch-explorer.html`'s own `#ln-ov` markup, reproduced verbatim) does nothing when
     tapped.** Comparing a whole multi-glyph word's flattened outlines directly would need each
     layer's own advance widths reconciled first (two real fonts rarely agree on `b`'s advance
     width, so `"Hamburg"`'s fourth glyph does not sit at the same x-cursor in every layer past the
@@ -1726,7 +1726,7 @@ succeed.
     *Whoever next tunes this tab's own layout: a smaller word-field font size on narrow widths, or
     a shorter default word, would remove the mid-word wrap without hiding any letters.*
 
-## P6: Learn UI — Anatomy Lens tab composable (`ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/LensTab.kt`, `LensScene.kt`, `LensRenderPlan.kt`)
+## P6: Learn UI — Anatomy Lens tab composable (`ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/learn/LensTab.kt`, `LensScene.kt`, `LensRenderPlan.kt`)
 
 69. **RESOLVED (P6, Anatomy Lens tab) — `GeometryInterop.kt`'s `Glyph.toComposePath` rendered a
     real closed counter as solid ink, not a hole, under Compose's own default `PathFillType`.**
@@ -1749,7 +1749,7 @@ succeed.
     a real cross-tab bug this task found and fixed centrally, per the pattern item 64 already set.*
 
 70. **The Lens diagram shows one real glyph at a time, switching to a different real glyph when a
-    tapped term needs one, rather than `ui/typewright-explorer.html`'s own `#ln-lens` static scene
+    tapped term needs one, rather than `ui/candlepunch-explorer.html`'s own `#ln-lens` static scene
     (one hand-drawn "a" carrying all four of its own worked-example labels at once).** This task's
     own instructions require wiring real measurements, and `AnatomyLensData.kt`'s own KDoc is
     explicit that different terms are measured on different real glyphs (contrast/stress/roundness
@@ -1809,10 +1809,10 @@ succeed.
     than fixing, since the dot and label together already cover the two ends a reader's eye and
     finger would naturally reach for.*
 
-## P6: Learn UI — Scrapbook tab composable (`ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/ScrapbookTab.kt`)
+## P6: Learn UI — Scrapbook tab composable (`ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/learn/ScrapbookTab.kt`)
 
 The real, self-contained `ScrapbookTab(texture: CanvasTexture, modifier: Modifier = Modifier)`
-composable (`ui/typewright-explorer.html`'s `#ln-scrap`): a real `ScrapbookManifest`/`ScrapbookPin`
+composable (`ui/candlepunch-explorer.html`'s `#ln-scrap`): a real `ScrapbookManifest`/`ScrapbookPin`
 data model with a real JSON codec (`ScrapbookManifestCodec`, snake_case fields matching
 `data/learn-faces/manifest.json`'s own convention — full reasoning in `ScrapbookManifest.kt`'s own
 KDoc, including why this is one flat JSON file rather than `core-font`'s `UfoProject`-style
@@ -1823,7 +1823,7 @@ block, caption row, `.pinmark`). `ui/build.gradle.kts` gained the `kotlin.serial
 `kotlinx-serialization-json` for this (the same dependency `qa/corpus`'s and `learn/scenes`'s own
 `build.gradle.kts` files already carry). `./gradlew :ui:spotlessCheck :ui:desktopTest`: desktopTest
 242 tests, 0 failures; spotlessCheck fails only on one pre-existing, unrelated file this task never
-touched (`src/desktopTest/kotlin/com/asoc/typewright/ui/GeometryInteropPathTest.kt`, a real
+touched (`src/desktopTest/kotlin/com/asoc/candlepunch/ui/GeometryInteropPathTest.kt`, a real
 dangling-top-level-KDoc ktlint violation, untracked in git at the time this task ran — apparently a
 concurrent sibling agent's in-progress file — confirmed unrelated by running `spotlessCheck` before
 touching anything: `:ui:spotlessKotlin` itself reports `UP-TO-DATE`/clean for every file this task
@@ -1866,7 +1866,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     written to any file — the same "no real project to persist into yet" gap
     `HyleDecoProjectFontBytes`'s own KDoc and this section's own item 56 already disclose for their
     own pieces of Learn.
-    *Whoever owns `ui/typewright-explorer.html`: a real `#ln-scrap` note-composer design (so a
+    *Whoever owns `ui/candlepunch-explorer.html`: a real `#ln-scrap` note-composer design (so a
     future rebuild has something concrete to reproduce, per law 6) would replace `NoteDraftRow`'s
     own improvised look. Whoever wires a real current-project flow into `ui`: `ScrapbookManifest`/
     `ScrapbookManifestCodec` are ready to read/write a real `scrapbook/manifest.json` the moment
@@ -1888,14 +1888,14 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     makes the difference visible.*
 
 77. **A deliberate visual departure from `#ln-scrap`'s own literal CSS: pins are tilted.**
-    `ui/typewright-explorer.html`'s own `.pin`/`.im` rules carry no rotation at all — its board is
+    `ui/candlepunch-explorer.html`'s own `.pin`/`.im` rules carry no rotation at all — its board is
     flat. This task's own instructions still ask for "a rotation degrees value for the pinned look"
     in the data model and a stable per-pin tilt in the rendering, so `PinCard` applies
     `ScrapbookPin.rotationDegrees` as a whole-card `graphicsLayer` rotation — mirroring a
     *different* real part of this app's own house style (the review-grid cells' own small `--rot`
     tilt elsewhere in the explorer, `.cell .cg{transform:rotate(var(--rot,0deg))}`) rather than
     inventing the idea from nothing, but still not what `#ln-scrap` itself draws today.
-    *Whoever owns `ui/typewright-explorer.html`: either add the tilt to `#ln-scrap`'s own CSS (so
+    *Whoever owns `ui/candlepunch-explorer.html`: either add the tilt to `#ln-scrap`'s own CSS (so
     the mock and the real composable agree, per law 6), or say the board should in fact stay flat
     and this composable should drop `graphicsLayer` and read `rotationDegrees` for nothing but
     round-trip fidelity.*
@@ -1913,10 +1913,10 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     *No action needed — noted for the record so a future reader of `SampleScrapbook.kt`'s own ids
     does not mistake the specific spellings for meaningful data.*
 
-## P6: Learn UI — LearnScreen shell and its entry point (`ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/LearnScreen.kt`, `LearnScreenState.kt`, `ui/src/commonMain/kotlin/com/asoc/typewright/ui/TypewrightApp.kt`)
+## P6: Learn UI — LearnScreen shell and its entry point (`ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/learn/LearnScreen.kt`, `LearnScreenState.kt`, `ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/CandlepunchApp.kt`)
 
 79. **`LearnScreen`'s own header bar is a purpose-built composable (`LearnHeaderBar`), not
-    `com.asoc.typewright.ui.glass.Header`.** [Header] is UI_SPEC §3's *one-sheet* header — a
+    `com.asoc.candlepunch.ui.glass.Header`.** [Header] is UI_SPEC §3's *one-sheet* header — a
     room-name ink block plus a MAP toggle, built around horizontal-swipe room navigation
     (`onSwipePrevious`/`onSwipeNext`) that has no equivalent meaning on `#s-learn`'s own bar (back
     button, title block, commands button — a different shape). Bending `#s-learn`'s bar through
@@ -1936,7 +1936,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     `clickable` entirely (rather than attaching a no-op handler) was a deliberate choice so it
     reads, correctly, as inert chrome rather than as a button that silently swallows a tap.
     *Whoever wires a real command palette onto the Learn screen: `CommandPalette` (`ui.glass`) is
-    already built and already used by `TypewrightSheet`; the same `visible`/`onDismiss` shape would
+    already built and already used by `CandlepunchSheet`; the same `visible`/`onDismiss` shape would
     drop in here.*
 
 81. **A second real instance of item 74's own predicted trap — Compose `Row` measuring unweighted
@@ -1952,16 +1952,16 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     label that does not fit scrolls instead of vertically wrapping. Re-screenshotted after the fix
     (`learn-screen-lin.png`/`-ov.png`/`-lens.png`/`-scrap.png`, all five textures) and confirmed by
     eye: no more per-character wrapping at 210 dp, and the wider `app-learn-open.png` render
-    (360 dp, `TypewrightAppEntryPointScreenshotTest`) shows all four labels fitting on one line
+    (360 dp, `CandlepunchAppEntryPointScreenshotTest`) shows all four labels fitting on one line
     with no scroll needed there.
     *No action needed elsewhere — item 74's own advice ("give real content real room, or let it
     scroll") held again; recorded so a *third* occurrence is recognized just as fast.*
 
-82. **The entry point (`TypewrightApp`'s own "Shell" phase): a `TypewrightAppNavState` (real,
+82. **The entry point (`CandlepunchApp`'s own "Shell" phase): a `CandlepunchAppNavState` (real,
     testable state, not a debug flag) plus a small, always-visible "Learn" corner tab.** Chosen
     over a debug-only flag or a no-op placeholder because this task's own instructions rule both
     out by name. The tab is pinned to the bottom-end corner specifically — not guessed: reading
-    `TypewrightSheet.kt` in full first, every *other* corner/edge of the phone is already claimed
+    `CandlepunchSheet.kt` in full first, every *other* corner/edge of the phone is already claimed
     by the sheet's own glass ([Header] top-start, `LayersPanel` top-end, `SpaceRoomGlass`/
     `CommandPalette` top-centre, `InspectorRow` bottom-start, `EdgeMarks` centre-start/-end) —
     bottom-end is the one corner nothing else in the sheet draws into, confirmed by screenshot
@@ -1972,19 +1972,19 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     Workbook/Desktop) remains separate, later, undesigned-by-the-explorer work, per this task's own
     instructions; that larger gap was already disclosed above (item 56) and stays disclosed, not
     re-logged as new.
-    *Whoever designs the real cross-station shell: `TypewrightAppNavState` is a small, single-
+    *Whoever designs the real cross-station shell: `CandlepunchAppNavState` is a small, single-
     purpose state class (today, only `showLearn`); it is not intended to grow into that shell's own
     state and should probably be replaced, not extended, once that design exists.*
 
 83. **Tab-switching and the entry point are tested by asserting directly on the real state classes
-    (`LearnScreenUiState.select`, `TypewrightAppNavState.openLearn`/`closeLearn`), not by
+    (`LearnScreenUiState.select`, `CandlepunchAppNavState.openLearn`/`closeLearn`), not by
     simulating a pointer click against the rendered composable.** No test anywhere in this
     codebase simulates a real pointer event against a Compose scene (confirmed by reading every
     existing screenshot test before writing new ones, not assumed) — the established equivalent,
     set by `SheetScreenshotTest`'s own `puckState.gestureState = PuckGestureState.RadialOpen(...)`,
     is to pre-seed or mutate the same plain state class the real `onClick` calls and assert on it
     directly, then separately confirm-by-screenshot that each state renders correctly. Both new
-    state classes ([LearnScreenUiState], `TypewrightAppNavState`) are built the same shape as
+    state classes ([LearnScreenUiState], `CandlepunchAppNavState`) are built the same shape as
     `PuckUiState` specifically so this equivalence holds, and each tab button's/entry button's own
     `onClick` calls the exact method under test (`select`/`openLearn`/`closeLearn`) — not a
     parallel stand-in for it. This is disclosed as the honest boundary of what "tested" means for
@@ -2019,7 +2019,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     off-canvas. Fixed with a `BringIntoViewRequester` per tab button (`LearnTabButton`,
     `LearnScreen.kt`), the standard Compose mechanism for this exact problem, triggered from a
     `LaunchedEffect(selected)`. Could not be confirmed by this codebase's own screenshot harness:
-    `ScreenshotHarness.capture` (`ui/src/desktopTest/kotlin/com/asoc/typewright/ui/ScreenshotHarness.kt`)
+    `ScreenshotHarness.capture` (`ui/src/desktopTest/kotlin/com/asoc/candlepunch/ui/ScreenshotHarness.kt`)
     calls `ImageComposeScene(...).use { it.render() }` exactly once, and this was confirmed
     empirically (a throwaway probe pumping 90 synthetic `render(t)` frames, 1.44s of simulated
     time, through a raw `ImageComposeScene`) that a `LaunchedEffect`'s coroutine never gets
@@ -2083,11 +2083,11 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     reading convention is fundamentally single-module-only on that target, not a one-off bug in
     either call site.*
 
-88. **TYPEWRIGHT_BUILD_BRIEF.md §4.3 "Margin and proof" `[CONFIRM]`'s pull-down-per-room
+88. **CANDLEPUNCH_BUILD_BRIEF.md §4.3 "Margin and proof" `[CONFIRM]`'s pull-down-per-room
     interaction was deliberately not built by this task, and the underlying design question it
     raises is still genuinely open, not resolved by that omission.** This task's own brief quoted
     §4.3 in full and pointed out, correctly, that its own last sentence ("Proposed; the explorer
-    does not yet show the vertical axis") means `ui/typewright-explorer.html` has no markup at
+    does not yet show the vertical axis") means `ui/candlepunch-explorer.html` has no markup at
     all for pulling down to see a room's margin (its workbook task) or up to see its proof — so
     CLAUDE.md law 6 ("if a screen is missing from the explorer, stop and say so rather than
     inventing") forbids building it, and this task built only what the explorer does show for the
@@ -2104,7 +2104,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 ## P7: WorkbookScreen (`:ui` — `WorkbookScreen.kt`, `WorkbookCampaignSnapshot.kt`,
 `WorkbookGateDisplay.kt`, `SeverityMark.kt`, `WorkbookReferenceProject.kt`,
-`WorkbookScreenState.kt`; `:campaign` — `WorkbookProgress.kt`; `TypewrightApp.kt`)
+`WorkbookScreenState.kt`; `:campaign` — `WorkbookProgress.kt`; `CandlepunchApp.kt`)
 
 89. **The corner taskcard is this build's own disclosed substitute for brief section 9's "a
     one-line next-task on the specimen," not an attempt to build the specimen screen itself — and
@@ -2112,7 +2112,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     task's own instructions, item 82 above (and item 56 it points back to) already discloses that
     the *full* cross-station navigation shell — a real Home/specimen screen included — is
     separate, later, undesigned-by-the-explorer work; with no specimen screen to put a taskcard
-    on, `TypewrightApp`'s own bottom-end corner (the one corner P6's own `LearnEntryButton` left
+    on, `CandlepunchApp`'s own bottom-end corner (the one corner P6's own `LearnEntryButton` left
     free, that task's own KDoc) now stacks a second small ink block above it,
     `WorkbookEntryButton`, showing the real current/next task's own label (`nextTaskLabel`,
     `#s-home`'s own `.taskcard` copy shape) rather than a generic "Workbook" word. Confirmed by
@@ -2120,11 +2120,11 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     (`nextTaskLabel` returning a real, longer title like `"Task 10 · Extend a script (optional)"`)
     spanned nearly the full phone width, reading as a banner rather than a corner tab —
     `WorkbookEntryButton`'s own `widthIn(max = 190.dp)` plus `TextOverflow.Ellipsis` is the fix,
-    and `TypewrightAppEntryPointScreenshotTest.closedStateShowsBothEntryButtonsStackedWithoutOverlapping`
+    and `CandlepunchAppEntryPointScreenshotTest.closedStateShowsBothEntryButtonsStackedWithoutOverlapping`
     now samples real pixels (measured with a throwaway vertical pixel-transition probe against a
-    real render, not guessed) proving the two stacked blocks do not collide. `TypewrightAppNavState`
+    real render, not guessed) proving the two stacked blocks do not collide. `CandlepunchAppNavState`
     grew `showWorkbook`/`openWorkbook`/`closeWorkbook`, mutually exclusive with `showLearn` (both
-    are full-screen, texture-occluding overlays over the same `TypewrightSheet`) — the same plain,
+    are full-screen, texture-occluding overlays over the same `CandlepunchSheet`) — the same plain,
     directly-testable state shape `showLearn` already established, extended rather than a second
     sibling class, since both flags are genuinely one "which full-screen overlay, if any" concern.
 
@@ -2187,7 +2187,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     writing this task), where `process` is undefined. `loadWorkbookCampaignSnapshot` therefore
     `runCatching`s the whole load and returns an honest `WorkbookCampaignSnapshot.Unavailable`
     instead of crashing — the identical "not available on this target" convention
-    `com.asoc.typewright.ui.learn.loadDefaultOverlayLayers` already established for a *different*
+    `com.asoc.candlepunch.ui.learn.loadDefaultOverlayLayers` already established for a *different*
     real gap on this exact same target (missing Learn-face bytes) — and `WorkbookScreen`/
     `WorkbookEntryButton` both render an honest fallback for it (`WorkbookUnavailableBody`;
     `nextTaskLabel`'s own plain `"Workbook"` word), screenshot-tested
@@ -2196,18 +2196,18 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     whoever next builds `app-web`'s own real Kotlin/Wasm browser target (P9), the same "browser
     half is not [solved]" item 18 already named, now confirmed to reach `ui` itself, not only a
     hypothetical future caller. **A second, smaller, disclosed inefficiency, not a correctness
-    gap:** `TypewrightApp`'s own `WorkbookEntryButton` and `WorkbookScreen`'s own
+    gap:** `CandlepunchApp`'s own `WorkbookEntryButton` and `WorkbookScreen`'s own
     `rememberWorkbookScreenUiState` each independently call `loadWorkbookCampaignSnapshot()` —
     two real font parses and corpus loads per app session, not a shared instance — because
     `WorkbookScreen`'s own signature is fixed to `(modifier, texture, onBack, uiState)` (this
     task's own instruction, matching `LearnScreen`'s established shape) with no fifth parameter to
     thread a pre-loaded snapshot through; both loads are deterministic and always agree, so this
-    is a real, small perf cost, not a data-consistency risk (`TypewrightApp.kt`'s own KDoc on
+    is a real, small perf cost, not a data-consistency risk (`CandlepunchApp.kt`'s own KDoc on
     `WorkbookEntryButton`).
 
 93. **Three more deliberate, disclosed calls made building this screen, none of them shown by the
     explorer's own single worked example (task 4) and none of them guessed at silently.**
-    - **The Reflection section's text entry is real and reuses `com.asoc.typewright.ui.learn.
+    - **The Reflection section's text entry is real and reuses `com.asoc.candlepunch.ui.learn.
       ScrapbookPin`/`ScrapbookPinKind.NOTE`/`stablePinRotationDegrees` — the real scrapbook data
       model and its real stable-rotation function — but appends to `WorkbookScreen`'s own
       `remember`ed list, not `ScrapbookTab`'s.** There is no current-project flow or shared
@@ -2229,17 +2229,17 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
       YAML demonstration, `"Hyle Deco"`/`2026`/`"https://github.com/mbaliga/hyle-deco"`, but no
       task or brief text ever names a designer). `WorkbookCampaignSnapshot.kt` uses `"Madhav"` —
       the one real person named throughout this build's own docs as its product owner
-      (`TYPEWRIGHT_BUILD_BRIEF.md` section 16) — a reasonable, disclosed stand-in for a demo
+      (`CANDLEPUNCH_BUILD_BRIEF.md` section 16) — a reasonable, disclosed stand-in for a demo
       project's own placeholder field, not a measured fact CLAUDE.md law 5 binds.
 
 94. **`LearnScreenScreenshotTest`'s own `width = 420, density = 2f` (210 dp) screenshot convention
-    is narrower than `ui/typewright-explorer.html`'s own real phone frame
+    is narrower than `ui/candlepunch-explorer.html`'s own real phone frame
     (`.tw.phone{width:400px}`, line 70) — a real discrepancy found while choosing this screen's own
     screenshot width, not fixed on `LearnScreen`'s own tests (out of this task's scope).**
     `WorkbookScreenScreenshotTest` captures at `width = 800, density = 2f` (400 dp) instead, once a
     210 dp canvas was confirmed by screenshot to over-truncate this screen's own longer real header
     text (`"Workbook · Latin"`) and task titles far more than the real explorer frame would ever
-    force. `TypewrightAppEntryPointScreenshotTest`'s own existing `phoneWidthPx = 720, density = 2f`
+    force. `CandlepunchAppEntryPointScreenshotTest`'s own existing `phoneWidthPx = 720, density = 2f`
     (360 dp, P6's own choice, left unchanged here) sits between the two and was not the cause of
     any truncation this task found. *Whoever next revisits `LearnScreenScreenshotTest`/
     `ScrapbookTabScreenshotTest`/`OverlayTabScreenshotTest`/`LensTabHyleDecoTest`'s own shared
@@ -2299,9 +2299,9 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     there needed changing -- logged here instead per this task's own "when unsure ... put open
     questions in docs/OPEN_QUESTIONS.md" instruction, since a future template-pack maintainer should
     know this is real and confirmed, not a transcription slip. Handled honestly rather than
-    silently: `com.asoc.typewright.scripts.devanagari.DevanagariGlyphInventory` lists 66 distinct
+    silently: `com.asoc.candlepunch.scripts.devanagari.DevanagariGlyphInventory` lists 66 distinct
     `GlyphSpec`s (one per real Unicode name the folder covers -- never two for the same glyph), while
-    `com.asoc.typewright.scripts.devanagari.DevanagariTemplateSheet` lists all 68 real
+    `com.asoc.candlepunch.scripts.devanagari.DevanagariTemplateSheet` lists all 68 real
     `TemplateSheetEntry`s, with both duplicate files pointed at the one glyph they actually draw
     (`a-deva` twice, `anusvara-deva` twice). Reproducible: `python3
     data/scripts/build_devanagari_template_manifest.py` regenerates the checked-in
@@ -2315,7 +2315,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 97. **`:scripts:compileKotlinJvm`, `:scripts:compileKotlinWasmJs` and `:scripts:spotlessKotlinCheck`
     are all currently failing on the real, shared working tree -- entirely because of a concurrent
-    sibling script agent's own `scripts/src/commonMain/kotlin/com/asoc/typewright/scripts/kana/*`
+    sibling script agent's own `scripts/src/commonMain/kotlin/com/asoc/candlepunch/scripts/kana/*`
     files, not because of anything added by this Devanagari task.** The real compiler error, run
     fresh via the exact commands this task was given (`:scripts:spotlessCheck :scripts:jvmTest
     :scripts:wasmJsNodeTest`, env `ANDROID_HOME=/opt/android-sdk
@@ -3108,18 +3108,18 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     upload this prompt worked from had the two documents but not the mockups. P11's S01/S02/S06
     UI, and every later screen, needs them first.
 
-    **Resolved 19 Oct 2026.** The canvas "Typewright V1 screens" (29 boards and its index) is
+    **Resolved 19 Oct 2026.** The canvas "Candlepunch V1 screens" (29 boards and its index) is
     checked in unchanged at `ui/v1-screens/` (see its README for the source and version).
     The Brief's screens (S25–S27) are not on it: item 139.
 
     *Madhav.*
 
 124. **The glyph model has no Unicode code points.** `core-geometry`'s `Glyph` data class
-    (`core-geometry/src/commonMain/kotlin/com/asoc/typewright/core/geometry/Glyph.kt:83-89`)
+    (`core-geometry/src/commonMain/kotlin/com/asoc/candlepunch/core/geometry/Glyph.kt:83-89`)
     carries a name, advance width, contours, anchors and guidelines — no `unicode` field of any
     kind. `core-font`'s `GlifCodec` confirms this on both sides of the round trip: its own KDoc
     states `<unicode>` "is skipped on read (nothing in `Glyph` has anywhere to put them) and
-    never written" (`core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlifCodec.kt:35-36`),
+    never written" (`core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/ufo/GlifCodec.kt:35-36`),
     and `parseGlif`'s element loop actually does this — a `<unicode>` element falls into the
     `else -> reader.skipElement()` branch, commented `// unicode, image, lib, note: not modelled,
     see KDoc` (same file, lines 91-93); `writeGlif` (lines 245-271) never emits a `<unicode>`
@@ -3132,7 +3132,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 125. **The UFO writer is cubic-only, so a font opened from a TTF can't be saved as a project.**
     `writeGlif` refuses QUADRATIC contours
-    (`core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlifCodec.kt:247`), and
+    (`core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/ufo/GlifCodec.kt:247`), and
     `readSfntFont` yields TrueType's quadratic contours, which the in-memory `UfoProject` holds
     as they are (for example `ui`'s `hyleDecoReferenceProject()`). The golden-path harness hit
     it in P10: its step-5 seed is degree-elevated to cubic in test code so that step measures
@@ -3156,7 +3156,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     - **D7:** P16 may add a versioned `capture/` folder.
     - **D9:** the desktop folder picker runs `zenity` or `kdialog` as a subprocess, falling back
       to Swing.
-    - **D10:** a locked glyph edited outside Typewright is unlocked with an "external-edit" diff
+    - **D10:** a locked glyph edited outside Candlepunch is unlocked with an "external-edit" diff
       and never reverted.
     - **D11:** UFO names drop spaces (`HyleDeco-Regular.ufo`).
     - **D12:** `build/.gitignore` is written when a project is created.
@@ -3195,7 +3195,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 129. **`ProjectZip.read` strips a shared top folder only when it is a project folder (P11, WP2).**
     §4 says it "strips one shared top folder". Stripping unconditionally dropped a zipped `.ufo`'s
     own folder (so an import finds no UFO) and turned a `root = ""` zip of `scrapbook/…` into
-    `manifest.json`. It now strips only when that folder holds `typewright.json` or a `.ufo`
+    `manifest.json`. It now strips only when that folder holds `candlepunch.json` or a `.ufo`
     directly, and never when the folder is itself a `.ufo`. Amend §4's comment.
 
     *lead.*
@@ -3306,7 +3306,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     source for them. Owner: Madhav.
 
 139. **The Brief's screens (S25–S27) have no board on the V1 canvas (Brief).** The canvas
-    "Typewright V1 screens" (`ui/v1-screens/`) draws S01–S24, `Deck`, `DeckStates` and
+    "Candlepunch V1 screens" (`ui/v1-screens/`) draws S01–S24, `Deck`, `DeckStates` and
     `DesktopDraw`. It has nothing for the Brief's six doors, its questions, the wrap-up, the Brief
     tab or the Guide, so law 6 has no look for them to reproduce. Until it does, the interaction
     source is the prototype in `ui/v1-screens/brief/`, restyled to the canvas's tokens and
@@ -3363,7 +3363,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 144. **The desktop and landscape Brief.** The explorer's desktop frame does not show the Brief. The
     Bocal dock turns into a side dock in landscape, with the bottom dock winning below 520 px of
-    height; whether Typewright's deck does the same is undecided. Owner: Madhav.
+    height; whether Candlepunch's deck does the same is undecided. Owner: Madhav.
 
 145. **Cue faces and the atlas, and three contrast shortfalls (Brief).** The cue faces were
     rebuilt by `build_brief_cues.py`, which is not byte-for-byte reproducible, so every cue file
@@ -3445,7 +3445,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     (`~/Fonts`? an XDG data directory?) and "New project…" still uses the in-memory root; moving it to
     WP3's `DesktopFolderPicker` and a persistent config store is the same decision. Android asks for a
     folder through its folder picker each time. Owner: Madhav.
-    *Release candidate:* the desktop config is now a file under `$XDG_CONFIG_HOME/typewright` (or `~/.config/typewright`),
+    *Release candidate:* the desktop config is now a file under `$XDG_CONFIG_HOME/candlepunch` (or `~/.config/candlepunch`),
     so Recent, settings and themes survive a restart. The default folder is still open.
 
 154. **Script codes: Hrkt, or Hira and Kana (P12).** An import records the scripts its cmap reaches as
@@ -3490,12 +3490,12 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     `app-web` were compiled inside `:ui:compileKotlinWasmJs` again (the offline resolution failure remains).
 
 159. **Until the router is wired, three things are built but not on screen (P12).** The import flow
-    reaches the command palette and the S03 audit over any section only when `TypewrightApp` provides
+    reaches the command palette and the S03 audit over any section only when `CandlepunchApp` provides
     `LocalFontImport` and hosts `FontImportHost` last in its root layout; the deck's status shapes
     appear only when `SectionNav.statusOf` is `rememberProjectStationStatus()`; and the current glyph is
     saved and restored only when `ProjectResumeEffect` is composed. Projects hosts its own import
-    until then. `TypewrightApp.kt` is outside this package, so the wiring lines are in its report.
-    Owner: the lead. *Fix pass:* all three are wired in `TypewrightApp.kt`; this item is resolved.
+    until then. `CandlepunchApp.kt` is outside this package, so the wiring lines are in its report.
+    Owner: the lead. *Fix pass:* all three are wired in `CandlepunchApp.kt`; this item is resolved.
 
 160. **Draw's one-tap unlock, for the owner of Draw (P12).** An import locks every glyph (D1), so the
     first thing a person does in Draw on their own font is unlock a glyph. `docs/PROJECT_MODEL.md` §15
@@ -3646,7 +3646,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 185. **A proprietary or other licence writes nothing, and Check can only pass the Open Font License route (Check fix
     pass).** Font info's OFL and Apache choices write the standard name-table lines (IDs 13 and 14); Proprietary and
-    Other open the text for the person's own words, because a licence is not Typewright's to write. Check's Licence
+    Other open the text for the person's own words, because a licence is not Candlepunch's to write. Check's Licence
     item passes only the OFL strings, and its basis note says a font under its own licence "chooses that on Ship and
     is judged there", which Ship does not yet do. Decide how a non-OFL font clears or is excused from that item, and
     confirm the Apache URL (https://www.apache.org/licenses/LICENSE-2.0; Roboto's name table has http://). Owner: Madhav.
@@ -3710,7 +3710,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     snapshot (the scrapbook or a comparisons file) and a decision on when it is taken. Owner: Madhav.
 
 194. **Space: control strings beyond the Workbook's two (Space).** The build brief names none. Space
-    ships the Workbook's nnonnonon and HHOHOHOH (docs/TYPEWRIGHT_HANDOFF.md M5) and lets the person add
+    ships the Workbook's nnonnonon and HHOHOHOH (docs/CANDLEPUNCH_HANDOFF.md M5) and lets the person add
     their own, stored in project preferences. docs/RESEARCH_font_quality.md describes Paul Barnes style
     sandwich strings that could be generated from the glyphs drawn so far; none are offered. Say whether
     they should be. Owner: Madhav.
@@ -3964,9 +3964,9 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 ## P18: release engineering
 
-226. **The name "Typewright" is not cleared (D2), and the rc tag waits for it.**
+226. **The name "Candlepunch" is not cleared (D2), and the rc tag waits for it.**
     P18 requires name clearance to have started; nothing in the repository shows that it has. The Play app name,
-    the application id `com.asoc.typewright`, the landing copy and `TRADEMARKS.md` all carry the name, and a
+    the application id `com.asoc.candlepunch`, the landing copy and `TRADEMARKS.md` all carry the name, and a
     published Play application id cannot be changed. `docs/release/RELEASE_CHECKLIST.md` section 0 holds the tag, the
     listing and the website until the search through Shiva (Classes 9 and 42) is back. No tag has been created.
     Owner: Madhav.
@@ -3974,7 +3974,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 227. **The support page does not exist, so About's support row says so (P18, docs/LICENSING.md section 3).**
     `SUPPORT_URL` (`ui/.../settings/BuildChannel.kt`) is blank until there is a merchant-of-record page. On desktop,
     web and GitHub-release builds About then shows "Support page: not open yet" and no link; the Play build shows
-    no support row at all (`-Ptypewright.channel=play`, tested). No payment code is in any build. Owner: Madhav sets
+    no support row at all (`-Pcandlepunch.channel=play`, tested). No payment code is in any build. Owner: Madhav sets
     the merchant-of-record account (PROMPTS_V1 owner step 2) and the address.
     *Release candidate:* About now leaves the row out altogether while `SUPPORT_URL` is blank, on every build.
 
@@ -3985,7 +3985,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     About's privacy statement describe what the app may do on request, which is a ceiling and still true.
     `docs/release/PRIVACY.md` and `PLAY_DATA_SAFETY.md` must change before any such feature ships. Owner: Madhav.
 
-229. **Crash reports exist on Android only.** `TypewrightApplication` keeps a local report that the next launch
+229. **Crash reports exist on Android only.** `CandlepunchApplication` keeps a local report that the next launch
     shows for the person to copy (nothing is sent). The desktop and web shells install no handler, so an uncaught
     exception there is the platform's default (a console trace; a blank page). P18 asks that a crash show a report the
     person may share; that is done for Android and not for the other two targets. Owner: Madhav decides whether
@@ -3993,7 +3993,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 230. **The desktop has no first-run Python panel.** The missing-tool message appears where the tool is needed
     (Check's layer one, Ship's compile) in the words `PythonToolchain` gives, and `docs/release/LINUX_PACKAGING.md`
-    has the install lines. A one-time panel on Home that checks `TYPEWRIGHT_PYTHON`/`python3` and shows the same
+    has the install lines. A one-time panel on Home that checks `CANDLEPUNCH_PYTHON`/`python3` and shows the same
     lines is not built. Owner: Madhav.
 
 231. **The AppImage file has not been built or started.** Gradle builds the jpackage app image with the JRE bundled
@@ -4041,10 +4041,10 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     its gates on the open project, as W4 does, so a tap on W4 opens the same progress.
 
 238. **A widget can open a recent project.** A W3 row opens its project through
-    `TypewrightApplication.openRecentFromWidget`: it checks the folder is reachable, opens the
+    `CandlepunchApplication.openRecentFromWidget`: it checks the folder is reachable, opens the
     tapped project, and only once that has worked closes the one it replaces, so a project that
     won't open leaves the app as it was, undo history included. It holds `MainActivity`'s UI on the
-    plain canvas until then, so `TypewrightApp`'s reopen-last can't open a second session beside it.
+    plain canvas until then, so `CandlepunchApp`'s reopen-last can't open a second session beside it.
     On this path the replaced project's recent-list summary isn't refreshed (`ProjectWorkspace`
     updates it only in `closeCurrent`, which would have to run first). `ProjectWorkspace` may want a
     "switch to" that does both in order, for S01 and the widget alike.
@@ -4081,7 +4081,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 244. **The name.** A free, open source font editor for the browser and desktop already goes by TypeWright
     (github.com/OliverLeenders/TypeWright, typewright.io), and two App Store apps use the word. Seen by web search and on
     those pages on 24 Dec 2026; the trademark registers themselves were not searched. The application id is permanent after
-    the first upload. Owner: Madhav.
+    the first upload. **Settled by Madhav on 24 Dec 2026: the app is called Candlepunch** (item 250). Owner: Madhav.
 
 245. **Names of anchors read from a font file are ours.** A compiled font keeps where accents attach and not what the places are
     called, so `GposToUfo.kt` names each set by the marks in it (`top`, `bottom`, `ogonek`, `horn`, else a number). Glyphs with
@@ -4105,3 +4105,47 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     329421 and JetBrains CMP-10986; WebKit is said to have fixed it on its main branch in November. `app-web/build.gradle.kts` rewrites
     the wrappers in the finished file, and the Web studio workflow opens the app in the real Safari. Take it out when the Safari people
     have carries the fix. Owner: lead.
+
+## The name Candlepunch (24 Dec 2026)
+
+250. **Typewright became Candlepunch everywhere but in this repository's own name.** A punchcutter blackened a punch over a candle and
+    pressed it on paper to see the letter: the smoke proof. Nothing had been uploaded to a store, so the application id changed with the
+    name, from `com.asoc.typewright` to `com.asoc.candlepunch` (Android, iPhone, Mac), from `com.asoc.Typewright` to
+    `com.asoc.Candlepunch` (Flatpak) and from `typewright.asoc` to `candlepunch.asoc` (Ubuntu Touch). It is permanent after the first
+    upload. A web search found nobody else using the name; the trademark registers still need their own search before that upload.
+    Documents written before that day say Candlepunch too, although the app was called Typewright when they were written. Owner: Madhav.
+
+251. **What was saved under the old name still opens.** `FormerName.kt` lists it: a project's `typewright.json`, recent projects, lessons
+    and themes, the line format in a UFO's lib, the browser's own databases and settings (copied across the first time), and the desktop
+    app's settings folder (renamed the first time). A test Android or iPhone build is a different app now, so it is installed beside the
+    old one and starts empty; projects in a folder the person chose open from there. Owner: lead.
+
+252. **Settled: the icon is the candle i.** Madhav picked it from three on 25 December 2026: a lowercase slab-serif i whose flag is a run of
+    wax and whose dot is the flame. `tools/branding/build_icons.py` draws every size from `docs/branding/mark.svg`, with a second drawing
+    for 48 px and under. It replaces the Doric column that read as a T. Owner: lead.
+
+## The navbar and the layouts (25 Dec 2026)
+
+253. **The navbar was redrawn to Madhav's arc dock, and the Map went with the old deck.** Five places in sight at once replace nine sections
+    on a turning arc, so there is nothing left for a map to show. SCREENS_V1 §2 is the new source; `ui/v1-screens/Deck.dc.html` shows the
+    old deck and is kept only as history. The grouping (Capture with Trace, Check with Ship, Learn and the Workbook in the menu) and the
+    left button's job (the font in words) are choices of ours that Madhav has not ruled on yet. Owner: Madhav.
+
+254. **The names on the navbar do not grow with the system's text size.** Five names on a curve 460 dp long have no room to. Each place has
+    its name for a screen reader, and its icon. Owner: lead.
+
+255. **Reduced motion is honoured but nothing sets it yet.** The navbar reads `LocalReducedMotion`; no platform provides the system's own
+    setting to it. Owner: lead.
+
+256. **The point counts are said in plain words, and the statistics stay in Check.** Home and Trace say "too many points" where Check's
+    Economy page shows the quartiles and the fence. Both say that where too many begins is our own estimate (law 5). Owner: lead.
+
+257. **A new weight starts as a copy, and nothing makes it bolder.** The app could offset every outline to rough out a bold; KNOWLEDGE B1 says a
+    bold is drawn, so it offers the copy, the weight it is held against behind the letter, and the check that the two still match. A rough
+    bold to redraw from, plainly marked as one, stays possible. Owner: lead.
+258. **A weight from a file has to be of the same font**: the same family name or the same copyright line, on the same em. Somebody else's
+    letters under this font's name would be wrong whatever their licence allows. Owner: lead.
+259. **Check's own report is of one weight at a time**, the one the header names, and Ship is held back by the report of the weight the font
+    opens on; Google's checks on the finished file cover every weight. Ship could wait for every weight's report. Owner: lead.
+260. **Two weights that do not match in every letter are not one font file.** A font to try is then the open weight alone, Ship's folder the
+    weight the font opens on, and both say so and which weight does not match. Owner: lead.

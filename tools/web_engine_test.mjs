@@ -15,13 +15,13 @@ const walk = (folder) => {
   for (const name of readdirSync(folder)) {
     const path = join(folder, name)
     if (statSync(path).isDirectory()) walk(path)
-    else source.set(relative(ufo, path).replaceAll('\\', '/'), new Uint8Array(readFileSync(path)))
+    else source.set('source.ufo/' + relative(ufo, path).replaceAll('\\', '/'), new Uint8Array(readFileSync(path)))
   }
 }
 walk(ufo)
 
 const compiler = await load('compile')
-const kotlin = readFileSync(new URL('../compile/src/wasmJsMain/kotlin/com/asoc/typewright/compile/BrowserFontc.kt', import.meta.url), 'utf8')
+const kotlin = readFileSync(new URL('../compile/src/wasmJsMain/kotlin/com/asoc/candlepunch/compile/BrowserFontc.kt', import.meta.url), 'utf8')
 assert.equal(await compilerVersion(compiler), /BROWSER_FONTC_VERSION = "([^"]+)"/.exec(kotlin)[1], 'the version the app prints')
 
 let began = performance.now()
@@ -30,6 +30,21 @@ assert.match(built.report.split('\n').at(-1), /^ok \d+$/, built.report)
 assert.ok(built.font.length > 1000)
 console.log(`compiled ${source.size} files to ${built.font.length} bytes in ${Math.round(performance.now() - began)} ms`)
 if (out) writeFileSync(out, built.font)
+
+// The same drawing twice makes a font with a weight axis: the designspace is found and read, and the axis is in the font.
+const family = new Map()
+for (const [path, bytes] of source) for (const n of [1, 2]) family.set(path.replace('source.ufo', `weight-${n}.ufo`), bytes)
+const place = (weight) => `<location><dimension name="Weight" xvalue="${weight}"/></location>`
+family.set(
+  'source.designspace',
+  new TextEncoder().encode(`<?xml version="1.0"?><designspace format="4.1"><axes>
+<axis tag="wght" name="Weight" minimum="400" maximum="700" default="400"/></axes><sources>
+<source filename="weight-1.ufo" name="a">${place(400)}</source><source filename="weight-2.ufo" name="b">${place(700)}</source>
+</sources></designspace>`),
+)
+const variable = await compile(compiler, family)
+assert.match(variable.report.split('\n').at(-1), /^ok \d+$/, variable.report)
+assert.ok(new TextDecoder('latin1').decode(variable.font.slice(0, 400)).includes('fvar'), 'the font has an axis')
 
 const broken = new Map(source)
 const [first] = [...source.keys()].filter((path) => path.endsWith('.glif'))

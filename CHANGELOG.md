@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Typewright are listed here, newest first. The format follows
+All notable changes to Candlepunch (called Typewright until 24 December 2026) are listed here, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the version numbers follow
 [Semantic Versioning](https://semver.org/). The version is written once, in `version.properties`.
 
@@ -12,6 +12,20 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Added
 
+- **A font can have several weights.** The Font place has a Weights view: every drawn weight with the same word in it, a slider that shows
+  any weight in between, and the letters that do not match yet with what is different about each. A weight starts as a copy to draw on, or
+  comes from a file of the same font. The header says which weight is open and goes to the next one on every page; Draw shows the other
+  weight as a thin line behind the letter. Where every letter matches, "Save a font to try" and Ship make one font file with every weight
+  in it, with the drawings, the designspace and the builder's settings in Ship's folder. Nothing thickens a letter by itself: a bold is drawn.
+- **A new navbar.** Two curved bands and two buttons, each with one job. The lower band is where you are in making the font: Font,
+  Capture, Draw, Space, Finish, all five always in sight. The upper band is the views of the open place. The left button shows the font in
+  real words from any page and goes back again; the right button is the page's one main action. A part with no job is not drawn. The page's
+  menu is in the header, always in the same corner.
+- **A layout for each screen size.** From 640 dp (a phone on its side, a foldable, an iPad, a computer) a page puts its two parts side by
+  side: the letters and what to do about them, the drawing and its settings, the checklist and the folder. The letters grid, the captured
+  cells and the string in Space use the width there is. An empty Capture shows the sheets to print, and an empty Trace what tracing does.
+- **Home speaks plainly.** "38 with too many points" instead of outliers and fences, what the letters are compared with, and which part of
+  that is our own estimate.
 - **Copy, cut and paste in Draw**, within a letter, between letters and between projects (Ctrl C, X and V, and in the menu for touch).
   With one curve copied, or a few in a row, Paste gives its shape to as many curves of another letter: their nodes stay where they are, so
   a stem keeps its width, and the curve is mirrored or read from its other end to suit the place. Contours can be flipped and turned.
@@ -45,11 +59,15 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Changed
 
+- **The app has its own icon**: a candle that is also a lowercase i, with the flame for its dot, drawn again for the smallest sizes.
+- **The app is called Candlepunch.** It was Typewright, a name another font editor already had. Its application id is now
+  `com.asoc.candlepunch`. Projects, themes and settings saved by Typewright still open; a project's `typewright.json` becomes
+  `candlepunch.json` the first time it is saved.
 - A composite in an opened TTF stays built from its parts where the file's own numbers allow it.
 
 ## [1.0.0-rc1] - not tagged yet
 
-**This release candidate must not be tagged until the name "Typewright" has been cleared (decision D2;
+**This release candidate must not be tagged until the name "Candlepunch" has been cleared (decision D2;
 `docs/release/RELEASE_CHECKLIST.md`).** No tag, store listing or GitHub release exists.
 
 ### Added
@@ -58,7 +76,7 @@ only" are built and compile-checked and wait for the owner to try them.
   approved until you unlock them (law 1).
 - **Projects as plain files**: a project is a directory of UFO 3 and JSON, with autosave and undo and redo. It is
   written to be opened in FontForge, Glyphs and RoboFont (the UFO is checked with fontTools' own ufoLib in CI).
-- **Capture and Trace**: print Typewright's template sheets (Latin, plus Devanagari, kana and Arabic Naskh
+- **Capture and Trace**: print Candlepunch's template sheets (Latin, plus Devanagari, kana and Arabic Naskh
   packs), draw on paper, then photograph or scan them. Cells are found from the sheet's markers, flagged when
   uncertain, traced, fitted to curves and reviewed on a scrubber before you accept each glyph. SVG drawings can be
   imported too. The Android camera is compile-checked only (owner-verified only).
@@ -110,8 +128,8 @@ or run Google Fonts' own checks.
 
 ### Known
 
-- Typewright makes **no network connections of its own** in this version. The Google Fonts comparison fetch is not
+- Candlepunch makes **no network connections of its own** in this version. The Google Fonts comparison fetch is not
   built yet (`docs/OPEN_QUESTIONS.md`).
 - The release APK and AAB are unsigned until the owner supplies signing secrets.
-- A font from Typewright is not guaranteed to be accepted by Google Fonts; Check and Ship exist to find the
+- A font from Candlepunch is not guaranteed to be accepted by Google Fonts; Check and Ship exist to find the
   problems a reviewer finds first.

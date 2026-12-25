@@ -9,11 +9,11 @@ For the Claude Code session that built PR #6 (`claude/fold-brief-ethos`, head `3
 
 Work on the same branch, one commit per item group (A–F), and keep every "Do not lose" item from `docs/HANDOFF_BRIEF_FOLD.md` and every test it lists green.
 
-Read first: pack 1's `ui/typewright-explorer.html` (open its Notes per screen), `UI_SPEC.md`, `TYPEWRIGHT_BUILD_BRIEF.md` §2, §4–§6 and §8–§9, `docs/TYPEWRIGHT_HANDOFF.md` M4–M6, `docs/KNOWLEDGE.md` F1–F4, `docs/RESEARCH_font_quality.md` "Anatomy, critique and sequence", `docs/SCREENS_V1.md` §2. For the deck, also read the owner's Bocal repository (github.com/mbaliga/Bocal), files `web-source/app/context-seats.ts`, `context-scroll.ts`, `page.tsx` (the `mobile-dock`) and `globals.css` (`.dock-*`, `.arc-*`).
+Read first: pack 1's `ui/candlepunch-explorer.html` (open its Notes per screen), `UI_SPEC.md`, `CANDLEPUNCH_BUILD_BRIEF.md` §2, §4–§6 and §8–§9, `docs/CANDLEPUNCH_HANDOFF.md` M4–M6, `docs/KNOWLEDGE.md` F1–F4, `docs/RESEARCH_font_quality.md` "Anatomy, critique and sequence", `docs/SCREENS_V1.md` §2. For the deck, also read the owner's Bocal repository (github.com/mbaliga/Bocal), files `web-source/app/context-seats.ts`, `context-scroll.ts`, `page.tsx` (the `mobile-dock`) and `globals.css` (`.dock-*`, `.arc-*`).
 
 ## What changed in the owner's direction
 
-1. **The explorer is the look.** Pack 1 is what the owner has verified by eye. Where `ui/typewright-explorer.html` (and `UI_SPEC.md`, which describes it) and the V1 canvas boards disagree on how something looks, the explorer wins. The canvas still governs what only it shows: the S02 layout, the other V1 boards, and the deck's geometry. Those are drawn in the explorer's tokens. This reverses the "canvas wins" table that the previous revision added to the handoff; that table's other rows still stand.
+1. **The explorer is the look.** Pack 1 is what the owner has verified by eye. Where `ui/candlepunch-explorer.html` (and `UI_SPEC.md`, which describes it) and the V1 canvas boards disagree on how something looks, the explorer wins. The canvas still governs what only it shows: the S02 layout, the other V1 boards, and the deck's geometry. Those are drawn in the explorer's tokens. This reverses the "canvas wins" table that the previous revision added to the handoff; that table's other rows still stand.
 2. **The arc deck stays, and it has to earn its place.** Each part of it has one job, and none of them is decoration:
 
    | | Left | Centre | Right |
@@ -25,7 +25,7 @@ Read first: pack 1's `ui/typewright-explorer.html` (open its Notes per screen), 
 
 ## A. The deck, made meaningful
 
-Bocal solved the same problem. Its upper pill holds two seats per workspace, and every seat drives something the workspace already has. Borrow its rules, not its look: Bocal is soft, shaded and dark; Typewright stays flat, square and ink.
+Bocal solved the same problem. Its upper pill holds two seats per workspace, and every seat drives something the workspace already has. Borrow its rules, not its look: Bocal is soft, shaded and dark; Candlepunch stays flat, square and ink.
 
 **A1. Level 1, the section arc, is live** (SCREENS_V1 §2.1, which PR #6 left as a drawing).
 - Each section label is a hit target at least 44 dp tall, and a screen reader names it. Tapping a label goes to that section.

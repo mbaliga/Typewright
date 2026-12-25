@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
-<!-- mk-pass, traced from ui/typewright-explorer.html: a two-stroke check. -->
+<!-- mk-pass, traced from ui/candlepunch-explorer.html: a two-stroke check. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="12dp"
     android:height="12dp"

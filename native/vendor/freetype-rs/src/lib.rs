@@ -9,7 +9,7 @@ pub struct Error;
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Typewright's checks have no FreeType")
+        f.write_str("Candlepunch's checks have no FreeType")
     }
 }
 

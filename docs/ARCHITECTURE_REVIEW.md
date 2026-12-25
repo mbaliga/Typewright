@@ -1,9 +1,9 @@
 # Architecture review (P0)
 
 Written 23 September 2026 at the end of P0, against the scaffold on branch
-`claude/build-out-feature-6i1vsl`. Inputs: `CLAUDE.md`, `TYPEWRIGHT_BUILD_BRIEF.md`,
-`UI_SPEC.md`, `PROMPTS_CLAUDE_CODE.md`, `docs/TYPEWRIGHT_HANDOFF.md`, the explorer
-(`ui/typewright-explorer.html`, driven in Playwright Chromium) and six research passes run in
+`claude/build-out-feature-6i1vsl`. Inputs: `CLAUDE.md`, `CANDLEPUNCH_BUILD_BRIEF.md`,
+`UI_SPEC.md`, `PROMPTS_CLAUDE_CODE.md`, `docs/CANDLEPUNCH_HANDOFF.md`, the explorer
+(`ui/candlepunch-explorer.html`, driven in Playwright Chromium) and six research passes run in
 this container. The evidence behind each claim is one of three things:
 
 - a build or script anyone can rerun (commands in §2);
@@ -65,7 +65,7 @@ UNVERIFIED marks everything else. No device or emulator was available (CLAUDE.md
 | 7 | **Gesture collisions and missing input on some platforms** | Hold, two-finger swipe and M each carry two meanings; no pinch on Linux; no stylus on the web | One root arbiter; fix the explorer first (law 6) (§4.2) |
 | 8 | **Every correctness algorithm must be written in common Kotlin** | Booleans, fitter, Hobby, sfnt reader, UFO writer: large, exacting work, with nothing to borrow | Order P1a → P2 → P5a around it; port from permissively licensed references (§3, §7) |
 | 9 | **Licences are unsettled** | An Apache-2.0 LICENSE sits in a repo whose licence is "undecided". 5 of the 10 lesson faces have Reserved Font Names. families.csv has no stated licence. Skiko's notices have no screen to appear on | Decisions in §6. Nothing ships until they are made |
-| 10 | **The build supply chain and the missing device** | Maven Central answered 429 on 6 of 8 requests. GitHub reachability varied (Binaryen, Karma). AGP installs SDK packages silently. Each Compose upgrade raises compileSdk. CI has never run on GitHub. No phone | Fallbacks already in the build (`-Ptypewright.wasmOpt`); owner verifies on device (§2) |
+| 10 | **The build supply chain and the missing device** | Maven Central answered 429 on 6 of 8 requests. GitHub reachability varied (Binaryen, Karma). AGP installs SDK packages silently. Each Compose upgrade raises compileSdk. CI has never run on GitHub. No phone | Fallbacks already in the build (`-Pcandlepunch.wasmOpt`); owner verifies on device (§2) |
 
 ---
 
@@ -87,29 +87,29 @@ UNVERIFIED marks everything else. No device or emulator was available (CLAUDE.md
 
 ### Targets
 
-- **Pure modules**, `typewright.kmp.pure`: `jvm()` and `wasmJs { nodejs() }`, no Android
+- **Pure modules**, `candlepunch.kmp.pure`: `jvm()` and `wasmJs { nodejs() }`, no Android
   target, so an `android.*` import cannot compile. The ten are `core-geometry`, `core-font`,
   `engine-trace`, `engine-construct`, `qa`, `qa:corpus`, `learn`, `learn:scenes`, `campaign`
   and `scripts`.
-- **Platform modules**, `typewright.kmp.platform`: `android`, `jvm("desktop")` and
+- **Platform modules**, `candlepunch.kmp.platform`: `android`, `jvm("desktop")` and
   `wasmJs { browser }`. The three are `compile`, `shape-preview` and `ui`.
 - **Apps**: `app-android`, `app-desktop` and `app-web`.
 - `build-logic/convention` is an included build, not a module in `settings.gradle.kts`. It holds
-  the conventions `typewright.lint`, `typewright.kmp.pure` and `typewright.kmp.platform`.
-- `-Ptypewright.android=false` leaves every Android-bearing project out of the build.
+  the conventions `candlepunch.lint`, `candlepunch.kmp.pure` and `candlepunch.kmp.platform`.
+- `-Pcandlepunch.android=false` leaves every Android-bearing project out of the build.
 
 ### Verified (P0a scaffold runs, 22–23 Sept 2026; reproduce with the commands shown)
 
 | command | result |
 |---|---|
 | `ANDROID_HOME=/opt/android-sdk CHROME_BIN=<chromium> ./gradlew check --rerun-tasks` | BUILD SUCCESSFUL: 443 tasks, 33 test executions, 0 failures. Covered: jvmTest in 10 pure modules; wasmJsNodeTest in 12 modules; desktopTest in compile, shape-preview and ui (the screenshot harness is in ui); Android host tests; app-android unit test; app-desktop test; app-web in headless Chrome via Karma; spotlessCheck; Android lint |
-| `env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -Ptypewright.android=false jvmTest spotlessCheck --rerun-tasks` | SUCCESSFUL, 11 JVM tests. Without the property, all 16 projects still configure with no SDK (AGP 9.4.1) |
-| `./gradlew -Ptypewright.android=false wasmJsNodeTest spotlessCheck --rerun-tasks` (SDK unset) | SUCCESSFUL. `kotlinWasmStorePackageLock` is skipped by design, and the committed lock is unchanged (`sha256sum -c`) |
-| `./gradlew :app-android:assembleDebug` | `app-android-debug.apk`, **23,647,702 bytes** (rechecked with `ls` 23 Sept). aapt2: `com.asoc.typewright`, SDK 37/31/36. `core-geometry` resolves to its `jvmRuntimeElements` variant |
+| `env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew -Pcandlepunch.android=false jvmTest spotlessCheck --rerun-tasks` | SUCCESSFUL, 11 JVM tests. Without the property, all 16 projects still configure with no SDK (AGP 9.4.1) |
+| `./gradlew -Pcandlepunch.android=false wasmJsNodeTest spotlessCheck --rerun-tasks` (SDK unset) | SUCCESSFUL. `kotlinWasmStorePackageLock` is skipped by design, and the committed lock is unchanged (`sha256sum -c`) |
+| `./gradlew :app-android:assembleDebug` | `app-android-debug.apk`, **23,647,702 bytes** (rechecked with `ls` 23 Sept). aapt2: `com.asoc.candlepunch`, SDK 37/31/36. `core-geometry` resolves to its `jvmRuntimeElements` variant |
 | `./gradlew :ui:desktopTest --rerun` | `ImageComposeScene` renders `ui/build/screenshots/placeholder.png` (720×480 at density 2); the test asserts on paper and ink pixels |
 | `Xvfb :99 & DISPLAY=:99 ./gradlew :app-desktop:run` | The window rendered (`app-desktop/build/screenshots/desktop-run-xvfb.png`); the run was then killed on purpose |
 | `./gradlew :app-web:wasmJsBrowserDistribution` | See the size table below. Binaryen came from GitHub in this session, although the environment notes said GitHub is blocked |
-| the same with `-Ptypewright.wasmOpt=<npm binaryen@130.0.0>/bin/wasm-opt` | Output byte-identical to the native wasm-opt build (sha256 `e78068cf…` app, `089052ba…` Skiko). The npm wasm-opt took 157 s against 34 s natively |
+| the same with `-Pcandlepunch.wasmOpt=<npm binaryen@130.0.0>/bin/wasm-opt` | Output byte-identical to the native wasm-opt build (sha256 `e78068cf…` app, `089052ba…` Skiko). The npm wasm-opt took 157 s against 34 s natively |
 | Playwright Chromium on `python3 -m http.server` | With `navigator.language` = `en-US@posix` (LANG unset), the page is blank: `RangeError: Incorrect locale information provided` in `parseLanguageTagToIntlLocale`. With `en-GB` it renders, in Compose's bundled sans: Wasm has no system monospace |
 
 Sizes of the web distribution. Raw and gzip -9 were measured on 23 Sept; brotli 11 comes from the
@@ -120,7 +120,7 @@ Wasm research pass.
 | `skiko.wasm` | 8,640,316 | 3,328,940 | 2,622,783 |
 | app `.wasm` (wasm-opt) | 1,654,568 | 557,482 | 440,442 |
 | app `.wasm` (no wasm-opt) | 6,259,856 | — | 1,208,385 |
-| `typewright.js` | 327,889 | 57,962 | 46,460 |
+| `candlepunch.js` | 327,889 | 57,962 | 46,460 |
 
 Time from navigation to the first Compose frame, measured in headless Chromium on SwiftShader.
 **These figures are not from a phone.**
@@ -148,7 +148,7 @@ Fixture facts, rechecked with fontTools 4.65 on 23 Sept:
   will hit the 429s again.
 - **GitHub reachability varies.** Binaryen's release asset answered 200 in this session. Karma
   comes from `github:Kotlin/karma#6.4.5`, so `app-web`'s browser test breaks wherever github.com
-  is blocked. `-Ptypewright.wasmOpt` covers Binaryen; nothing covers Karma.
+  is blocked. `-Pcandlepunch.wasmOpt` covers Binaryen; nothing covers Karma.
 - **AGP 9.4.1 installs SDK packages silently** when licences are accepted: platforms 36, 37.0 and
   build-tools 36.0.0. A machine that is offline or has not accepted the licences fails at the
   first Android build.
@@ -190,7 +190,7 @@ behind an interface.
    - Its Kotlin port, `urbanistic/clipper2-kotlin`, targets JVM, JS and native, has no Wasm
      target, and is "NOT available as Maven/Gradle artifact".
    - Without curve restoration, it brings back the polygon glyphs (the 1,763-point T) that
-     Typewright exists to remove.
+     Candlepunch exists to remove.
    - booleanOperations (MIT), fontmake's default, restores curves:
      - it flattens segments into steps of about 5.3 units;
      - scales by 2^17 and clips with pyclipper;
@@ -397,7 +397,7 @@ kotlinx-serialization-json (Apache-2.0).
    - The Task 4 gate can never pass for Hyle Deco's properly fitted o: 16 on-curve against a
      geometric Q3 of 10 and fence of 12.5, which drops to 10 once the counts are fixed.
 2. **SCAFFOLD content** until the Domestika material arrives.
-3. **Migrating `typewright.json`** as its schema changes.
+3. **Migrating `candlepunch.json`** as its schema changes.
 
 **Pick:** build it ourselves, with kotlinx-serialization-json.
 
@@ -915,7 +915,7 @@ gesture as standalone; they are not.
     reph, sets the rphf/half/blwf/pstf masks, and handles ZWJ/ZWNJ and dotted circles.
   - The font supplies every form and rule: half forms, akhn/pres conjuncts, rphf/rkrf/blwf/vatu/
     cjct, the i-matra length choice, and the abvm/blwm anchors.
-  - Correct conjuncts are therefore the job of Typewright's **feature generator** (`scripts`).
+  - Correct conjuncts are therefore the job of Candlepunch's **feature generator** (`scripts`).
   - Always emit `languagesystem dev2`.
   - A clean preview proves only that HarfBuzz renders the font: its fallbacks can hide missing
     tables.
@@ -1193,7 +1193,7 @@ behaviours break laws 3 and 7 unless the design allows for them from P1.
    - Add a hidden `aria-live` element for the radial's announcements.
 7. **Data.** JSON on the web path. Convert YAML at build time.
 8. **Build.**
-   - Keep `-Ptypewright.wasmOpt`, and never ship without wasm-opt.
+   - Keep `-Pcandlepunch.wasmOpt`, and never ship without wasm-opt.
    - Add a locale guard in `index.html` (OPEN_QUESTIONS 13).
    - Frame times on a phone are for the owner to measure.
 
@@ -1617,7 +1617,7 @@ copy changes in the chat app first. Without this, P1 writes tests against counti
   - Phone frame times are for the owner to measure.
 - **CI.**
   - Set `LANG=en_US.UTF-8` for browser tests.
-  - Keep `-Ptypewright.wasmOpt`.
+  - Keep `-Pcandlepunch.wasmOpt`.
   - Run the workflow once on GitHub before P1 lands, because it has never run.
 
 ### Proposed order

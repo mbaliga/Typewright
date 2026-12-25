@@ -11,17 +11,17 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
-    id("typewright.lint")
+    id("candlepunch.lint")
 }
 
 group = "com.asoc"
 
 kotlin {
     wasmJs {
-        outputModuleName = "typewright"
+        outputModuleName = "candlepunch"
         browser {
             commonWebpackConfig {
-                outputFileName = "typewright.js"
+                outputFileName = "candlepunch.js"
             }
             // Compose's Wasm runtime (Skiko) loads only in a browser, so this module's tests run
             // in headless Chrome through Karma. Locally, point CHROME_BIN at a Chrome/Chromium.
@@ -49,9 +49,9 @@ kotlin {
 }
 
 // Binaryen's wasm-opt shrinks the production binary. KGP downloads Binaryen from its GitHub
-// releases; where github.com is unreachable, pass -Ptypewright.wasmOpt=/path/to/wasm-opt
+// releases; where github.com is unreachable, pass -Pcandlepunch.wasmOpt=/path/to/wasm-opt
 // (a native build, or bin/wasm-opt from the npm package `binaryen`, which runs on Node).
-providers.gradleProperty("typewright.wasmOpt").orNull?.let { wasmOpt ->
+providers.gradleProperty("candlepunch.wasmOpt").orNull?.let { wasmOpt ->
     plugins.withType<BinaryenPlugin> {
         the<BinaryenEnvSpec>().apply {
             download.set(false)
@@ -65,7 +65,7 @@ providers.gradleProperty("typewright.wasmOpt").orNull?.let { wasmOpt ->
 // (docs/OPEN_QUESTIONS.md item 249). So each wrapper keeps the answer and then returns it. This is done to the finished file, because the
 // minifier would fold it back. A Skiko whose wrappers look different fails the build here instead of leaving Safari with a blank page.
 tasks.named<KotlinWebpack>("wasmJsBrowserProductionWebpack") {
-    val script = outputDirectory.file("typewright.js")
+    val script = outputDirectory.file("candlepunch.js")
     doLast {
         val file = script.get().asFile
         val wrapper = Regex("""\(\.\.\.([\w$]+)\)=>\([\w$]+=([\w$]+\.[\w$]+\.[\w$]+)\)\(\.\.\.\1\)""")
@@ -101,11 +101,11 @@ tasks.named<ProcessResources>("wasmJsProcessResources") {
     // The data that lies in the apps as resources, for page-files.js to serve: the measured faces, the lessons and Learn's fonts.
     from(root.dir("data")) {
         include("node-economy-*.json", "style-atlas-*.json")
-        into("files/typewright/corpus")
+        into("files/candlepunch/corpus")
     }
     from(root.dir("data/learn-faces")) {
         include("manifest.json", "*/*.ttf", "*/OFL.txt", "*/LICENSE.txt")
-        into("files/typewright/learn-faces")
+        into("files/candlepunch/learn-faces")
         rename { it.replace(Regex("[\\[\\],]"), "_") }
     }
     from(listOf(root.dir("learn/scenes/src/commonMain/resources"), root.dir("campaign/src/commonMain/resources"))) { into("files") }

@@ -38,29 +38,29 @@ class CheckUbuntuTouchTest(unittest.TestCase):
         self.assertTrue(any("packageVersion" in p for p in self.problems()))
 
     def test_preview_must_say_preview(self):
-        self.edit_json(self.base / "preview/manifest.json", lambda d: d.update(title="Typewright"))
+        self.edit_json(self.base / "preview/manifest.json", lambda d: d.update(title="Candlepunch"))
         self.assertTrue(any("must say Preview" in p for p in self.problems()))
 
     def test_native_must_not_be_a_preview(self):
-        self.edit_json(self.base / "manifest.json", lambda d: d.update(title="Typewright Preview"))
+        self.edit_json(self.base / "manifest.json", lambda d: d.update(title="Candlepunch Preview"))
         self.assertTrue(any("must not call itself a preview" in p for p in self.problems()))
 
     def test_networking_group_refused(self):
-        self.edit_json(self.base / "preview/typewright-preview.apparmor.json",
+        self.edit_json(self.base / "preview/candlepunch-preview.apparmor.json",
                        lambda d: d.update(policy_groups=["webview", "networking"]))
         self.assertTrue(any("networking" in p for p in self.problems()))
 
     def test_preview_not_unconfined(self):
-        self.edit_json(self.base / "preview/typewright-preview.apparmor.json",
+        self.edit_json(self.base / "preview/candlepunch-preview.apparmor.json",
                        lambda d: d.update(template="unconfined"))
         self.assertTrue(any("must not be unconfined" in p for p in self.problems()))
 
     def test_native_needs_unconfined(self):
-        self.edit_json(self.base / "typewright.apparmor.json", lambda d: d.pop("template"))
+        self.edit_json(self.base / "candlepunch.apparmor.json", lambda d: d.pop("template"))
         self.assertTrue(any("unconfined template" in p for p in self.problems()))
 
     def test_missing_launcher(self):
-        (self.base / "typewright-launch.sh").unlink()
+        (self.base / "candlepunch-launch.sh").unlink()
         self.assertTrue(any("Exec" in p for p in self.problems()))
 
     def test_hardcoded_arch_refused(self):
@@ -68,7 +68,7 @@ class CheckUbuntuTouchTest(unittest.TestCase):
         self.assertTrue(any("@CLICK_ARCH@" in p for p in self.problems()))
 
     def test_bad_name(self):
-        self.edit_json(self.base / "manifest.json", lambda d: d.update(name="Typewright"))
+        self.edit_json(self.base / "manifest.json", lambda d: d.update(name="Candlepunch"))
         self.assertTrue(any("appname.developer" in p for p in self.problems()))
 
 

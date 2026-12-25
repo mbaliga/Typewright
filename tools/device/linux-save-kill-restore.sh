@@ -12,7 +12,7 @@
 #
 # Usage: tools/device/linux-save-kill-restore.sh PROJECT_DIR [APP_COMMAND...]
 #   PROJECT_DIR   the project folder you will open and edit in the app (a UFO 3 + JSON directory)
-#   APP_COMMAND   how to start the app (default: ~/.local/bin/typewright, the install.sh launcher)
+#   APP_COMMAND   how to start the app (default: ~/.local/bin/candlepunch, the install.sh launcher)
 
 set -euo pipefail
 
@@ -25,7 +25,7 @@ shift
 if [[ $# -gt 0 ]]; then
   app=("$@")
 else
-  app=("${HOME}/.local/bin/typewright")
+  app=("${HOME}/.local/bin/candlepunch")
 fi
 
 if [[ ! -d "$project_dir" ]]; then

@@ -12,7 +12,7 @@ import unicodedata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/glyphset/GoogleGlyphSetData.kt"
+OUT = ROOT / "core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/glyphset/GoogleGlyphSetData.kt"
 SETS = [("CORE", "GF_Latin_Core"), ("PLUS", "GF_Latin_Plus"), ("VIETNAMESE", "GF_Latin_Vietnamese")]
 
 COMMA, CEDILLA, CARON = 0x326, 0x327, 0x30C
@@ -88,7 +88,7 @@ def main(folder: str) -> None:
         lines.append(line)
         blocks.append((constant, file, len(rows), lines))
     text = [
-        "// SPDX-License-Identifier: Apache-2.0", "", "package com.asoc.typewright.core.font.glyphset", "",
+        "// SPDX-License-Identifier: Apache-2.0", "", "package com.asoc.candlepunch.core.font.glyphset", "",
         "// Written by tools/gen_glyph_sets.py from googlefonts/glyphsets (Apache-2.0) and Unicode's decompositions. Do not edit.",
         "// Each entry is `name code-point parts`; GoogleGlyphSet reads it.", "",
     ]

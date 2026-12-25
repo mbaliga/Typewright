@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 plugins {
-    id("typewright.kmp.pure")
+    id("candlepunch.kmp.pure")
 }
 
 kotlin {
@@ -40,12 +40,12 @@ kotlin {
 
 // The layer-one tests that need no Python run with everything else. The ones that run the real Fontbakery
 // (*PythonIntegrationTest) are their own task, so the SDK-free CI job and a machine without Python keep a
-// green `jvmTest`; `pythonIntegrationTest` fails with a named reason when TYPEWRIGHT_PYTHON does not point
+// green `jvmTest`; `pythonIntegrationTest` fails with a named reason when CANDLEPUNCH_PYTHON does not point
 // at a Python that has Fontbakery's googlefonts profile, and CI's golden-path job runs it with one that does.
 val repoRoot = isolated.rootProject.projectDirectory.asFile.absolutePath
 
 tasks.named<Test>("jvmTest") {
-    systemProperty("typewright.repoRoot", repoRoot)
+    systemProperty("candlepunch.repoRoot", repoRoot)
     filter { excludeTestsMatching("*PythonIntegrationTest") }
 }
 
@@ -54,11 +54,11 @@ tasks.named<Test>("jvmTest") {
 val jvmTestCompilation = kotlin.targets.getByName("jvm").compilations.getByName("test")
 
 tasks.register<Test>("pythonIntegrationTest") {
-    description = "Runs the real Fontbakery from the Python TYPEWRIGHT_PYTHON names; fails, never skips, without one."
+    description = "Runs the real Fontbakery from the Python CANDLEPUNCH_PYTHON names; fails, never skips, without one."
     group = "verification"
     testClassesDirs = jvmTestCompilation.output.classesDirs
     classpath = files(jvmTestCompilation.output.allOutputs, jvmTestCompilation.runtimeDependencyFiles)
-    systemProperty("typewright.repoRoot", repoRoot)
+    systemProperty("candlepunch.repoRoot", repoRoot)
     // Real processes on the machine: the result depends on what is installed, so it is never cached or up to date.
     doNotTrackState("runs Fontbakery from the Python on this machine")
     filter {

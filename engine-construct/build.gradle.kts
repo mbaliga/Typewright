@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 plugins {
-    id("typewright.kmp.pure")
+    id("candlepunch.kmp.pure")
 }
 
 kotlin {

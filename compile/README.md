@@ -4,7 +4,7 @@ Font compilation behind the `CompileBackend` interface: fontmake and fontTools t
 
 ## Desktop: `SystemPythonFontmakeBackend`
 
-Real. It finds a Python (`TYPEWRIGHT_PYTHON`, else `python3`; a relative path is made absolute when it is found), checks that fontmake, ufo2ft and fontTools import, copies the project's UFO into a temporary directory under plain ASCII names (so an accented family builds in a Java run with `LANG=C`), runs `python -m fontmake -u <ufo> -o ttf --output-path <font>`, streams each output line to `onLog` as it arrives, and returns the `.ttf` bytes under the project's own file name. A cancelled or timed-out build kills fontmake and everything it started, and the temporary directory is deleted either way. The project's own files are never written to.
+Real. It finds a Python (`CANDLEPUNCH_PYTHON`, else `python3`; a relative path is made absolute when it is found), checks that fontmake, ufo2ft and fontTools import, copies the project's UFO into a temporary directory under plain ASCII names (so an accented family builds in a Java run with `LANG=C`), runs `python -m fontmake -u <ufo> -o ttf --output-path <font>`, streams each output line to `onLog` as it arrives, and returns the `.ttf` bytes under the project's own file name. A cancelled or timed-out build kills fontmake and everything it started, and the temporary directory is deleted either way. The project's own files are never written to.
 
 - **Quadratic outlines.** A font opened from a TTF keeps its outlines as quadratic `qcurve` points. fontmake's default overlap remover cannot read them, so the build copy is first rewritten as cubic (`prepareUfoForFontmake`, using the exact degree elevation in `core-geometry`) and the log says how many glyphs were rewritten. The project is not changed.
 - **Overlaps and hinting.** With `skia-pathops` installed, overlaps are removed; without it they are kept and the log warns, naming the pip command. `ttfautohint` is used when it is on the PATH; otherwise the font is not hinted and the log says so.
@@ -16,7 +16,7 @@ The Space page's `.fea` editor asks `platformFeaChecker()` to read its text with
 
 ## The phone, and a desktop with no Python: `FontcBackend`
 
-Real. `native/fontc-jni` is a small Rust crate around fontc 2.0.1 (pinned, `Cargo.lock` checked in) that builds to `libtypewright_fontc.so`; `FontcNative` calls it over JNI. A build:
+Real. `native/fontc-jni` is a small Rust crate around fontc 2.0.1 (pinned, `Cargo.lock` checked in) that builds to `libcandlepunch_fontc.so`; `FontcNative` calls it over JNI. A build:
 
 1. reads the project's UFO and prepares the same copy fontmake gets (quadratic outlines as cubic, plain ASCII file names);
 2. joins overlapping contours in that copy with `removeOverlaps` in `engine-construct`, because fontc has no overlap step; only glyphs whose contours cross, cover one another or run the wrong way are rewritten, and one that cannot be resolved is built as drawn with a warning that names it;
@@ -26,7 +26,7 @@ Real. `native/fontc-jni` is a small Rust crate around fontc 2.0.1 (pinned, `Carg
 
 **Cancelling.** The outline work stops at once. fontc cannot be interrupted once it runs (its scheduler has no way to be stopped), so a cancelled build is left behind on its thread: the caller is free immediately, the result is thrown away and the folder is removed when fontc ends. The next build waits for it.
 
-**Which one the desktop uses** (`DesktopCompileBackend`): fontmake wherever the Python has it, fontc where it does not. `TYPEWRIGHT_COMPILER=fontc` or `=fontmake` fixes the choice. The library is found in the installed app's resources folder, or where `TYPEWRIGHT_FONTC_LIBRARY` points.
+**Which one the desktop uses** (`DesktopCompileBackend`): fontmake wherever the Python has it, fontc where it does not. `CANDLEPUNCH_COMPILER=fontc` or `=fontmake` fixes the choice. The library is found in the installed app's resources folder, or where `CANDLEPUNCH_FONTC_LIBRARY` points.
 
 **Building the library.** `native/fontc-jni/build.sh android|desktop` needs Rust (rustup) and, for Android, the NDK. Gradle runs it for `app-android` and `app-desktop`. A debug build on a machine without them goes on without the library and the app says it was built without its compiler; a release build of `app-android` fails instead.
 
@@ -38,4 +38,4 @@ Not hinted: ttfautohint is a separate program that only the fontmake route runs.
 
 ## Tests
 
-`./gradlew :compile:desktopTest` runs everything that needs no Python (a fake process runner answers the Python probe, and a small shell script stands in for Python and fontmake wherever a real process is needed). `./gradlew :compile:pythonIntegrationTest` runs fontmake for real and needs `TYPEWRIGHT_PYTHON` to name a Python with the packages in `tools/requirements-golden-path.txt` (it fails, with the pip command, when it does not); CI's golden-path job runs it. `FontcBackendTest` runs the fontc backend around a stand-in library on both the desktop and Android's host JVM. `:golden-path:fontcParity` builds real projects with both real compilers and compares the fonts (`tools/compare_fonts.py`), and `app-android`'s `FontcDeviceTest` compiles a project on an emulator; both run in `.github/workflows/fontc.yml`. `CompileBackendStubTest` pins the web stub's answer from common code. See `docs/CHECK_AND_COMPILE.md`.
+`./gradlew :compile:desktopTest` runs everything that needs no Python (a fake process runner answers the Python probe, and a small shell script stands in for Python and fontmake wherever a real process is needed). `./gradlew :compile:pythonIntegrationTest` runs fontmake for real and needs `CANDLEPUNCH_PYTHON` to name a Python with the packages in `tools/requirements-golden-path.txt` (it fails, with the pip command, when it does not); CI's golden-path job runs it. `FontcBackendTest` runs the fontc backend around a stand-in library on both the desktop and Android's host JVM. `:golden-path:fontcParity` builds real projects with both real compilers and compares the fonts (`tools/compare_fonts.py`), and `app-android`'s `FontcDeviceTest` compiles a project on an emulator; both run in `.github/workflows/fontc.yml`. `CompileBackendStubTest` pins the web stub's answer from common code. See `docs/CHECK_AND_COMPILE.md`.

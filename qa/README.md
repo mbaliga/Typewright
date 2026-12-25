@@ -1,12 +1,12 @@
 # qa
 
-The quality gate: Typewright's own checks (node economy, extrema, overshoot, anchors, provenance and the rest of brief §12) and the model for Fontbakery or Fontspector results, all reported in plain language. Any number it judges a user by comes from qa/corpus and is shown as a distribution.
+The quality gate: Candlepunch's own checks (node economy, extrema, overshoot, anchors, provenance and the rest of brief §12) and the model for Fontbakery or Fontspector results, all reported in plain language. Any number it judges a user by comes from qa/corpus and is shown as a distribution.
 
 ## What P1-qa built
 
 - `LayerOneChecker` (`LayerOneChecker.kt` + platform actuals): the bridge to a real googlefonts-profile
   tool. On the desktop, `DesktopLayerOneChecker` runs Fontspector when its binary is on `PATH` and
-  otherwise Fontbakery (`python -m fontbakery check-googlefonts`) in the Python `TYPEWRIGHT_PYTHON`
+  otherwise Fontbakery (`python -m fontbakery check-googlefonts`) in the Python `CANDLEPUNCH_PYTHON`
   names, and Fontbakery too when Fontspector's report cannot be read (the report says so in its `notes`);
   with neither it reports one SKIP that names the pip command. A tool's INFO is `CheckStatus.INFO`, counted
   apart from the warnings. On Android and the web the actual
@@ -25,7 +25,7 @@ The quality gate: Typewright's own checks (node economy, extrema, overshoot, anc
   file's own KDoc, per law 5.
 - `checkAnchorsPresent` (`AnchorPresenceCheck.kt`): a best-effort, allow-list-based check over the
   52 base Latin letters -- see "Deferred checks" below for why it stops there.
-- `com.asoc.typewright.qa.ship` is Ship's pure half (docs/SHIP.md), with no file I/O and no compiler.
+- `com.asoc.candlepunch.qa.ship` is Ship's pure half (docs/SHIP.md), with no file I/O and no compiler.
   `buildShipPlan` makes the repository folder as data (`OFL.txt`, `AUTHORS.txt`, `DESCRIPTION.en_us.html`,
   `METADATA.pb`, `upstream.yaml`, `sources/<F>-<S>.ufo/`, `fonts/ttf/<F>-<S>.ttf` and the request text, or the
   Own-licence subset) from `ShipFacts`, which reads the project's font info; a fact the project does not state is
@@ -36,7 +36,7 @@ The quality gate: Typewright's own checks (node economy, extrema, overshoot, anc
 
 ## The Check report
 
-`com.asoc.typewright.qa.report` turns the layer-two checks into the report the Check screen shows.
+`com.asoc.candlepunch.qa.report` turns the layer-two checks into the report the Check screen shows.
 `buildCheckReport(CheckInputs)` is a pure function of a project's UFO and the node-economy corpus: it
 runs fourteen checks in five groups (Outlines, Metrics, Provenance, Names, Licence), gives each a
 severity that is a shape and a word (● fail, ◐ warn, ✓ pass, ○ not measured), and sorts them in a
@@ -48,7 +48,7 @@ they are the tool's own words and are never merged into the fourteen. How the th
 what is a heuristic is in `docs/CHECK_AND_COMPILE.md`.
 
 `./gradlew :qa:jvmTest` needs no Python. `./gradlew :qa:pythonIntegrationTest` runs the real Fontbakery
-and needs `TYPEWRIGHT_PYTHON` to name a Python with `tools/requirements-golden-path.txt` installed.
+and needs `CANDLEPUNCH_PYTHON` to name a Python with `tools/requirements-golden-path.txt` installed.
 
 ## Deferred checks
 

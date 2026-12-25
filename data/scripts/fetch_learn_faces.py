@@ -9,7 +9,7 @@ script (never at runtime inside the shipped app), producing checked-in data
 under data/learn-faces/, the same convention data/node-economy-latin.json and
 this file's sibling data/scripts/build_node_economy_corpus.py already use.
 
-What this fetches and why (TYPEWRIGHT_BUILD_BRIEF.md 9, docs/LESSONS_SCAFFOLD.md
+What this fetches and why (CANDLEPUNCH_BUILD_BRIEF.md 9, docs/LESSONS_SCAFFOLD.md
 1-2): the ten Lineages on-stage faces (one per era, crossfaded live on the
 scrubber) plus the seven "identify-it" exercise-bank faces the same section 2
 names, which must NOT be faces the learner has already seen on stage. For each
@@ -95,7 +95,7 @@ def dir_name(family: str) -> str:
 
 
 def fetch(url: str, timeout: int = 60) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "typewright-learn-faces/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "candlepunch-learn-faces/0.1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 

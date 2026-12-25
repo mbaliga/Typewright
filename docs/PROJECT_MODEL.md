@@ -18,7 +18,7 @@ Law 7 constrains it throughout. On disk, a project is only:
 - `.glif` snapshots and unified diffs;
 - the user's own images.
 
-Nothing Typewright-specific goes inside a UFO except two `com.asoc.typewright.*` lib keys, and only where they have a reason (§9).
+Nothing Candlepunch-specific goes inside a UFO except two `com.asoc.candlepunch.*` lib keys, and only where they have a reason (§9).
 
 The session has no Compose dependency. The UI observes it through `StateFlow`s. The golden-path harness drives it headlessly on the desktop JVM.
 
@@ -26,13 +26,13 @@ The session has no Compose dependency. The UI observes it through `StateFlow`s. 
 
 | Module | Kind (plugin) | Licence | Package | Depends on | Used by |
 |---|---|---|---|---|---|
-| `:project` | pure, `typewright.kmp.pure` (jvm + wasmJs/Node) | **Apache-2.0** | `com.asoc.typewright.project` | `api(:core-font)` (so core-geometry), `api(kotlinx-coroutines-core)`, `kotlinx-serialization-json` | `:project:storage`, `:compile`, `:ui`, `:golden-path` |
-| `:project:storage` | platform, `typewright.kmp.platform` (android + desktop + wasmJs/browser) | **Apache-2.0** | `com.asoc.typewright.project.storage` | `api(:project)`; androidMain `androidx.activity`; wasmJsMain `kotlinx-browser` | `:ui`, `:app-android` (androidTest) |
+| `:project` | pure, `candlepunch.kmp.pure` (jvm + wasmJs/Node) | **Apache-2.0** | `com.asoc.candlepunch.project` | `api(:core-font)` (so core-geometry), `api(kotlinx-coroutines-core)`, `kotlinx-serialization-json` | `:project:storage`, `:compile`, `:ui`, `:golden-path` |
+| `:project:storage` | platform, `candlepunch.kmp.platform` (android + desktop + wasmJs/browser) | **Apache-2.0** | `com.asoc.candlepunch.project.storage` | `api(:project)`; androidMain `androidx.activity`; wasmJsMain `kotlinx-browser` | `:ui`, `:app-android` (androidTest) |
 
 **Why two modules.**
 - The session's history, lock and save logic is correctness-critical, and law 1 depends on it. By law 2 it belongs in a pure module that the SDK-free `core` CI job tests.
 - SAF needs `android.*` and FSA needs browser interop, so they live in a platform module.
-- The sub-module layout follows the `qa`/`qa:corpus` and `learn`/`learn:scenes` precedent. `typewrightNamespace` derives the packages above.
+- The sub-module layout follows the `qa`/`qa:corpus` and `learn`/`learn:scenes` precedent. `candlepunchNamespace` derives the packages above.
 - `settings.gradle.kts`: `:project` goes in the pure block and `:project:storage` in the Android block.
 - `tools/check_licences.py`: add `"project": APACHE`. That entry also covers `project/storage`.
 
@@ -44,7 +44,7 @@ The session has no Compose dependency. The UI observes it through `StateFlow`s. 
 **Consequence.** The scrapbook data model moves from `ui` (FSL) into `:project` (Apache). That relicenses about 60 lines (§14 D8).
 
 **Reconciling `compile`'s `ProjectDirectory`.** Its read-only interface moves down, unchanged, as `ProjectFiles`:
-- `compile/.../CompileRequest.kt` becomes `typealias ProjectDirectory = com.asoc.typewright.project.ProjectFiles`, and compile gains `api(project(":project"))`.
+- `compile/.../CompileRequest.kt` becomes `typealias ProjectDirectory = com.asoc.candlepunch.project.ProjectFiles`, and compile gains `api(project(":project"))`.
 - No call site changes. That includes `HostedBuildProtocol` and golden-path's `FileProjectDirectory`.
 - `ProjectFiles` stays **synchronous and read-only**. It is the snapshot type a build or export reads.
 - The writable, possibly asynchronous store is a separate interface, `ProjectStore`, because FSA and SAF can't offer synchronous reads.
@@ -56,12 +56,12 @@ The session has no Compose dependency. The UI observes it through `StateFlow`s. 
 
 ```
 Hyle Deco/                              the project directory; name as typed, with / \ : * ? " < > | and a leading dot replaced by _
-├── typewright.json                     the project record (§3.1). Written last in every save.
+├── candlepunch.json                     the project record (§3.1). Written last in every save.
 ├── HyleDeco-Regular.ufo/               one UFO 3 per master. Name: family without spaces, "-", style (S02; Google Fonts sources/ convention)
 │   ├── metainfo.plist
 │   ├── fontinfo.plist                  keys written alphabetically; unknown keys from a foreign UFO kept
 │   ├── layercontents.plist
-│   ├── lib.plist                       public.glyphOrder always; com.asoc.typewright.lineContourFormat only if "quadratic" (§9)
+│   ├── lib.plist                       public.glyphOrder always; com.asoc.candlepunch.lineContourFormat only if "quadratic" (§9)
 │   ├── groups.plist                    only when non-empty (existing rule)
 │   ├── kerning.plist                   only when non-empty
 │   ├── features.fea                    only when set
@@ -95,11 +95,11 @@ Hyle Deco/                              the project directory; name as typed, wi
 - The session only ever writes or deletes paths it produced. That means the encoder's output for the current state, plus the last-written set, plus scrapbook images it copied in. It never touches `.git/`, a README, or unmodelled UFO content such as `images/`, `data/` or other layers.
 - Navigation state is **not** in the project. The section, master and glyph (J5) live in the app's recent-projects file (§5.4). That keeps the project free of churn in git, and saving with no changes stays byte-identical.
 
-### 3.1 `typewright.json` (format_version 1)
+### 3.1 `candlepunch.json` (format_version 1)
 
 ```jsonc
 {
-  "format": "typewright-project",           // fixed; lets any tool recognise the file
+  "format": "candlepunch-project",           // fixed; lets any tool recognise the file
   "format_version": 1,                      // integer. A newer version opens read-only (§4 OpenResult.NewerFormat)
   "name": "Hyle Deco",                      // display name for S01. The family name lives in fontinfo.plist.
   "created": "2026-09-25T10:15:03Z",        // set at creation, never rewritten
@@ -172,7 +172,7 @@ New pin ids are `pin-<n>`, with n one more than the highest existing number, so 
 ### 3.3 `lessons/workbook-<script>.json`
 
 ```jsonc
-{ "format": "typewright-lessons", "format_version": 1, "workbook": "latn",
+{ "format": "candlepunch-lessons", "format_version": 1, "workbook": "latn",
   "reflections": [ { "id": "r-4-1", "task": 4, "at": "2026-09-25T14:03:11Z",
                      "text": "Round ends everywhere, or nowhere. Decide before the s." } ] }
 ```
@@ -200,7 +200,7 @@ New ids are `cap-<n>`, n one more than the highest. Taking a sheet again (the sa
 ## 4. ProjectSession API (Kotlin signatures)
 
 ```kotlin
-package com.asoc.typewright.project
+package com.asoc.candlepunch.project
 
 // ---- Files and storage ------------------------------------------------------------------------
 /** Synchronous read-only view; compile's `ProjectDirectory` is a typealias of this. */
@@ -408,7 +408,7 @@ sealed interface SaveStatus {
 }
 sealed interface OpenResult {
     data class Opened(val session: ProjectSession) : OpenResult
-    data class NotAProject(val ufoPaths: List<String>) : OpenResult   // UFOs but no typewright.json: offer import (P12)
+    data class NotAProject(val ufoPaths: List<String>) : OpenResult   // UFOs but no candlepunch.json: offer import (P12)
     data class Damaged(val path: String, val message: String) : OpenResult   // nothing written, nothing auto-fixed
     data class NewerFormat(val found: Int, val session: ProjectSession) : OpenResult   // read-only session
 }
@@ -455,9 +455,9 @@ object ProjectZip {
 | Atomic replace | write `X.tmp` (FileChannel, `force(true)`), then `Files.move(tmp, X, ATOMIC_MOVE, REPLACE_EXISTING)` in the same directory; best-effort directory fsync | **swap protocol**: write `X.tmp` + sync → rename to `X.new` → delete `X` → rename `X.new` → `X` | `createWritable({keepExistingData:false})` → `write` → `close()`. By spec the file changes only on close; on error, `abort()` | map put |
 | Recovery on open | delete `*.tmp` | delete `*.tmp` (may be partial); `X.new` is complete, so roll forward: delete `X` if present, rename `X.new` → `X` | delete stale `*.crswap` | — |
 | Picker | `zenity --file-selection --directory`, then `kdialog --getexistingdirectory`, then Swing `JFileChooser(DIRECTORIES_ONLY)` with the system look-and-feel | `ActivityResultContracts.OpenDocumentTree` with `EXTRA_INITIAL_URI`; then `takePersistableUriPermission(READ|WRITE)` | `window.showDirectoryPicker({mode:"readwrite"})` inside the user gesture | hidden `<input type=file accept=.zip>` for **Open project (.zip)** |
-| App config | `$XDG_CONFIG_HOME/typewright/` (default `~/.config/typewright/`) via `FileAppConfigStore` | `filesDir/config/` via `FileAppConfigStore` | `localStorage["typewright.recent-projects"]`, with handles in IndexedDB `typewright/handles` keyed by `BrowserHandle.key` | same |
+| App config | `$XDG_CONFIG_HOME/candlepunch/` (default `~/.config/candlepunch/`) via `FileAppConfigStore` | `filesDir/config/` via `FileAppConfigStore` | `localStorage["candlepunch.recent-projects"]`, with handles in IndexedDB `candlepunch/handles` keyed by `BrowserHandle.key` | same |
 | Survives process death | files, plus recents with `last_open` | files, plus the persisted URI grant, plus recents; the app reopens the last project on launch | the handle in IndexedDB; on reload `queryPermission` must be `granted` (else a gesture is needed: `PermissionNeeded`) | **no**. Only the downloaded .zip survives; `beforeunload` prompts while there are unexported changes |
-| Single writer | `FileChannel.tryLock()` on `build/.session-lock` (the OS frees it on crash); otherwise read-only | one app instance | Web Locks API `navigator.locks.request("typewright:<key>", {ifAvailable:true})`; otherwise read-only | — |
+| Single writer | `FileChannel.tryLock()` on `build/.session-lock` (the OS frees it on crash); otherwise read-only | one app instance | Web Locks API `navigator.locks.request("candlepunch:<key>", {ifAvailable:true})`; otherwise read-only | — |
 
 **Notes each implementation must honour:**
 - **SAF** documents are created with MIME `application/octet-stream`, so the provider doesn't append an extension. Check the returned display name.
@@ -474,7 +474,7 @@ object ProjectZip {
 ### 5.4 Recent projects (`recent-projects.json` in app config)
 
 ```jsonc
-{ "format": "typewright-recent-projects", "format_version": 1,
+{ "format": "candlepunch-recent-projects", "format_version": 1,
   "last_open": 0,                                   // index, or null
   "projects": [ {
       "location": { "kind": "saf", "tree_uri": "content://com.android.externalstorage.documents/tree/primary%3ADocuments",
@@ -516,7 +516,7 @@ Lists of immutable `Glyph`s share structure, so an entry costs one list copy (ab
 
 **Persistence: not kept across reopen.** The reasons:
 1. Law 1's durable record is the lock table and the diffs, which *are* on disk.
-2. A history journal would be a Typewright-only blob next to the UFO (law 7), and it would churn in git.
+2. A history journal would be a Candlepunch-only blob next to the UFO (law 7), and it would churn in git.
 3. Glyphs, RoboFont and FontForge don't keep undo across reopen either.
 4. It keeps step 7's "B equals A" exact.
 
@@ -559,7 +559,7 @@ A plain **unified diff** (`diff -u`, 3 lines of context) of `writeGlif(approved)
 - `patch -R` against the current glif reconstructs each earlier approved version, so the chain is a complete audit trail in plain files.
 - Undo removes episodes and diff files like any other state. The net change is zero, so nothing is lost.
 
-### 7.4 Edits made outside Typewright
+### 7.4 Edits made outside Candlepunch
 Law 7 invites edits in RoboFont or FontForge. On open, each LOCKED glyph is compared with its snapshot using the same shape rule. If it differs, the session:
 - appends an episode with `cause = EXTERNAL_EDIT`, whose diff runs from the snapshot to the current outline;
 - sets the glyph UNLOCKED;
@@ -582,7 +582,7 @@ It never reverts the change, and never silently relocks it (§14 D10).
    - (a) Snapshot the state.
    - (b) Encode to an ordered `path → bytes` map.
    - (c) Compare with `lastWritten`.
-   - (d) Write the changed files in phase order: **leaf** files (`locks/**`, scrapbook and lessons JSON, `.glif`), then UFO **index** files (`contents.plist`, `layercontents.plist`, `fontinfo.plist`, `groups/kerning.plist`, `features.fea`, `lib.plist`, `metainfo.plist`), then **`typewright.json`**.
+   - (d) Write the changed files in phase order: **leaf** files (`locks/**`, scrapbook and lessons JSON, `.glif`), then UFO **index** files (`contents.plist`, `layercontents.plist`, `fontinfo.plist`, `groups/kerning.plist`, `features.fea`, `lib.plist`, `metainfo.plist`), then **`candlepunch.json`**.
    - (e) Delete what `lastWritten` has and the target doesn't.
    - (f) Update `lastWritten`.
 
@@ -595,16 +595,16 @@ It never reverts the change, and never silently relocks it (§14 D10).
 | add, remove or rename a glyph | the `.glif`(s), `contents.plist`, `lib.plist` (glyph order) |
 | kerning, groups, features | `kerning.plist` / `groups.plist` / `features.fea` (created or deleted as they become non-empty or empty) |
 | font info | `fontinfo.plist` |
-| approve / relock | `locks/<m>/<g>.glif`, the frozen diff, `typewright.json` |
-| unlock | `typewright.json` (and the diff after the first edit) |
-| pin / reflection / confirmation | `scrapbook/manifest.json` (plus the image) / `lessons/workbook-latn.json` / `typewright.json` |
+| approve / relock | `locks/<m>/<g>.glif`, the frozen diff, `candlepunch.json` |
+| unlock | `candlepunch.json` (and the diff after the first edit) |
+| pin / reflection / confirmation | `scrapbook/manifest.json` (plus the image) / `lessons/workbook-latn.json` / `candlepunch.json` |
 
 5. **Only changed glyphs are re-serialized.** An encode cache per glyph slot holds `(master, name) → (Glyph instance, bytes)`. At load it's seeded **with the on-disk bytes**. The fontinfo, kerning and lib slots are cached the same way. Consequences:
    - an unedited glyph in a foreign UFO keeps its original formatting and any unmodelled `<note>`/`<lib>`;
    - undo-all restores the original bytes;
    - `writeUfoProject` gets the loaded `contents.plist` mapping as `fileNameHints`, so glif file names never shift.
 6. **Crash safety.** Each file is atomic (§5), and phase order holds references together across files. The most that can be lost is the edits since the last completed save: at most 1.5 s, or 10 s under continuous editing. On Android, `onStop` makes that about zero for normal backgrounding. A kill within milliseconds of `onStop` can still lose the last save; this is stated, not hidden.
-7. **Conflict guard.** Before overwriting a file listed in `lastWritten`, the save reads it back. If the bytes differ, the file changed outside Typewright. The session then:
+7. **Conflict guard.** Before overwriting a file listed in `lastWritten`, the save reads it back. If the bytes differ, the file changed outside Candlepunch. The session then:
    - stops saving;
    - keeps the state dirty;
    - reports `SaveStatus.Conflict(paths)`.
@@ -671,7 +671,7 @@ QUADRATIC points: on(250,0) off(460,0) off(460,300) on(250,300) off(40,300) off(
 
 **The all-line ambiguity.** A contour of only `line` points (H, T, E…) is identical as either format, but the counts differ: `countCubic` counts a degenerate line's two controls as off-curve, while QUADRATIC counts 0 (the OQ 20 issue). Reading H back as cubic would change 12·0 to 12·24 after a reopen, which breaks law 5. The rule:
 - **Invariant, enforced by the session:** one `CurveFormat` per glyph (already `Glyph`'s KDoc convention). Violations are refused with `MixedCurveFormats`. P17's tools convert explicitly (exact elevation).
-- **A glyph's format on read:** any `qcurve` → QUADRATIC; any `curve` → CUBIC; otherwise the glyph lib key `com.asoc.typewright.lineContourFormat`; otherwise the font lib key of the same name; otherwise CUBIC.
+- **A glyph's format on read:** any `qcurve` → QUADRATIC; any `curve` → CUBIC; otherwise the glyph lib key `com.asoc.candlepunch.lineContourFormat`; otherwise the font lib key of the same name; otherwise CUBIC.
 - **Font lib key** (`lib.plist`): `"quadratic"` for projects created from TrueType (the bridge sets `UfoLib.lineContourFormat = QUADRATIC`). Absent for cubic projects.
 - **Glyph lib key** (`<lib>` in the glif, keys alphabetical): written **only** for an all-line glyph whose format differs from the font default. That happens only in mixed projects, such as J2 after a glyph is converted to cubic.
 
@@ -708,13 +708,13 @@ All keys are written alphabetically, as today.
 3. **Workbook progress (OQ 91).** `campaignProgress(tasks, gates, confirmedTasks: Set<Int> = emptySet())`.
    - A task is **confirmable** when its gate can't pass by construction: `!task.gate.isImplemented` (tasks 1, 2, 7, 8, 10), or every check is `INFO` (task 3's overshoot gate, `WorkbookGates.kt:131`).
    - A confirmed, confirmable task reads DONE. Task 11 (implemented, needs a compiled font) is not confirmable.
-   - Confirmations are stored in `typewright.json` `workbook.latn.confirmed_tasks`.
+   - Confirmations are stored in `candlepunch.json` `workbook.latn.confirmed_tasks`.
    - **Trigger (§14 D3):** saving a reflection on a confirmable task confirms it. S19's ⋯ "Reset task" unconfirms it (UI half).
 4. Nothing was ever persisted before, so there is no on-disk migration. A scrapbook manifest without `format_version` decodes as version 1. `ProjectCodec.migrate(json, from)` exists with no steps yet.
 
 ## 11. Validation (ufoLib)
 
-- **Kotlin writer test:** `project/src/jvmTest/kotlin/com/asoc/typewright/project/UfoLibValidationSamplesTest.kt`, in the SDK-free `core` job's `jvmTest`. It writes full projects into `project/build/ufo-validation/<sample>/`, using the system properties `typewright.ufoValidationDir` and `typewright.repoRoot`:
+- **Kotlin writer test:** `project/src/jvmTest/kotlin/com/asoc/candlepunch/project/UfoLibValidationSamplesTest.kt`, in the SDK-free `core` job's `jvmTest`. It writes full projects into `project/build/ufo-validation/<sample>/`, using the system properties `candlepunch.ufoValidationDir` and `candlepunch.repoRoot`:
   1. Hyle Deco through the bridge (quadratic, `qcurve`, unicodes, font key), with a lock, a frozen and an open diff, a pin and a reflection;
   2. Poppins (S-ttf2);
   3. a synthetic cubic project: curve and line points, anchors, glyph and font guidelines, unicodes, groups, kerning, features, the full S06 fontinfo;
@@ -728,7 +728,7 @@ All keys are written alphabetically, as today.
   - the result is compared with `expectations.json`.
 
   It also:
-  - loads `typewright.json`, `scrapbook/manifest.json` and `lessons/*.json` and checks `format`/`format_version`;
+  - loads `candlepunch.json`, `scrapbook/manifest.json` and `lessons/*.json` and checks `format`/`format_version`;
   - checks that every path they reference exists;
   - parses each `locks/**/*.glif` with `glifLib.readGlyphFromString(validate=True)`;
   - for each open episode, checks that applying the diff to the snapshot reproduces the current glif.
@@ -759,7 +759,7 @@ a.update(AddPin(ScrapbookPin(...note...), null, null)); a.update(AddReflection("
 val expected = a.state.value; a.close()
 assertNoTempFiles(root); val hashes = hashTree(root)
 val b = (ProjectSession.open(FileSystemProjectStore(root.toPath()), env()) as Opened).session
-assertEquals(expected, b.state.value)                                                          // project, locks, diffs, typewright.json, scrapbook, lessons
+assertEquals(expected, b.state.value)                                                          // project, locks, diffs, candlepunch.json, scrapbook, lessons
 assertEquals(expected.font.masters.single().ufo, readUfoProject(readUfoDir(root / "HyleDeco-Regular.ufo")))   // ⚑
 b.close(); assertEquals(hashes, hashTree(root))                                                // ⚑ saving with no changes: no writes
 val c = (ProjectSession.open(…) as Opened).session; c.rewriteAll(); c.close(); assertEquals(hashes, hashTree(root))  // ⚑ re-encoding is byte-identical
@@ -771,7 +771,7 @@ assertNoTempFiles(root)
 - ⚑ *Live economy:* after `ReplaceOutline(n, …)` inserts one on-curve midpoint on a straight run, `economy.value.count(n) == state.glyph(n).count()`, and it differs from the count before.
 - *Kerning:* `SetKerning(T, o, -40)`. ⚑ After `flush()`, `readKerningPlist` of `kerning.plist` on disk gives −40.
 - *Locked glyph:* after `Approve(H)`, `MovePoints(H)` returns `Refused(Locked)`. After `Unlock(H)` and a move, then `flush()`, `locks/regular/H_.<ts>.diff` exists and contains the `-`/`+` lines for that point.
-- *Undo-all:* `while (undo())`; `font == initial`; `flush()`. The hash tree equals the tree right after `create`: `kerning.plist` and `locks/**` are deleted, and `typewright.json` is identical. Then `while (redo())` restores −40 and the diff.
+- *Undo-all:* `while (undo())`; `font == initial`; `flush()`. The hash tree equals the tree right after `create`: `kerning.plist` and `locks/**` are deleted, and `candlepunch.json` is identical. Then `while (redo())` restores −40 and the diff.
 
 **What stays P17's:**
 - routing every Draw, Space and palette tool through these commands (tools compute outlines with core-geometry and submit `ReplaceOutline`/`MovePoints`/`Gesture`);
@@ -796,7 +796,7 @@ assertNoTempFiles(root)
 - **`ProjectSaveDeviceTest`:**
   - launch `MainActivity` and call `activity.pickProjectParentFolder()` (WP5), opening at `primary:Documents`;
   - UiAutomator presses "Use this folder" and then "Allow", by resource id with a case-insensitive text fallback. If neither is found, it fails naming the missing control;
-  - `workspace.create(parent, spec)` makes `TypewrightDeviceTest-<ts>/`;
+  - `workspace.create(parent, spec)` makes `CandlepunchDeviceTest-<ts>/`;
   - approve, unlock, edit, kerning, pin, reflection;
   - `scenario.recreate()`: assert the same session instance and `canUndo`;
   - `close()`, then record the file hashes and the location in `noBackupFilesDir/device-test/p11.json`.
@@ -807,7 +807,7 @@ assertNoTempFiles(root)
   - no `.tmp` or `.new` files;
   - `canUndo == false` (history is documented as not kept);
   - it deletes the test folder.
-- **`tools/device/p11-save-kill-restore.sh`:** installs both APKs, runs the save class, runs `adb shell am force-stop com.asoc.typewright`, then runs the restore class.
+- **`tools/device/p11-save-kill-restore.sh`:** installs both APKs, runs the save class, runs `adb shell am force-stop com.asoc.candlepunch`, then runs the restore class.
 
 **The thinnest non-visual wiring (possible without inventing a look):**
 - **Command palette entries.** These reuse the existing `CommandPalette` component and its existing result line:
@@ -853,7 +853,7 @@ assertNoTempFiles(root)
 | D7 | P16 will need `capture/` (sheets, cells, trace parameters), which isn't in brief §11's list | Allow it as a versioned extension. |
 | D8 | Moving the scrapbook model from `ui` (FSL) to `:project` (Apache) relicenses about 60 lines | Approve. You're the sole licensor (LICENSING §1.1). |
 | D9 | Desktop picker runs `zenity`/`kdialog` as a subprocess (not linked), then falls back to Swing | Approve. FileKit (MIT) is the alternative dependency. |
-| D10 | A locked glyph edited outside Typewright is auto-unlocked with an "external-edit" diff, never reverted | Approve. |
+| D10 | A locked glyph edited outside Candlepunch is auto-unlocked with an "external-edit" diff, never reverted | Approve. |
 | D11 | UFO name `HyleDeco-Regular.ufo` (spaces removed) versus S02's literal `<name>-Regular.ufo` | Remove spaces (Google Fonts `sources/` convention). |
 | D12 | `build/.gitignore` written at creation | Approve. |
 | D13 | Lessons as JSON, not Markdown | JSON (law 7's "UFO 3 and JSON"). |
@@ -881,17 +881,17 @@ assertNoTempFiles(root)
 |---|---|---|
 | SIL OFL or Apache 2.0, no Reserved Font Name | ✓ Fine to modify | on |
 | OFL with a Reserved Font Name | ◐ Modify, but rename | on only once a new family name is typed that does not use the reserved name (`validateFamilyName`); for a UFO folder, see "Renaming a UFO" below |
-| No licence, or one Typewright does not recognise | ◐ Read the licence first | on, with the warning |
-| A licence that limits use ("non-commercial", "personal use") without saying changes are forbidden | ◐ Read the licence first | on, with a sentence that says so: CC BY-NC allows derivatives, so Typewright cannot tell and does not claim to |
+| No licence, or one Candlepunch does not recognise | ◐ Read the licence first | on, with the warning |
+| A licence that limits use ("non-commercial", "personal use") without saying changes are forbidden | ◐ Read the licence first | on, with a sentence that says so: CC BY-NC allows derivatives, so Candlepunch cannot tell and does not claim to |
 | A licence that withholds modification (proprietary, end-user, "may not be modified", "no derivatives"), or restricted embedding with no open licence | ● Not licensed for modification | off |
 
 Every verdict is a shape and a word. A refused font is read no further than the audit, and the code makes that so: the audit is made first, from a font file's `name`, `OS/2`, `head`, `hhea`, `maxp` and `post` tables (`readSfntFontInfo`) or a UFO's `fontinfo.plist` (`readUfoFontInfo`), and a font it refuses has no outline decoded and no glyph parsed (a refused font with every outline ruined is still refused, not unreadable). The Reserved Font Name parser handles quoted and unquoted names, a trailing `(http://…)`, dotted names, `with the Reserved Font Name Foo`, a declaration that opens its own sentence (`Copyright 2012 Foo. Reserved Font Name "Bar"`) or follows a comma, and ignores "no Reserved Font Name" and the licence's own template wording.
 
-**Renaming a UFO.** A font that reserves a name is imported under a new family name whatever it came from, with every name key a compiler would emit renamed. For a font file that is a new project folder. For a UFO folder the person chooses on S03: **rename the `.ufo` where it lies** (the default), or **import a renamed copy** into a new project folder and leave the `.ufo` exactly as it is. The rename has to live somewhere a compiler reads it, which is the UFO's own `fontinfo.plist`, so adopting in place under a new name rewrites that one file and no other file of the UFO; it is written after the project's own files and just before `typewright.json`, so a failure part-way leaves the UFO untouched or a folder that opens. S03 says all of this before Import is pressed ("`<name>.ufo` will be edited for the rename: its fontinfo.plist is rewritten … and no other file in it changes … choose a renamed copy to leave it exactly as it is"). A UFO that reserves no name is never edited.
+**Renaming a UFO.** A font that reserves a name is imported under a new family name whatever it came from, with every name key a compiler would emit renamed. For a font file that is a new project folder. For a UFO folder the person chooses on S03: **rename the `.ufo` where it lies** (the default), or **import a renamed copy** into a new project folder and leave the `.ufo` exactly as it is. The rename has to live somewhere a compiler reads it, which is the UFO's own `fontinfo.plist`, so adopting in place under a new name rewrites that one file and no other file of the UFO; it is written after the project's own files and just before `candlepunch.json`, so a failure part-way leaves the UFO untouched or a folder that opens. S03 says all of this before Import is pressed ("`<name>.ufo` will be edited for the rename: its fontinfo.plist is rewritten … and no other file in it changes … choose a renamed copy to leave it exactly as it is"). A UFO that reserves no name is never edited.
 
 **Renaming is how the project starts, not an edit.** `renameFamily` sets the family, preferred family and PostScript name from the new name and drops every key a compiler derives from the old one (style-map family, full and unique names, compatible full name, WWS names, and any `openTypeNameRecords` entry for those name IDs); it throws if a name key still uses the reserved name. The copyright line, trademark, licence and designer lines are kept as they are. The project is created with the renamed font info, so its history is empty and there is nothing to undo.
 
-**Where the files go.** A font file becomes `<parent>/<family>/` with its UFO inside (`<family> 2/` if the name is taken); the audit says which folder will be made, or says that it will ask when Import is pressed, or says nothing is written to disk. In the browser it says the project is held in the memory of that tab, is gone when the tab is closed or reloaded, and that this build cannot yet save it to the person's computer (the palette's "Download project (.zip)" builds the bytes but this build has no browser download wired up, so the audit does not point at it). Adopting a UFO writes `typewright.json`, the lock table, `build/.gitignore` and the empty `scrapbook/`, `lessons/` and `comparisons/` folders into the folder that holds the `.ufo`, and never rewrites a file of the UFO itself (the one exception is the rename above: `fontinfo.plist`, only for a font that reserves a name, only when the person chose to rename in place); if that folder holds more than one `.ufo`, the audit names the one adopted and says the others are left alone. A folder that already holds a `typewright.json` is refused. A UFO folder can be chosen on the desktop only: Android's picker hands over one document at a time and gives no folder path to adopt in place, and a browser page cannot be given a folder to keep in place; both say so in words.
+**Where the files go.** A font file becomes `<parent>/<family>/` with its UFO inside (`<family> 2/` if the name is taken); the audit says which folder will be made, or says that it will ask when Import is pressed, or says nothing is written to disk. In the browser it says the project is held in the memory of that tab, is gone when the tab is closed or reloaded, and that this build cannot yet save it to the person's computer (the palette's "Download project (.zip)" builds the bytes but this build has no browser download wired up, so the audit does not point at it). Adopting a UFO writes `candlepunch.json`, the lock table, `build/.gitignore` and the empty `scrapbook/`, `lessons/` and `comparisons/` folders into the folder that holds the `.ufo`, and never rewrites a file of the UFO itself (the one exception is the rename above: `fontinfo.plist`, only for a font that reserves a name, only when the person chose to rename in place); if that folder holds more than one `.ufo`, the audit names the one adopted and says the others are left alone. A folder that already holds a `candlepunch.json` is refused. A UFO folder can be chosen on the desktop only: Android's picker hands over one document at a time and gives no folder path to adopt in place, and a browser page cannot be given a folder to keep in place; both say so in words.
 
 **Imported glyphs are locked by design (D1).** The import approves every glyph with `ApprovalOrigin.IMPORT`, so each is locked (law 1: the font the person brought is their drawing, and nothing regenerates it). Editing an outline means unlocking that glyph, and **Draw is expected to make that one tap** on the glyph in hand (a person who opened their own font must not be sent looking for a setting); relocking stores the diff (§7). The unlock itself is `Unlock`, which works today; the one-tap control belongs to Draw. Sidebearings, advance, kerning and unicodes stay editable on a locked glyph (D2), so Space works without unlocking anything. Because the import approved the glyphs and the person has not looked at them, **Draw's station is not "done" after an import**: `drawProgress` counts only glyphs approved by the person (`ApprovalOrigin.TRACE` or `DRAW`), so an imported project reads ○ not started until they have, and ✓ only when every glyph that has an outline has been.
 
@@ -909,7 +909,7 @@ Every verdict is a shape and a word. A refused font is read no further than the 
 
 **WP0 (the lead, one commit before fanning out; done in the commit that added this document, except the androidx test libraries, which WP3 adds with the versions it verifies).** This commit covers:
 - `settings.gradle.kts`: add `:project` to the pure block and `:project:storage` to the Android block.
-- `project/build.gradle.kts`: pure plugin plus serialization; jvmTest system properties `typewright.repoRoot` and `typewright.ufoValidationDir`.
+- `project/build.gradle.kts`: pure plugin plus serialization; jvmTest system properties `candlepunch.repoRoot` and `candlepunch.ufoValidationDir`.
 - `project/storage/build.gradle.kts`: platform plugin; wasmJs browser tests on through Karma, as in `ui`.
 - A README and `LICENSE` pointer in each new module.
 - `gradle/libs.versions.toml`: `kotlinx-coroutines-test` 1.9.0, `androidx-test-runner`, `androidx-test-rules`, `androidx-test-ext-junit`, `androidx-test-uiautomator`, `androidx-test-orchestrator`.
@@ -926,15 +926,15 @@ Every verdict is a shape and a word. A refused font is read no further than the 
 | **WP2 `:project` engine** (Sonnet executes; Opus reviews) | §3–§8 and §10's data side: model, `ProjectCodec` (JSON with unknown-key passthrough, phases, encode cache), `UnifiedDiff`, locks by effect, history and coalescing, `Gesture`, `ProjectSession`, autosave/flush/conflict/`rewriteAll`, `SwapProtocolStore`, `InMemoryProjectStore`, `FileSystemProjectStore` + `FileAppConfigStore` (jvmMain), `ProjectWorkspace` and recents, `ProjectZip` (container, CRC32), the scrapbook model moved in, reflection pins | `project/src/commonMain/**`, `project/src/jvmMain/**`, `project/src/commonTest/**`, `project/src/jvmTest/**`, **except** `UfoLibValidationSamplesTest.kt` | Codec round trip and determinism (commonTest on jvm and wasm); a lock matrix (every command against LOCKED gives `Refused`, shape equal modulo translation, sidebearing on a locked glyph shifts the snapshot, external edit gives an episode); diff generation plus reverse-apply; history (coalescing window, gesture commit and cancel, limit 500, undo-all identity); economy updated synchronously; autosave with virtual time (debounce, cap, immediate on locks, gesture defers); crash injection at every write index for `SwapProtocolStore` and `FileSystemProjectStore` (wholly old or new, no `.tmp`/`.new`); conflict detection; owned-set safety (a foreign `README.md` survives); zip round trip and zip-slip; `OpenResult` cases |
 | **WP3 platform storage + device tests** (Sonnet; Opus reviews SAF) | §5: `SafDocumentOps` + `AndroidStorageProvider` + `AndroidFolderPicker` (`ActivityResultRegistry`); desktop `DesktopStorageProvider`, XDG dirs, `DesktopFolderPicker` (zenity/kdialog/Swing); web `FsaProjectStore`, IndexedDB handle registry, `LocalStorageAppConfigStore`, deflate/inflate streams, `WebFolderPicker`, Web Locks; the Android instrumented tests and owner script | `project/storage/src/{androidMain,desktopMain,wasmJsMain,commonMain,wasmJsTest,desktopTest}/**`; `app-android/src/androidTest/**`; `tools/device/p11-save-kill-restore.sh` | wasmJsBrowserTest: `FsaProjectStore` against OPFS (write, list, delete, `.crswap` sweep, zip through the streams); desktopTest: XDG path resolution, provider `Missing`; android host tests of pure helpers only; device tests: `ProjectSaveDeviceTest`, `ProjectRestoreDeviceTest` (owner-run) |
 | **WP4 golden path + validation** (Sonnet) | §11 and §12: steps 3 and 7; `passing-steps.txt` += `3`, `7`; step 1a message; README; the samples writer; the Python validator; CI | `golden-path/src/test/**` (`GoldenPathSteps.kt`, new `ProjectFixtures.kt`), `golden-path/passing-steps.txt`, `golden-path/README.md`, `project/src/jvmTest/.../UfoLibValidationSamplesTest.kt`, `tools/validate_ufo.py`, `tools/requirements-ufolib.txt`, `.github/workflows/ci.yml` | `./gradlew :golden-path:goldenPath :golden-path:goldenPathRatchet` shows 3 and 7 passing; `python3 tools/validate_ufo.py project/build/ufo-validation` exits 0 locally and in the `core` job |
-| **WP5 wiring** (Sonnet) | §10 and §13's stopgap: scrapbook imports and ScrapbookTab/Workbook persistence; `campaignProgress(confirmedTasks)`, confirmability, `ShipMetadata` designer; palette entries; header status; the workspace holder passed into `TypewrightApp`; lifecycle flushes; compile typealias | `ui/src/commonMain/.../learn/{ScrapbookTab.kt, ScrapbookManifest.kt (delete; SampleScrapbook moves to SampleScrapbook.kt)}`, `ui/.../workbook/{WorkbookScreen.kt, WorkbookCampaignSnapshot.kt}`, `ui/.../glass/{CommandPalette.kt, Header.kt}`, `ui/.../TypewrightApp.kt`, new `ui/.../project/ProjectUi.kt`; `ui/src/commonTest/.../learn/ScrapbookManifestTest.kt` (delete; it moves in WP2); `campaign/.../WorkbookProgress.kt`, `WorkbookProgressTest.kt`; `compile/.../CompileRequest.kt`, `compile/build.gradle.kts`; `app-android/.../MainActivity.kt`; `app-desktop/.../Main.kt`; `app-web/.../Main.kt` | campaign: confirmed judgment and INFO-only tasks read DONE, task 11 never does; ui desktopTest: the palette entries create and open a project in a temp dir through a fake picker; the Scrapbook tab shows persisted pins after a reopen; existing screenshot tests are unchanged with no project open; compile tests unchanged (the typealias compiles) |
+| **WP5 wiring** (Sonnet) | §10 and §13's stopgap: scrapbook imports and ScrapbookTab/Workbook persistence; `campaignProgress(confirmedTasks)`, confirmability, `ShipMetadata` designer; palette entries; header status; the workspace holder passed into `CandlepunchApp`; lifecycle flushes; compile typealias | `ui/src/commonMain/.../learn/{ScrapbookTab.kt, ScrapbookManifest.kt (delete; SampleScrapbook moves to SampleScrapbook.kt)}`, `ui/.../workbook/{WorkbookScreen.kt, WorkbookCampaignSnapshot.kt}`, `ui/.../glass/{CommandPalette.kt, Header.kt}`, `ui/.../CandlepunchApp.kt`, new `ui/.../project/ProjectUi.kt`; `ui/src/commonTest/.../learn/ScrapbookManifestTest.kt` (delete; it moves in WP2); `campaign/.../WorkbookProgress.kt`, `WorkbookProgressTest.kt`; `compile/.../CompileRequest.kt`, `compile/build.gradle.kts`; `app-android/.../MainActivity.kt`; `app-desktop/.../Main.kt`; `app-web/.../Main.kt` | campaign: confirmed judgment and INFO-only tasks read DONE, task 11 never does; ui desktopTest: the palette entries create and open a project in a temp dir through a fake picker; the Scrapbook tab shows persisted pins after a reopen; existing screenshot tests are unchanged with no project open; compile tests unchanged (the typealias compiles) |
 
 **After the merges:**
 - The lead updates `docs/OPEN_QUESTIONS.md`: close 75, 91, 124 and 125, and close 93's reflection and designer-field parts.
 - Run `./gradlew :golden-path:goldenPath` and paste the summary. Expect 2 of 7 steps (3 and 7).
 
 ### Files to start from
-- /home/user/Typewright/core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlifCodec.kt
-- /home/user/Typewright/core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/UfoProject.kt
-- /home/user/Typewright/core-geometry/src/commonMain/kotlin/com/asoc/typewright/core/geometry/Glyph.kt
-- /home/user/Typewright/golden-path/src/test/kotlin/com/asoc/typewright/goldenpath/GoldenPathSteps.kt
-- /home/user/Typewright/compile/src/commonMain/kotlin/com/asoc/typewright/compile/CompileRequest.kt
+- /home/user/Candlepunch/core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/ufo/GlifCodec.kt
+- /home/user/Candlepunch/core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/ufo/UfoProject.kt
+- /home/user/Candlepunch/core-geometry/src/commonMain/kotlin/com/asoc/candlepunch/core/geometry/Glyph.kt
+- /home/user/Candlepunch/golden-path/src/test/kotlin/com/asoc/candlepunch/goldenpath/GoldenPathSteps.kt
+- /home/user/Candlepunch/compile/src/commonMain/kotlin/com/asoc/candlepunch/compile/CompileRequest.kt

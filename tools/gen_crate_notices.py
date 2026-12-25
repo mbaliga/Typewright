@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""The crates inside libtypewright_fontc.so and the browser's compile.wasm and check.wasm, for THIRD_PARTY.md.
+"""The crates inside libcandlepunch_fontc.so and the browser's compile.wasm and check.wasm, for THIRD_PARTY.md.
 
     python3 tools/gen_crate_notices.py            # rewrite the generated part of THIRD_PARTY.md
     python3 tools/gen_crate_notices.py --check    # exit 1, printing what it should say, when it is out of date
@@ -103,7 +103,7 @@ def main() -> int:
             print("THIRD_PARTY.md's crate list is out of date. Run python3 tools/gen_crate_notices.py, then tools/gen_notices.py. It should say:")
             print(section)
             return 1
-        print("THIRD_PARTY.md names every crate in libtypewright_fontc.so.")
+        print("THIRD_PARTY.md names every crate in libcandlepunch_fontc.so.")
         return 0
     NOTICES.write_text(updated, encoding="utf-8")
     print(f"wrote the crate list in {NOTICES.relative_to(ROOT)}")

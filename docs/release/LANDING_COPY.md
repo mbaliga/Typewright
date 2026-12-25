@@ -2,13 +2,13 @@
 
 > **Draft for Madhav's edit.** For the studio's site (A System of Cells). Same limits as `STORE_LISTING.md`:
 > only what 1.0.0-rc1 builds, Early or Preview where it is, no promises about Google Fonts' decisions. The name
-> "Typewright" is pending clearance (D2); hold this page until it is back.
+> "Candlepunch" is pending clearance (D2); hold this page until it is back.
 
 ## Hero
 
 **Draw letters. Get a font. Learn why it works.**
 
-Typewright turns hand-made letterforms into a font, and teaches you what a reviewer looks for while you work.
+Candlepunch turns hand-made letterforms into a font, and teaches you what a reviewer looks for while you work.
 Free for everyone. Nothing leaves your device.
 
 [Download for Linux] [Get it on Google Play] [Open the web preview]
@@ -17,7 +17,7 @@ _(Play badge only once the listing exists. The web preview is labelled Preview.)
 
 ## Three lines under the hero
 
-1. **Your drawing stays yours.** An accepted letter is locked. Typewright never redraws it behind your back.
+1. **Your drawing stays yours.** An accepted letter is locked. Candlepunch never redraws it behind your back.
 2. **It shows its numbers.** Judged by how published fonts are built, as a spread, not a single score. Where a check
    is our own rule of thumb, it says so.
 3. **Plain files.** A project is a folder of UFO and JSON. It opens in FontForge, Glyphs and RoboFont.
@@ -52,7 +52,7 @@ make are yours. The name and icon are not licensed (`TRADEMARKS.md`).
 
 ## Support
 
-Typewright is free and supporting it unlocks nothing. If it helped you: [Support Typewright] _(link only when the
+Candlepunch is free and supporting it unlocks nothing. If it helped you: [Support Candlepunch] _(link only when the
 merchant-of-record page exists; docs/LICENSING.md section 3). This link is on the website, the desktop app and
 GitHub-release builds, and is absent from the Google Play build._
 

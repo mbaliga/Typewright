@@ -21,7 +21,7 @@ How to fill a row: `[x]` only for a pass you watched, `[F]` plus a line for a fa
 
 | # | Check | Evidence class | Result |
 |---|---|---|---|
-| 2.1 | New project creates `Typewright Projects/<name>` and it shows in Files under "On My iPhone" or "On My iPad" | NEEDS-DEVICE-VALIDATION | [ ] |
+| 2.1 | New project creates `Candlepunch Projects/<name>` and it shows in Files under "On My iPhone" or "On My iPad" | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.2 | An edit is on disk after the autosave delay | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.3 | Swipe the app away during autosave; reopen: the project opens and is wholly old or wholly new | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2.4 | Send the app to the background: the pending edit is flushed (`flushWorkspace`) | NEEDS-DEVICE-VALIDATION | [ ] |
@@ -37,7 +37,7 @@ Note: the desktop build still uses its in-memory workspace for parts of the proj
 
 | # | Check | Evidence class | Result |
 |---|---|---|---|
-| 3.1 | On the sample, Ship builds: the page names fontc, and `Typewright Ship/<name>` in Files holds a `.ttf` that installs or opens in another app | NEEDS-DEVICE-VALIDATION | [ ] |
+| 3.1 | On the sample, Ship builds: the page names fontc, and `Candlepunch Ship/<name>` in Files holds a `.ttf` that installs or opens in another app | NEEDS-DEVICE-VALIDATION | [ ] |
 | 3.2 | The layer-one (Fontspector) panel says it is unavailable on iOS | NEEDS-DEVICE-VALIDATION | [ ] |
 
 ## 4. Input

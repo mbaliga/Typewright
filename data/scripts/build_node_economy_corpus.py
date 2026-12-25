@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 
-"""Build the node-economy reference corpus for Typewright.
+"""Build the node-economy reference corpus for Candlepunch.
 
 For each style class in the Google Fonts taxonomy, take the top-N families by
 Google's own /Quality/Drawing score (tie-break: tag score, then reverse family
@@ -16,7 +16,7 @@ on-curve points (see count_points below), which is what makes them comparable
 to a cubic source's on-curve points after cu2qu -- cu2qu places an on-curve
 point at every knot the outline actually has, implied ones included, and
 compares only after the SAME overlap removal as the app applies (see
-TYPEWRIGHT_BUILD_BRIEF.md 8.1 and docs/ARCHITECTURE_REVIEW.md section 5 item 15
+CANDLEPUNCH_BUILD_BRIEF.md 8.1 and docs/ARCHITECTURE_REVIEW.md section 5 item 15
 for the caveats: this is not exact for variable fonts that keep their overlaps,
 and it breaks under --drop-implied-oncurves).
 
@@ -67,7 +67,7 @@ ON_CURVE = 0x01  # glyf simple-glyph flag bit 0 (OpenType spec, "Simple Glyph Fl
 
 
 def fetch(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": "typewright-corpus/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "candlepunch-corpus/0.1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 
@@ -156,7 +156,7 @@ def _count_simple_contours(coords, end_pts, flags):
     the midpoint of each successive pair") -- it is what a rasterizer
     actually draws through, so it is what "on-curve equivalents" means, and
     it is the general form of the "all-off-curve contour" special case the
-    brief already named (TYPEWRIGHT_BUILD_BRIEF.md 8.1): a fully-off-curve
+    brief already named (CANDLEPUNCH_BUILD_BRIEF.md 8.1): a fully-off-curve
     contour is just the case where every point is part of such a run.
 
     Hand-traced against a real contour (Poppins-Regular 'o', outer contour,

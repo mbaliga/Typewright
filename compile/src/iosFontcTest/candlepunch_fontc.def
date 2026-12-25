@@ -1,0 +1,2 @@
+headers = candlepunch_fontc.h
+package = com.asoc.candlepunch.compile.native

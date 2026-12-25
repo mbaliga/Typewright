@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 echo "page size: $(adb shell getconf PAGE_SIZE)"
 adb logcat -c || true
 ./gradlew :app-android:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.asoc.typewright.app.android.FontcDeviceTest
+  -Pandroid.testInstrumentationRunnerArguments.class=com.asoc.candlepunch.app.android.FontcDeviceTest
 status=$?
 
 adb logcat -d -s FontcDeviceTest:I
@@ -17,6 +17,6 @@ if [ "$status" -ne 0 ]; then
   find app-android/build/outputs/androidTest-results -name '*.xml' -exec cat {} +
   echo "=== crashes, and anything the system stopped"
   adb logcat -d -b crash
-  adb logcat -d | grep -iE "TestRunner|lowmemorykiller|lmkd|am_kill|ActivityManager.*(kill|ANR|died)|com.asoc.typewright" | tail -200
+  adb logcat -d | grep -iE "TestRunner|lowmemorykiller|lmkd|am_kill|ActivityManager.*(kill|ANR|died)|com.asoc.candlepunch" | tail -200
 fi
 exit "$status"

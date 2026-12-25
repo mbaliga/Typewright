@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
 
-"""Build the node-economy reference corpus for Typewright's non-Latin scripts.
+"""Build the node-economy reference corpus for Candlepunch's non-Latin scripts.
 
 Sibling to build_node_economy_corpus.py (Latin): same counting rule, same source
 (google/fonts), same per-glyph box-plot quartiles plus raw per-family counts. Two things
@@ -10,7 +10,7 @@ rule:
 
 1.  Glyph set. Latin's GLYPHS is a hand-typed ASCII string. Here it is extracted, at run
     time, from this build's own already-committed, already-reviewed glyph inventories --
-    scripts/src/commonMain/kotlin/com/asoc/typewright/scripts/devanagari/
+    scripts/src/commonMain/kotlin/com/asoc/candlepunch/scripts/devanagari/
     DevanagariGlyphInventory.kt (66 glyphs: independent vowels, anusvara, the 33 standard
     consonants, the 10 dependent vowel signs/matras, visarga, the 10 digits) and .../kana/
     HiraganaGlyphs.kt + KatakanaGlyphs.kt (55 + 57 glyphs: the 46 base gojuon syllables plus
@@ -102,7 +102,7 @@ CATEGORY_SLUGS = [
 
 REPO_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 SCRIPTS_MODULE = os.path.join(
-    REPO_ROOT, "scripts", "src", "commonMain", "kotlin", "com", "asoc", "typewright", "scripts"
+    REPO_ROOT, "scripts", "src", "commonMain", "kotlin", "com", "asoc", "candlepunch", "scripts"
 )
 
 
@@ -162,7 +162,7 @@ GLYPHS = ""  # set for real by main() once --script is known; count_points()/pro
 
 
 def fetch(url, timeout=60):
-    req = urllib.request.Request(url, headers={"User-Agent": "typewright-corpus/0.1"})
+    req = urllib.request.Request(url, headers={"User-Agent": "candlepunch-corpus/0.1"})
     with urllib.request.urlopen(req, timeout=timeout) as r:
         return r.read()
 

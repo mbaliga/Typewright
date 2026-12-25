@@ -11,7 +11,7 @@ browser's JSON parser (facade/AtlasJson.kt), and the Ethos record is copied out 
 
 Needs a JDK and the Kotlin compiler (kotlinc-js) at the version in gradle/libs.versions.toml: set
 KOTLINC_HOME, or the script downloads the compiler from JetBrains' GitHub releases into
-~/.cache/typewright/. Nothing is fetched at run time: the page is one self-contained file.
+~/.cache/candlepunch/. Nothing is fetched at run time: the page is one self-contained file.
 """
 
 import base64
@@ -41,7 +41,7 @@ def kotlinc_home() -> Path:
     if env:
         return Path(env)
     version = kotlin_version()
-    cache = Path.home() / ".cache" / "typewright" / f"kotlinc-{version}"
+    cache = Path.home() / ".cache" / "candlepunch" / f"kotlinc-{version}"
     home = cache / "kotlinc"
     if not (home / "bin" / "kotlinc-js").exists():
         cache.mkdir(parents=True, exist_ok=True)
@@ -62,8 +62,8 @@ def copy_sources() -> None:
     SRC.mkdir(parents=True)
     trees = [
         (ROOT / "core-geometry/src/commonMain", lambda p: True),
-        (ROOT / "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/sfnt", lambda p: p.name != "SfntFontUfoBridge.kt"),
-        (ROOT / "qa/corpus/src/commonMain/kotlin/com/asoc/typewright/qa/corpus/style", lambda p: True),
+        (ROOT / "core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/sfnt", lambda p: p.name != "SfntFontUfoBridge.kt"),
+        (ROOT / "qa/corpus/src/commonMain/kotlin/com/asoc/candlepunch/qa/corpus/style", lambda p: True),
         (ROOT / "brief/src/commonMain", lambda p: True),
         (HERE / "facade", lambda p: True),
     ]
@@ -79,14 +79,14 @@ def copy_sources() -> None:
 
 def style_atlas_shim() -> str:
     """qa/corpus's StyleAtlas.kt without kotlinx.serialization: same classes, no decoder or loader."""
-    text = (ROOT / "qa/corpus/src/commonMain/kotlin/com/asoc/typewright/qa/corpus/StyleAtlas.kt").read_text(encoding="utf-8")
+    text = (ROOT / "qa/corpus/src/commonMain/kotlin/com/asoc/candlepunch/qa/corpus/StyleAtlas.kt").read_text(encoding="utf-8")
     text = re.sub(r"^import kotlinx\.serialization.*\n", "", text, flags=re.M)
     text = re.sub(r"^@Serializable\n", "", text, flags=re.M)
     text = re.sub(r"^private val atlasJson = .*\n", "", text, flags=re.M)
     # Drop the decoder (facade/AtlasJson.kt replaces it), the classpath loader and its path.
     for name in ("decodeStyleAtlas", "loadStyleAtlas", "STYLE_ATLAS_RESOURCE_PATH"):
         text = re.sub(r"(/\*\*(?:(?!\*/).)*\*/\n)?[^\n]*\b(fun|val) " + name + r"\b[^\n]*\n", "", text, flags=re.S)
-    models = (ROOT / "qa/corpus/src/commonMain/kotlin/com/asoc/typewright/qa/corpus/CorpusModels.kt").read_text(encoding="utf-8")
+    models = (ROOT / "qa/corpus/src/commonMain/kotlin/com/asoc/candlepunch/qa/corpus/CorpusModels.kt").read_text(encoding="utf-8")
     quartiles = re.search(r"data class Quartiles\((?:.|\n)*?\n\)\n", models).group(0)
     return text + "\n" + quartiles
 
@@ -97,11 +97,11 @@ def ethos_shim() -> str:
     Model.kt) alongside Ethos itself. brief/BriefEdits.kt's Brief.withEthos/withConfirmedStyleClass
     need all of them to compile here, even though the prototype itself only ever touches Ethos
     directly -- dead code elimination (-Xir-dce) drops the unused ones from the built page."""
-    text = (ROOT / "project/src/commonMain/kotlin/com/asoc/typewright/project/Model.kt").read_text(encoding="utf-8")
+    text = (ROOT / "project/src/commonMain/kotlin/com/asoc/candlepunch/project/Model.kt").read_text(encoding="utf-8")
     start = text.index("enum class BriefSource")
     start = text.rfind("/**", 0, start)
     end = text.index("\ndata class WorkbookRecord(")
-    return "package com.asoc.typewright.project\n\n" + text[start:end].rstrip() + "\n"
+    return "package com.asoc.candlepunch.project\n\n" + text[start:end].rstrip() + "\n"
 
 
 def compile_engine(home: Path) -> str:

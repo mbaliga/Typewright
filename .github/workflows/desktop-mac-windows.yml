@@ -44,7 +44,7 @@ jobs:
       - name: The app's own font compiler, for this Mac
         run: |
           native/fontc-jni/build.sh desktop
-          echo "TYPEWRIGHT_FONTC_LIBRARY=$PWD/native/fontc-jni/out/desktop/libtypewright_fontc.dylib" >> "$GITHUB_ENV"
+          echo "CANDLEPUNCH_FONTC_LIBRARY=$PWD/native/fontc-jni/out/desktop/libcandlepunch_fontc.dylib" >> "$GITHUB_ENV"
       # UnifiedDiffGnuCrossCheckTest compares with GNU's diff and patch; a Mac comes with Apple's, which treat an emptied file differently.
       - name: GNU diff and patch for the tests
         run: |
@@ -76,19 +76,19 @@ jobs:
         if: ${{ !cancelled() }} # still tried after a failed test, which fails the job by itself
         run: |
           mkdir -p build/mac
-          cp app-desktop/build/compose/binaries/main/dmg/*.dmg build/mac/Typewright-mac-arm64-UNSIGNED.dmg
+          cp app-desktop/build/compose/binaries/main/dmg/*.dmg build/mac/Candlepunch-mac-arm64-UNSIGNED.dmg
           mnt="$(mktemp -d)"
-          hdiutil attach build/mac/Typewright-mac-arm64-UNSIGNED.dmg -nobrowse -readonly -mountpoint "$mnt"
-          cp -R "$mnt/Typewright.app" /Applications/
+          hdiutil attach build/mac/Candlepunch-mac-arm64-UNSIGNED.dmg -nobrowse -readonly -mountpoint "$mnt"
+          cp -R "$mnt/Candlepunch.app" /Applications/
           hdiutil detach "$mnt"
-          plutil -p /Applications/Typewright.app/Contents/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
-          find /Applications/Typewright.app -name libtypewright_fontc.dylib | grep .
-          find /Applications/Typewright.app -name THIRD_PARTY.md | grep .
-          /Applications/Typewright.app/Contents/MacOS/Typewright > app.log 2>&1 &
+          plutil -p /Applications/Candlepunch.app/Contents/Info.plist | grep -E 'CFBundleIdentifier|CFBundleShortVersionString'
+          find /Applications/Candlepunch.app -name libcandlepunch_fontc.dylib | grep .
+          find /Applications/Candlepunch.app -name THIRD_PARTY.md | grep .
+          /Applications/Candlepunch.app/Contents/MacOS/Candlepunch > app.log 2>&1 &
           pid=$!
           sleep 30
           screencapture -x build/mac/mac-home.png || true
-          if ! kill -0 "$pid" 2> /dev/null; then echo "Typewright stopped within 30 s"; tail -40 app.log; exit 1; fi
+          if ! kill -0 "$pid" 2> /dev/null; then echo "Candlepunch stopped within 30 s"; tail -40 app.log; exit 1; fi
           kill "$pid"
           cat app.log
           if grep -E 'NoClassDefFoundError|ClassNotFoundException|UnsatisfiedLinkError' app.log; then exit 1; fi
@@ -125,7 +125,7 @@ jobs:
       - name: The app's own font compiler, for Windows
         run: |
           native/fontc-jni/build.sh desktop
-          echo "TYPEWRIGHT_FONTC_LIBRARY=$(cygpath -w "$PWD/native/fontc-jni/out/desktop/typewright_fontc.dll")" >> "$GITHUB_ENV"
+          echo "CANDLEPUNCH_FONTC_LIBRARY=$(cygpath -w "$PWD/native/fontc-jni/out/desktop/candlepunch_fontc.dll")" >> "$GITHUB_ENV"
       - name: A project becomes a font, and the desktop tests
         run: >
           ./gradlew --continue :compile:fontcIntegrationTest :project:jvmTest :project:storage:desktopTest
@@ -140,23 +140,23 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force build/windows | Out-Null
-          Copy-Item app-desktop/build/compose/binaries/main/msi/*.msi build/windows/Typewright-windows-x64-UNSIGNED.msi
-          $msi = (Resolve-Path build/windows/Typewright-windows-x64-UNSIGNED.msi).Path
+          Copy-Item app-desktop/build/compose/binaries/main/msi/*.msi build/windows/Candlepunch-windows-x64-UNSIGNED.msi
+          $msi = (Resolve-Path build/windows/Candlepunch-windows-x64-UNSIGNED.msi).Path
           $p = Start-Process msiexec -ArgumentList "/i `"$msi`" /qn /l*v install.log" -Wait -PassThru
           if ($p.ExitCode -ne 0) { Get-Content install.log -Tail 40; throw "install: $($p.ExitCode)" }
-          $exe = Get-ChildItem "$env:LOCALAPPDATA", "$env:ProgramFiles" -Recurse -Filter Typewright.exe -ErrorAction SilentlyContinue | Select-Object -First 1
-          if (-not $exe) { Get-Content install.log -Tail 60; throw "Typewright.exe was not installed" }
+          $exe = Get-ChildItem "$env:LOCALAPPDATA", "$env:ProgramFiles" -Recurse -Filter Candlepunch.exe -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $exe) { Get-Content install.log -Tail 60; throw "Candlepunch.exe was not installed" }
           $exe.FullName
-          if (-not (Get-ChildItem $exe.DirectoryName -Recurse -Filter typewright_fontc.dll)) { throw "the font compiler is not in the app" }
+          if (-not (Get-ChildItem $exe.DirectoryName -Recurse -Filter candlepunch_fontc.dll)) { throw "the font compiler is not in the app" }
           if (-not (Get-ChildItem $exe.DirectoryName -Recurse -Filter THIRD_PARTY.md)) { throw "the notices are not in the app" }
           $app = Start-Process $exe.FullName -PassThru -RedirectStandardError app-err.log -RedirectStandardOutput app-out.log
           Start-Sleep 30
-          if ($app.HasExited) { Get-Content app-err.log, app-out.log; throw "Typewright stopped within 30 s: $($app.ExitCode)" }
+          if ($app.HasExited) { Get-Content app-err.log, app-out.log; throw "Candlepunch stopped within 30 s: $($app.ExitCode)" }
           Get-Content app-err.log, app-out.log
-          Get-Process Typewright | Stop-Process -Force
+          Get-Process Candlepunch | Stop-Process -Force
           $p = Start-Process msiexec -ArgumentList "/x `"$msi`" /qn" -Wait -PassThru
           if ($p.ExitCode -ne 0) { throw "uninstall: $($p.ExitCode)" }
-          if (Test-Path $exe.FullName) { throw "Typewright.exe is still there" }
+          if (Test-Path $exe.FullName) { throw "Candlepunch.exe is still there" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: windows-x64-UNSIGNED

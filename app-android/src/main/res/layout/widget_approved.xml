@@ -3,7 +3,7 @@
 <!-- W1 Approved (docs/SCREENS_V1.md §9.2), every size: the renderer shows the parts each size has; the as-of line is pinned last. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <!-- Takes the height the as-of line leaves and clips what overflows it (e.g. at a large font scale),
@@ -17,7 +17,7 @@
 
         <TextView
             android:id="@+id/widget_title"
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:layout_marginBottom="2dp"
             android:visibility="gone" />
 
@@ -29,11 +29,11 @@
 
             <TextView
                 android:id="@+id/widget_value"
-                style="@style/TypewrightWidget.Text.Number" />
+                style="@style/CandlepunchWidget.Text.Number" />
 
             <TextView
                 android:id="@+id/widget_label"
-                style="@style/TypewrightWidget.Text.Label"
+                style="@style/CandlepunchWidget.Text.Label"
                 android:layout_marginStart="8dp"
                 android:importantForAccessibility="no"
                 android:text="@string/widget_approved_label" />
@@ -62,20 +62,20 @@
 
             <ImageView
                 android:id="@+id/widget_row_approved_mark"
-                style="@style/TypewrightWidget.Mark"
+                style="@style/CandlepunchWidget.Mark"
                 android:importantForAccessibility="no"
                 android:src="@drawable/widget_mark_pass" />
 
             <TextView
                 android:id="@+id/widget_row_approved_word"
-                style="@style/TypewrightWidget.Text.Body"
+                style="@style/CandlepunchWidget.Text.Body"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:maxLines="1" />
 
             <TextView
                 android:id="@+id/widget_row_approved_count"
-                style="@style/TypewrightWidget.Text.Label"
+                style="@style/CandlepunchWidget.Text.Label"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
@@ -90,20 +90,20 @@
 
             <ImageView
                 android:id="@+id/widget_row_unlocked_mark"
-                style="@style/TypewrightWidget.Mark"
+                style="@style/CandlepunchWidget.Mark"
                 android:importantForAccessibility="no"
                 android:src="@drawable/widget_mark_pass" />
 
             <TextView
                 android:id="@+id/widget_row_unlocked_word"
-                style="@style/TypewrightWidget.Text.Body"
+                style="@style/CandlepunchWidget.Text.Body"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:maxLines="1" />
 
             <TextView
                 android:id="@+id/widget_row_unlocked_count"
-                style="@style/TypewrightWidget.Text.Label"
+                style="@style/CandlepunchWidget.Text.Label"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
@@ -118,27 +118,27 @@
 
             <ImageView
                 android:id="@+id/widget_row_not_yet_mark"
-                style="@style/TypewrightWidget.Mark"
+                style="@style/CandlepunchWidget.Mark"
                 android:importantForAccessibility="no"
                 android:src="@drawable/widget_mark_pass" />
 
             <TextView
                 android:id="@+id/widget_row_not_yet_word"
-                style="@style/TypewrightWidget.Text.Body"
+                style="@style/CandlepunchWidget.Text.Body"
                 android:layout_width="0dp"
                 android:layout_weight="1"
                 android:maxLines="1" />
 
             <TextView
                 android:id="@+id/widget_row_not_yet_count"
-                style="@style/TypewrightWidget.Text.Label"
+                style="@style/CandlepunchWidget.Text.Label"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
     </LinearLayout>
 
     <TextView
         android:id="@+id/widget_as_of"
-        style="@style/TypewrightWidget.Text.Label"
+        style="@style/CandlepunchWidget.Text.Label"
         android:layout_marginTop="@dimen/widget_gap"
         android:visibility="gone" />
 
@@ -151,12 +151,12 @@
 
         <TextView
             android:id="@+id/widget_message_title"
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:maxLines="2" />
 
         <TextView
             android:id="@+id/widget_message_body"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="2dp" />
     </LinearLayout>
 </LinearLayout>

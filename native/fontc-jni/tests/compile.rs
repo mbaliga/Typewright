@@ -8,14 +8,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use typewright_fontc::{Outcome, compile};
+use candlepunch_fontc::{Outcome, compile};
 
 struct Folder(PathBuf);
 
 impl Folder {
     fn new(name: &str) -> Self {
         let path =
-            std::env::temp_dir().join(format!("typewright-fontc-{name}-{}", std::process::id()));
+            std::env::temp_dir().join(format!("candlepunch-fontc-{name}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         Folder(path)

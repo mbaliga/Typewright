@@ -1,6 +1,6 @@
 name: Signed release (Play upload)
 
-# Builds the release AAB and APK for Typewright and signs them with the Play upload key
+# Builds the release AAB and APK for Candlepunch and signs them with the Play upload key
 # kept in this repo's Actions secrets. Nothing about the key is committed to the repo.
 #
 # Secrets it reads (Settings > Secrets and variables > Actions):
@@ -54,7 +54,7 @@ jobs:
       - name: Build release outputs
         run: |
           # The bundle is for Play, whose build shows no support link in About; the APK is the direct download.
-          ./gradlew --no-daemon --stacktrace :app-android:bundleRelease -Ptypewright.channel=play
+          ./gradlew --no-daemon --stacktrace :app-android:bundleRelease -Pcandlepunch.channel=play
           ./gradlew --no-daemon --stacktrace :app-android:assembleRelease
 
       - name: Sign with the Play upload key
@@ -70,7 +70,7 @@ jobs:
             echo "::warning title=Not signed::Secrets ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD are not all set, so the outputs below are UNSIGNED and cannot go to Play."
             for f in "${aabs[@]}" "${apks[@]}"; do
               [ -n "$f" ] || continue
-              b="$(basename "$f")"; cp "$f" "dist/typewright-UNSIGNED-${b}"
+              b="$(basename "$f")"; cp "$f" "dist/candlepunch-UNSIGNED-${b}"
             done
             echo "signed=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -84,7 +84,7 @@ jobs:
           keytool -list -keystore "$ks" -storepass:env KS_PASS -alias "$KEY_ALIAS" > /dev/null 2>&1 || { echo "::error::The keystore has no key with the alias in ANDROID_KEY_ALIAS. Run keytool -list on the keystore to see its alias."; exit 1; }
           bt="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
           for f in "${aabs[@]}"; do
-            out="dist/typewright-$(basename "${f%.aab}")-signed.aab"
+            out="dist/candlepunch-$(basename "${f%.aab}")-signed.aab"
             cp "$f" "$out"
             # Drop any signature Gradle applied (for example a debug key) before signing.
             zip -q -d "$out" 'META-INF/*.SF' 'META-INF/*.RSA' 'META-INF/*.EC' 'META-INF/*.DSA' 'META-INF/MANIFEST.MF' >/dev/null 2>&1 || true
@@ -98,7 +98,7 @@ jobs:
           for f in "${apks[@]}"; do
             [ -n "$f" ] || continue
             b="$(basename "${f%.apk}")"; b="${b%-unsigned}"
-            out="dist/typewright-${b}-signed.apk"
+            out="dist/candlepunch-${b}-signed.apk"
             "$bt/zipalign" -p -f 4 "$f" "$RUNNER_TEMP/aligned.apk"
             "$bt/apksigner" sign --ks "$ks" --ks-pass env:KS_PASS --ks-key-alias "$KEY_ALIAS" --key-pass env:KEY_PASS --out "$out" "$RUNNER_TEMP/aligned.apk"
             certs="$("$bt/apksigner" verify --print-certs "$out")"
@@ -115,7 +115,7 @@ jobs:
       - name: Upload
         uses: actions/upload-artifact@v4
         with:
-          name: typewright-release-${{ steps.sign.outputs.signed == 'true' && 'signed' || 'UNSIGNED' }}
+          name: candlepunch-release-${{ steps.sign.outputs.signed == 'true' && 'signed' || 'UNSIGNED' }}
           path: dist/*
           if-no-files-found: error
           retention-days: 30

@@ -2,7 +2,7 @@
 #
 # The Python tools the golden path's steps 4 (Check) and 5 (Compile) really run, and the ones a person
 # installs to get the same on their own computer (docs/CHECK_AND_COMPILE.md). The app finds them through
-# the Python it is pointed at: TYPEWRIGHT_PYTHON, else python3 on the PATH.
+# the Python it is pointed at: CANDLEPUNCH_PYTHON, else python3 on the PATH.
 #
 # fontmake[pathops] is the compiler plus skia-pathops, which removes overlaps and, unlike the default
 # overlap remover, accepts quadratic outlines. fontbakery[googlefonts] is Google Fonts' checker with the

@@ -14,12 +14,12 @@ phone.
 
 | | Widget | Template | Small | Medium adds | Large adds | Tap |
 |---|---|---|---|---|---|---|
-| W1 | Approved | `progress` | `52 / 338` APPROVED and a bar | title "Your font", ◐ Unlocked for editing row (when any), as-of line | ✓ Approved · ◐ Unlocked for editing · ◌ Not yet approved rows | Typewright where you left it |
-| W2 | Saved | `stat` | mark + word (✓ Saved, ◐ Saving, ● Save failed, ● Save conflict, ○ Read-only, ◌ Not confirmed) | title "Your font", then "saved 4 Nov, 14:02" or the as-of line, last | one sentence on what the state means, above that line | Typewright where you left it |
-| W3 | Recent projects | `list` | label RECENT + the most recent row's title | three 48 dp rows ("338 glyphs" over "OPENED …", OPEN ink block on the open one) | five rows, "N more in Typewright" | a row opens that project; elsewhere Typewright |
+| W1 | Approved | `progress` | `52 / 338` APPROVED and a bar | title "Your font", ◐ Unlocked for editing row (when any), as-of line | ✓ Approved · ◐ Unlocked for editing · ◌ Not yet approved rows | Candlepunch where you left it |
+| W2 | Saved | `stat` | mark + word (✓ Saved, ◐ Saving, ● Save failed, ● Save conflict, ○ Read-only, ◌ Not confirmed) | title "Your font", then "saved 4 Nov, 14:02" or the as-of line, last | one sentence on what the state means, above that line | Candlepunch where you left it |
+| W3 | Recent projects | `list` | label RECENT + the most recent row's title | three 48 dp rows ("338 glyphs" over "OPENED …", OPEN ink block on the open one) | five rows, "N more in Candlepunch" | a row opens that project; elsewhere Candlepunch |
 | W4 | Workbook | `progress` | TASK 4 OF 12 + title | WORKBOOK · EARLY, "Task 4 · …", twelve-square strip (✓ ■ ◌), "3 of 12 done", as-of line | gate sentence, check counts one per line with marks, SCAFFOLD | the Workbook |
 | W5 | Lineages | `card` | era name + date | LINEAGES · n OF 10, caption (2 lines) | caption (5 lines), tags, "Made with …", SCAFFOLD | Learn |
-| W6 | Shortcuts | `pads` | one pad, RESUME | RESUME · WORKBOOK · LEARN | a line under each pad: YOUR FONT or TYPEWRIGHT, current task, today's era | each pad its place |
+| W6 | Shortcuts | `pads` | one pad, RESUME | RESUME · WORKBOOK · LEARN | a line under each pad: YOUR FONT or CANDLEPUNCH, current task, today's era | each pad its place |
 
 Sizes are the space Android 12+ really gives a widget, not the legacy `70n − 30` minimums: on a
 typical portrait phone a 2×1 is about 130 × 102 dp, a 4×1 about 276 × 102, a 4×2 about
@@ -50,7 +50,7 @@ go.
 | W1, W2, W4, W6 (first and second pad lines) | the open project, as last published | `WidgetPublisher` → `WidgetSnapshotStore` (`noBackupFilesDir/widgets/open-project.properties`) |
 | W1 | glyphs in every master; `locked` locks = approved, `unlocked` locks = unlocked for editing | `ProjectWidgetSnapshots.openProject` over `FontState.locks` |
 | W2 | `ProjectSession.saveStatus` | `ProjectWidgetSnapshots.saveStateOf`, `savedView` |
-| W4 | the twelve tasks (`workbook-latin.yaml`), each gate run on the default master, the project's own style class when the corpus has it (else `sans-geometric`), confirmed tasks from `typewright.json` | `WorkbookSummaries` over `:campaign`'s `runAllWorkbookGates` and `campaignProgress` |
+| W4 | the twelve tasks (`workbook-latin.yaml`), each gate run on the default master, the project's own style class when the corpus has it (else `sans-geometric`), confirmed tasks from `candlepunch.json` | `WorkbookSummaries` over `:campaign`'s `runAllWorkbookGates` and `campaignProgress` |
 | W3 | the app's `recent-projects.json`, read fresh on every redraw; OPEN from the running process's open project | `ProjectWorkspace.loadRecentProjects()` (added for this) |
 | W5, W6 (third pad line) | the ten Lineages era scenes, one per local day, in play order | `LineagesResources.loadEraScenes()`, `lineageFor` |
 
@@ -62,14 +62,14 @@ the Workbook was not worked out. The first widget of a snapshot kind to be place
 publisher to publish again (`onEnabled` → `WidgetPublisher.republish`). Closing the project
 writes "no project open". A process that starts with nothing open (a widget redraw, a cold
 start) writes nothing, so the last snapshot keeps its as-of time, which is printed with its
-date so it stays true without a redraw. If a save was still pending when Typewright stopped, W2
+date so it stays true without a redraw. If a save was still pending when Candlepunch stopped, W2
 says ◌ Not confirmed rather than ◐ Saving: the snapshot names the process that wrote it, and a
 later process knows the writer is gone; the save check below is what makes a later process
 redraw W2.
 
 ## Redraws
 
-- **Pushed:** `TypewrightWidgets.refresh(context, kinds)` sends each provider an explicit
+- **Pushed:** `CandlepunchWidgets.refresh(context, kinds)` sends each provider an explicit
   `APPWIDGET_UPDATE` with its own ids. The publisher calls it after each snapshot (every widget
   but W5) and whenever the recent list changes (W3).
 - **Midnight:** W5 and W6 (whose large layout names today's era) each set the same inexact,
@@ -78,7 +78,7 @@ redraw W2.
 - **Save check:** when the publisher writes a snapshot whose save is still waiting, and a W2 or
   W3 is placed, it sets one more such alarm about two minutes ahead (and cancels it on the next
   publish that isn't waiting). It redraws W2 and W3 and, if this same process is still saving,
-  looks again two minutes later. If Typewright was stopped meanwhile, the alarm starts a new
+  looks again two minutes later. If Candlepunch was stopped meanwhile, the alarm starts a new
   process: W2 then shows ◌ Not confirmed and W3 drops its OPEN block.
 - No exact-alarm permission, no `updatePeriodMillis` (it is 0 everywhere), no WorkManager or
   JobScheduler.
@@ -90,13 +90,13 @@ redraw W2.
 ## Taps
 
 Every tap is an immutable `PendingIntent` for `MainActivity` with an explicit component, the
-action `com.asoc.typewright.action.OPEN_FROM_WIDGET`, a destination extra (HOME, WORKBOOK,
+action `com.asoc.candlepunch.action.OPEN_FROM_WIDGET`, a destination extra (HOME, WORKBOOK,
 LEARN, PROJECT) and a request code unique to the widget id and slot. No URL scheme, no
 broadcast that changes anything: no widget edits a project (law 1).
 
-- **HOME** brings Typewright forward where you left it, overlays included; a fresh start
+- **HOME** brings Candlepunch forward where you left it, overlays included; a fresh start
   shows the sheet, and the app reopens the last project itself, as on any launch.
-- **WORKBOOK** and **LEARN** open those overlays (`TypewrightAppNavState`).
+- **WORKBOOK** and **LEARN** open those overlays (`CandlepunchAppNavState`).
 - **PROJECT** (a W3 row) carries an opaque key, the first 128 bits of a SHA-256 of the
   project's location, never the folder or URI. The app looks the key up in its own recent
   list, checks the folder is reachable, opens the tapped project, and only then closes the one
@@ -138,25 +138,25 @@ everything is square; the outer corner is the launcher's own.
 
 ## Files
 
-- `app-android/src/main/kotlin/com/asoc/typewright/app/android/widget/`:
+- `app-android/src/main/kotlin/com/asoc/candlepunch/app/android/widget/`:
   `WidgetCatalogue.kt` (kinds, sizes, marks), `WidgetContent.kt` (what each widget shows per
   state and size), `ProjectWidgetSnapshot.kt`, `WorkbookSummary.kt`, `WidgetLaunch.kt` (tap
   extras and the recent key) — all plain Kotlin, unit-tested — and `WidgetPublisher.kt`,
   `WidgetSnapshotStore.kt`, `WidgetRenderer.kt`, `WidgetProviders.kt` (with `WidgetAlarms`),
-  `TypewrightWidgets.kt` (the Android side).
-- `TypewrightApplication.kt` (scope, publisher, opening a tapped project) and `MainActivity.kt`
+  `CandlepunchWidgets.kt` (the Android side).
+- `CandlepunchApplication.kt` (scope, publisher, opening a tapped project) and `MainActivity.kt`
   (landing a tap).
 - `res/layout/widget_*.xml` (six widgets, six picker previews, one loading frame),
   `res/xml/widget_info_*.xml`, `res/drawable/widget_*.xml`, `res/values*/widget_*.xml`, and the
   six receivers in `AndroidManifest.xml`.
-- Tests: `app-android/src/test/kotlin/com/asoc/typewright/app/android/widget/` (51 tests) and two
+- Tests: `app-android/src/test/kotlin/com/asoc/candlepunch/app/android/widget/` (51 tests) and two
   new cases in `project/src/commonTest/.../ProjectWorkspaceTest.kt`.
 
 ## Known gaps
 
-- **W3's OPEN block can outlive Typewright.** It is drawn from the running process at each
-  redraw. After Typewright is swiped away with nothing waiting to save, nothing redraws W3, so
-  OPEN stays until the next redraw (Typewright reopens that project when it next starts). With a
+- **W3's OPEN block can outlive Candlepunch.** It is drawn from the running process at each
+  redraw. After Candlepunch is swiped away with nothing waiting to save, nothing redraws W3, so
+  OPEN stays until the next redraw (Candlepunch reopens that project when it next starts). With a
   save waiting, the save check clears it.
 - **W1's count at 2×1 on a narrow grid.** `52 / 338` in mono 22 sp is about 106 dp; a 2×1 on a
   five-column portrait grid gives about 102 dp inside the padding, so a count of eight
@@ -181,14 +181,14 @@ everything is square; the outer corner is the launcher's own.
 5. W1/W2/W4 after opening a project, editing a glyph and waiting a second: the counts, save word
    and as-of time update; after closing the project: "No project open". No widget shows a
    project's name.
-6. W2 after force-stopping (or swiping away) Typewright mid-save shows ◌ Not confirmed within a
+6. W2 after force-stopping (or swiping away) Candlepunch mid-save shows ◌ Not confirmed within a
    few minutes (allow for Doze); after a clean save, ✓ Saved with its time.
 7. W3: rows in most-recently-opened order; tapping a row opens that project from cold and from
    warm; a project whose folder was deleted, or a folder that is no longer a project, gives the
    one-line message and leaves the open project open with its undo history.
 8. W4 and W5 open the Workbook and Learn; W6's three pads each land where they say; RESUME and
    W1/W2 return to Learn or the Workbook if that is where you left the app. Relaunching
-   Typewright from Overview after a reboot doesn't replay the widget tap that started it.
+   Candlepunch from Overview after a reboot doesn't replay the widget tap that started it.
 9. W5 and W6's era line turn to the next era after local midnight (allow for Doze: it may come
    when the phone next wakes), with only W6 placed too, and after changing the time zone or
    language.

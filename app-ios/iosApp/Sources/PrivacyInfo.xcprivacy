@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<!-- Typewright collects nothing and tracks nothing. The reasons below declare the required-reason
+<!-- Candlepunch collects nothing and tracks nothing. The reasons below declare the required-reason
      APIs the Kotlin/Native runtime and Compose Multiplatform are known to call; verify the list
      against App Store Connect's first validation (OWNER-FOLLOW-UP). -->
 <plist version="1.0">

@@ -1,9 +1,9 @@
-# Typewright privacy policy
+# Candlepunch privacy policy
 
 > **Draft for Madhav's edit.** Written from the code as it stands at 1.0.0-rc1 (`CLAUDE.md` law 3).
 > Have the lawyer who reads `docs/LICENSING.md` read this too before 1.0.0, and check the contact line.
 
-**Typewright collects nothing.** It has no accounts, no analytics, no advertising, no telemetry and no
+**Candlepunch collects nothing.** It has no accounts, no analytics, no advertising, no telemetry and no
 crash-reporting service. Nothing about you, your drawings or your fonts is sent to A System of Cells or to
 anyone else.
 
@@ -40,7 +40,7 @@ its name, its letters or where it is kept, and what they show is held in the app
 Android asks for the **camera** permission only when you open Capture's camera to photograph a printed sheet.
 The picture is read on the device to find the cells and trace the letters, and is stored only inside your
 project if you keep it. It is not uploaded. On desktop and web you give the app a picture file you chose;
-nothing else is read. Typewright asks for no location, contacts, microphone, storage-wide or account access.
+nothing else is read. Candlepunch asks for no location, contacts, microphone, storage-wide or account access.
 
 ## Crashes
 
@@ -51,7 +51,7 @@ sent automatically.
 
 ## Children, sale of data, advertising
 
-Typewright is not directed at children, sells nothing, and shows no ads. There is no data to sell, share or
+Candlepunch is not directed at children, sells nothing, and shows no ads. There is no data to sell, share or
 delete, because we hold none.
 
 ## Fonts you make

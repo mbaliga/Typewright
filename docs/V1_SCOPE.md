@@ -19,7 +19,7 @@ V1's web preview.
 The golden path is the acceptance test for the release. It must run on each V1 target. The
 seven steps, exactly as `PROMPTS_V1.md` §1 numbers them:
 
-1. **New project** from a photo or scan of a filled Typewright template sheet, **or open**
+1. **New project** from a photo or scan of a filled Candlepunch template sheet, **or open**
    an existing TTF/OTF/UFO.
 2. **Capture → Trace**: detect the cells, trace and fit them, review on the scrubber, and
    accept. An accepted glyph is locked (law 1).
@@ -98,7 +98,7 @@ sources, `ui/v1-screens/`, are in the repository (`docs/OPEN_QUESTIONS.md` item 
 (`docs/V1_TRIAGE.md`).
 
 
-- **D2 — Name clearance for "Typewright"** (needed by P18): start the TM-A search now; the
+- **D2 — Name clearance for "Candlepunch"** (needed by P18): start the TM-A search now; the
   Android application id already carries the name.
 - **D4 — Web V1 compile** (needed by P14): recommendation is no compile in V1 web — export
   UFO plus the Ship folder, build on desktop; revisit the hosted endpoint as a paid product
@@ -115,14 +115,14 @@ sources, `ui/v1-screens/`, are in the repository (`docs/OPEN_QUESTIONS.md` item 
 
 ## 7. Where this differs from the brief
 
-`TYPEWRIGHT_BUILD_BRIEF.md` §1–4 and §12–16, read against this scope:
+`CANDLEPUNCH_BUILD_BRIEF.md` §1–4 and §12–16, read against this scope:
 
 - **Milestone scope.** Brief §13 lists the full milestone plan, M0 through M6 plus M-web, as
   the build's arc. V1 says V1 is only M0 + M1 for Latin, end to end, on desktop and Android:
   M2 (Draw), M3 (Learn), M4 (Workbook) and M5 (Scripts) ship partial and labelled Early or
   Preview (§3 above), not complete; M6 Derive is entirely out of V1 (§4 above).
 - **GitHub push.** Brief §12 says "pipeline and repo layout unchanged" from
-  `docs/TYPEWRIGHT_HANDOFF.md` §M7, which names GitHub push as one of the Ship pipeline's two
+  `docs/CANDLEPUNCH_HANDOFF.md` §M7, which names GitHub push as one of the Ship pipeline's two
   routes (manual upload, or GitHub push from the app). V1 says GitHub push is out of V1;
   P15 leaves it out and the UI says so in one line.
 - **The hosted web compile.** Brief §3 says the v1 compile backend for web is "a hosted build
@@ -151,12 +151,12 @@ sources, `ui/v1-screens/`, are in the repository (`docs/OPEN_QUESTIONS.md` item 
   language that leaves open how soon "later" is relative to V1. V1 says all three are out of
   V1 outright (§4 above).
 - **Chaquopy's licence and brief §15 item 7.** Already corrected in place in
-  `TYPEWRIGHT_BUILD_BRIEF.md` §3 and closed at §15 item 7 (P10, this prompt): Chaquopy is MIT
+  `CANDLEPUNCH_BUILD_BRIEF.md` §3 and closed at §15 item 7 (P10, this prompt): Chaquopy is MIT
   since 12.0.1, not "since v14" as the brief said before this correction.
 - **Nastaliq and other scripts.** The brief itself names no script coverage claim in §1–4 or
   §12–16 beyond "the scripts the incumbents ignore (Devanagari and the other Indic scripts,
   South East Asian scripts, Arabic, kana)" (brief §1). V1 says only Latin ships end to end;
   Kana, Devanagari and Naskh are Preview-labelled in Draw/Space only (§3 above); the other
   Indic scripts, South East Asian scripts and the rest of Arabic are out of V1 entirely.
-  (Nastaliq itself is excluded even from the multi-script *plan* — `docs/TYPEWRIGHT_HANDOFF.md`
+  (Nastaliq itself is excluded even from the multi-script *plan* — `docs/CANDLEPUNCH_HANDOFF.md`
   §4 M8 already says so; the brief does not repeat or contradict that.)

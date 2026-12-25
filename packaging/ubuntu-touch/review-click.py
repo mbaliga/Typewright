@@ -31,7 +31,7 @@ import sys
 
 # Full rule id -> regex the finding text must match. Owner decision 2026-11-18 (OQ-35).
 ALLOWLIST = {
-    "security:template_valid:typewright.apparmor.json":
+    "security:template_valid:candlepunch.apparmor.json":
         r"\(NEEDS REVIEW\)\s*'unconfined' not allowed",
 }
 
@@ -153,8 +153,8 @@ def run(args):
     return 0 if ok else 1
 
 
-UNCONF = "security:template_valid:typewright.apparmor.json"
-CLICK = "/home/runner/work/Typewright/Typewright/build/ubuntu-touch/out/typewright.asoc_0.0.1_arm64.click"
+UNCONF = "security:template_valid:candlepunch.apparmor.json"
+CLICK = "/home/runner/work/Candlepunch/Candlepunch/build/ubuntu-touch/out/candlepunch.asoc_0.0.1_arm64.click"
 # Verbatim output of the first real run (CI run 44233319924, job 134563465954, clickable 8.10.0).
 REAL_RUN = (
     "\x1b[92mRunning review on " + CLICK + "\x1b[0m\n"
