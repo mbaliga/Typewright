@@ -243,7 +243,7 @@ class DrawGlassModelTest {
         val layout = SheetLayout.of(Vec2(360.0, 780.0), statusBarDp = 24.0, puckEdge = null)
         assertTrue(!layout.wide)
         assertEquals(24.0 + SheetLayout.PHONE_HEADER_DP + SheetLayout.ECONOMY_STRIP_DP, layout.free.top)
-        assertEquals(172.0 * 360.0 / 390.0, layout.deckVisibleDp, 1e-9, "the deck is drawn smaller on a narrow screen")
+        assertEquals(DeckGeometry.frame(360.0, 780.0).height, layout.deckVisibleDp, 1e-9, "the layout goes by the navbar as it is drawn")
         assertEquals(
             layout.deckVisibleDp + SheetLayout.DECK_TO_INSPECTOR_DP,
             layout.inspectorBottomDp,
@@ -269,8 +269,9 @@ class DrawGlassModelTest {
     fun theInspectorColumnStandsBesideTheNavbarAndNotOverIt() {
         for (width in listOf(1024.0, 1112.0, 1280.0, 1440.0)) {
             val layout = SheetLayout.of(Vec2(width, 768.0))
-            val deckRight = width / 2 + DeckGeometry.frame(width, 768.0).width / 2
-            assertTrue(width - layout.inspectorColumnDp >= deckRight, "at $width the column starts at ${width - layout.inspectorColumnDp}, the navbar ends at $deckRight")
+            val deckRight = width / 2 + DeckGeometry.MAX_WIDTH / 2
+            val column = width - layout.inspectorColumnDp
+            assertTrue(column >= deckRight, "at $width the column starts at $column, the navbar ends at $deckRight")
         }
         assertEquals(SheetLayout.INSPECTOR_COLUMN_DP, SheetLayout.of(Vec2(1440.0, 900.0)).inspectorColumnDp)
     }
