@@ -52,6 +52,14 @@ class ProjectSession private constructor(
     private val stateFlow = MutableStateFlow(initialState)
     val state: StateFlow<ProjectState> = stateFlow.asStateFlow()
 
+    private val openMasterFlow = MutableStateFlow(initialState.font.defaultMaster?.id)
+
+    /**
+     * The weight the rooms show and edit, by [Master.id]. It is where the person is, not what the font holds, so it is no part of [state] or of
+     * undo; it can name a weight that an undo has just taken away, and a reader then falls back on [FontState.defaultMaster].
+     */
+    val openMaster: StateFlow<String?> = openMasterFlow.asStateFlow()
+
     private val historyStack = HistoryStack(env.historyLimit, env.coalesceWindowMillis, env.monotonic)
     private val historyFlow = MutableStateFlow(HistoryState.EMPTY)
     val history: StateFlow<HistoryState> = historyFlow.asStateFlow()
@@ -94,6 +102,25 @@ class ProjectSession private constructor(
             markDirty(immediate = command.requiresImmediateSave())
         }
         return result
+    }
+
+    /** Turns to the weight [id]; nothing happens when the font has none of that id. */
+    fun openMaster(id: String) {
+        if (stateFlow.value.font.master(id) != null) openMasterFlow.value = id
+    }
+
+    /**
+     * A folder name for a new weight called [styleName] that neither a weight of the font nor anything else in the project's folder has: a
+     * folder that held a UFO before it became a project may have the other weights lying beside it, and saving must never write over one.
+     */
+    suspend fun freeMasterPath(styleName: String): String {
+        val taken = withContext(env.io) { store.list() }.mapTo(HashSet()) { it.substringBefore('/').lowercase() }
+        stateFlow.value.font.masters.mapTo(taken) { it.path.lowercase() }
+        val family = stateFlow.value.meta.manifest.name
+        val wanted = ufoDirectoryName(family, styleName)
+        return generateSequence(1) { it + 1 }
+            .map { if (it == 1) wanted else "${wanted.removeSuffix(".ufo")}-$it.ufo" }
+            .first { it.lowercase() !in taken }
     }
 
     /** Runs [command] against a copy of the current state without changing anything (INTERACTION_V1 §5's consequence estimator). */

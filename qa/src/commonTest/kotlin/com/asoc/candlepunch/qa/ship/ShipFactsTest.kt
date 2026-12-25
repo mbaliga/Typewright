@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.qa.ship
 
+import com.asoc.candlepunch.core.font.weights.weightOfStyleName
 import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.project.imports.LicenceKind

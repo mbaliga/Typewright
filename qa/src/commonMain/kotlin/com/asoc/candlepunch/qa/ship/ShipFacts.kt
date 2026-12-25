@@ -2,8 +2,9 @@
 
 package com.asoc.candlepunch.qa.ship
 
-import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
+import com.asoc.candlepunch.core.font.weights.weightClass
+import com.asoc.candlepunch.core.font.weights.weightOfStyleName
 import com.asoc.candlepunch.project.imports.AuditSource
 import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.project.imports.auditLicence
@@ -112,10 +113,7 @@ data class ShipFacts(
                 licenceUrl = audit.licenceUrl,
                 reservedFontNames = reservedFontNames(copyright, audit.licenceText),
                 vendorId = info.openTypeOS2VendorID?.takeIf { it.isNotBlank() },
-                weightClass =
-                    (info.other.firstOrNull { it.first == "openTypeOS2WeightClass" }?.second as? PlistValue.PInteger)
-                        ?.value
-                        ?.toInt(),
+                weightClass = info.weightClass,
                 unitsPerEm = info.unitsPerEm,
                 embeddingStated = info.other.any { it.first == "openTypeOS2Type" },
             )
@@ -136,32 +134,3 @@ data class ShipFacts(
         private const val UNSAFE = "/\\:*?\"<>|"
     }
 }
-
-/**
- * The weight a style name stands for, by the names the OpenType specification and Google Fonts use, or null for a name that
- * is not one of them (the project then has to state a weight class). `Bold Italic` is 700: the italic part is not a weight.
- */
-internal fun weightOfStyleName(style: String): Int? {
-    val words = style.replace("Italic", "", ignoreCase = true).replace("Oblique", "", ignoreCase = true).trim()
-    val key = words.lowercase().replace(" ", "")
-    if (key.isEmpty() || key == "regular" || key == "normal" || key == "roman") return 400
-    return STYLE_WEIGHTS[key]
-}
-
-private val STYLE_WEIGHTS: Map<String, Int> =
-    mapOf(
-        "thin" to 100,
-        "hairline" to 100,
-        "extralight" to 200,
-        "ultralight" to 200,
-        "light" to 300,
-        "regular" to 400,
-        "medium" to 500,
-        "semibold" to 600,
-        "demibold" to 600,
-        "bold" to 700,
-        "extrabold" to 800,
-        "ultrabold" to 800,
-        "black" to 900,
-        "heavy" to 900,
-    )

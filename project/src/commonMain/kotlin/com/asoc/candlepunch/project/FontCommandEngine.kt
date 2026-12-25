@@ -3,7 +3,9 @@
 package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
+import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.core.font.ufo.writeGlif
+import com.asoc.candlepunch.core.font.weights.linedUp
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.flattened
@@ -149,7 +151,7 @@ internal object FontCommandEngine {
             is SetGlyphGuidelines -> updateGlyph(font, command.glyph) { it.copy(guidelines = command.guidelines) }
             is SetAdvance -> updateGlyph(font, command.glyph) { it.copy(advanceWidth = command.width) }
             is SetSidebearings -> setSidebearings(font, command)
-            is SetUnicodes -> updateGlyphOrInvalid(font, command.glyph) { it.copy(unicodes = command.unicodes) }
+            is SetUnicodes -> setUnicodes(font, command)
             is AddGlyph -> addGlyph(font, command)
             is RemoveGlyph -> removeGlyph(font, command.glyph)
             is RenameGlyph -> renameGlyph(font, command)
@@ -163,6 +165,9 @@ internal object FontCommandEngine {
             is Unlock -> unlock(font, command.glyph, command.reason, now)
             is RevertToApproved -> revertToApproved(font, command.glyph, now)
             is AcceptTrace -> acceptTrace(font, command, now)
+            is AddMaster -> addMaster(font, command, now)
+            is RemoveMaster -> removeMaster(font, command)
+            is LineUpOutlines -> lineUpOutlines(font, command)
             is Batch -> batch(font, command, now)
         }
 
@@ -254,10 +259,24 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
         if (master.ufo.glyphs.any { it.name == command.glyph.name }) return RawOutcome.Refused(Refusal.NameClash(command.glyph.name))
-        val glyphs = master.ufo.glyphs.toMutableList()
-        val at = command.index?.coerceIn(0, glyphs.size) ?: glyphs.size
-        glyphs.add(at, command.glyph)
-        return replaceMaster(font, master, master.ufo.copy(glyphs = glyphs), setOf(GlyphRef(master.id, command.glyph.name)))
+        var masters = font.masters
+        val changed = LinkedHashSet<GlyphRef>()
+        for (weight in font.masters) {
+            if (weight.ufo.glyphs.any { it.name == command.glyph.name }) continue
+            val glyph = if (weight.id == master.id) command.glyph else command.glyph.drawnIn(weight)
+            val glyphs = weight.ufo.glyphs.toMutableList()
+            glyphs.add(command.index?.coerceIn(0, glyphs.size) ?: glyphs.size, glyph)
+            masters = masters.map { if (it.id == weight.id) it.copy(ufo = it.ufo.copy(glyphs = glyphs)) else it }
+            changed += GlyphRef(weight.id, glyph.name)
+        }
+        return RawOutcome.Applied(font.copy(masters = masters), changed)
+    }
+
+    /** This glyph as [weight] would build it from its own letters; the same drawing where it is not built, or where a part of it is not there yet. */
+    private fun Glyph.drawnIn(weight: Master): Glyph {
+        if (components.isEmpty()) return this
+        val byName = weight.ufo.glyphs.associateBy { it.name }
+        return placedContours(components, byName::get)?.let { copy(contours = it) } ?: flattened()
     }
 
     private fun removeGlyph(
@@ -266,12 +285,9 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val master = font.master(ref.master) ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
         if (master.ufo.glyphs.none { it.name == ref.glyph }) return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
-        val glyphs = master.ufo.glyphs.filterNot { it.name == ref.glyph }
-        val locks = font.locks - ref
-        val newFont =
-            replaceMaster(font, master, master.ufo.copy(glyphs = glyphs), setOf(ref)) as? RawOutcome.Applied
-                ?: return RawOutcome.Refused(Refusal.Invalid("Could not remove ${ref.glyph}"))
-        return newFont.copy(font = newFont.font.copy(locks = locks))
+        val refs = font.masters.filter { m -> m.ufo.glyphs.any { it.name == ref.glyph } }.map { GlyphRef(it.id, ref.glyph) }.toSet()
+        val masters = font.masters.map { m -> m.copy(ufo = m.ufo.copy(glyphs = m.ufo.glyphs.filterNot { it.name == ref.glyph })) }
+        return RawOutcome.Applied(font.copy(masters = masters, locks = font.locks - refs), refs)
     }
 
     private fun renameGlyph(
@@ -280,23 +296,43 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val ref = command.glyph
         val master = font.master(ref.master) ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
-        val glyph = master.ufo.glyphs.find { it.name == ref.glyph } ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
+        if (master.ufo.glyphs.none { it.name == ref.glyph }) return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
         if (command.newName == ref.glyph) return RawOutcome.NoChange
-        if (master.ufo.glyphs.any { it.name == command.newName }) return RawOutcome.Refused(Refusal.NameClash(command.newName))
-        val glyphs = master.ufo.glyphs.map { if (it.name == ref.glyph) it.copy(name = command.newName) else it }
-        val kerning = renameInKerning(master.ufo.kerningInfo, ref.glyph, command.newName)
-        val newRef = GlyphRef(ref.master, command.newName)
-        val existingLock = font.locks[ref]
-        val locks =
-            if (existingLock != null) {
-                (font.locks - ref) + (newRef to existingLock.copy(approved = existingLock.approved.copy(name = command.newName)))
-            } else {
-                font.locks
+        if (font.masters.any { m -> m.ufo.glyphs.any { it.name == command.newName } }) {
+            return RawOutcome.Refused(Refusal.NameClash(command.newName))
+        }
+        val renamed = LinkedHashMap<GlyphRef, GlyphRef>()
+        var locks = font.locks
+        val masters =
+            font.masters.map { m ->
+                val glyphs = m.ufo.glyphs.map { if (it.name == ref.glyph) it.copy(name = command.newName) else it }
+                if (m.ufo.glyphs.any { it.name == ref.glyph }) {
+                    val from = GlyphRef(m.id, ref.glyph)
+                    val to = GlyphRef(m.id, command.newName)
+                    renamed[from] = to
+                    locks[from]?.let { lock -> locks = locks - from + (to to lock.copy(approved = lock.approved.copy(name = command.newName))) }
+                }
+                m.copy(ufo = m.ufo.copy(glyphs = glyphs, kerningInfo = renameInKerning(m.ufo.kerningInfo, ref.glyph, command.newName)))
             }
-        val newMaster = master.copy(ufo = master.ufo.copy(glyphs = glyphs, kerningInfo = kerning))
-        val newMasters = font.masters.map { if (it.id == master.id) newMaster else it }
-        val newFont = font.copy(masters = newMasters, locks = locks)
-        return RawOutcome.Applied(newFont, setOf(ref, newRef), mapOf(ref to newRef))
+        return RawOutcome.Applied(font.copy(masters = masters, locks = locks), renamed.keys + renamed.values, renamed)
+    }
+
+    private fun setUnicodes(
+        font: FontState,
+        command: SetUnicodes,
+    ): RawOutcome {
+        var outcome: RawOutcome.Applied? = null
+        for (weight in font.masters) {
+            val ref = GlyphRef(weight.id, command.glyph.glyph)
+            if (ref != command.glyph && font.glyph(ref) == null) continue
+            when (val one = updateGlyphOrInvalid(outcome?.font ?: font, ref) { it.copy(unicodes = command.unicodes) }) {
+                is RawOutcome.Refused -> return one
+                is RawOutcome.NoChange -> {}
+                is RawOutcome.Applied -> outcome = one.copy(changed = one.changed + outcome?.changed.orEmpty())
+            }
+        }
+        if (font.master(command.glyph.master) == null) return RawOutcome.Refused(Refusal.NoSuchGlyph(command.glyph))
+        return outcome ?: RawOutcome.NoChange
     }
 
     private fun renameInKerning(
@@ -338,9 +374,21 @@ internal object FontCommandEngine {
         command: ReplaceKerning,
     ): RawOutcome {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
-        val info = master.ufo.kerningInfo.copy(groups = command.groups, kerning = command.kerning)
-        if (info == master.ufo.kerningInfo) return RawOutcome.NoChange
-        return replaceMaster(font, master, master.ufo.copy(kerningInfo = info), emptySet())
+        val known = master.ufo.glyphs.mapTo(HashSet()) { it.name } + command.groups.keys
+        return inEveryWeight(font) { weight ->
+            val info = weight.ufo.kerningInfo
+            if (weight.id == master.id) {
+                weight.ufo.copy(kerningInfo = info.copy(groups = command.groups, kerning = command.kerning))
+            } else {
+                // A pair of a group that is no longer there would stand for nothing.
+                val pairs =
+                    info.kerning
+                        .filterKeys { it in known }
+                        .mapValues { (_, seconds) -> seconds.filterKeys { it in known } }
+                        .filterValues { it.isNotEmpty() }
+                weight.ufo.copy(kerningInfo = info.copy(groups = command.groups, kerning = pairs))
+            }
+        }
     }
 
     private fun useDrawingCurves(
@@ -373,11 +421,11 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
         if (master.ufo.kerningInfo.groups[command.name] == command.members) return RawOutcome.NoChange
-        val groups =
-            master.ufo.kerningInfo.groups
-                .toMutableMap()
-        if (command.members == null) groups.remove(command.name) else groups[command.name] = command.members
-        return replaceMaster(font, master, master.ufo.copy(kerningInfo = master.ufo.kerningInfo.copy(groups = groups)), emptySet())
+        return inEveryWeight(font) { weight ->
+            val info = weight.ufo.kerningInfo
+            val groups = if (command.members == null) info.groups - command.name else info.groups + (command.name to command.members)
+            weight.ufo.copy(kerningInfo = info.copy(groups = groups))
+        }
     }
 
     private fun setFeatures(
@@ -386,7 +434,24 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
         if (master.ufo.kerningInfo.features == command.text) return RawOutcome.NoChange
-        return replaceMaster(font, master, master.ufo.copy(kerningInfo = master.ufo.kerningInfo.copy(features = command.text)), emptySet())
+        return inEveryWeight(font) { it.ufo.copy(kerningInfo = it.ufo.kerningInfo.copy(features = command.text)) }
+    }
+
+    /** [font] with every weight's file replaced by what [change] makes of it. */
+    private fun inEveryWeight(
+        font: FontState,
+        change: (Master) -> UfoProject,
+    ): RawOutcome {
+        val masters =
+            font.masters.map { weight ->
+                val ufo = change(weight)
+                if (ufo == weight.ufo) weight else weight.copy(ufo = ufo)
+            }
+        return if (masters.zip(font.masters).all { (a, b) -> a === b }) {
+            RawOutcome.NoChange
+        } else {
+            RawOutcome.Applied(font.copy(masters = masters), emptySet())
+        }
     }
 
     private fun updateFontInfo(
@@ -395,7 +460,70 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
         if (master.ufo.fontInfo == command.info) return RawOutcome.NoChange
-        return replaceMaster(font, master, master.ufo.copy(fontInfo = command.info), emptySet())
+        val before = master.ufo.fontInfo
+        return inEveryWeight(font) { weight ->
+            val info = if (weight.id == master.id) command.info else FamilyInfo.carried(weight.ufo.fontInfo, before, command.info)
+            weight.ufo.copy(fontInfo = info)
+        }
+    }
+
+    // ---- weights ------------------------------------------------------------------------------
+
+    private fun addMaster(
+        font: FontState,
+        command: AddMaster,
+        now: Instant,
+    ): RawOutcome {
+        val added = command.master.copy(isDefault = font.masters.isEmpty())
+        if (font.masters.any { it.id == added.id || it.path.equals(added.path, ignoreCase = true) }) {
+            return RawOutcome.Refused(Refusal.NameClash(added.styleName))
+        }
+        font.masters.firstOrNull { it.weight == added.weight }?.let {
+            return RawOutcome.Refused(Refusal.Invalid("${it.styleName} is already the weight ${added.weight}."))
+        }
+        val locks =
+            command.approvedAs?.let { origin ->
+                added.ufo.glyphs.associate { GlyphRef(added.id, it.name) to GlyphLock(LockState.LOCKED, origin, now, it, emptyList()) }
+            }
+        val masters = (font.masters + added).sortedBy { it.weight }
+        val changed = added.ufo.glyphs.mapTo(LinkedHashSet()) { GlyphRef(added.id, it.name) }
+        return RawOutcome.Applied(FontState(masters, font.locks + locks.orEmpty()), changed)
+    }
+
+    private fun removeMaster(
+        font: FontState,
+        command: RemoveMaster,
+    ): RawOutcome {
+        val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
+        if (master.isDefault) return RawOutcome.Refused(Refusal.Invalid("The font opens on ${master.styleName}, so it stays."))
+        val refs = master.ufo.glyphs.mapTo(HashSet()) { GlyphRef(master.id, it.name) }
+        val left = FontState(font.masters - master, font.locks.filterKeys { it.master != master.id })
+        return RawOutcome.Applied(left, refs, followed = refs)
+    }
+
+    private fun lineUpOutlines(
+        font: FontState,
+        command: LineUpOutlines,
+    ): RawOutcome {
+        val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
+        val reference =
+            font.master(command.reference) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.reference}\""))
+        val wanted = reference.ufo.glyphs.associateBy { it.name }
+        val changed = LinkedHashSet<GlyphRef>()
+        val locks = font.locks.toMutableMap()
+        val glyphs =
+            master.ufo.glyphs.map { glyph ->
+                val model = wanted[glyph.name]?.takeIf { command.glyphs == null || glyph.name in command.glyphs } ?: return@map glyph
+                val linedUp = linedUp(model, glyph)
+                if (linedUp === glyph) return@map glyph
+                val ref = GlyphRef(master.id, glyph.name)
+                changed += ref
+                // What was approved is the shape, and it is the same shape.
+                locks[ref]?.let { locks[ref] = it.copy(approved = linedUp(model, it.approved)) }
+                linedUp
+            }
+        val outcome = replaceMaster(font, master, master.ufo.copy(glyphs = glyphs), changed)
+        return if (outcome is RawOutcome.Applied) outcome.copy(font = outcome.font.copy(locks = locks), followed = changed) else outcome
     }
 
     // ---- locks --------------------------------------------------------------------------------
@@ -483,6 +611,7 @@ internal object FontCommandEngine {
         var current = font
         val changed = mutableSetOf<GlyphRef>()
         val renamed = mutableMapOf<GlyphRef, GlyphRef>()
+        val followed = mutableSetOf<GlyphRef>()
         for (sub in command.commands) {
             when (val outcome = applyRaw(current, sub, now)) {
                 is RawOutcome.NoChange -> {}
@@ -494,6 +623,9 @@ internal object FontCommandEngine {
                 is RawOutcome.Applied -> {
                     current = outcome.font
                     changed += outcome.changed
+                    // A letter that moved with its approval and is then changed by a later step answers to its lock again.
+                    followed -= outcome.changed
+                    followed += outcome.followed
                     for ((from, to) in outcome.renamed) {
                         val originalFrom = renamed.entries.find { it.value == from }?.key ?: from
                         renamed[originalFrom] = to
@@ -502,7 +634,7 @@ internal object FontCommandEngine {
             }
         }
         if (current == font) return RawOutcome.NoChange
-        return RawOutcome.Applied(current, changed, renamed)
+        return RawOutcome.Applied(current, changed, renamed, followed)
     }
 
     // ---- shared helpers -------------------------------------------------------------------------
@@ -539,7 +671,7 @@ internal object FontCommandEngine {
     private fun replaceMaster(
         font: FontState,
         master: Master,
-        newUfo: com.asoc.candlepunch.core.font.ufo.UfoProject,
+        newUfo: UfoProject,
         changed: Set<GlyphRef>,
     ): RawOutcome {
         if (newUfo == master.ufo) return RawOutcome.NoChange

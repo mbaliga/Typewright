@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.readGlyphFileNames
+import com.asoc.candlepunch.core.font.ufo.sharedCurves
 import com.asoc.candlepunch.core.font.ufo.writeGlif
 import com.asoc.candlepunch.core.font.ufo.writeUfoProject
 import com.asoc.candlepunch.core.geometry.Glyph
@@ -60,8 +61,9 @@ internal object ProjectEncoder {
         val newLockStemHints = LinkedHashMap<String, Map<String, String>>()
         val lockStemsByRef = LinkedHashMap<GlyphRef, String>()
 
+        val curves = curvesOfEveryWeight(state.font)
         for (master in state.font.masters) {
-            encodeMaster(master, state.font.locks, caches, files, newGlyphFiles, newFileNameHints, newLockStemHints, lockStemsByRef)
+            encodeMaster(master, state.font.locks, curves, caches, files, newGlyphFiles, newFileNameHints, newLockStemHints, lockStemsByRef)
         }
 
         files[BUILD_GITIGNORE_PATH] = BUILD_GITIGNORE_CONTENT.encodeToByteArray()
@@ -103,6 +105,7 @@ internal object ProjectEncoder {
     private fun encodeMaster(
         master: Master,
         locks: Map<GlyphRef, GlyphLock>,
+        curves: Map<String, List<Set<Int>>>,
         caches: EncodeCaches,
         files: MutableMap<String, ByteArray>,
         newGlyphFiles: MutableMap<String, Pair<Glyph, ByteArray>>,
@@ -112,7 +115,7 @@ internal object ProjectEncoder {
     ) {
         val lineDefault = master.ufo.lib.lineContourFormat
         val hints = caches.fileNameHints[master.id].orEmpty()
-        val ufoFiles = writeUfoProject(master.ufo, hints)
+        val ufoFiles = writeUfoProject(master.ufo, hints, curves)
         val fileNames = readGlyphFileNames(ufoFiles)
         newFileNameHints[master.id] = fileNames
         val glyphNameByFileName = fileNames.entries.associate { (name, fileName) -> fileName to name }
@@ -123,7 +126,7 @@ internal object ProjectEncoder {
             val glyphFileName = relativePath.removePrefix("glyphs/")
             val glyph = if (relativePath.startsWith("glyphs/")) glyphNameByFileName[glyphFileName]?.let(glyphsByName::get) else null
             if (glyph != null) {
-                val bytes = cachedOrEncoded(caches.glyphFiles, path, glyph) { text }
+                val bytes = cachedOrEncoded(caches.glyphFiles, path, glyph, curves[glyph.name]?.sumOf { it.size }) { text }
                 files[path] = bytes
                 newGlyphFiles[path] = glyph to bytes
             } else {
@@ -170,9 +173,42 @@ internal object ProjectEncoder {
         cache: Map<String, Pair<Glyph, ByteArray>>,
         path: String,
         glyph: Glyph,
+        curves: Int? = null,
         encode: () -> String,
     ): ByteArray {
-        val cached = cache[path]
-        return if (cached != null && cached.first === glyph) cached.second else encode().encodeToByteArray()
+        val cached = cache[path]?.takeIf { it.first === glyph }?.second
+        return if (cached != null && (curves == null || curvesIn(cached) == curves)) cached else encode().encodeToByteArray()
     }
+
+    /**
+     * For a font with several weights, which straight segments of each letter are written as curves because the same segment bends in another
+     * weight ([sharedCurves]). Any tool that blends the UFOs needs them alike.
+     */
+    private fun curvesOfEveryWeight(font: FontState): Map<String, List<Set<Int>>> {
+        if (font.masters.size < 2) return emptyMap()
+        val drawings = LinkedHashMap<String, MutableList<Glyph>>()
+        for (master in font.masters) for (glyph in master.ufo.glyphs) drawings.getOrPut(glyph.name) { ArrayList() } += glyph
+        return drawings.mapValues { sharedCurves(it.value) }.filterValues { it.isNotEmpty() }
+    }
+
+    /** How many curved segments the `.glif` in [bytes] has. */
+    private fun curvesIn(bytes: ByteArray): Int {
+        var count = 0
+        var matched = 0
+        for (byte in bytes) {
+            matched =
+                when {
+                    byte == CURVE_TYPE[matched] -> matched + 1
+                    byte == CURVE_TYPE[0] -> 1
+                    else -> 0
+                }
+            if (matched == CURVE_TYPE.size) {
+                count++
+                matched = 0
+            }
+        }
+        return count
+    }
+
+    private val CURVE_TYPE = "type=\"curve\"".encodeToByteArray()
 }

@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.UfoProject
+import com.asoc.candlepunch.core.font.weights.weight
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.project.capture.CaptureManifest
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
@@ -38,6 +39,12 @@ data class FontState(
     /** The master with id [id], or null. */
     fun master(id: String): Master? = masters.find { it.id == id }
 
+    /** The weight the font opens on, and that a variable font shows when no weight is asked for; null for a font with none. */
+    val defaultMaster: Master? get() = masters.firstOrNull { it.isDefault } ?: masters.firstOrNull()
+
+    /** The weight [id] names, or [defaultMaster] when it names none. */
+    fun masterOrDefault(id: String?): Master? = id?.let(::master) ?: defaultMaster
+
     /** The glyph [ref] names, or null when its master or glyph doesn't exist. */
     fun glyph(ref: GlyphRef): Glyph? = master(ref.master)?.ufo?.glyphs?.find { it.name == ref.glyph }
 }
@@ -49,7 +56,10 @@ data class Master(
     val styleName: String,
     val isDefault: Boolean,
     val ufo: UfoProject,
-)
+) {
+    /** Where this weight stands, 100 (thin) to 900 (black): the class its font info states, else what its style name stands for. */
+    val weight: Int get() = ufo.fontInfo.weight(styleName)
+}
 
 /** Whether a glyph is locked by law 1. */
 enum class LockState {

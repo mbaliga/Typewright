@@ -136,11 +136,14 @@ private const val GLIF_SUFFIX = ".glif"
  * [userNameToFileName] against every name already taken, the hinted ones included, so a new glyph
  * can never take the file an existing one keeps.
  *
- * Byte-stable: the same [project] and [fileNameHints] always give the same map.
+ * [curves] says, by glyph name, which straight segments to write as curves ([sharedCurves]), for a font with several weights.
+ *
+ * Byte-stable: the same arguments always give the same map.
  */
 fun writeUfoProject(
     project: UfoProject,
     fileNameHints: Map<String, String> = emptyMap(),
+    curves: Map<String, List<Set<Int>>> = emptyMap(),
 ): Map<String, String> {
     val files = LinkedHashMap<String, String>()
 
@@ -171,7 +174,7 @@ fun writeUfoProject(
     val contentsEntries = mutableListOf<Pair<String, PlistValue>>()
     for ((glyph, fileName) in project.glyphs.zip(fileNames)) {
         contentsEntries += glyph.name to PlistValue.PString(fileName)
-        files["$DEFAULT_LAYER_DIRECTORY/$fileName"] = writeGlif(glyph, project.lib.lineContourFormat)
+        files["$DEFAULT_LAYER_DIRECTORY/$fileName"] = writeGlif(glyph, project.lib.lineContourFormat, curves[glyph.name].orEmpty())
     }
     files["$DEFAULT_LAYER_DIRECTORY/contents.plist"] = writePlist(PlistValue.PDict(contentsEntries))
 

@@ -410,10 +410,15 @@ private fun buildCubicContour(raw: List<RawPoint>): Contour {
  * from [lineContourDefault]. A glyph whose straight contours cannot all be read back in their own
  * format (a straight contour of one format beside curved contours of the other, or straight
  * contours of both formats) is refused rather than written in a way that reads back different.
+ *
+ * [curves] holds, for each contour, the cubic segments (counted from the contour's first point) that are written as curves even where they
+ * are straight. A letter drawn in several weights needs it: a segment that is straight in one weight and bent in another has to be a curve in
+ * both files, or no compiler can blend them ([sharedCurves]). It reads back the same.
  */
 fun writeGlif(
     glyph: Glyph,
     lineContourDefault: CurveFormat = CurveFormat.CUBIC,
+    curves: List<Set<Int>> = emptyList(),
 ): String {
     val glyphLibFormat = glyphLibLineContourFormat(glyph, lineContourDefault)
     return buildString {
@@ -439,9 +444,9 @@ fun writeGlif(
             append("  </outline>\n")
         } else if (glyph.contours.isNotEmpty()) {
             append("  <outline>\n")
-            for (contour in glyph.contours) {
+            for ((index, contour) in glyph.contours.withIndex()) {
                 when (contour.format) {
-                    CurveFormat.CUBIC -> writeCubicContour(this, contour)
+                    CurveFormat.CUBIC -> writeCubicContour(this, contour, curves.getOrNull(index).orEmpty())
                     CurveFormat.QUADRATIC -> writeQuadraticContour(this, contour)
                 }
             }
@@ -506,6 +511,20 @@ private fun Contour.writtenOwnFormat(): CurveFormat? =
 private fun Contour.isLineTriple(i: Int): Boolean {
     val m = points.size / 3
     return points[3 * i + 1].point == points[3 * i].point && points[3 * i + 2].point == points[3 * ((i + 1) % m)].point
+}
+
+/**
+ * For one letter as it is drawn in several weights, the segments of each contour that bend in at least one of them: what [writeGlif] takes as
+ * `curves`, the same for every weight. Empty when the drawings do not match point for point, since nothing blends them then.
+ */
+fun sharedCurves(drawings: List<Glyph>): List<Set<Int>> {
+    val first = drawings.firstOrNull() ?: return emptyList()
+    if (drawings.size < 2 || drawings.any { it.components.isNotEmpty() || it.contours.size != first.contours.size }) return emptyList()
+    return first.contours.indices.map { index ->
+        val shapes = drawings.map { it.contours[index] }
+        if (shapes.any { it.format != CurveFormat.CUBIC || it.points.size != shapes[0].points.size }) return emptyList()
+        (0 until shapes[0].points.size / 3).filterTo(LinkedHashSet()) { segment -> shapes.any { !it.isLineTriple(segment) } }
+    }
 }
 
 /** Writes one `<component .../>` element, leaving out every attribute that has the value the spec gives an absent one. */
@@ -588,14 +607,17 @@ private fun writePoint(
 private fun writeCubicContour(
     out: StringBuilder,
     contour: Contour,
+    curves: Set<Int>,
 ) {
     val points = contour.points
     val m = points.size / 3
+
+    fun isLine(segment: Int) = segment !in curves && contour.isLineTriple(segment)
     out.append("    <contour>\n")
     for (i in 0 until m) {
-        val incomingIsLine = contour.isLineTriple((i - 1 + m) % m)
+        val incomingIsLine = isLine((i - 1 + m) % m)
         writePoint(out, points[3 * i].point, if (incomingIsLine) "line" else "curve", points[3 * i].smooth)
-        if (!contour.isLineTriple(i)) {
+        if (!isLine(i)) {
             writePoint(out, points[3 * i + 1].point, null)
             writePoint(out, points[3 * i + 2].point, null)
         }

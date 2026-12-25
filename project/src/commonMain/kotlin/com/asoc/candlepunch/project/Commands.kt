@@ -102,7 +102,7 @@ data class SetSidebearings(
     override val coalesceKey: Any = glyph to "sidebearings"
 }
 
-/** Replaces [glyph]'s Unicode code points; the first is primary. */
+/** Replaces [glyph]'s Unicode code points, in every weight; the first is primary. */
 data class SetUnicodes(
     val glyph: GlyphRef,
     val unicodes: List<Int>,
@@ -110,7 +110,10 @@ data class SetUnicodes(
     override val label: String = "Set Unicode"
 }
 
-/** Adds [glyph] to [master], at [index] (null appends). */
+/**
+ * Adds [glyph] to [master], at [index] (null appends). Every weight has the same letters, so each other weight without a glyph of that name
+ * gets it too, to be drawn there; one that is built from others is built there from that weight's own.
+ */
 data class AddGlyph(
     val master: String,
     val glyph: Glyph,
@@ -119,14 +122,14 @@ data class AddGlyph(
     override val label: String = "Add glyph"
 }
 
-/** Removes the glyph [glyph] names. Refused if it is locked (§7.1). */
+/** Removes the glyph [glyph] names, from every weight. Refused if it is locked in one of them (§7.1). */
 data class RemoveGlyph(
     val glyph: GlyphRef,
 ) : FontCommand {
     override val label: String = "Remove glyph"
 }
 
-/** Renames [glyph] to [newName]: also renames kerning/group references and, if locked, moves the lock (always allowed, D2). */
+/** Renames [glyph] to [newName] in every weight: also renames kerning/group references and, if locked, moves the lock (always allowed, D2). */
 data class RenameGlyph(
     val glyph: GlyphRef,
     val newName: String,
@@ -145,7 +148,7 @@ data class SetKerning(
     override val coalesceKey: Any = Triple(master, first, second)
 }
 
-/** Replaces every kerning group and pair of [master] at once, as one step; `features.fea` is left as it is. */
+/** Replaces every kerning group and pair of [master] at once, as one step, and the groups of every other weight with them; `features.fea` is left as it is. */
 data class ReplaceKerning(
     val master: String,
     val groups: Map<String, List<String>>,
@@ -165,7 +168,7 @@ data class UseDrawingCurves(
     override val label: String = "Curves to draw with"
 }
 
-/** Sets, or (null members) removes, the group [name] of [master]. */
+/** Sets, or (null members) removes, the group [name] of [master] and of every other weight, since a variable font has one set of groups. */
 data class SetGroup(
     val master: String,
     val name: String,
@@ -174,7 +177,7 @@ data class SetGroup(
     override val label: String = "Set group"
 }
 
-/** Sets, or (null) clears, [master]'s `features.fea` text. */
+/** Sets, or (null) clears, the `features.fea` text of [master] and of every other weight, since a variable font has one. */
 data class SetFeatures(
     val master: String,
     val text: String?,
@@ -183,7 +186,7 @@ data class SetFeatures(
     override val coalesceKey: Any = master to "features"
 }
 
-/** Replaces [master]'s font info wholesale. */
+/** Replaces [master]'s font info wholesale. What changes in it for the whole family (its name, its line heights, its licence) changes in every other weight too. */
 data class UpdateFontInfo(
     val master: String,
     val info: UfoFontInfo,
@@ -222,6 +225,37 @@ data class AcceptTrace(
     val advanceWidth: Int? = null,
 ) : FontCommand {
     override val label: String = "Accept trace"
+}
+
+/**
+ * Adds another weight of the font. It needs an id and a folder of its own and a weight no other has. Its letters are to be drawn, so none is
+ * approved, unless [approvedAs] says how they came to be (a weight opened from a file is its designer's drawing, as an opened font is).
+ */
+data class AddMaster(
+    val master: Master,
+    val approvedAs: ApprovalOrigin? = null,
+) : FontCommand {
+    override val label: String = "Add ${master.styleName}"
+}
+
+/** Removes the weight [master] with every letter in it, approved ones too: the person asks for the whole weight, and one undo brings it back. Refused for the weight the font opens on. */
+data class RemoveMaster(
+    val master: String,
+) : FontCommand {
+    override val label: String = "Remove weight"
+}
+
+/**
+ * Puts the shapes of the letters of [master] in the order, direction and starting point the same letters have in [reference], so that the two
+ * weights blend ([com.asoc.candlepunch.core.font.weights.linedUp]). No point moves, so an approved letter stays approved. [glyphs] names the
+ * letters, or null for all of them.
+ */
+data class LineUpOutlines(
+    val master: String,
+    val reference: String,
+    val glyphs: Set<String>? = null,
+) : FontCommand {
+    override val label: String = "Line up outlines"
 }
 
 /** Several commands applied as one all-or-nothing history entry, labelled [label]. */
