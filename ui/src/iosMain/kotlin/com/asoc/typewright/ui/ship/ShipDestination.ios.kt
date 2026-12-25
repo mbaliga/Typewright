@@ -4,15 +4,15 @@ package com.asoc.typewright.ui.ship
 
 import kotlinx.coroutines.CancellationException
 
-/** The iPad's destination: a folder of the app's own that the Files app shows, once the app has connected it. */
+/** An iPhone's or iPad's destination: a folder of the app's own that the Files app shows, once the app has connected it. */
 actual fun platformShipDestination(): ShipDestination = IosShipDestination
 
 /**
- * What the iPad app connects to let Ship write: [folderFor] answers a target for the folder of a given name. Where nothing has set it,
- * Ship says so in words and writes nothing. Owner-verified only: nothing here has run on an iPad (CLAUDE.md law 4).
+ * What the app connects to let Ship write: [folderFor] answers a target for the folder of a given name. Where nothing has set it,
+ * Ship says so in words and writes nothing. Owner-verified only: nothing here has run on a device (CLAUDE.md law 4).
  */
 object IosShipSupport {
-    /** Where Ship writes the folder named [folderName] to, or why it cannot. Set by the iPad app before the first screen. */
+    /** Where Ship writes the folder named [folderName] to, or why it cannot. Set by the app before the first screen. */
     var folderFor: (suspend (folderName: String) -> ShipChoice)? = null
 }
 

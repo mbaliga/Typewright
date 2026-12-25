@@ -1,7 +1,7 @@
 name: iOS
 
-# Builds and tests the iPad port on GitHub's macOS runners (docs/IOS_PORT.md). Everything here is
-# UNSIGNED: no secret, certificate or profile is read. A picture of the app on a simulated iPad is
+# Builds and tests the iPhone and iPad app on GitHub's macOS runners (docs/IOS_PORT.md). Everything here is
+# UNSIGNED: no secret, certificate or profile is read. Pictures of the app on a simulated iPad and iPhone are
 # kept for a week; the simulator app itself is uploaded on version tags only. Actions are pinned to commit SHAs (tag in the trailing comment). Private repositories bill
 # hosted macOS minutes at a higher rate, so the klibs job type-checks every module for iOS on Linux
 # first, and the macOS jobs start only when that passes.
@@ -13,6 +13,8 @@ on:
     paths:
       - "app-ios/**"
       - "**/src/iosMain/**"
+      - "compile/**"
+      - "native/fontc-jni/**"
       - "build-logic/**"
       - "settings.gradle.kts"
       - ".github/workflows/ios.yml"
@@ -93,9 +95,9 @@ jobs:
           :brief:iosSimulatorArm64Test
 
   app:
-    name: unsigned iPad app (simulator and device slices)
+    name: unsigned iPhone and iPad app (simulator and device slices)
     runs-on: macos-latest
-    timeout-minutes: 90
+    timeout-minutes: 120
     needs: cores
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -108,6 +110,22 @@ jobs:
           cache-provider: basic
       - name: Android SDK packages the platform modules need
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "build-tools;36.0.0" > /dev/null
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            native/fontc-jni/target
+          key: fontc-ios-${{ hashFiles('native/fontc-jni/Cargo.lock', 'native/fontc-jni/rust-toolchain.toml', 'native/fontc-jni/Cargo.toml', 'native/fontc-jni/build.sh') }}
+          restore-keys: fontc-ios-
+      - name: fontc for the iOS simulator
+        run: |
+          TYPEWRIGHT_FONTC_SDKS=iphonesimulator native/fontc-jni/build.sh ios
+          name="$(xcrun simctl list devices available | sed -n 's/^ *\(iPhone [^(]*[^( ]\) (.*/\1/p' | head -n 1)"
+          test -n "$name"
+          echo "TYPEWRIGHT_IOS_SIM=$name" >> "$GITHUB_ENV"
+          echo "TYPEWRIGHT_FONTC_IOS=$PWD/native/fontc-jni/out/ios/iphonesimulator" >> "$GITHUB_ENV"
+      - name: A project becomes a font on the iOS simulator
+        run: ./gradlew :compile:iosSimulatorArm64Test -Ptypewright.ios=true
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate the Xcode project
@@ -123,7 +141,7 @@ jobs:
           -destination 'generic/platform=iOS Simulator'
           -derivedDataPath "$RUNNER_TEMP/dd-sim"
           CODE_SIGNING_ALLOWED=NO ARCHS=arm64 ONLY_ACTIVE_ARCH=NO
-      - name: Build for an iPad, unsigned (compile and link only)
+      - name: Build for an iPhone and iPad, unsigned (compile and link only)
         run: >
           xcodebuild build
           -project app-ios/iosApp/Typewright.xcodeproj -scheme Typewright
@@ -140,33 +158,43 @@ jobs:
           test -f "$app/PrivacyInfo.xcprivacy"
           plutil -lint "$app/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist"
-      # A smoke check, not a UI test: the app starts on a simulated iPad and is still running half a minute later.
-      - name: The app starts on an iPad simulator
+      - name: The font compiler is linked into both builds
+        run: |
+          for app in "$RUNNER_TEMP"/dd-sim/Build/Products/Debug-iphonesimulator/Typewright.app "$RUNNER_TEMP"/dd-dev/Build/Products/Release-iphoneos/Typewright.app; do
+            # A debug build keeps the app's code in a library beside the launcher.
+            strings "$app"/Typewright* 2>/dev/null | grep -q "the paths could not be read" || { echo "no fontc in $app"; ls -l "$app"; exit 1; }
+          done
+          ls -l "$RUNNER_TEMP/dd-dev/Build/Products/Release-iphoneos/Typewright.app/Typewright"
+      # A smoke check, not a UI test: the app starts on a simulated iPad and iPhone and is still running half a minute later.
+      - name: The app starts on an iPad and an iPhone simulator
         run: |
           app="$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/Typewright.app"
           id="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")"
-          udid="$(xcrun simctl list devices available | grep -m 1 'iPad' | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')"
-          test -n "$udid"
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid"
-          xcrun simctl install "$udid" "$app"
-          xcrun simctl launch --stderr="$RUNNER_TEMP/typewright-stderr.txt" "$udid" "$id"
-          sleep 30
-          mkdir -p build/ipad
-          xcrun simctl io "$udid" screenshot build/ipad/home.png
-          if ! xcrun simctl spawn "$udid" launchctl list | grep "$id"; then
-            echo "Typewright is not running any more; what it printed, then its crash report, if any:" >&2
-            head -c 6000 "$RUNNER_TEMP/typewright-stderr.txt" >&2 || true
-            find ~/Library/Logs/DiagnosticReports -name 'Typewright*' -exec head -c 6000 {} \; >&2
-            exit 1
-          fi
-      - name: Keep the picture it took
+          mkdir -p build/ios
+          for kind in iPad iPhone; do
+            udid="$(xcrun simctl list devices available | grep -m 1 "$kind" | grep -oE '[0-9A-F]{8}(-[0-9A-F]{4}){3}-[0-9A-F]{12}')"
+            test -n "$udid"
+            xcrun simctl boot "$udid" || true # the tests above may have left it running
+            xcrun simctl bootstatus "$udid"
+            xcrun simctl install "$udid" "$app"
+            xcrun simctl launch --stderr="$RUNNER_TEMP/typewright-stderr.txt" "$udid" "$id"
+            sleep 30
+            xcrun simctl io "$udid" screenshot "build/ios/$kind.png"
+            if ! xcrun simctl spawn "$udid" launchctl list | grep "$id"; then
+              echo "Typewright is not running any more on the $kind; what it printed, then its crash report, if any:" >&2
+              head -c 6000 "$RUNNER_TEMP/typewright-stderr.txt" >&2 || true
+              find ~/Library/Logs/DiagnosticReports -name 'Typewright*' -exec head -c 6000 {} \; >&2
+              exit 1
+            fi
+            xcrun simctl shutdown "$udid"
+          done
+      - name: Keep the pictures it took
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         continue-on-error: true
         with:
-          name: ipad-simulator-home
-          path: build/ipad/home.png
+          name: ios-simulator-home
+          path: build/ios/*.png
           retention-days: 7
           if-no-files-found: ignore
       - name: Zip the unsigned simulator app

@@ -2,7 +2,7 @@
 
 package com.asoc.typewright.compile
 
-/** An iPad app has no feature-file parser to run (no Python, no child processes), so nothing here is checked. */
+/** An iPhone or iPad app has no feature-file parser to run (no Python, no child processes), so nothing here is checked. */
 actual fun platformFeaChecker(): FeaChecker =
     UnavailableFeaChecker(
         "This device has no feature-file parser yet, so nothing here is checked. " +

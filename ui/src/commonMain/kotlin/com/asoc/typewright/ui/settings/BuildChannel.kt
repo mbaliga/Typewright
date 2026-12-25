@@ -20,7 +20,7 @@ enum class DistributionChannel(
     PLAY("play", "Google Play", showsSupportLink = false),
     GITHUB_RELEASE("github", "GitHub release", showsSupportLink = true),
     DESKTOP("desktop", "Linux desktop", showsSupportLink = true),
-    APP_STORE("appstore", "iPad", showsSupportLink = false),
+    APP_STORE("appstore", "iPhone and iPad", showsSupportLink = false),
     WEB("web", "Web preview", showsSupportLink = true, isPreview = true),
     ;
 

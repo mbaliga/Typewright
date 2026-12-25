@@ -24,6 +24,8 @@ kotlin {
         iosMain {
             dependencies {
                 implementation(project(":ui"))
+                // The app's own font compiler, handed over by the Swift shell (IosFontc).
+                implementation(project(":compile"))
                 implementation(project(":project"))
                 implementation(project(":project:storage"))
                 implementation(libs.compose.runtime)

@@ -3,18 +3,14 @@
 package com.asoc.typewright.compile
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
-import java.nio.file.Files
-import kotlin.concurrent.thread
+import kotlin.coroutines.CoroutineContext
 
 /**
- * fontc, Google's font compiler in Rust, inside the app: the phone's compiler, and the desktop's where there is no Python.
+ * fontc, Google's font compiler in Rust, inside the app: the phone's and the tablet's compiler, and the desktop's where there is no Python.
  *
  * [compile] prepares the same copy of the project's UFO that fontmake gets (quadratic outlines rewritten as cubic, plain ASCII file names),
  * joins overlapping contours in it with Typewright's own geometry ([prepareUfoForFontc]; fontc has no step for that), writes it to a
@@ -30,17 +26,19 @@ import kotlin.concurrent.thread
 class FontcBackend internal constructor(
     private val library: FontcLibrary,
     override val location: CompileLocation,
-    private val timeoutMillis: Long = DEFAULT_TIMEOUT_MILLIS,
+    private val runner: FontcRunner,
+    private val background: CoroutineContext,
+    private val timeoutMillis: Long = FONTC_TIMEOUT_MILLIS,
 ) : CompileBackend {
     override val name: String = "fontc (built in)"
 
     override suspend fun compilerName(): String =
-        withContext(Dispatchers.IO) {
+        withContext(background) {
             if (library.ready() == null) versionedName() else COMPILER
         }
 
     override suspend fun availability(): BackendAvailability =
-        withContext(Dispatchers.IO) {
+        withContext(background) {
             library.ready()?.let { BackendAvailability.Unavailable(it) } ?: BackendAvailability.Available
         }
 
@@ -50,7 +48,7 @@ class FontcBackend internal constructor(
     ): CompileResult {
         val log = BuildLog(onLog)
         return try {
-            withContext(Dispatchers.IO) { build(request, log) }
+            withContext(background) { build(request, log) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -93,7 +91,7 @@ class FontcBackend internal constructor(
         val files = withAsciiFileNames(prepared)
         log.info("Running fontc…")
         val run =
-            withTimeoutOrNull(timeoutMillis) { runFontc(files) }
+            withTimeoutOrNull(timeoutMillis) { runner.run(library, files) }
                 ?: return failure(log, "fontc did not finish within ${describeDuration(timeoutMillis)}, so its result will not be used.")
         run.report.warnings.forEach { log.warn("fontc: ${inProjectWords(it, files)}") }
         val outcome = run.report.outcome
@@ -140,38 +138,6 @@ class FontcBackend internal constructor(
 
     private fun glyphCount(count: Int): String = if (count == 1) "1 glyph" else "$count glyphs"
 
-    /** What fontc answered, and the font it wrote when it wrote one. */
-    private class Run(
-        val report: FontcReport,
-        val font: ByteArray?,
-    )
-
-    /**
-     * Writes [files] to a temporary folder and runs fontc on them, on a thread of its own. When the caller is cancelled this returns at
-     * once
-     * and the thread carries on by itself: it removes the folder when fontc ends, and nobody reads what it made.
-     */
-    private suspend fun runFontc(files: Map<String, ByteArray>): Run =
-        suspendCancellableCoroutine { waiting ->
-            thread(isDaemon = true, name = "typewright-fontc") {
-                val result =
-                    runCatching {
-                        val work = Files.createTempDirectory("typewright-build-").toFile()
-                        try {
-                            check(canNameFile(work.path)) { "the file-name encoding here cannot hold the temporary folder ${work.path}" }
-                            val ufo = File(work, "source/$BUILD_UFO_NAME")
-                            writeFiles(ufo, files)
-                            val out = File(work, "out/$BUILD_FONT_NAME").also { it.parentFile.mkdirs() }
-                            val report = FontcReport.parse(library.compile(ufo.absolutePath, out.absolutePath))
-                            Run(report, if (out.isFile) out.readBytes() else null)
-                        } finally {
-                            removeBuildFolder(work)
-                        }
-                    }
-                waiting.resumeWith(result)
-            }
-        }
-
     /** [font] with the fix-ups, saying what changed; a font that cannot be fixed is used as fontc wrote it, and the log warns. */
     private fun googleFontsFixes(
         font: ByteArray,
@@ -203,6 +169,42 @@ class FontcBackend internal constructor(
 
     private companion object {
         const val COMPILER = "fontc"
-        const val DEFAULT_TIMEOUT_MILLIS = 20L * 60L * 1000L
     }
 }
+
+/** How long fontc is waited for before a build is given up. */
+internal const val FONTC_TIMEOUT_MILLIS = 20L * 60L * 1000L
+
+/** fontc as the backend sees it, so its tests need no native code. */
+internal interface FontcLibrary {
+    /** Loads the library if it is not loaded yet. Null when it can be used, else why not, in a sentence for the person. Never throws. */
+    fun ready(): String?
+
+    fun version(): String?
+
+    fun compile(
+        source: String,
+        output: String,
+    ): String?
+}
+
+/** What fontc answered, and the font it wrote when it wrote one. */
+internal class FontcRun(
+    val report: FontcReport,
+    val font: ByteArray?,
+)
+
+/**
+ * Writes the files of a UFO to a temporary folder and runs fontc on them, on a thread of its own. When the caller is cancelled this returns
+ * at once and the thread carries on by itself: it removes the folder when fontc ends, and nobody reads what it made.
+ */
+internal fun interface FontcRunner {
+    suspend fun run(
+        library: FontcLibrary,
+        files: Map<String, ByteArray>,
+    ): FontcRun
+}
+
+/** What a phone or tablet says when the app was built without its compiler (native/fontc-jni/build.sh), which no released app is. */
+internal const val NO_FONTC_IN_THIS_APP =
+    "This copy of Typewright was built without its font compiler, so it cannot make a font here; build in the desktop app."

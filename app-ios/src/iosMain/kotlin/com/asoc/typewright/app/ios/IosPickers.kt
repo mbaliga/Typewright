@@ -36,6 +36,7 @@ import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
 import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
 import platform.UIKit.UIApplication
+import platform.UIKit.UIDevice
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIImage
@@ -50,11 +51,14 @@ import platform.darwin.NSObject
 import platform.posix.memcpy
 import kotlin.coroutines.resume
 
-// The iPad's pickers: the system document picker, the photo picker and the "save to Files" sheet. Each asks the person, and
-// nothing is read that they did not choose (law 3). Compile-verified only: none of this has run on an iPad (CLAUDE.md law 4).
+// The iPhone's and iPad's pickers: the system document picker, the photo picker and the "save to Files" sheet. Each asks the person, and
+// nothing is read that they did not choose (law 3). Compile-verified only: none of this has run on a device (CLAUDE.md law 4).
 
-private const val NO_UFO_ON_IPAD: String =
-    "the iPad's file picker hands Typewright a copy of one file, not a folder it can keep working in. " +
+/** "iPhone" or "iPad", as the person and the Files app call it. */
+private val thisDevice: String get() = UIDevice.currentDevice.model
+
+private const val NO_UFO_HERE: String =
+    "the file picker here hands Typewright a copy of one file, not a folder it can keep working in. " +
         "Open the font file itself, or open the UFO on a desktop."
 
 private const val NO_SCREEN: String = "There is no window to show the picker in."
@@ -66,9 +70,9 @@ private const val JPEG_QUALITY: Double = 0.92
 /** "Open a font": the document picker, limited to fonts, answering a copy of the file. */
 internal class IosFontFilePicker : FontFilePicker {
     override val canPickUfoFolder: Boolean get() = false
-    override val ufoFolderUnavailableReason: String get() = NO_UFO_ON_IPAD
+    override val ufoFolderUnavailableReason: String get() = NO_UFO_HERE
 
-    override suspend fun pickUfoFolder(): PickResult = PickResult.Failed("A UFO folder can't be opened here: $NO_UFO_ON_IPAD")
+    override suspend fun pickUfoFolder(): PickResult = PickResult.Failed("A UFO folder can't be opened here: $NO_UFO_HERE")
 
     override suspend fun pickFont(): PickResult {
         val urls =
@@ -151,7 +155,7 @@ internal class IosImportDestination(
         parent: ProjectLocation?,
         folderName: String,
     ): String =
-        "Typewright will make the folder $folderName in its own Typewright Projects folder, which the Files app shows under On My iPad."
+        "Typewright will make the folder $folderName in its own Typewright Projects folder, which the Files app shows under On My $thisDevice."
 }
 
 /** Ship's folder: `Typewright Ship/<name>` beside the projects, so it too is in the Files app. */
@@ -163,12 +167,12 @@ internal class IosShipFolder(
         val location = storage.createChild(ProjectLocation.FileSystem("$documents/$SHIP_FOLDER"), folderName)
         return when (val found = storage.storeFor(location)) {
             is StoreLookup.Available -> {
-                val label = "On My iPad › Typewright › $SHIP_FOLDER › ${found.store.displayName}"
+                val label = "On My $thisDevice › Typewright › $SHIP_FOLDER › ${found.store.displayName}"
                 ShipChoice.Chosen(ShipTarget(label, StoreTreeWriter(found.store, label), withoutFontOk = true))
             }
 
             StoreLookup.Missing, StoreLookup.PermissionNeeded -> {
-                ShipChoice.Failed("Typewright could not make the folder $folderName on this iPad.")
+                ShipChoice.Failed("Typewright could not make the folder $folderName on this $thisDevice.")
             }
         }
     }
@@ -260,7 +264,7 @@ private suspend fun loadPhoto(result: PHPickerResult): ByteArray? =
         }
     }
 
-/** [bytes] as Capture takes them: a JPEG, PNG, GIF, BMP or SVG as it is, and anything else the iPad can read (HEIC) as a JPEG. */
+/** [bytes] as Capture takes them: a JPEG, PNG, GIF, BMP or SVG as it is, and anything else the device can read (HEIC) as a JPEG. */
 private fun asPickedPicture(
     name: String,
     bytes: ByteArray,
@@ -293,5 +297,4 @@ private fun NSData.toByteArray(): ByteArray {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun ByteArray.toNSData(): NSData =
-    if (isEmpty()) NSData() else usePinned { NSData.dataWithBytes(it.addressOf(0), size.toULong()) }
+private fun ByteArray.toNSData(): NSData = if (isEmpty()) NSData() else usePinned { NSData.dataWithBytes(it.addressOf(0), size.toULong()) }

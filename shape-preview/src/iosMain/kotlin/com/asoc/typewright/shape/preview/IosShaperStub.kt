@@ -16,7 +16,7 @@ class IosShaperStub : Shaper {
         ShapeResult.NotImplemented(
             stack = stack,
             planned =
-                "The iPad version does not shape text yet. Planned: Skiko's Shaper, the one the desktop uses.",
+                "The iPhone and iPad version does not shape text yet. Planned: Skiko's Shaper, the one the desktop uses.",
         )
 }
 

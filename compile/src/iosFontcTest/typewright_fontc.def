@@ -1,0 +1,2 @@
+headers = typewright_fontc.h
+package = com.asoc.typewright.compile.native

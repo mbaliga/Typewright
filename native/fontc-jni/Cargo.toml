@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 
-# fontc (Google's font compiler) behind one JNI call, for the phone and for a computer with no Python.
+# fontc (Google's font compiler) behind one call, for Android, iPhone and iPad, and a computer with no Python.
 # Every version is pinned: Cargo.lock is checked in and build.sh builds with --locked.
 [package]
 name = "typewright-fontc"
@@ -19,8 +19,11 @@ crate-type = ["cdylib", "rlib"]
 fontc = { version = "=2.0.1", default-features = false, features = ["rayon"] }
 # Named only to tell an error in the feature file from the rest; it is the one fontc itself links.
 fontbe = "=2.0.0"
-jni = { version = "=0.21.1", default-features = false }
 log = "0.4"
+
+# iOS has no Java: the app calls the C functions instead (include/typewright_fontc.h).
+[target.'cfg(not(target_os = "ios"))'.dependencies]
+jni = { version = "=0.21.1", default-features = false }
 
 [profile.release]
 # fontc turns a panicking job into an error by unwinding, and so does this crate, so panic must stay "unwind" (the default).

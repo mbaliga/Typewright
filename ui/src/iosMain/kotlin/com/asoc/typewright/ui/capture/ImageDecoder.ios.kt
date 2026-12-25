@@ -14,7 +14,7 @@ import org.jetbrains.skia.ImageInfo
 
 /**
  * iOS reads pictures with Skia, which the app already draws with: JPEG, PNG, GIF, BMP and WebP. The app's own pickers turn a photo
- * library's HEIC into JPEG first. Compile-verified only: nothing here has run on an iPad (CLAUDE.md law 4).
+ * library's HEIC into JPEG first. Compile-verified only: nothing here has run on a device (CLAUDE.md law 4).
  */
 actual fun platformImageDecoder(): ImageDecoder = IosImageDecoder
 

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
+import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
 
 plugins {
     id("typewright.kmp.platform")
@@ -33,6 +34,22 @@ kotlin {
                 implementation(libs.kotlinx.serialization.json)
             }
         }
+    }
+}
+
+// The real fontc on an iOS simulator (ios.yml): TYPEWRIGHT_FONTC_IOS names the folder that holds the library for it
+// (native/fontc-jni/out/ios/iphonesimulator). The app links the library in Xcode, so only these tests need it here.
+providers.environmentVariable("TYPEWRIGHT_FONTC_IOS").orNull?.let { folder ->
+    val header = isolated.rootProject.projectDirectory.dir("native/fontc-jni/include")
+    kotlin.targets.withType<KotlinNativeTarget>().matching { it.name == "iosSimulatorArm64" }.configureEach {
+        compilations.getByName("test") {
+            cinterops.register("fontc") {
+                definitionFile = layout.projectDirectory.file("src/iosFontcTest/typewright_fontc.def")
+                includeDirs(header)
+            }
+            defaultSourceSet.kotlin.srcDir("src/iosFontcTest/kotlin")
+        }
+        binaries.getTest("DEBUG").linkerOpts("-L$folder", "-ltypewright_fontc", "-framework", "CoreFoundation", "-liconv")
     }
 }
 

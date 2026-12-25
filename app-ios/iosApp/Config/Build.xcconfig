@@ -1,3 +1,8 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 #include "Identity.xcconfig"
 #include "Signing.xcconfig"
+
+// The app's own font compiler, fontc, as a static library: `native/fontc-jni/build.sh ios` makes it before anything is compiled
+// (project.yml), and the bridging header lets Swift see its three functions.
+LIBRARY_SEARCH_PATHS = $(inherited) $(SRCROOT)/../../native/fontc-jni/out/ios/$(PLATFORM_NAME)
+SWIFT_OBJC_BRIDGING_HEADER = $(SRCROOT)/../../native/fontc-jni/include/typewright_fontc.h
