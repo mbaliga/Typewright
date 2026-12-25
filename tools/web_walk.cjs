@@ -23,11 +23,17 @@ const server = createServer((request, response) => {
   response.end(request.method === 'HEAD' ? undefined : body)
 })
 
+/** The devices with [short] see every page and wait for no check and no build: they are there for how the pages are laid out. */
 const DEVICES = {
   desktop: { browser: chromium, options: { viewport: { width: 1440, height: 900 } } },
   phone: { browser: webkit, options: { viewport: { width: 393, height: 760 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
   tablet: { browser: webkit, options: { viewport: { width: 1024, height: 768 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
   android: { browser: chromium, options: { viewport: { width: 412, height: 780 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  small: { short: true, browser: webkit, options: { viewport: { width: 360, height: 620 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  sideways: { short: true, browser: webkit, options: { viewport: { width: 852, height: 372 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  fold: { short: true, browser: chromium, options: { viewport: { width: 673, height: 800 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  ipad: { short: true, browser: webkit, options: { viewport: { width: 820, height: 1140 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
+  split: { short: true, browser: webkit, options: { viewport: { width: 507, height: 940 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } },
 }
 
 /** Everything the app tells a screen reader: its words and where they are. Runs in the page. */
@@ -47,8 +53,8 @@ function spoken() {
 }
 
 class Walk {
-  constructor(name, page, touch) {
-    Object.assign(this, { name, page, touch, count: 0, problems: [] })
+  constructor(name, page, touch, short) {
+    Object.assign(this, { name, page, touch, short, count: 0, problems: [] })
   }
 
   async picture(label) {
@@ -110,7 +116,8 @@ class Walk {
   }
 }
 
-const SECTIONS = ['Capture', 'Trace', 'Draw', 'Space', 'Check', 'Ship', 'Learn', 'Workbook']
+/** Every room, and what is pressed to get there from the one before it: a place, a view of it, or an entry of the menu. */
+const SECTIONS = { Capture: ['Capture'], Trace: ['Trace'], Draw: ['Draw'], Space: ['Space'], Check: ['Finish'], Ship: ['Ship'], Learn: ['Menu', 'Learn'], Workbook: ['Menu', 'Workbook'] }
 
 async function walkThrough(walk) {
   await walk.step('opened', async () => {
@@ -129,16 +136,32 @@ async function walkThrough(walk) {
   })
   await walk.step('built', () => walk.press(/^Build (all|it)/, 30000))
   await walk.step('back-home', () => walk.press('Back'))
-  await walk.step('proof', async () => {
-    await walk.press('Proof')
-    if (!(await walk.find('Your words', 30000))) throw new Error('the proof did not come up')
+  await walk.step('info', () => walk.press('Info'))
+  await walk.step('overview', () => walk.press('Overview'))
+  await walk.step('words', async () => {
+    await walk.press('See it in words')
+    if (!(await walk.find('Your words', 30000))) throw new Error('the words did not come up')
+  })
+  await walk.step('words-left', async () => {
+    await walk.press('See it in words')
+    if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('leaving the words did not go back to the overview')
   })
   await walk.step('glyphs', () => walk.press('Glyphs'))
-  for (const section of SECTIONS) {
+  await walk.step('menu', () => walk.press('Menu'))
+  // A tap beside the menu closes it.
+  await walk.pressAt(24, 330)
+  for (const [section, presses] of Object.entries(SECTIONS)) {
     await walk.step(section.toLowerCase(), async () => {
-      await walk.press(section, 30000)
+      for (const press of presses) await walk.press(press, 30000)
       if (!(await walk.find(SAYS[section], 30000))) throw new Error(`${section} did not come up`)
     })
+    if (section === 'Draw') await walk.step('words-from-draw', async () => {
+      await walk.press('See it in words')
+      if (!(await walk.find(/^With /, 30000))) throw new Error('the words did not start on the letter in hand')
+      await walk.picture('words-with-the-letter')
+      await walk.press('See it in words')
+    })
+    if (walk.short) continue
     if (section === 'Check') await walk.step('checked-by-google', () => runGooglesChecks(walk))
     if (section === 'Ship') await walk.step('built-font', () => buildFont(walk))
   }
@@ -178,7 +201,8 @@ async function openWhatTheFormerNameKept(walk, address) {
   })
   await walk.page.goto(address)
   // The app opens where it was left, in the Workbook of the same project; Ship says which one that is.
-  await walk.press('Ship', 90000)
+  await walk.press('Finish', 90000)
+  await walk.press('Ship', 30000)
   if (!(await walk.find(/Hyle Deco/, 30000))) throw new Error('the project kept under the former name did not open')
 }
 
@@ -226,13 +250,13 @@ async function openFont(walk) {
 ;(async () => {
   await new Promise((ready) => server.listen(0, '127.0.0.1', ready))
   const address = `http://127.0.0.1:${server.address().port}/`
-  const verdicts = await Promise.all(
-    Object.entries(DEVICES)
-      .filter(([name]) => !only.length || only.includes(name))
-      .map(async ([name, { browser, options }]) => {
+  const chosen = Object.entries(DEVICES).filter(([name]) => !only.length || only.includes(name))
+  const walked = (devices) => Promise.all(
+    devices
+      .map(async ([name, { browser, options, short }]) => {
         const running = await browser.launch()
         const page = await (await running.newContext(options)).newPage()
-        const walk = new Walk(name, page, !!options.hasTouch)
+        const walk = new Walk(name, page, !!options.hasTouch, !!short)
         const log = []
         page.on('console', (message) => log.push(`${message.type()}: ${message.text()}`))
         page.on('pageerror', (error) => {
@@ -253,6 +277,8 @@ async function openFont(walk) {
         return { name, problems: walk.problems }
       }),
   )
+  // The short ones wait for the long ones: a machine that draws nine apps at once is late with all of them.
+  const verdicts = [...await walked(chosen.filter(([, device]) => !device.short)), ...await walked(chosen.filter(([, device]) => device.short))]
   server.close()
   for (const { name, problems } of verdicts) console.log(problems.length ? `${name}: ${problems.join('; ')}` : `${name}: every step done`)
   process.exit(verdicts.some((v) => v.problems.length) ? 1 : 0)

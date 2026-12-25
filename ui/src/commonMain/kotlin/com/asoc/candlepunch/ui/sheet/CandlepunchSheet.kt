@@ -40,7 +40,7 @@ import com.asoc.candlepunch.core.geometry.Axis
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.ui.deck.ControlDeck
-import com.asoc.candlepunch.ui.deck.DeckLeft
+import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
@@ -98,7 +98,6 @@ import com.asoc.candlepunch.ui.puck.rememberPuckPinState
 import com.asoc.candlepunch.ui.puck.rememberPuckUiState
 import com.asoc.candlepunch.ui.puck.viewCentreFontUnits
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
-import com.asoc.candlepunch.ui.shell.ScreenHeader
 import com.asoc.candlepunch.ui.space.SpaceRoom
 import com.asoc.candlepunch.ui.theme.LocalAppearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
@@ -148,7 +147,7 @@ fun CandlepunchSheet(
      * callers (the real apps) just take the default.
      */
     puckState: PuckUiState = rememberPuckUiState(DrawController.CONNECTED_TOOLS),
-    /** Whether the glyph starts filled rather than outlined; the deck's Outline and Fill toggles change it. */
+    /** Whether the glyph starts filled rather than outlined; the navbar's Outline and Fill change it. */
     initialFill: Boolean = false,
     /** Where the puck is pinned; a host that wants to read or place it passes its own, otherwise the sheet keeps one at the default edge. */
     puckPin: PuckPinState? = null,
@@ -209,7 +208,7 @@ fun CandlepunchSheet(
                 paletteGoTo = goToGlyph
                 paletteOpen = true
             },
-            onOpenMap = { nav?.openMap?.invoke() },
+            onShowWords = { nav?.toggleWords?.invoke() },
             onShowShortcuts = { shortcutsOpen = true },
             onTick = { if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove) },
             onThump = { if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress) },
@@ -296,7 +295,10 @@ fun CandlepunchSheet(
         if (editingField) cancelEditTick++
         controller?.closeOverlays()
     }
-    SystemBackHandler(enabled = closeable && deckVisible) { closeAll() }
+    // Space has its own way back. Draw goes up to the font, once nothing is open over the drawing.
+    SystemBackHandler(enabled = deckVisible && (closeable || section == DeckSection.DRAW)) {
+        if (closeable) closeAll() else nav?.goTo?.invoke(DeckSection.HOME)
+    }
     LaunchedEffect(deckVisible) { if (!deckVisible) closeAll() }
 
     Box(
@@ -384,12 +386,8 @@ fun CandlepunchSheet(
         if (deckVisible) {
             when {
                 section == DeckSection.SPACE -> {
-                    ScreenHeader(
-                        title = "Space",
-                        subtitle = projectLine,
-                        texture = texture,
-                        modifier = Modifier.align(Alignment.TopStart),
-                    )
+                    // SpaceRoom draws its own.
+                    Unit
                 }
 
                 layout.wide -> {
@@ -398,6 +396,7 @@ fun CandlepunchSheet(
                         texture = texture,
                         projectLine = projectLine,
                         modifier = Modifier.align(Alignment.TopStart),
+                        onMenu = { pageMenuOpen = !pageMenuOpen },
                     )
                 }
 
@@ -407,6 +406,7 @@ fun CandlepunchSheet(
                         texture = texture,
                         projectLine = projectLine,
                         modifier = Modifier.align(Alignment.TopStart),
+                        onMenu = { pageMenuOpen = !pageMenuOpen },
                     )
                 }
             }
@@ -566,7 +566,7 @@ fun CandlepunchSheet(
             )
         }
 
-        // --- Menus and the radial, below the deck so the deck's Close circle is always reachable ---
+        // --- Menus and the radial, below the deck so its red Close is always reachable ---
         controller?.menu?.let { menu -> DrawRichMenu(controller = controller, menu = menu, texture = texture) }
         if (controller != null) DrawRadialOverlay(controller = controller, texture = texture)
         if (pageMenuOpen) {
@@ -585,7 +585,9 @@ fun CandlepunchSheet(
                             paletteOpen = true
                         },
                         onLayers = { layersOpen = !layersOpen },
-                    ),
+                        construction = construction,
+                        onConstruction = { construction = !construction },
+                    ) + nav?.menu.orEmpty().map { PageMenuEntry(it.title, run = it.run) },
                 onDismiss = { pageMenuOpen = false },
             )
         }
@@ -601,30 +603,26 @@ fun CandlepunchSheet(
                             Alignment.BottomCenter,
                         ).alpha(if (ringOpen) DECK_DIMMED_ALPHA else 1f),
                 section = section,
-                left = if (closeable) DeckLeft.CLOSE else DeckLeft.BACK,
-                right = DeckRight.MENU,
-                toggles =
-                    if (section == DeckSection.DRAW) {
-                        listOf(
-                            DeckToggle("Outline", on = !fill),
-                            DeckToggle("Fill", on = fill),
-                            DeckToggle("Construction", on = construction, groupStart = true),
-                        )
-                    } else {
-                        emptyList()
+                left =
+                    when {
+                        closeable -> DeckLeftButton.CLOSE
+                        nav?.toggleWords != null -> DeckLeftButton.WORDS
+                        else -> DeckLeftButton.NONE
                     },
+                // Approving a glyph is what drawing it comes to; an approved one is unlocked here before it is drawn on.
+                right =
+                    when {
+                        controller == null || glyph == null || closeable -> DeckRight.NONE
+                        controller.editor.isLocked -> DeckRight.UNLOCK
+                        else -> DeckRight.APPROVE
+                    },
+                rightLabel = if (controller?.editor?.isLocked == true) "Unlock the glyph" else "Approve the glyph",
+                views = listOf(DeckToggle("Outline", on = !fill), DeckToggle("Fill", on = fill)),
                 sectionStatus = nav?.statusOf ?: { null },
-                onLeft = { if (closeable) closeAll() else nav?.goTo?.invoke(DeckSection.HOME) },
-                onRight = { pageMenuOpen = !pageMenuOpen },
-                onToggle = { index ->
-                    when (index) {
-                        0 -> fill = false
-                        1 -> fill = true
-                        else -> construction = !construction
-                    }
-                },
-                onSection = nav?.goTo,
-                onMap = nav?.openMap,
+                onLeft = { if (closeable) closeAll() else nav?.toggleWords?.invoke() },
+                onRight = { controller?.let(DrawPageMenuItems::approveOrUnlock) },
+                onView = { fill = it == 1 },
+                onPlace = { nav?.goToPlace?.invoke(it) },
             )
         }
     }

@@ -20,12 +20,17 @@ object DrawPageMenuItems {
         onCommand: () -> Unit,
         onGoTo: () -> Unit,
         onLayers: (() -> Unit)?,
+        /** Whether construction lines are drawn, and what turns them on and off. */
+        construction: Boolean = true,
+        onConstruction: (() -> Unit)? = null,
     ): List<PageMenuEntry> {
         val items = mutableListOf(PageMenuEntry("Command…", "Ctrl or ⌘ K", run = onCommand))
         val layers = onLayers?.let { PageMenuEntry(if (layersShown) "Hide layers" else "Layers", run = it) }
+        val lines = onConstruction?.let { PageMenuEntry(if (construction) "Hide construction" else "Show construction", run = it) }
         val controller = room.controller
         if (controller == null) {
             layers?.let { items += it }
+            lines?.let { items += it }
             return items
         }
         if (room.directory.glyphs.size > 1) {
@@ -45,10 +50,19 @@ object DrawPageMenuItems {
             items += PageMenuEntry(command.label, command.keys, command.reason, runnerFor(controller, command))
         }
         layers?.let { items += it }
+        lines?.let { items += it }
         commands["clear"]?.let { command ->
             items += PageMenuEntry("● ${command.label}", reason = command.reason, run = runnerFor(controller, command))
         }
         return items
+    }
+
+    /** Draw's main action, for the navbar's right button: approve the glyph as it stands, or unlock an approved one. */
+    fun approveOrUnlock(controller: DrawController) {
+        DrawCommands
+            .build(DrawCommandContext(controller.editor, controller.selection, controller.metrics(), controller))
+            .firstOrNull { it.id == "lock" }
+            ?.let { runnerFor(controller, it)() }
     }
 
     private fun runnerFor(

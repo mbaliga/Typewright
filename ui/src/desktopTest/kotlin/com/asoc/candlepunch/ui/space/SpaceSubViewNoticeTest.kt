@@ -41,7 +41,7 @@ class SpaceSubViewNoticeTest {
     ) {
         val shown = visibleText(fragment) ?: fail("$why: '$fragment' is not on the screen. The page shows: ${texts().map { it.text }}")
         assertTrue(
-            shown.bottom <= heightDp - DeckGeometry.HEIGHT + DECK_SLACK,
+            shown.bottom <= heightDp - DeckGeometry.frame(widthDp, heightDp).height + DECK_SLACK,
             "$why: '${shown.text}' is behind the deck (bottom ${shown.bottom})",
         )
     }

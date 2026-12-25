@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.ui.brief.bodyStyle
 import com.asoc.candlepunch.ui.brief.monoStyle
 import com.asoc.candlepunch.ui.deck.DeckSection
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
@@ -100,8 +101,6 @@ fun AboutScreen(
         subtitle = "Version $APP_VERSION",
         modifier = modifier,
         onBack = onBack,
-        dimSections = true,
-        dimReason = "Leave About first",
         menuItems =
             listOf(
                 PageMenuItem("Copy version info", versionLine) {
@@ -110,7 +109,7 @@ fun AboutScreen(
             ),
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = 200.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BasicText(text = "A System of Cells", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))

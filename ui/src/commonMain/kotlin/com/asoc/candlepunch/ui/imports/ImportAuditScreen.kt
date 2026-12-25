@@ -51,13 +51,12 @@ import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.project.imports.AuditSource
 import com.asoc.candlepunch.project.imports.ImportAudit
-import com.asoc.candlepunch.project.imports.ImportCandidate
 import com.asoc.candlepunch.project.imports.ImportReport
 import com.asoc.candlepunch.project.imports.ImportReview
 import com.asoc.candlepunch.project.imports.ImportVerdict
 import com.asoc.candlepunch.ui.deck.ControlDeck
 import com.asoc.candlepunch.ui.deck.DeckKeyCommand
-import com.asoc.candlepunch.ui.deck.DeckLeft
+import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSeats
 import com.asoc.candlepunch.ui.deck.DeckSection
@@ -176,7 +175,7 @@ private fun ImportOverlay(
             texture = texture,
             modifier = Modifier.align(Alignment.BottomCenter),
             section = from,
-            left = if (busy) DeckLeft.NONE else layout.left,
+            left = if (busy) DeckLeftButton.NONE else DeckLeftButton.CLOSE,
             right =
                 if (state is ImportState.Message || state is ImportState.Reading ||
                     state is ImportState.Picking
@@ -187,7 +186,8 @@ private fun ImportOverlay(
                 },
             rightDimmed = !(auditing?.canImport == true) || busy,
             rightLabel = DeckSeats.IMPORT_LABEL,
-            dimSections = true,
+            // An import is finished or closed before anything else can be done.
+            showPlaces = false,
             onLeft = controller::close,
             onRight = {
                 if (auditing != null && auditing.canImport &&
@@ -198,7 +198,6 @@ private fun ImportOverlay(
                     toast = layout.actionWhyNot ?: "Not ready to import yet."
                 }
             },
-            onSection = { toast = "Finish or close the import first" },
         )
     }
 }

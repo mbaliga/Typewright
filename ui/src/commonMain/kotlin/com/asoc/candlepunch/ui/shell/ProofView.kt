@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.ui.check.ActionLink
-import com.asoc.candlepunch.ui.check.SegmentChip
+import com.asoc.candlepunch.ui.deck.ownsDeckKeys
 import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.ProjectText
@@ -65,10 +65,16 @@ internal class ProofMemory {
         since = OPENED
     }
 
+    /** Whether [now] differs from the Before. */
+    fun changed(now: Master?): Boolean = before != null && before?.ufo != now?.ufo
+
     fun makeBefore(master: Master) {
         before = master
         since = "you last kept it"
     }
+
+    /** The view that was open last, shown again when the words are opened from a page with no letter in hand. */
+    internal var view: WordsView by mutableStateOf(WordsView.WORDS)
 
     companion object {
         val shared = ProofMemory()
@@ -84,9 +90,9 @@ internal fun notDrawn(
 ): List<Char> = text.filterNot { it.isWhitespace() || font.canSet(it.toString()) }.toList().distinct()
 
 /**
- * A person's own words in the open font: large, then down to the sizes text is read at, dark on light and light on dark, as the drawing
- * stands. Before shows the same words in the font as it stood when the project was opened, in the same place, so that a change shows as a
- * movement. A character the font has not got is left out and named.
+ * Words in the open font: large, then down to the sizes text is read at, dark on light and light on dark, as the drawing stands. [own] is
+ * the words the view sets, or null for the person's own, which they type here. With [asBefore] the same words are in the font as it stood at
+ * the Before, in the same place, so that a change shows as a movement. A character the font has not got is left out and named.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,40 +101,43 @@ internal fun ProofView(
     project: OpenProject,
     font: ProjectFont,
     memory: ProofMemory = ProofMemory.shared,
+    own: String? = null,
+    asBefore: Boolean = false,
+    /** What came of the last font saved to try, said at the top of the page. */
+    said: String? = null,
+    onKept: () -> Unit = {},
 ) {
     val fg = texture.fg.toColor()
     val ink = texture.ink.toColor()
     val muted = texture.muted.toColor()
-    var asBefore by remember { mutableStateOf(false) }
     val beforeFont = remember(memory.before) { memory.before?.let { ProjectFont(it) } }
-    val changed = memory.before != null && memory.before?.ufo != project.master?.ufo
+    val changed = memory.changed(project.master)
     val shown = if (asBefore && changed && beforeFont != null) beforeFont else font
-    val text = memory.text.ifBlank { ProofMemory.START }
+    val text = own ?: memory.text.ifBlank { ProofMemory.START }
     val missing = remember(shown, text) { notDrawn(shown, text) }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = 200.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            BasicTextField(
-                value = memory.text,
-                onValueChange = { memory.text = it.take(MOST_CHARACTERS) },
-                textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, lineHeight = 20.sp, color = fg),
-                cursorBrush = SolidColor(ink),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).semantics { contentDescription = "Your words" },
-            )
-            Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
+        said?.let { BasicText(text = it, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = fg)) }
+        if (own == null) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BasicTextField(
+                    value = memory.text,
+                    onValueChange = { memory.text = it.take(MOST_CHARACTERS) },
+                    textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, lineHeight = 20.sp, color = fg),
+                    cursorBrush = SolidColor(ink),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).ownsDeckKeys().semantics { contentDescription = "Your words" },
+                )
+                Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
+            }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             if (changed) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    SegmentChip("Before", selected = asBefore, texture = texture, onClick = { asBefore = true })
-                    SegmentChip("Now", selected = !asBefore, texture = texture, onClick = { asBefore = false })
-                }
                 project.master?.let { master ->
                     ActionLink("Keep this as the Before", texture, onClick = {
                         memory.makeBefore(master)
-                        asBefore = false
+                        onKept()
                     })
                 }
             }

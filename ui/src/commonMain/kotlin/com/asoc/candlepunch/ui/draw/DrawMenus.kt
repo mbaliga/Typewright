@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,7 +22,9 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -390,9 +393,9 @@ class PageMenuEntry(
 )
 
 /**
- * The ⋯ menu of the Draw page (S20): a column rising from the deck's right circle, a row to a line of
+ * The ⋯ menu of the Draw page (S20): a column hanging from the ⋯ in the header, a row to a line of
  * ink with paper text, the title on the left and its keys on the right, and a mono line under a row that
- * cannot be done now saying why. It scrolls when it is longer than the glass above the deck, and a tap
+ * cannot be done now saying why. It scrolls when it is longer than the page, and a tap
  * outside closes it. A destructive row carries a ● in its title.
  */
 @Composable
@@ -409,12 +412,13 @@ fun DrawPageMenu(
                 .fillMaxSize()
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
     ) {
-        val available = (maxHeight - PAGE_MENU_BOTTOM_DP.dp - PAGE_MENU_TOP_DP.dp).coerceAtLeast(MIN_PANEL_DP.dp)
+        val available = (maxHeight - (PAGE_MENU_BOTTOM_DP + PAGE_MENU_TOP_DP).dp).coerceAtLeast(MIN_PANEL_DP.dp)
         Column(
             modifier =
                 Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 18.dp, bottom = PAGE_MENU_BOTTOM_DP.dp)
+                    .align(Alignment.TopEnd)
+                    .windowInsetsPadding(WindowInsets.statusBars)
+                    .padding(end = 10.dp, top = PAGE_MENU_TOP_DP.dp)
                     .width(PAGE_MENU_WIDTH_DP.dp)
                     .heightIn(max = available)
                     .verticalScroll(rememberScrollState()),
@@ -477,7 +481,7 @@ private const val DISABLED_ALPHA = 0.4f
 private const val ROW_MIN_DP = 36.0
 private const val KEY_COLUMN_DP = 64.0
 private const val PAGE_MENU_WIDTH_DP = 250.0
-private const val PAGE_MENU_BOTTOM_DP = 136.0
-private const val PAGE_MENU_TOP_DP = 70.0
+private const val PAGE_MENU_BOTTOM_DP = 40.0
+private const val PAGE_MENU_TOP_DP = 48.0
 private const val NOTE_ALPHA = 0.72f
 private const val PAGE_MENU_DISABLED_ALPHA = 0.55f

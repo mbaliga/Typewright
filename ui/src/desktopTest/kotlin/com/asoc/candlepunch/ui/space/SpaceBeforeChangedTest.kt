@@ -69,7 +69,7 @@ class SpaceBeforeChangedTest {
             assertTrue(description().startsWith("Control string HHOHOHOH"), description())
 
             val deck = DeckPoints(widthDp, heightDp)
-            rig.click(deck.seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             val beforePixels = pixels(box)
 
@@ -84,7 +84,7 @@ class SpaceBeforeChangedTest {
             )
             assertEquals(false, state.editable)
 
-            rig.click(deck.seat("After", KERNING_SEATS))
+            tapExactly("After")
             rig.frames(60)
             assertTrue(description().startsWith("Control string HHOHOHOH"), description())
             assertEquals(afterPixels, pixels(box), "After is the string as it is, pixel for pixel, as it was before Before was looked at")
@@ -103,7 +103,7 @@ class SpaceBeforeChangedTest {
             val deck = DeckPoints(widthDp, heightDp)
             val afterPixels = pixels(box)
             assertNotNull(visibleText("-40"), "After says the pair is kerned -40, in the row and in the inspector")
-            rig.click(deck.seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             val beforePixels = pixels(box)
             assertNotEquals(afterPixels, beforePixels)
@@ -112,7 +112,7 @@ class SpaceBeforeChangedTest {
                 "Before says nothing of the kerning the pair has now, anywhere on the page, the inspector included",
             )
             // Part of the way the picture is neither one: a letter in both is part of the way.
-            rig.click(deck.seat("After", KERNING_SEATS))
+            tapExactly("After")
             rig.frames(4)
             val between = pixels(box)
             assertNotEquals(afterPixels, between, "a few frames into the slide it has not arrived")
@@ -129,7 +129,7 @@ class SpaceBeforeChangedTest {
             draw("O")
             rig.frames(40)
             assertTrue(description().startsWith("Control string HHOHOHOH"), description())
-            rig.click(DeckPoints(widthDp, heightDp).seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             assertTrue(description().startsWith("Before. Control string ,"), "Before holds no letter at all: ${description()}")
             assertNotNull(visibleText("H and O were not drawn when Before was made, so Before leaves them out."))
@@ -140,7 +140,7 @@ class SpaceBeforeChangedTest {
         withSpacePage(opened()) {
             inKerning()
             rig.key(Key.DirectionRight)
-            rig.click(DeckPoints(widthDp, heightDp).seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             assertTrue(description().startsWith("Before. Control string HHOHOHOH"), description())
             assertNull(visibleText("was not drawn when Before was made"))

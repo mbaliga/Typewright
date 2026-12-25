@@ -127,7 +127,7 @@ sealed interface DrawKeyAction {
 
     data object GoToGlyph : DrawKeyAction
 
-    data object OpenMap : DrawKeyAction
+    data object ShowWords : DrawKeyAction
 
     data object Escape : DrawKeyAction
 
@@ -248,7 +248,7 @@ object DrawKeyMap {
                     DrawKey.V -> DrawKeyAction.Paste
                     DrawKey.D -> DrawKeyAction.Duplicate
                     DrawKey.G -> DrawKeyAction.GoToGlyph
-                    DrawKey.M -> DrawKeyAction.OpenMap
+                    DrawKey.M -> DrawKeyAction.ShowWords
                     DrawKey.DIGIT_0 -> DrawKeyAction.FitGlyph
                     DrawKey.DIGIT_1 -> DrawKeyAction.ActualSize
                     DrawKey.LEFT, DrawKey.RIGHT, DrawKey.UP, DrawKey.DOWN -> if (hasSelection) nudge(key, NUDGE_LARGE) else null

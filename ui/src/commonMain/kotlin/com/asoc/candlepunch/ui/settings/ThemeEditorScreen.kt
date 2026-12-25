@@ -40,6 +40,7 @@ import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.ownsDeckKeys
 import com.asoc.candlepunch.ui.shell.ConfirmBlock
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.theme.Theme
@@ -89,8 +90,6 @@ fun ThemeEditorScreen(
             rightLabel = "Save theme",
             rightExplanation = blocked,
             onRight = { onSave(state.draft) },
-            dimSections = true,
-            dimReason = "Save or close the theme editor first",
             menuItems =
                 listOf(
                     PageMenuItem("Copy theme", "As JSON, to share") {
@@ -129,7 +128,7 @@ private fun EditorBody(
 ) {
     val problems = state.problems
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 200.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         ThemePreview(texture = texture)

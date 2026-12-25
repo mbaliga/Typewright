@@ -73,8 +73,8 @@ enum class NewProjectStage(
     val elsewhere: String,
 ) {
     SOURCE("Source", "Source was chosen when the project was made"),
-    BRIEF("Brief", "The Brief is on Home's menu"),
-    METRICS("Metrics", "Metrics are set in Font info, on Home's menu, once the project is made"),
+    BRIEF("Brief", "The Brief is in the menu, on Font"),
+    METRICS("Metrics", "Metrics are on Font, under Info, once the project is made"),
 }
 
 object DeckSeats {

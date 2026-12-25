@@ -2,32 +2,35 @@
 
 package com.asoc.candlepunch.ui.deck
 
-import kotlin.math.abs
-import kotlin.math.roundToInt
-
-/** What a key does to the deck. */
+/** What a key does to the navbar. */
 sealed interface DeckKeyCommand {
-    data class StepSection(
+    /** To the place [delta] along. */
+    data class StepPlace(
         val delta: Int,
     ) : DeckKeyCommand
 
-    data class GoToSection(
-        val section: DeckSection,
+    data class GoToPlace(
+        val place: DeckPlace,
     ) : DeckKeyCommand
 
-    data object OpenMap : DeckKeyCommand
+    /** To the view [delta] along on the upper band. */
+    data class StepView(
+        val delta: Int,
+    ) : DeckKeyCommand
 
-    /** Escape, and system back: exactly what the left circle does. */
+    /** The left button: the font in words, and back. */
+    data object Words : DeckKeyCommand
+
+    /** Escape, and system back. */
     data object Leave : DeckKeyCommand
 }
 
-/** The deck's keys and the arc's swipe, as pure functions so they can be tested off-device. */
+/** The navbar's keys, as pure functions so they can be tested off-device. */
 object DeckKeys {
     /**
-     * What [key] means for the deck, or null. ← → step between sections, digits 1–9 jump to one, M
-     * opens the Map. All of them are ignored while a text field, a list or a radio group has focus
-     * ([focusOwnsKeys]), or while a modifier is held, so the deck never steals a key something else
-     * uses; Escape always leaves.
+     * What [key] means for the navbar, or null. ← → step between places, 1 to 5 go to one, [ and ] step between the views of the open one and
+     * W shows the font in words. All of them are ignored while a text field, a list or a radio group has focus ([focusOwnsKeys]), or while a
+     * modifier is held, so the navbar never steals a key something else uses; Escape always leaves.
      */
     fun interpret(
         key: String,
@@ -37,49 +40,21 @@ object DeckKeys {
         if (key == "Escape") return DeckKeyCommand.Leave
         if (focusOwnsKeys || modified) return null
         return when (key) {
-            "ArrowLeft" -> {
-                DeckKeyCommand.StepSection(-1)
-            }
-
-            "ArrowRight" -> {
-                DeckKeyCommand.StepSection(1)
-            }
-
-            "m", "M" -> {
-                DeckKeyCommand.OpenMap
-            }
-
-            else -> {
-                key.singleOrNull()?.digitToIntOrNull()?.takeIf { it in 1..DeckSection.entries.size }?.let {
-                    DeckKeyCommand.GoToSection(DeckSection.entries[it - 1])
-                }
-            }
+            "ArrowLeft" -> DeckKeyCommand.StepPlace(-1)
+            "ArrowRight" -> DeckKeyCommand.StepPlace(1)
+            "[" -> DeckKeyCommand.StepView(-1)
+            "]" -> DeckKeyCommand.StepView(1)
+            "w", "W" -> DeckKeyCommand.Words
+            else -> key.singleOrNull()?.digitToIntOrNull()?.let { DeckPlace.entries.getOrNull(it - 1) }?.let(DeckKeyCommand::GoToPlace)
         }
     }
 
-    /** The section [delta] places from [from], or null past either end. */
+    /** The place [delta] along from the one [from] is in, or null past either end; from a room in no place, the first or the last. */
     fun step(
-        from: DeckSection,
+        from: DeckSection?,
         delta: Int,
-    ): DeckSection? = DeckSection.entries.getOrNull(from.ordinal + delta)
-
-    /**
-     * How many sections a drag of [dragLength] along the arc has turned it: one per label spacing
-     * (a fifth of the arc), dragging left bringing later sections to the apex.
-     */
-    fun turned(dragLength: Double): Double = -dragLength / (0.2 * DeckGeometry.SECTION_LENGTH)
-
-    /** The section at the apex when a drag of [dragLength] is released from [from], clamped to the ends. */
-    fun settle(
-        from: DeckSection,
-        dragLength: Double,
-    ): DeckSection {
-        val index = (from.ordinal + turned(dragLength).roundToInt()).coerceIn(0, DeckSection.entries.lastIndex)
-        return DeckSection.entries[index]
+    ): DeckPlace? {
+        val at = DeckPlace.of(from) ?: return if (delta > 0) DeckPlace.entries.first() else DeckPlace.entries.last()
+        return DeckPlace.entries.getOrNull(at.ordinal + delta)
     }
-
-    /** True when a drag is long enough to be a turn and not a tap that wobbled. */
-    fun isTurn(dragLength: Double): Boolean = abs(dragLength) >= TURN_SLOP
-
-    private const val TURN_SLOP = 8.0
 }

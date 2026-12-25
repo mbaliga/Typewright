@@ -36,7 +36,7 @@ class DrawKeysTest {
         assertEquals(DrawKeyAction.Cut, action(DrawKey.X, ctrl = true))
         assertNull(action(DrawKey.P, ctrl = true))
         assertEquals(DrawKeyAction.SelectAll, action(DrawKey.A, ctrl = true))
-        assertEquals(DrawKeyAction.OpenMap, action(DrawKey.M, ctrl = true))
+        assertEquals(DrawKeyAction.ShowWords, action(DrawKey.M, ctrl = true))
     }
 
     @Test

@@ -6,7 +6,6 @@ import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.draw.DrawInsets
 import com.asoc.candlepunch.ui.puck.PuckEdge
-import kotlin.math.min
 
 /**
  * Where the sheet's fixed glass sits and what that leaves free for the glyph, in dp. A phone has the
@@ -17,7 +16,7 @@ import kotlin.math.min
  */
 data class SheetLayout(
     val wide: Boolean,
-    /** The deck as drawn: its 172 dp frame scaled down on a screen narrower than the 390 dp it is drawn for. */
+    /** The navbar's height as drawn for this screen. */
     val deckVisibleDp: Double,
     /** How far above the bottom the inspector row's lower edge sits: 12 dp above the deck (SCREENS_V1 §2.5). */
     val inspectorBottomDp: Double,
@@ -53,7 +52,7 @@ data class SheetLayout(
             puckEdge: PuckEdge? = null,
         ): SheetLayout {
             val wide = canvasSizeDp.x >= WIDE_DP
-            val deckVisible = DeckGeometry.HEIGHT * min(1.0, canvasSizeDp.x / DeckGeometry.WIDTH)
+            val deckVisible = DeckGeometry.frame(canvasSizeDp.x, canvasSizeDp.y).height
             val inspectorBottom = deckVisible + DECK_TO_INSPECTOR_DP
             return if (wide) {
                 SheetLayout(

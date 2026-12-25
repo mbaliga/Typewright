@@ -6,24 +6,21 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
@@ -40,12 +37,9 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.layout
@@ -100,13 +94,12 @@ import com.asoc.candlepunch.ui.deck.DeckKeyCommand
 import com.asoc.candlepunch.ui.deck.DeckKeys
 import com.asoc.candlepunch.ui.deck.DeckLayout
 import com.asoc.candlepunch.ui.deck.DeckLeft
-import com.asoc.candlepunch.ui.deck.DeckRight
+import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckSeats
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.deck.NewProjectStage
 import com.asoc.candlepunch.ui.deck.SeatKind
-import com.asoc.candlepunch.ui.deck.StationStatus
 import com.asoc.candlepunch.ui.deck.SystemBackHandler
 import com.asoc.candlepunch.ui.deck.deckKeys
 import com.asoc.candlepunch.ui.deck.ownsDeckKeys
@@ -114,6 +107,11 @@ import com.asoc.candlepunch.ui.glass.CommandPalette
 import com.asoc.candlepunch.ui.glass.commandPaletteShortcut
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.shell.ConfirmBlock
+import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.PageHeader
+import com.asoc.candlepunch.ui.shell.PageMenu
+import com.asoc.candlepunch.ui.shell.PageMenuItem
+import com.asoc.candlepunch.ui.shell.deckClearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.MeaningColors
@@ -139,14 +137,11 @@ import kotlinx.coroutines.delay
  * - **Guide** lists what to do next, grouped by the kind of advice, then the drawing plan: the
  *   brief always leads to drawing.
  *
- * What the deck shows comes from [DeckSeats] alone. Its left circle is Back, which steps out of the
- * brief one place at a time ([BriefScreenUiState.back]) and then leaves through [onBack] to the
- * section the Brief was opened from ([section]); it is Close only on the new-project step, where
- * leaving discards something, and then an ink block asks first. Its right circle is the step's one
- * dominant action, which is removed from the page, or ⋯. The section arc is live: a tap, a swipe,
- * the arrow and digit keys and the Map take the person to another section through [onSection] and
- * [onMap], and they are dimmed, with a reason on tap, only during the new-project step. A chosen
- * answer is an ink block with paper text. There is no red anywhere here but the Close circle.
+ * What the navbar shows comes from [DeckSeats] alone. Its upper band is Ask, Brief and Guide, and its right button the step's one
+ * dominant action, which is removed from the page. The ‹ in the header steps out of the brief one place at a time
+ * ([BriefScreenUiState.back]) and then leaves through [onBack] to the section the Brief was opened from ([section]). During the new-project
+ * step, where leaving discards something, the places are not there, the left button is the red Close, and an ink block asks first. A chosen
+ * answer is an ink block with paper text. There is no red anywhere here but that button.
  * Where the style atlas cannot load, or no project is open, the screen says so in words.
  * [onOpenLearn], when given, opens the lesson a guide item points to.
  */
@@ -159,10 +154,8 @@ fun BriefScreen(
     onStartDrawing: () -> Unit = onBack,
     onOpenLearn: (() -> Unit)? = null,
     section: DeckSection = DeckSection.HOME,
-    onSection: (DeckSection) -> Unit = {},
-    onMap: (() -> Unit)? = null,
-    sectionStatus: (DeckSection) -> StationStatus? = { null },
 ) {
+    val nav = LocalSectionNav.current
     val position =
         remember(state.door, state.ethos, state.model, state.drawing, state.refining, state.focus) { state.askPosition() }
     val onBoard = state.newProject
@@ -207,13 +200,6 @@ fun BriefScreen(
         }
     }
 
-    fun goTo(target: DeckSection) {
-        when {
-            onBoard -> toast = FINISH_NEW_PROJECT_FIRST
-            target != section -> onSection(target)
-        }
-    }
-
     fun perform(action: DeckAction) {
         val step = position?.step
         when (action) {
@@ -240,11 +226,19 @@ fun BriefScreen(
         }
     }
 
+    fun press(index: Int) {
+        val seat = layout.seats[index]
+        when {
+            !seat.enabled -> toast = seat.why
+            !onBoard -> state.selectTab(BriefScreenTab.valueOf(seat.id.uppercase()))
+        }
+    }
+
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
     SystemBackHandler(enabled = true) { leave() }
 
-    Box(
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxSize()
@@ -252,23 +246,47 @@ fun BriefScreen(
                 .commandPaletteShortcut { paletteOpen = !paletteOpen }
                 .deckKeys { command ->
                     when (command) {
-                        is DeckKeyCommand.StepSection -> DeckKeys.step(section, command.delta)?.let(::goTo) != null
-                        is DeckKeyCommand.GoToSection -> true.also { goTo(command.section) }
-                        DeckKeyCommand.OpenMap -> onMap?.invoke() != null
-                        DeckKeyCommand.Leave -> true.also { leave() }
+                        is DeckKeyCommand.StepPlace -> {
+                            DeckKeys.step(section, command.delta)?.takeIf { !onBoard }?.let { nav?.goToPlace?.invoke(it) } != null
+                        }
+
+                        is DeckKeyCommand.GoToPlace -> {
+                            if (onBoard) false else nav?.goToPlace?.invoke(command.place) != null
+                        }
+
+                        is DeckKeyCommand.StepView -> {
+                            val to = layout.seats.indexOfFirst { it.id == layout.pressed } + command.delta
+                            (to in layout.seats.indices).also { if (it) press(to) }
+                        }
+
+                        DeckKeyCommand.Words -> {
+                            if (onBoard) false else nav?.toggleWords?.invoke() != null
+                        }
+
+                        DeckKeyCommand.Leave -> {
+                            true.also { leave() }
+                        }
                     }
                 }.focusRequester(focusRequester)
                 .focusable(),
     ) {
-        Column(modifier = Modifier.align(Alignment.TopCenter).widthIn(max = PAGE_WIDTH.dp).fillMaxSize()) {
-            PageHeader(title = if (onBoard) "New project" else "Brief", subtitle = state.subtitle, texture = texture)
+        val clearance = deckClearance(maxWidth, maxHeight)
+        Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            PageHeader(
+                title = if (onBoard) "New project" else "Brief",
+                subtitle = state.subtitle,
+                texture = texture,
+                onBack = if (onBoard) null else ::leave,
+                onMenu = { menuOpen = !menuOpen },
+            )
             Column(
                 modifier =
                     Modifier
                         .weight(1f)
+                        .widthIn(max = PAGE_WIDTH.dp)
                         .fillMaxWidth()
                         .verticalScroll(rememberScrollState())
-                        .padding(start = PAGE_SIDE.dp, end = PAGE_SIDE.dp, top = 4.dp, bottom = PAGE_BOTTOM.dp),
+                        .padding(start = PAGE_SIDE.dp, end = PAGE_SIDE.dp, top = 4.dp, bottom = clearance),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 when (state.tab) {
@@ -308,9 +326,14 @@ fun BriefScreen(
             texture = texture,
             modifier = Modifier.align(Alignment.BottomCenter),
             section = section,
-            left = layout.left,
+            left =
+                when {
+                    layout.left == DeckLeft.CLOSE -> DeckLeftButton.CLOSE
+                    nav?.toggleWords != null -> DeckLeftButton.WORDS
+                    else -> DeckLeftButton.NONE
+                },
             right = layout.right,
-            toggles =
+            views =
                 layout.seats.map {
                     DeckToggle(
                         it.label,
@@ -320,41 +343,36 @@ fun BriefScreen(
                         opens = it.kind == SeatKind.OPENS,
                     )
                 },
-            dimSections = onBoard,
+            showPlaces = !onBoard && nav != null,
             rightDimmed = layout.actionWhyNot != null,
-            rightLabel = layout.action?.let { DeckSeats.actionLabel(it, lettersExist) } ?: "More",
-            sectionStatus = sectionStatus,
-            onLeft = ::leave,
+            rightLabel = layout.action?.let { DeckSeats.actionLabel(it, lettersExist) },
+            sectionStatus = nav?.statusOf ?: { null },
+            onLeft = { if (layout.left == DeckLeft.CLOSE) leave() else nav?.toggleWords?.invoke() },
             onRight = {
                 val action = layout.action
                 when {
-                    action == null -> menuOpen = !menuOpen
+                    action == null -> Unit
                     layout.actionWhyNot != null -> toast = layout.actionWhyNot
                     else -> perform(action)
                 }
             },
-            onRightLong = if (layout.action != null) ({ menuOpen = true }) else null,
-            onToggle = { index ->
-                val seat = layout.seats[index]
-                when {
-                    !seat.enabled -> toast = seat.why
-                    !onBoard -> state.selectTab(BriefScreenTab.valueOf(seat.id.uppercase()))
-                }
-            },
-            onSection = ::goTo,
-            onMap = onMap,
+            onView = ::press,
+            onPlace = { nav?.goToPlace?.invoke(it) },
         )
         if (menuOpen) {
-            BriefMenu(
+            PageMenu(
                 texture = texture,
                 items =
-                    briefMenuItems(state, onBoard, nothingAnswered, onCommand = { paletteOpen = true }, onNothing = {
-                        toast =
-                            NOTHING_TO_CLEAR
-                    }) {
-                        confirm = PendingConfirm.START_OVER
-                    },
+                    briefMenuItems(
+                        state,
+                        onBoard,
+                        nothingAnswered,
+                        onCommand = { paletteOpen = true },
+                        onNothing = { toast = NOTHING_TO_CLEAR },
+                        onStartOver = { confirm = PendingConfirm.START_OVER },
+                    ) + (if (onBoard) emptyList() else nav?.menu.orEmpty()),
                 onDismiss = { menuOpen = false },
+                fromHeader = true,
             )
         }
         confirm?.let { pending ->
@@ -383,7 +401,6 @@ fun BriefScreen(
     }
 }
 
-private const val FINISH_NEW_PROJECT_FIRST = "Finish or close the new project first"
 private const val NOTHING_TO_CLEAR = "Nothing answered yet, so nothing to clear"
 private const val TOAST_MILLIS = 2600L
 
@@ -435,118 +452,26 @@ private fun briefMenuItems(
     onCommand: () -> Unit,
     onNothing: () -> Unit,
     onStartOver: () -> Unit,
-): List<MenuItem> {
-    val command = MenuItem("Command…", "Ctrl or ⌘ K", onCommand)
+): List<PageMenuItem> {
+    val command = PageMenuItem("Command…", "Ctrl or ⌘ K", onCommand)
     if (onBoard) return listOf(command)
     return listOf(
         command,
-        MenuItem("Try another door", "Go back to the six doors") {
+        PageMenuItem("Try another door", "Go back to the six doors") {
             state.selectTab(BriefScreenTab.ASK)
             state.chooseDoor(null)
         },
-        MenuItem("Start over", if (nothingAnswered) "Nothing answered yet" else "Clear every answer") {
+        PageMenuItem("Start over", if (nothingAnswered) "Nothing answered yet" else "Clear every answer") {
             if (nothingAnswered) onNothing() else onStartOver()
         },
-        MenuItem("Read the brief", "What your answers add up to") { state.selectTab(BriefScreenTab.BRIEF) },
-        MenuItem("See your guide", "What to draw, and why") { state.selectTab(BriefScreenTab.GUIDE) },
+        PageMenuItem("Read the brief", "What your answers add up to") { state.selectTab(BriefScreenTab.BRIEF) },
+        PageMenuItem("See your guide", "What to draw, and why") { state.selectTab(BriefScreenTab.GUIDE) },
     )
 }
 
 /** The page frame: the explorer's 18 dp gutter, room at the foot for the deck, a column no wider than a phone. */
 private const val PAGE_WIDTH = 430
 private const val PAGE_SIDE = 18
-private const val PAGE_BOTTOM = 200
-
-/**
- * The explorer's `.bar` without its buttons (the deck has them): the title (14, semibold) and under
- * it where in the page the person is (mono, 11, sentence case, muted), 12 below the status bar and
- * 16 above the page.
- */
-@Composable
-private fun PageHeader(
-    title: String,
-    subtitle: String,
-    texture: CanvasTexture,
-) {
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        BasicText(
-            text = title,
-            style =
-                TextStyle(
-                    fontFamily = FontFamily.Default,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = texture.fg.toColor(),
-                ),
-        )
-        BasicText(text = subtitle, style = monoStyle(texture.muted.toColor(), sizeSp = 11.0).copy(letterSpacing = 0.sp))
-    }
-}
-
-/** One line of the ⋯ menu: [title], a mono [note] under it, and what it does. */
-private class MenuItem(
-    val title: String,
-    val note: String,
-    val run: () -> Unit,
-)
-
-/**
- * The ⋯ menu, which rises from the deck's right circle: ink blocks with paper text, a mono second
- * line under each. A tap anywhere else closes it.
- */
-@Composable
-private fun BriefMenu(
-    texture: CanvasTexture,
-    items: List<MenuItem>,
-    onDismiss: () -> Unit,
-) {
-    val onInk = texture.canvas.toColor()
-    Box(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
-    ) {
-        Column(
-            modifier =
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = PAGE_SIDE.dp, bottom = MENU_BOTTOM.dp)
-                    .width(MENU_WIDTH.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-        ) {
-            for (item in items) {
-                Column(
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .background(texture.ink.toColor())
-                            .clickable {
-                                onDismiss()
-                                item.run()
-                            }.padding(horizontal = 13.dp, vertical = 11.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    BasicText(text = item.title, style = bodyStyle(onInk, sizeSp = 13.0))
-                    BasicText(
-                        text = item.note.uppercase(),
-                        style = monoStyle(onInk.copy(alpha = ON_INK_MUTED_ALPHA), sizeSp = 9.0).copy(letterSpacing = 0.12.em),
-                    )
-                }
-            }
-        }
-    }
-}
-
-private const val MENU_WIDTH = 230
-private const val MENU_BOTTOM = 136
 
 /** One line on the glass, in an ink block above the deck: why a control did not go anywhere. */
 @Composable
@@ -569,7 +494,7 @@ private fun Toast(
     )
 }
 
-private const val TOAST_BOTTOM = 184
+private const val TOAST_BOTTOM = 168
 
 // ---------------------------------------------------------------------------------------------
 // Shared pieces

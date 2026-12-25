@@ -2,13 +2,27 @@
 
 package com.asoc.candlepunch.ui.ship
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import com.asoc.candlepunch.compile.BackendAvailability
 import com.asoc.candlepunch.compile.CompileBackend
 import com.asoc.candlepunch.compile.CompileRequest
 import com.asoc.candlepunch.compile.CompileResult
 import com.asoc.candlepunch.compile.CompileSource
 import com.asoc.candlepunch.compile.OutputFormat
+import com.asoc.candlepunch.compile.platformCompileBackend
 import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter
+import com.asoc.candlepunch.ui.capture.LocalFileExporter
+import com.asoc.candlepunch.ui.project.OpenProject
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
 
 /**
  * The font as it stands, saved as one file to install and type with (docs/SHIP.md, "A font to try"). The block rule does not hold it back:
@@ -34,6 +48,48 @@ internal suspend fun saveTrialFont(
         ExportOutcome.Cancelled -> null
         is ExportOutcome.Failed -> "The font was built and not saved. ${outcome.message}"
     }
+}
+
+/** Saving a font to try, from any page that offers it: whether this device can build one, what is happening, and what came of the last one. */
+@Stable
+class TrialFont internal constructor(
+    private val project: OpenProject?,
+    private val backend: CompileBackend,
+    private val exporter: FileExporter,
+    private val scope: CoroutineScope,
+) {
+    var available: Boolean by mutableStateOf(false)
+        internal set
+    var building: Boolean by mutableStateOf(false)
+        private set
+
+    /** The line that says what happened to the last one; null before the first and after one the person called off. */
+    var said: String? by mutableStateOf(null)
+        private set
+
+    fun save() {
+        if (building) return
+        val subject = project?.let { shipSubjectOf(it) } ?: return
+        building = true
+        said = null
+        scope.launch {
+            try {
+                said = saveTrialFont(subject, backend, exporter)
+            } finally {
+                building = false
+            }
+        }
+    }
+}
+
+@Composable
+fun rememberTrialFont(project: OpenProject?): TrialFont {
+    val backend = remember { platformCompileBackend() }
+    val exporter = LocalFileExporter.current
+    val scope = rememberCoroutineScope()
+    val trial = remember(project?.session, project?.state?.font, exporter) { TrialFont(project, backend, exporter, scope) }
+    LaunchedEffect(trial) { trial.available = project != null && backend.availability() is BackendAvailability.Available }
+    return trial
 }
 
 private const val FONT_MIME = "font/ttf"

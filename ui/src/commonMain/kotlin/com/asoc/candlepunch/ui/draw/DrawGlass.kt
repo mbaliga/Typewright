@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asoc.candlepunch.ui.shell.MenuMark
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -53,6 +54,7 @@ fun DrawHeader(
     texture: CanvasTexture,
     projectLine: String,
     modifier: Modifier = Modifier,
+    onMenu: () -> Unit = {},
 ) {
     val controller = room.controller
     val state =
@@ -87,33 +89,38 @@ fun DrawHeader(
             subtitle = controller.modeLine ?: "$unicode · ${if (locked) "locked" else "unlocked"} · ${projectLine.substringBefore(" · ")}"
         }
     }
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+    Row(
+        modifier = modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(top = 4.dp),
+        verticalAlignment = Alignment.Top,
     ) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .padding(start = 14.dp, top = 8.dp, bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                BasicText(
+                    text = title,
+                    style =
+                        TextStyle(
+                            fontFamily = FontFamily.Default,
+                            fontSize = 14.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = texture.fg.toColor(),
+                        ),
+                )
+                if (locked && glyph != null) PadlockMark(texture)
+            }
             BasicText(
-                text = title,
-                style =
-                    TextStyle(
-                        fontFamily = FontFamily.Default,
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = texture.fg.toColor(),
-                    ),
+                text = subtitle,
+                style = Typography.mono(sizeSp = 11.0).copy(color = texture.muted.toColor(), letterSpacing = 0.sp),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            if (locked && glyph != null) PadlockMark(texture)
         }
-        BasicText(
-            text = subtitle,
-            style = Typography.mono(sizeSp = 11.0).copy(color = texture.muted.toColor(), letterSpacing = 0.sp),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        MenuMark(texture, onMenu)
     }
 }
 

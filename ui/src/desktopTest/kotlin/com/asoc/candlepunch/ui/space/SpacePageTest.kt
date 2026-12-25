@@ -193,7 +193,7 @@ class SpacePageTest {
             rig.frames(40)
             val edited = region(top, top + box - HANDLE_CLEAR) + region(top + box + HANDLE_CLEAR, top + box + LABELS)
             assertNotEquals(original, edited, "the row changed when the kerning did")
-            rig.click(deck.seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             assertEquals(
                 original,
@@ -207,7 +207,7 @@ class SpacePageTest {
             val gap = xAt((s.cells[0].right + s.cells[1].x) / 2.0)
             rig.drag(Vec2(gap, top + 30.0), Vec2(gap + 15.0, top + 30.0))
             assertEquals(kerned, kerningNow(), "nothing is edited while Before is shown")
-            rig.click(deck.seat("After", KERNING_SEATS))
+            tapExactly("After")
             rig.frames(60)
             assertEquals(
                 edited,
@@ -228,11 +228,11 @@ class SpacePageTest {
             rig.frames(40)
             val edited = region(top, top + box - HANDLE_CLEAR) + region(top + box + HANDLE_CLEAR, top + box + LABELS)
             // Menu: ⋯ then the last item, Make this the Before.
-            rig.click(deck.right)
+            rig.click(deck.menu)
             rig.frames(4)
-            rig.click(menuItem(index = MENU_BEFORE))
+            tapStartingWith(MENU_BEFORE)
             rig.frames(4)
-            rig.click(deck.seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             assertEquals(
                 edited,
@@ -243,31 +243,28 @@ class SpacePageTest {
 
     // ---- the menu and its sub-views ---------------------------------------------------------------
 
-    private fun SpacePageRig.menuItem(index: Int): Vec2 =
-        Vec2(widthDp - MENU_RIGHT - MENU_WIDTH / 2.0, MENU_BOTTOM_Y - (MENU_ITEMS - 1 - index) * MENU_PITCH - MENU_PITCH / 2.0)
-
     @Test
     fun theMenuOpensTheCommandPaletteAndTheThreeSubViewsAndBackClosesEach() =
         withSpacePage(ufo) {
             val deck = DeckPoints(widthDp, heightDp)
-            rig.click(deck.right)
+            rig.click(deck.menu)
             rig.frames(4)
             assertTrue(state.menuOpen)
-            rig.click(menuItem(MENU_COMMAND))
+            tapStartingWith(MENU_COMMAND)
             rig.frames(4)
             assertEquals(1, palette[0], "Command… is the first item and opens the palette")
             assertTrue(!state.menuOpen)
-            for ((index, panel) in listOf(
+            for ((item, panel) in listOf(
                 MENU_GROUPS to SpacePanel.GROUPS,
                 MENU_FEA to SpacePanel.FEATURES,
                 MENU_STRINGS to SpacePanel.STRINGS,
             )) {
-                rig.click(deck.right)
+                rig.click(deck.menu)
                 rig.frames(4)
-                rig.click(menuItem(index))
+                tapStartingWith(item)
                 rig.frames(6)
                 assertEquals(panel, state.panel)
-                rig.click(deck.left)
+                rig.click(deck.back)
                 rig.frames(4)
                 assertEquals(null, state.panel, "Back leaves the sub-view for the string")
             }
@@ -280,14 +277,14 @@ class SpacePageTest {
             val start = glyph("n").sidebearings()!!.right
             rig.key(Key.DirectionRight)
             assertEquals(start + 1, glyph("n").sidebearings()!!.right)
-            rig.click(deck.right)
+            rig.click(deck.menu)
             rig.frames(4)
-            rig.click(menuItem(MENU_UNDO))
+            tapStartingWith(MENU_UNDO)
             rig.frames(4)
             assertEquals(start, glyph("n").sidebearings()!!.right)
-            rig.click(deck.right)
+            rig.click(deck.menu)
             rig.frames(4)
-            rig.click(menuItem(MENU_REDO))
+            tapStartingWith(MENU_REDO)
             rig.frames(4)
             assertEquals(start + 1, glyph("n").sidebearings()!!.right)
         }
@@ -315,7 +312,7 @@ class SpacePageTest {
     fun escapeDoesWhatTheLeftCircleDoes() =
         withSpacePage(ufo) {
             val deck = DeckPoints(widthDp, heightDp)
-            rig.click(deck.right)
+            rig.click(deck.menu)
             rig.frames(4)
             assertTrue(state.menuOpen)
             rig.key(Key.Escape)
@@ -342,17 +339,12 @@ class SpacePageTest {
         // The grab handle sits across the foot of the ink block and is drawn only where the row can be edited, so the row is compared without it.
         const val HANDLE_CLEAR = 6.0
         const val LABELS = 34.0
-        const val MENU_ITEMS = 8
-        const val MENU_COMMAND = 0
-        const val MENU_UNDO = 1
-        const val MENU_REDO = 2
-        const val MENU_GROUPS = 4
-        const val MENU_FEA = 5
-        const val MENU_STRINGS = 6
-        const val MENU_BEFORE = 7
-        const val MENU_RIGHT = 18.0
-        const val MENU_WIDTH = 230.0
-        const val MENU_BOTTOM_Y = 707.5
-        const val MENU_PITCH = 51.5
+        const val MENU_COMMAND = "Command"
+        const val MENU_UNDO = "Undo"
+        const val MENU_REDO = "Redo"
+        const val MENU_GROUPS = "Groups"
+        const val MENU_FEA = ".fea"
+        const val MENU_STRINGS = "Control strings"
+        const val MENU_BEFORE = "Make this the Before"
     }
 }

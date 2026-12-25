@@ -151,6 +151,7 @@ class Safari {
   }
 }
 
+/** Every page: what is pressed to get there from the one before it, and what it says once it is up. */
 const PAGES = [
   ['Capture', /^No sheets yet$/],
   ['Trace', /Trace/],
@@ -161,6 +162,9 @@ const PAGES = [
   ['Learn', /Learn/],
   ['Workbook', /Workbook/],
 ]
+
+/** The rooms that are not a place of their own on the navbar: Finish opens on Check, and Learn and the Workbook are in the menu. */
+const PRESSED_FIRST = { Check: /^Finish$/, Learn: /^Menu$/, Workbook: /^Menu$/ }
 
 server.listen(0, '127.0.0.1', async () => {
   const safari = await Safari.open(`http://127.0.0.1:${server.address().port}/`)
@@ -176,13 +180,15 @@ server.listen(0, '127.0.0.1', async () => {
     await safari.press(/^Build (all|it)/)
     await safari.picture('02-built')
     await safari.press(/^Back$/)
-    step = 'proof'
-    await safari.press(/^Proof$/)
+    step = 'words'
+    await safari.press(/^See it in words$/)
     await safari.find(/^Your words$/)
-    await safari.picture('03-proof')
+    await safari.picture('03-words')
+    await safari.press(/^See it in words$/)
     for (const [index, [page, says]] of PAGES.entries()) {
       step = page
-      await safari.press(new RegExp(`^${page}$`))
+      if (PRESSED_FIRST[page]) await safari.press(PRESSED_FIRST[page])
+      if (page !== 'Check') await safari.press(new RegExp(`^${page}$`))
       await safari.find(says, 240000)
       await safari.picture(`${String(index + 4).padStart(2, '0')}-${page.toLowerCase()}`)
     }

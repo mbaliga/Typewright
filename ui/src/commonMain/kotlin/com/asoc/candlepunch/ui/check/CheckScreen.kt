@@ -237,8 +237,8 @@ internal fun CheckFrame(
         title = chrome.title,
         subtitle = chrome.subtitle,
         modifier = modifier,
-        toggles = chrome.toggles,
-        onToggle = { index ->
+        switches = chrome.toggles,
+        onSwitch = { index ->
             when (index) {
                 0 -> page.view = CheckView.REPORT
                 1 -> page.view = CheckView.ECONOMY
@@ -246,7 +246,6 @@ internal fun CheckFrame(
                 3 -> page.raw = true
             }
         },
-        onBack = { nav?.goTo?.invoke(DeckSection.HOME) },
         right = chrome.right,
         onRight = onRunAgain,
         rightDimmed = chrome.rightDimmed,

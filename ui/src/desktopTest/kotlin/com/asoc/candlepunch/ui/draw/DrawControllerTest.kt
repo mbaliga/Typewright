@@ -38,7 +38,7 @@ class DrawControllerTest {
 
         override fun openPalette(goToGlyph: Boolean) = Unit
 
-        override fun openMap() = Unit
+        override fun showWords() = Unit
 
         override fun showShortcuts() = Unit
 

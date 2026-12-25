@@ -104,7 +104,7 @@ internal fun CharacterSetScreen(
         LazyVerticalGrid(
             columns = GridCells.Adaptive(CELL_DP.dp),
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(start = GUTTER.dp, end = GUTTER.dp, bottom = 200.dp),
+            contentPadding = PaddingValues(start = GUTTER.dp, end = GUTTER.dp, bottom = LocalDeckClearance.current),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

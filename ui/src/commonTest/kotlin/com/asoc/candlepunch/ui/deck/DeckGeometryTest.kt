@@ -5,93 +5,106 @@ package com.asoc.candlepunch.ui.deck
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
-/** [DeckGeometry] against the numbers drawn in ui/v1-screens/Deck.dc.html. */
+/** [DeckGeometry]: on every screen there is, all of the navbar is on it, nothing touches anything else, and everything can be pressed. */
 class DeckGeometryTest {
-    private fun assertNear(
-        expected: Double,
-        actual: Double,
-        tolerance: Double = 0.05,
-    ) = assertTrue(abs(expected - actual) <= tolerance, "expected $expected, was $actual")
+    /** Phones small and large, upright and on their side, a folding phone open, an iPad both ways and in half, and a computer. */
+    private val screens =
+        listOf(
+            320.0 to 568.0,
+            360.0 to 640.0,
+            393.0 to 852.0,
+            430.0 to 932.0,
+            667.0 to 375.0,
+            852.0 to 393.0,
+            673.0 to 841.0,
+            744.0 to 1133.0,
+            1024.0 to 1366.0,
+            1180.0 to 820.0,
+            507.0 to 1366.0,
+            1440.0 to 900.0,
+        )
 
-    @Test
-    fun theArcsAreTheCanvasLengths() {
-        // The canvas's own constants: L1 = 441.5 (the section arc) and L2 = 245.0 (the toggle arc).
-        assertNear(441.5, DeckGeometry.SECTION_LENGTH)
-        assertNear(245.0, DeckGeometry.TOGGLE_LENGTH)
+    private fun forEachFrame(check: (String, DeckFrame, Double) -> Unit) {
+        for ((width, height) in screens) check("$width by $height", DeckGeometry.frame(width, height), height)
     }
 
     @Test
-    fun theArcsShareTheCanvasEndpoints() {
-        // Section arc `M -19.3 153.6 A 527 … 409.3 153.6`; toggle arc `M 73.4 62.8 A 585 … 316.6 62.8`.
-        val (sx0, sy0) = DeckGeometry.pointAt(DeckGeometry.SECTION_RADIUS, DeckGeometry.SECTION_HALF_ANGLE, 0.0)
-        val (sx1, sy1) = DeckGeometry.pointAt(DeckGeometry.SECTION_RADIUS, DeckGeometry.SECTION_HALF_ANGLE, DeckGeometry.SECTION_LENGTH)
-        assertNear(-19.3, sx0, 0.2)
-        assertNear(153.6, sy0, 0.2)
-        assertNear(409.3, sx1, 0.2)
-        assertNear(153.6, sy1, 0.2)
-        val (tx0, ty0) = DeckGeometry.pointAt(DeckGeometry.TOGGLE_RADIUS, DeckGeometry.TOGGLE_HALF_ANGLE, 0.0)
-        val (tx1, ty1) = DeckGeometry.pointAt(DeckGeometry.TOGGLE_RADIUS, DeckGeometry.TOGGLE_HALF_ANGLE, DeckGeometry.TOGGLE_LENGTH)
-        assertNear(73.4, tx0, 0.2)
-        assertNear(62.8, ty0, 0.2)
-        assertNear(316.6, tx1, 0.2)
-        assertNear(62.8, ty1, 0.2)
+    fun everythingIsOnTheScreen() =
+        forEachFrame { name, frame, _ ->
+            for (band in listOf(frame.places, frame.views)) {
+                for (angle in listOf(band.from, 0.0, band.to)) {
+                    val (x, y) = frame.point(band.radius, angle)
+                    val half = band.thickness / 2
+                    assertTrue(x - half >= 0 && x + half <= frame.width, "$name: a band is off the side")
+                    assertTrue(frame.oneRing || (y - half >= 0 && y + half <= frame.height), "$name: a band is off the foot or the head")
+                }
+            }
+            for (angle in listOf(frame.leftAngle, frame.rightAngle)) {
+                val (x, y) = frame.point(frame.buttonRing, angle)
+                assertTrue(x - frame.buttonRadius >= 0 && x + frame.buttonRadius <= frame.width, "$name: a button is off the side")
+                assertTrue(y - frame.buttonRadius >= 0 && y + frame.buttonRadius <= frame.height, "$name: a button is off the foot")
+            }
+        }
+
+    @Test
+    fun theBandsAndTheButtonsDoNotTouch() =
+        forEachFrame { name, frame, _ ->
+            if (!frame.oneRing) {
+                val between = (frame.views.radius - frame.views.thickness / 2) - (frame.places.radius + frame.places.thickness / 2)
+                assertTrue(between >= 4, "$name: the two bands are $between apart")
+            }
+            val leftGap = (frame.views.from - frame.leftAngle) * frame.buttonRing - frame.views.thickness / 2 - frame.buttonRadius
+            assertTrue(leftGap >= 4, "$name: the left button is $leftGap from the views")
+        }
+
+    @Test
+    fun everyPartIsAtLeast44DpToPress() =
+        forEachFrame { name, frame, _ ->
+            assertTrue(frame.places.thickness >= DeckGeometry.MIN_TOUCH && frame.views.thickness >= DeckGeometry.MIN_TOUCH, name)
+            assertTrue(2 * frame.buttonRadius >= DeckGeometry.MIN_TOUCH, name)
+            val seats = DeckGeometry.placeSeats(frame.places)
+            assertEquals(DeckPlace.entries.size, seats.size)
+            val apart = (seats[1].centre - seats[0].centre) * frame.places.radius
+            assertTrue(apart >= DeckGeometry.MIN_TOUCH, "$name: the places are $apart apart")
+        }
+
+    @Test
+    fun itTakesNoMoreOfTheScreenThanAFifthUprightAndOnItsSide() =
+        forEachFrame { name, frame, height -> assertTrue(frame.height <= height * 0.26, "$name: ${frame.height}") }
+
+    @Test
+    fun aPhoneOnItsSideHasOneRingAndEveryOtherScreenTwo() {
+        assertTrue(DeckGeometry.frame(852.0, 393.0).oneRing)
+        assertTrue(!DeckGeometry.frame(393.0, 852.0).oneRing)
+        assertTrue(!DeckGeometry.frame(1180.0, 820.0).oneRing)
+        assertTrue(!DeckGeometry.frame(393.0, 430.0).oneRing, "a phone with its keyboard up is still upright")
     }
 
     @Test
-    fun theMiddleOfEachArcIsStraightAboveTheCentre() {
-        val (x, y) = DeckGeometry.pointAt(DeckGeometry.TOGGLE_RADIUS, DeckGeometry.TOGGLE_HALF_ANGLE, DeckGeometry.TOGGLE_LENGTH / 2)
-        assertNear(195.0, x)
-        assertNear(DeckGeometry.CENTER_Y - DeckGeometry.TOGGLE_RADIUS, y)
-    }
+    fun aPointOnABandIsFoundOnIt() =
+        forEachFrame { name, frame, _ ->
+            val (px, py) = frame.point(frame.places.radius, (frame.places.from + frame.places.to) / 2)
+            assertSame(frame.places, frame.bandAt(px, py), name)
+            val (vx, vy) = frame.point(frame.views.radius, (frame.views.from + frame.views.to) / 2)
+            assertSame(frame.views, frame.bandAt(vx, vy), name)
+            assertNull(frame.bandAt(0.0, 0.0), name)
+        }
 
     @Test
-    fun sectionLabelsAreTwoEitherSideAtTheCanvasOpacities() {
-        val draw = DeckGeometry.sectionLabels(DeckSection.DRAW)
-        assertEquals(listOf("CAPTURE", "TRACE", "DRAW", "SPACE", "CHECK"), draw.map { it.text })
-        assertEquals(listOf(0.38, 0.72, 1.0, 0.72, 0.38), draw.map { it.alpha })
-        assertEquals(listOf(false, false, true, false, false), draw.map { it.current })
-        assertNear(0.5 * DeckGeometry.SECTION_LENGTH, draw[2].centerLength)
-        assertNear(4 * 7.6 + 24, draw[2].bandLength)
-    }
-
-    @Test
-    fun anEdgeSectionLeavesBlanksOnItsOpenSide() {
-        val home = DeckGeometry.sectionLabels(DeckSection.HOME)
-        assertEquals(listOf("", "", "HOME", "CAPTURE", "TRACE"), home.map { it.text })
-        assertEquals(listOf(0.0, 0.0, 1.0, 0.72, 0.38), home.map { it.alpha })
-    }
-
-    @Test
-    fun thereIsNoBriefSection() {
-        assertTrue(DeckSection.entries.none { it.label.equals("Brief", ignoreCase = true) })
-    }
-
-    @Test
-    fun toggleLabelsAreCentredAndGroupsLeaveAGap() {
-        // Draw's own: Outline* | Fill || Construction*
-        val toggles = listOf(DeckToggle("Outline", on = true), DeckToggle("Fill"), DeckToggle("Construction", on = true, groupStart = true))
-        val labels = DeckGeometry.toggleLabels(toggles)
-        assertEquals(listOf("OUTLINE", "FILL", "CONSTRUCTION"), labels.map { it.text })
-        assertEquals(listOf(true, false, true), labels.map { it.current })
-        // widths are length * 6.4 + 13: 57.8, 38.6, 89.8; total with the 12 gap = 198.2.
-        assertNear(57.8, labels[0].bandLength)
-        assertNear(38.6, labels[1].bandLength)
-        assertNear(89.8, labels[2].bandLength)
-        val start = labels[0].centerLength - labels[0].bandLength / 2
-        val end = labels[2].centerLength + labels[2].bandLength / 2
-        assertNear(DeckGeometry.TOGGLE_LENGTH / 2, (start + end) / 2)
-        assertNear(12.0, (labels[2].centerLength - labels[2].bandLength / 2) - (labels[1].centerLength + labels[1].bandLength / 2))
-    }
-
-    @Test
-    fun noMoreThanSixToggles() {
-        assertEquals(6, DeckGeometry.toggleLabels((1..9).map { DeckToggle("T$it") }).size)
-    }
-
-    @Test
-    fun noTogglesLeaveNoLabels() {
-        assertTrue(DeckGeometry.toggleLabels(emptyList()).isEmpty())
+    fun theViewsShareTheBandAndLongLabelsAreMadeToFit() {
+        val band = DeckGeometry.frame(393.0, 852.0).views
+        val (seats, fit) = DeckGeometry.viewSeats(band, listOf(60.0, 40.0, 30.0))
+        assertEquals(1.0, fit)
+        assertEquals(3, seats.size)
+        assertTrue(seats.zipWithNext().all { (a, b) -> a.centre < b.centre })
+        val end = seats.last().centre + seats.last().half
+        assertTrue(abs(end * band.radius + band.thickness / 2 - DeckGeometry.VIEW_INSET - (band.to * band.radius + band.thickness / 2 - DeckGeometry.VIEW_INSET)) < 0.5, "the last pill ends where the band does")
+        val (_, tight) = DeckGeometry.viewSeats(band, listOf(90.0, 90.0, 90.0, 90.0))
+        assertTrue(tight < 1.0 && tight >= 0.6)
+        assertEquals(1, DeckGeometry.nearest(seats, seats[1].centre + 0.001))
     }
 }

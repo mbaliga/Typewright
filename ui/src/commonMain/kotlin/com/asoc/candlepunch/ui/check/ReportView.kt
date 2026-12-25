@@ -43,12 +43,12 @@ import com.asoc.candlepunch.qa.report.Severity
 import com.asoc.candlepunch.qa.report.SeverityBar
 import com.asoc.candlepunch.qa.report.statText
 import com.asoc.candlepunch.qa.report.withThousands
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
 import kotlinx.coroutines.delay
 
-private const val DECK_CLEARANCE_DP = 200
 private const val RAW_PANEL_ALPHA = 0.06f
 private const val MESSAGE_LIMIT = 400
 private const val OUTCOMES_SHOWN = 40
@@ -143,7 +143,7 @@ internal fun ReportPage(
         LayerOneSection(texture, run, raw, showPasses, actions)
         Spacer(Modifier.height(10.dp))
         NotMeasuredView(texture)
-        Spacer(Modifier.height(DECK_CLEARANCE_DP.dp))
+        Spacer(Modifier.height(LocalDeckClearance.current))
     }
 }
 

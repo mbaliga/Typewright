@@ -31,15 +31,16 @@ import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.engine.trace.capture.ImageCorner
 import com.asoc.candlepunch.engine.trace.capture.findCornerMarks
 import com.asoc.candlepunch.ui.deck.ControlDeck
-import com.asoc.candlepunch.ui.deck.DeckLeft
+import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.deck.SystemBackHandler
-import com.asoc.candlepunch.ui.shell.ScreenHeader
+import com.asoc.candlepunch.ui.shell.PageHeader
+import com.asoc.candlepunch.ui.shell.PageSwitches
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.launch
 import kotlin.time.TimeSource
+import kotlinx.coroutines.launch
 
 /** Shown where there is no camera to use, so the person is told why and what to do instead (law 4). */
 internal const val NO_CAMERA_HERE: String =
@@ -120,7 +121,7 @@ fun CameraFrame(
             CornerOverlay(tracker, grid, ink, texture.canvas.toColor())
         }
         Column(Modifier.align(Alignment.TopStart)) {
-            ScreenHeader(
+            PageHeader(
                 title = "Camera",
                 subtitle =
                     when (access) {
@@ -130,6 +131,18 @@ fun CameraFrame(
                         is CameraAccess.Unavailable -> "no camera"
                     },
                 texture = texture,
+                switches = {
+                    PageSwitches(
+                        texture = texture,
+                        switches =
+                            listOf(
+                                DeckToggle("Flash", on = flash, enabled = feed != null, why = "There is no camera to light."),
+                                DeckToggle("Grid", on = grid),
+                            ),
+                        onRefused = { message = it },
+                        onSwitch = { if (it == 0) flash = !flash else grid = !grid },
+                    )
+                },
             )
         }
         val words =
@@ -157,16 +170,11 @@ fun CameraFrame(
             texture = texture,
             modifier = Modifier.align(Alignment.BottomCenter),
             section = DeckSection.CAPTURE,
-            left = DeckLeft.CLOSE,
+            left = DeckLeftButton.CLOSE,
             right = DeckRight.SHUTTER,
             rightDimmed = feed == null || !armed || shooting,
             rightLabel = if (manual) "Shutter, manual" else "Shutter",
-            hideSections = true,
-            toggles =
-                listOf(
-                    DeckToggle("Flash", on = flash, enabled = feed != null, why = "There is no camera to light."),
-                    DeckToggle("Grid", on = grid, groupStart = true),
-                ),
+            showPlaces = false,
             onLeft = onClose,
             onRight = {
                 val camera = feed
@@ -200,12 +208,6 @@ fun CameraFrame(
                 if (feed != null) {
                     manual = !manual
                     message = if (manual) "Manual: the shutter is armed and the blur, light and angle limits are off." else null
-                }
-            },
-            onToggle = { index ->
-                when (index) {
-                    0 -> if (feed != null) flash = !flash
-                    else -> grid = !grid
                 }
             },
         )

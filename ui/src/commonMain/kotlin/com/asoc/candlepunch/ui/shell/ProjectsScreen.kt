@@ -151,18 +151,18 @@ fun ProjectsScreen(
     Box(modifier = modifier) {
         SectionScaffold(
             texture = texture,
-            section = DeckSection.HOME,
+            // The projects are above every place: with one open the places lead back into it, and none is the open one.
+            section = null,
             title = "Candlepunch",
             subtitle = "Version $APP_VERSION",
             modifier = Modifier.fillMaxSize(),
-            toggles = listOf(DeckToggle("Recent", on = !all), DeckToggle("All", on = all)),
-            onToggle = { all = it == 1 },
+            views = listOf(DeckToggle("Recent", on = !all), DeckToggle("All", on = all)),
+            onView = { all = it == 1 },
             left = DeckLeft.NONE,
             right = DeckRight.PLUS,
             rightLabel = "New project",
             onRight = ::create,
-            dimSections = open == null,
-            dimReason = "Open or start a project first",
+            places = open != null,
         ) {
             Column(
                 modifier =
@@ -170,7 +170,7 @@ fun ProjectsScreen(
                         .fillMaxSize()
                         .verticalScroll(
                             rememberScrollState(),
-                        ).padding(start = 18.dp, end = 18.dp, bottom = 200.dp),
+                        ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 if (message != null) BasicText(text = message.orEmpty(), style = monoStyle(muted))

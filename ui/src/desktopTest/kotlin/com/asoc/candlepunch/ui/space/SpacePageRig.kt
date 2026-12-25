@@ -235,16 +235,6 @@ internal class SpacePageRig(
         rig.frames(8)
     }
 
-    /** Holds the control whose words are exactly [words], as a long press does. */
-    fun longPressExactly(words: String) {
-        val node =
-            controls().firstOrNull { it.first == words }?.second
-                ?: error("nothing to hold named $words among ${controls().map { it.first }}")
-        checkNotNull(node.config.getOrNull(SemanticsActions.OnLongClick)?.action) { "'$words' has no long press" }.invoke()
-        Snapshot.sendApplyNotifications()
-        rig.frames(8)
-    }
-
     /** What a screen reader says of each part of the page that has a description (the string's row says its letters and the selection's numbers). */
     fun descriptions(): List<String> {
         val found = ArrayList<String>()
@@ -331,10 +321,9 @@ internal class SpacePageRig(
     }
 }
 
-/** Where the router was asked to go while a test ran: the sections the deck's arc sent it to, and how often the Map was opened. */
+/** Where the router was asked to go while a test ran: the rooms the navbar sent it to. */
 internal class RouterLog {
     val sections = mutableListOf<DeckSection>()
-    var maps = 0
 }
 
 /** A parser that is not there, so a page test never depends on which Python the machine running it has. */
@@ -365,7 +354,7 @@ internal fun withSpacePage(
         CompositionLocalProvider(
             LocalProjectWorkspace provides workspace,
             LocalGlyphNav provides GlyphNav(current = glyph, open = {}, select = { selections += it }),
-            LocalSectionNav provides SectionNav(current = DeckSection.SPACE, goTo = { router.sections += it }, openMap = { router.maps++ }),
+            LocalSectionNav provides SectionNav(current = DeckSection.SPACE, goTo = { router.sections += it }),
         ) {
             SpaceRoom(
                 active = active?.value ?: true,

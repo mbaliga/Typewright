@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.ui.shell
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
@@ -9,19 +10,27 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,16 +39,30 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.ui.deck.ControlDeck
+import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.deck.DeckKeyCommand
 import com.asoc.candlepunch.ui.deck.DeckKeys
 import com.asoc.candlepunch.ui.deck.DeckLeft
+import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
@@ -60,38 +83,46 @@ class PageMenuItem(
 )
 
 /**
- * The page frame every screen but the Brief and the sheet shares: the explorer's header (a 14 sp
- * title and a mono line under it), the page, and the control deck at the foot, with the section arc
- * live. [toggles] are this page's views (SCREENS_V1 §2.4); the left circle is Back, which goes up
- * one level ([onBack]), or hidden where there is nowhere up ([DeckLeft.NONE]); the right is ⋯, whose
- * menu starts with Command… and then [menuItems]. Esc and the system back do what the left circle
- * does. Keys, taps and swipes on the section arc go through [LocalSectionNav].
+ * The page frame every screen shares but the Brief and the two that are drawn on the sheet: a header ([PageHeader]) with the page's menu in it,
+ * the page, and the navbar at the foot.
+ *
+ * [views] are this room's own views, for the navbar's upper band; a room that shares its place with another ([placeViews]) has the rooms there
+ * instead. [switches] are settings of the page: they stay on the page, in a row under its header, and never on the navbar. [onBack] is given
+ * by a page that lies under another, which then has a ‹ in its header, and only its own views on the band; the platform's back and Esc do the
+ * same. On a page that lies under nothing they go to Font, and from there to the projects.
+ *
+ * [left] is [DeckLeft.CLOSE] in something that commits nothing until it is finished: the navbar then holds the red Close and the page's action
+ * alone. The menu holds [menuItems], then what the whole app has.
  */
 @Composable
 fun SectionScaffold(
     texture: CanvasTexture,
-    section: DeckSection,
+    section: DeckSection?,
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    toggles: List<DeckToggle> = emptyList(),
-    onToggle: (Int) -> Unit = {},
+    views: List<DeckToggle> = emptyList(),
+    onView: (Int) -> Unit = {},
+    switches: List<DeckToggle> = emptyList(),
+    onSwitch: (Int) -> Unit = {},
     left: DeckLeft = DeckLeft.BACK,
-    onBack: () -> Unit = {},
+    onBack: (() -> Unit)? = null,
+    /** What the ‹ says to a screen reader; null where something else on the page goes back and no ‹ is drawn. */
+    backLabel: String? = "Back",
     menuItems: List<PageMenuItem> = emptyList(),
-    /** The right circle: ⋯ (the page menu) by default, or a primary action ([onRight] runs it; [rightDimmed] says it cannot yet). */
-    right: DeckRight = DeckRight.MENU,
+    /** False where the places lead nowhere yet, as with no project open. */
+    places: Boolean = true,
+    /** The page's one main action, or none; [onRight] runs it and [rightDimmed] says that it cannot run yet. */
+    right: DeckRight = DeckRight.NONE,
     onRight: (() -> Unit)? = null,
     rightDimmed: Boolean = false,
     rightLabel: String? = null,
-    /** What a tap on a dimmed right circle says. */
+    /** What a tap on a dimmed right button says. */
     rightExplanation: String? = null,
-    /** Dims the section arc and makes it inert, saying [dimReason] on a tap: for a state that sits under a section. */
-    dimSections: Boolean = false,
-    dimReason: String = "",
     content: @Composable BoxScope.() -> Unit,
 ) {
     val nav = LocalSectionNav.current
+    val openProjects = LocalOpenProjects.current
     var menuOpen by remember { mutableStateOf(false) }
     var paletteOpen by remember { mutableStateOf(false) }
     var toast by remember { mutableStateOf<String?>(null) }
@@ -103,19 +134,37 @@ fun SectionScaffold(
     }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focusRequester.requestFocus() } }
+    val closing = left == DeckLeft.CLOSE
+    val band =
+        if (onBack != null || closing) {
+            views.mapIndexed { index, toggle -> PlaceView(toggle) { onView(index) } }
+        } else {
+            placeViews(section, views, onView, nav)
+        }
 
     fun leave() {
-        if (left != DeckLeft.NONE) onBack()
+        when {
+            onBack != null -> onBack()
+            left == DeckLeft.NONE -> Unit
+            section != DeckSection.HOME -> nav?.goTo?.invoke(DeckSection.HOME)
+            else -> openProjects?.invoke()
+        }
     }
 
-    fun goTo(target: DeckSection) {
+    fun press(index: Int) {
+        val view = band.getOrNull(index) ?: return
+        if (view.toggle.enabled) view.open() else toast = view.toggle.why
+    }
+
+    fun act() {
         when {
-            dimSections -> toast = dimReason
-            target != section -> nav?.goTo?.invoke(target)
+            onRight == null -> Unit
+            rightDimmed -> toast = rightExplanation ?: "Not available yet"
+            else -> onRight()
         }
     }
     SystemBackHandler(enabled = left != DeckLeft.NONE) { leave() }
-    Box(
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxSize()
@@ -123,46 +172,80 @@ fun SectionScaffold(
                 .commandPaletteShortcut { paletteOpen = !paletteOpen }
                 .deckKeys { command ->
                     when (command) {
-                        is DeckKeyCommand.StepSection -> DeckKeys.step(section, command.delta)?.let(::goTo) != null
-                        is DeckKeyCommand.GoToSection -> true.also { goTo(command.section) }
-                        DeckKeyCommand.OpenMap -> nav?.openMap?.invoke() != null
-                        DeckKeyCommand.Leave -> true.also { leave() }
+                        is DeckKeyCommand.StepPlace -> {
+                            DeckKeys.step(section, command.delta)?.takeIf { !closing && places }?.let { nav?.goToPlace?.invoke(it) } != null
+                        }
+
+                        is DeckKeyCommand.GoToPlace -> {
+                            if (closing || !places) false else nav?.goToPlace?.invoke(command.place) != null
+                        }
+
+                        is DeckKeyCommand.StepView -> {
+                            val to = band.indexOfFirst { it.toggle.on } + command.delta
+                            (to in band.indices).also { if (it) press(to) }
+                        }
+
+                        DeckKeyCommand.Words -> {
+                            if (closing) false else nav?.toggleWords?.invoke() != null
+                        }
+
+                        DeckKeyCommand.Leave -> {
+                            true.also { leave() }
+                        }
                     }
                 }.focusRequester(focusRequester)
                 .focusable(),
     ) {
+        val clearance = deckClearance(maxWidth, maxHeight, band.isNotEmpty())
         Column(modifier = Modifier.fillMaxSize()) {
-            ScreenHeader(title = title, subtitle = subtitle, texture = texture)
-            Box(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
+            PageHeader(
+                title = title,
+                subtitle = subtitle,
+                texture = texture,
+                onBack = onBack.takeIf { !closing && backLabel != null },
+                backLabel = backLabel ?: "Back",
+                onMenu = { menuOpen = !menuOpen },
+                switches =
+                    if (switches.isEmpty()) {
+                        null
+                    } else {
+                        { PageSwitches(texture, switches, onRefused = { toast = it }, onSwitch = onSwitch) }
+                    },
+            )
+            CompositionLocalProvider(LocalDeckClearance provides clearance) {
+                Box(modifier = Modifier.weight(1f).fillMaxWidth(), content = content)
+            }
         }
         ControlDeck(
             texture = texture,
             modifier = Modifier.align(Alignment.BottomCenter),
             section = section,
-            left = left,
+            left =
+                when {
+                    closing -> DeckLeftButton.CLOSE
+                    left != DeckLeft.NONE && nav?.toggleWords != null -> DeckLeftButton.WORDS
+                    else -> DeckLeftButton.NONE
+                },
+            wordsShown = nav?.wordsShown == true,
             right = right,
             rightDimmed = rightDimmed,
             rightLabel = rightLabel,
-            dimSections = dimSections,
-            toggles = toggles,
+            views = band.map { it.toggle },
+            showPlaces = !closing && places && nav != null,
             sectionStatus = nav?.statusOf ?: { null },
-            onLeft = ::leave,
-            onRight = {
-                when {
-                    onRight == null -> menuOpen = !menuOpen
-                    rightDimmed -> toast = rightExplanation ?: "Not available yet"
-                    else -> onRight()
-                }
-            },
-            onToggle = { index -> toggles.getOrNull(index)?.let { if (it.enabled) onToggle(index) else toast = it.why } },
-            onSection = if (nav == null) null else ::goTo,
-            onMap = nav?.openMap,
+            onLeft = { if (closing) leave() else nav?.toggleWords?.invoke() },
+            onRight = ::act,
+            onView = ::press,
+            onPlace = { nav?.goToPlace?.invoke(it) },
         )
         if (menuOpen) {
             PageMenu(
                 texture = texture,
-                items = listOf(PageMenuItem("Command…", "Ctrl or ⌘ K") { paletteOpen = true }) + menuItems,
+                items =
+                    menuItems + (if (closing) emptyList() else nav?.menu.orEmpty()) +
+                        PageMenuItem("Command…", "Ctrl or ⌘ K") { paletteOpen = true },
                 onDismiss = { menuOpen = false },
+                fromHeader = true,
             )
         }
         toast?.let { SectionToast(text = it, texture = texture, modifier = Modifier.align(Alignment.BottomCenter)) }
@@ -177,59 +260,187 @@ fun SectionScaffold(
 
 private const val TOAST_MILLIS = 2600L
 
+/** How much room a page leaves at its foot, so that its last line can be scrolled clear of the navbar. */
+val LocalDeckClearance = compositionLocalOf { 180.dp }
+
+/** The navbar's height on a screen [width] by [height], and a little air. */
+fun deckClearance(
+    width: Dp,
+    height: Dp,
+    hasViews: Boolean = true,
+): Dp = (DeckGeometry.frame(width.value.toDouble(), height.value.toDouble(), hasViews).height + 26).dp
+
 /**
- * The explorer's `.bar` without its buttons (the deck has them): the title (14, semibold) and under
- * it where in the page the person is (mono, 11, sentence case, muted), 12 below the status bar and
- * 16 above the page.
+ * A page's header: a ‹ when the page lies under another, the [title] (14, semibold) over where in it the person is (mono, 11, muted), the
+ * page's own switches, and ⋯, which opens the menu. The two marks are 44 dp targets that take no room from the words.
  */
+@Composable
+fun PageHeader(
+    title: String,
+    subtitle: String,
+    texture: CanvasTexture,
+    modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
+    backLabel: String = "Back",
+    onMenu: (() -> Unit)? = null,
+    switches: (@Composable () -> Unit)? = null,
+) {
+    BoxWithConstraints(modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
+        val besideTitle = maxWidth >= SWITCHES_BESIDE_TITLE_DP.dp
+        Column {
+            Row(modifier = Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.Top) {
+                if (onBack != null) HeaderMark(backLabel, texture, onBack) { ink -> drawChevron(ink) }
+                Column(
+                    modifier = Modifier.weight(1f).padding(start = if (onBack == null) 18.dp else 0.dp, top = 8.dp, bottom = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    BasicText(
+                        text = title,
+                        style =
+                            TextStyle(
+                                fontFamily = FontFamily.Default,
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = texture.fg.toColor(),
+                            ),
+                    )
+                    if (subtitle.isNotEmpty()) {
+                        BasicText(
+                            text = subtitle,
+                            style = Typography.mono(sizeSp = 11.0).copy(color = texture.muted.toColor(), letterSpacing = 0.sp),
+                        )
+                    }
+                }
+                if (besideTitle) switches?.invoke()
+                if (onMenu != null) HeaderMark("Menu", texture, onMenu) { ink -> drawDots(ink) }
+            }
+            if (!besideTitle && switches != null) Box(Modifier.padding(start = 11.dp, bottom = 8.dp)) { switches() }
+        }
+    }
+}
+
+/** From this width the page's switches stand beside its title and not under it. */
+private const val SWITCHES_BESIDE_TITLE_DP = 560
+
+/** One of the header's two marks: 44 dp to press, a drawn sign in the middle. */
+@Composable
+private fun HeaderMark(
+    description: String,
+    texture: CanvasTexture,
+    onClick: () -> Unit,
+    draw: DrawScope.(Color) -> Unit,
+) {
+    val ink = texture.ink.toColor()
+    Canvas(
+        Modifier
+            .size(44.dp)
+            .semantics { contentDescription = description }
+            .clickable(role = Role.Button, onClick = onClick),
+    ) { draw(ink) }
+}
+
+/** The ⋯ of a header that is not [PageHeader]: Draw has its own, which holds the glyph and its lock. */
+@Composable
+internal fun MenuMark(
+    texture: CanvasTexture,
+    onClick: () -> Unit,
+) = HeaderMark("Menu", texture, onClick) { ink -> drawDots(ink) }
+
+private fun DrawScope.drawChevron(ink: Color) {
+    val path =
+        Path().apply {
+            moveTo(center.x + 3.dp.toPx(), center.y - 7.dp.toPx())
+            lineTo(center.x - 4.dp.toPx(), center.y)
+            lineTo(center.x + 3.dp.toPx(), center.y + 7.dp.toPx())
+        }
+    drawPath(path, ink, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Square))
+}
+
+private fun DrawScope.drawDots(ink: Color) {
+    for (step in -1..1) drawCircle(ink, 1.9.dp.toPx(), Offset(center.x + step * 6.5.dp.toPx(), center.y))
+}
+
+/** The page's settings, in a row: an ink block where one is on, with a gap between groups. One that cannot be turned on yet says why. */
+@Composable
+internal fun PageSwitches(
+    texture: CanvasTexture,
+    switches: List<DeckToggle>,
+    onRefused: (String?) -> Unit,
+    onSwitch: (Int) -> Unit,
+) {
+    val ink = texture.ink.toColor()
+    val ground = texture.canvas.toColor()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        switches.forEachIndexed { index, switch ->
+            if (switch.groupStart && index > 0) Spacer(Modifier.width(14.dp))
+            Box(
+                modifier =
+                    Modifier
+                        .heightIn(min = 44.dp)
+                        .semantics {
+                            role = Role.Tab
+                            selected = switch.on
+                        }.clickable { if (switch.enabled) onSwitch(index) else onRefused(switch.why) },
+                contentAlignment = Alignment.Center,
+            ) {
+                BasicText(
+                    text = switch.label,
+                    style =
+                        TextStyle(
+                            fontFamily = FontFamily.Default,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.Medium,
+                            color = (if (switch.on) ground else ink).copy(alpha = if (switch.enabled) 1f else 0.35f),
+                        ),
+                    modifier =
+                        Modifier
+                            .background(if (switch.on) ink else Color.Transparent)
+                            .padding(horizontal = 7.dp, vertical = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+/** The header of a page with nothing in its header but words, as the screens that have no menu use it. */
 @Composable
 fun ScreenHeader(
     title: String,
     subtitle: String,
     texture: CanvasTexture,
     modifier: Modifier = Modifier,
-) {
-    Column(
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .windowInsetsPadding(WindowInsets.statusBars)
-                .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        BasicText(
-            text = title,
-            style =
-                TextStyle(
-                    fontFamily = FontFamily.Default,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = texture.fg.toColor(),
-                ),
-        )
-        if (subtitle.isNotEmpty()) {
-            BasicText(text = subtitle, style = Typography.mono(sizeSp = 11.0).copy(color = texture.muted.toColor(), letterSpacing = 0.sp))
-        }
-    }
-}
+) = PageHeader(title = title, subtitle = subtitle, texture = texture, modifier = modifier)
 
-/** The ⋯ menu, rising from the deck's right circle: ink blocks with paper text and a mono second line. A tap elsewhere closes it. */
+/**
+ * A menu: ink blocks with paper text and a mono second line. It hangs from the header's ⋯, or, for the choices of a page's main action, rises
+ * from the navbar's right button. It scrolls when it is longer than the page, and a tap elsewhere closes it.
+ */
 @Composable
 fun PageMenu(
     texture: CanvasTexture,
     items: List<PageMenuItem>,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    fromHeader: Boolean = false,
 ) {
     val onInk = texture.canvas.toColor()
-    Box(
+    BoxWithConstraints(
         modifier =
             modifier
                 .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.statusBars)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onDismiss),
     ) {
+        // Over the right button, which on a wide screen is in the middle of the page.
+        val aside = ((maxWidth - DeckGeometry.MAX_WIDTH.dp) / 2).coerceAtLeast(0.dp)
+        val place =
+            if (fromHeader) {
+                Modifier.align(Alignment.TopEnd).padding(end = 10.dp, top = MENU_TOP.dp, bottom = 10.dp)
+            } else {
+                Modifier.align(Alignment.BottomEnd).padding(end = aside + 12.dp, top = MENU_TOP.dp, bottom = MENU_BOTTOM.dp)
+            }
         Column(
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = MENU_BOTTOM.dp).width(MENU_WIDTH.dp),
+            modifier = place.width(MENU_WIDTH.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             for (item in items) {
@@ -256,7 +467,8 @@ fun PageMenu(
 }
 
 private const val MENU_WIDTH = 230
-private const val MENU_BOTTOM = 136
+private const val MENU_BOTTOM = 152
+private const val MENU_TOP = 48
 
 /** One line on the glass, in an ink block above the deck: why a control did not go anywhere. */
 @Composable
@@ -270,7 +482,7 @@ fun SectionToast(
         style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, color = texture.canvas.toColor()),
         modifier =
             modifier
-                .padding(start = 18.dp, end = 18.dp, bottom = 184.dp)
+                .padding(start = 18.dp, end = 18.dp, bottom = 168.dp)
                 .background(texture.ink.toColor())
                 .padding(horizontal = 13.dp, vertical = 10.dp),
     )

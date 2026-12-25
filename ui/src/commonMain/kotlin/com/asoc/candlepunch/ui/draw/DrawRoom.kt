@@ -82,7 +82,7 @@ fun rememberDrawRoom(
     insets: DrawInsets,
     puck: PuckUiState,
     onOpenPalette: (goToGlyph: Boolean) -> Unit,
-    onOpenMap: () -> Unit,
+    onShowWords: () -> Unit,
     onShowShortcuts: () -> Unit,
     onTick: () -> Unit = {},
     onThump: () -> Unit = {},
@@ -112,7 +112,7 @@ fun rememberDrawRoom(
     val latestInsets by rememberUpdatedState(insets)
     val latestSize by rememberUpdatedState(canvasSizeDp)
     val latestPalette by rememberUpdatedState(onOpenPalette)
-    val latestMap by rememberUpdatedState(onOpenMap)
+    val latestWords by rememberUpdatedState(onShowWords)
     val latestShortcuts by rememberUpdatedState(onShowShortcuts)
     val latestTick by rememberUpdatedState(onTick)
     val latestThump by rememberUpdatedState(onThump)
@@ -174,7 +174,7 @@ fun rememberDrawRoom(
 
                 override fun openPalette(goToGlyph: Boolean) = latestPalette(goToGlyph)
 
-                override fun openMap() = latestMap()
+                override fun showWords() = latestWords()
 
                 override fun showShortcuts() = latestShortcuts()
 

@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.engine.trace.TraceParameters
 import com.asoc.candlepunch.engine.trace.TraceStage
@@ -55,6 +54,7 @@ import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.project.ProjectDataPacks
 import com.asoc.candlepunch.ui.project.projectStyle
 import com.asoc.candlepunch.ui.project.rememberOpenProject
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
 import com.asoc.candlepunch.ui.shell.SectionScaffold
@@ -166,7 +166,6 @@ fun TraceScreen(
         styleIsHeuristic = style?.isHeuristic ?: false,
         actions =
             TraceActions(
-                back = { sectionNav?.goTo?.invoke(DeckSection.HOME) },
                 capture = { sectionNav?.goTo?.invoke(DeckSection.CAPTURE) },
                 handEdit = { name?.let { glyphNav?.open?.invoke(it) } },
                 unlock = { unlock(project, master?.id, name, page) },
@@ -236,7 +235,6 @@ internal fun acceptTrace(
 
 /** What Trace needs done, handed to [TraceFrame] so a test can drive the page without a project. */
 class TraceActions(
-    val back: () -> Unit = {},
     val capture: () -> Unit = {},
     val handEdit: () -> Unit = {},
     val unlock: () -> Unit = {},
@@ -287,21 +285,20 @@ fun TraceFrame(
         title = title,
         subtitle = subtitle,
         modifier = modifier,
-        toggles =
+        switches =
             listOf(
                 DeckToggle("Simple", on = !page.all),
                 DeckToggle("All stages", on = page.all),
                 DeckToggle("Raster", on = page.raster, groupStart = true),
             ),
-        onToggle = { index ->
+        onSwitch = { index ->
             when (index) {
                 0 -> page.all = false
                 1 -> page.all = true
                 else -> page.raster = !page.raster
             }
         },
-        onBack = actions.back,
-        right = DeckRight.CHECK,
+        right = if (source == null) DeckRight.NONE else DeckRight.CHECK,
         rightLabel = "Accept the glyph",
         onRight = actions.accept,
         rightDimmed = !canAccept,
@@ -357,7 +354,6 @@ private fun NothingToTrace(
     }
 }
 
-private val DECK_CLEARANCE: Dp = 176.dp
 
 @Composable
 private fun TraceBody(
@@ -403,7 +399,7 @@ private fun TraceBody(
             Modifier.weight(1f).fillMaxWidth().padding(top = 10.dp),
         )
         Column(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = DECK_CLEARANCE),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp).padding(bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (outcome == null) {

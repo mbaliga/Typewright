@@ -103,7 +103,7 @@ class DeckSeatsTest {
         assertEquals(DeckRight.CHECK, brief.right)
         val metrics = brief.seats.last()
         assertFalse(metrics.enabled)
-        assertEquals("Metrics are set in Font info, on Home's menu, once the project is made", metrics.why)
+        assertEquals("Metrics are on Font, under Info, once the project is made", metrics.why)
         val source = s02.first { it.first == NewProjectStage.SOURCE }.second
         assertEquals(DeckAction.NEXT, source.action)
     }
@@ -142,40 +142,66 @@ class DeckSeatsTest {
 
 class DeckKeysTest {
     @Test
-    fun arrowsStepDigitsJumpAndMOpensTheMap() {
-        assertEquals(DeckKeyCommand.StepSection(-1), DeckKeys.interpret("ArrowLeft", focusOwnsKeys = false))
-        assertEquals(DeckKeyCommand.StepSection(1), DeckKeys.interpret("ArrowRight", focusOwnsKeys = false))
-        assertEquals(DeckKeyCommand.GoToSection(DeckSection.HOME), DeckKeys.interpret("1", focusOwnsKeys = false))
-        assertEquals(DeckKeyCommand.GoToSection(DeckSection.WORKBOOK), DeckKeys.interpret("9", focusOwnsKeys = false))
-        assertEquals(DeckKeyCommand.OpenMap, DeckKeys.interpret("m", focusOwnsKeys = false))
+    fun arrowsStepBetweenPlacesDigitsJumpToOneBracketsStepBetweenViewsAndWShowsTheWords() {
+        assertEquals(DeckKeyCommand.StepPlace(-1), DeckKeys.interpret("ArrowLeft", focusOwnsKeys = false))
+        assertEquals(DeckKeyCommand.StepPlace(1), DeckKeys.interpret("ArrowRight", focusOwnsKeys = false))
+        assertEquals(DeckKeyCommand.GoToPlace(DeckPlace.FONT), DeckKeys.interpret("1", focusOwnsKeys = false))
+        assertEquals(DeckKeyCommand.GoToPlace(DeckPlace.FINISH), DeckKeys.interpret("5", focusOwnsKeys = false))
+        assertEquals(DeckKeyCommand.StepView(-1), DeckKeys.interpret("[", focusOwnsKeys = false))
+        assertEquals(DeckKeyCommand.StepView(1), DeckKeys.interpret("]", focusOwnsKeys = false))
+        assertEquals(DeckKeyCommand.Words, DeckKeys.interpret("w", focusOwnsKeys = false))
     }
 
     @Test
     fun keysAreIgnoredWhileATextFieldOrListOwnsFocusOrAModifierIsHeld() {
-        for (key in listOf("ArrowLeft", "ArrowRight", "1", "m")) {
+        for (key in listOf("ArrowLeft", "ArrowRight", "1", "w", "[")) {
             assertNull(DeckKeys.interpret(key, focusOwnsKeys = true), key)
             assertNull(DeckKeys.interpret(key, focusOwnsKeys = false, modified = true), key)
         }
         assertEquals(DeckKeyCommand.Leave, DeckKeys.interpret("Escape", focusOwnsKeys = true))
         assertNull(DeckKeys.interpret("0", focusOwnsKeys = false))
+        assertNull(DeckKeys.interpret("6", focusOwnsKeys = false), "there are five places")
         assertNull(DeckKeys.interpret("x", focusOwnsKeys = false))
     }
 
     @Test
-    fun aSwipeTurnsTheArcAndSettlesOnTheSectionAtTheApex() {
-        val spacing = 0.2 * DeckGeometry.SECTION_LENGTH
-        assertEquals(DeckSection.TRACE, DeckKeys.settle(DeckSection.CAPTURE, -spacing))
-        assertEquals(DeckSection.CAPTURE, DeckKeys.settle(DeckSection.TRACE, spacing))
-        assertEquals(DeckSection.HOME, DeckKeys.settle(DeckSection.HOME, spacing * 3), "clamped at the start")
-        assertEquals(DeckSection.WORKBOOK, DeckKeys.settle(DeckSection.LEARN, -spacing * 5), "clamped at the end")
-        assertEquals(DeckSection.DRAW, DeckKeys.settle(DeckSection.DRAW, -spacing * 0.3), "less than half a step stays put")
-        assertTrue(DeckKeys.isTurn(20.0))
-        assertFalse(DeckKeys.isTurn(2.0))
+    fun stepStopsAtTheEndsAndComesInAtOneFromARoomInNoPlace() {
+        assertNull(DeckKeys.step(DeckSection.HOME, -1))
+        assertEquals(DeckPlace.CAPTURE, DeckKeys.step(DeckSection.HOME, 1))
+        assertEquals(DeckPlace.DRAW, DeckKeys.step(DeckSection.TRACE, 1), "Trace is in Capture, and Draw comes after it")
+        assertNull(DeckKeys.step(DeckSection.SHIP, 1))
+        assertEquals(DeckPlace.FONT, DeckKeys.step(DeckSection.LEARN, 1))
+        assertEquals(DeckPlace.FINISH, DeckKeys.step(null, -1))
+    }
+}
+
+class DeckPlaceTest {
+    @Test
+    fun everyRoomIsInOnePlaceOrInTheMenu() {
+        val placed = DeckPlace.entries.flatMap { it.sections }
+        assertEquals(placed.size, placed.toSet().size, "no room is in two places")
+        assertEquals(listOf(DeckSection.LEARN, DeckSection.WORKBOOK), DeckSection.entries - placed.toSet())
+        assertEquals(DeckPlace.FINISH, DeckPlace.of(DeckSection.SHIP))
+        assertNull(DeckPlace.of(DeckSection.LEARN))
+        assertNull(DeckPlace.of(null))
     }
 
     @Test
-    fun stepStopsAtTheEnds() {
-        assertNull(DeckKeys.step(DeckSection.HOME, -1))
-        assertEquals(DeckSection.CAPTURE, DeckKeys.step(DeckSection.HOME, 1))
+    fun aPlaceSaysWhatIsLeftToDoInAnyOfItsRooms() {
+        fun of(
+            check: StationStatus?,
+            ship: StationStatus?,
+        ) = DeckPlace.FINISH.status {
+            when (it) {
+                DeckSection.CHECK -> check
+                DeckSection.SHIP -> ship
+                else -> null
+            }
+        }
+        assertNull(of(null, null))
+        assertEquals(StationStatus.TO_REFIT, of(StationStatus.TO_REFIT, StationStatus.NOT_STARTED))
+        assertEquals(StationStatus.NOT_STARTED, of(StationStatus.DONE, StationStatus.NOT_STARTED))
+        assertEquals(StationStatus.DONE, of(StationStatus.DONE, StationStatus.DONE))
+        assertEquals(StationStatus.DONE, of(StationStatus.DONE, null), "a room that says nothing holds nothing back")
     }
 }

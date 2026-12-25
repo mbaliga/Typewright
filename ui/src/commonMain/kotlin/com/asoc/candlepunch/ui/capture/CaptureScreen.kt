@@ -32,6 +32,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.engine.trace.capture.CellStatus
-import com.asoc.candlepunch.project.capture.CaptureKind
 import com.asoc.candlepunch.scripts.sheets.PrintScript
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
@@ -54,15 +54,15 @@ import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.project.NoProjectState
 import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.shell.ConfirmBlock
-import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.launch
 import kotlin.math.atan2
+import kotlinx.coroutines.launch
 
 /** The views of Capture: its deck's two toggles. */
 enum class CaptureView { SHEETS, CELLS }
@@ -97,7 +97,6 @@ class CaptureActions(
     val relabel: (recordId: String, cell: Int, glyph: String) -> Unit = { _, _, _ -> },
     val dismissFailure: () -> Unit = {},
     val openTemplates: () -> Unit = {},
-    val back: () -> Unit = {},
 )
 
 /**
@@ -111,17 +110,20 @@ fun CaptureScreen(
     texture: CanvasTexture,
     modifier: Modifier = Modifier,
     startOnTemplates: Boolean = false,
-    initialView: CaptureView = CaptureView.SHEETS,
+    /** A view that was asked for by name, from another page; null keeps the one that was open last. */
+    initialView: CaptureView? = null,
 ) {
     val project = rememberOpenProject()
     val decoder = LocalImageDecoder.current
     val picker = LocalCaptureFilePicker.current
     val library = project?.let { CaptureLibraries.forSession(it.session, decoder) }
-    val page = remember { CapturePageState(initialView) }
+    // Kept across a visit to another page, by its place in the list, which every platform can keep.
+    var kept by rememberSaveable { mutableStateOf(0) }
+    val page = remember { CapturePageState(initialView ?: CaptureView.entries.getOrElse(kept) { CaptureView.SHEETS }) }
+    LaunchedEffect(page.view) { kept = page.view.ordinal }
     var templates by remember { mutableStateOf(startOnTemplates) }
     var camera by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val sectionNav = LocalSectionNav.current
 
     if (library != null) {
         val dropped = PlatformCaptureSupport.dropped
@@ -192,7 +194,6 @@ fun CaptureScreen(
                 relabel = { id, cell, glyph -> library?.relabel(id, cell, glyph) },
                 dismissFailure = { library?.dismissFailure() },
                 openTemplates = { templates = true },
-                back = { sectionNav?.goTo?.invoke(DeckSection.HOME) },
             ),
         modifier = modifier,
     )
@@ -235,7 +236,7 @@ fun CaptureFrame(
             !hasProject -> "no project open"
             else -> "${projectName.orEmpty()} · ${if (scriptsHeld > 1) script.label + " " else ""}$have of $total sheets"
         }
-    val toggles =
+    val views =
         listOf(
             DeckToggle("Sheets", on = page.view == CaptureView.SHEETS),
             DeckToggle(
@@ -251,9 +252,8 @@ fun CaptureFrame(
         title = title,
         subtitle = subtitle,
         modifier = modifier,
-        toggles = toggles,
-        onToggle = { page.view = if (it == 0) CaptureView.SHEETS else CaptureView.CELLS },
-        onBack = actions.back,
+        views = views,
+        onView = { page.view = if (it == 0) CaptureView.SHEETS else CaptureView.CELLS },
         right = DeckRight.PLUS,
         rightLabel = "Add a sheet",
         onRight = { page.menuOpen = !page.menuOpen },
@@ -350,7 +350,7 @@ private fun SheetsView(
                 .verticalScroll(
                     rememberScrollState(),
                 ).padding(horizontal = horizontal)
-                .padding(bottom = DECK_CLEARANCE),
+                .padding(bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(26.dp),
     ) {
         failure?.let { FailureCard(texture, it, actions) }
@@ -386,7 +386,6 @@ private fun SheetsView(
     }
 }
 
-private val DECK_CLEARANCE = 190.dp
 
 @Composable
 private fun FailureCard(
@@ -605,7 +604,7 @@ private fun CellsView(
                     .verticalScroll(
                         rememberScrollState(),
                     ).padding(horizontal = horizontal)
-                    .padding(bottom = DECK_CLEARANCE),
+                    .padding(bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             for (row in ready.cells.chunked(CELL_COLUMNS)) {

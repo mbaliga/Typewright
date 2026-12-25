@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.ui.check.SegmentChip
 import com.asoc.candlepunch.ui.deck.DeckSection
+import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.glass.InspectorEdit
 import com.asoc.candlepunch.ui.glass.InspectorField
 import com.asoc.candlepunch.ui.glass.InspectorRow
@@ -79,9 +80,12 @@ import com.asoc.candlepunch.ui.tokens.toColor
 fun FontInfoScreen(
     texture: CanvasTexture,
     project: OpenProject,
-    onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Given by a page that opened this to have something put right, and is gone back to. */
+    onBack: (() -> Unit)? = null,
     focus: FontInfoField? = null,
+    views: List<DeckToggle> = emptyList(),
+    onView: (Int) -> Unit = {},
 ) {
     val master = project.master
     val font = project.font
@@ -89,8 +93,10 @@ fun FontInfoScreen(
         texture = texture,
         section = DeckSection.HOME,
         title = "Font info",
-        subtitle = "fontinfo.plist · tap a value to change it",
+        subtitle = "Names, measures and licence · tap a value to change it",
         modifier = modifier,
+        views = views,
+        onView = onView,
         onBack = onBack,
     ) {
         if (master == null || font == null) {
@@ -142,7 +148,7 @@ private fun FontInfoPage(
     ): String? = settle(field, editor.commit(field, typed))
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = 200.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

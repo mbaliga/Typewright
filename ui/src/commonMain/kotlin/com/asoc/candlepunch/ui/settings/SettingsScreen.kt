@@ -19,6 +19,7 @@ import com.asoc.candlepunch.ui.brief.Chips
 import com.asoc.candlepunch.ui.brief.bodyStyle
 import com.asoc.candlepunch.ui.brief.monoStyle
 import com.asoc.candlepunch.ui.deck.DeckSection
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.theme.AppSettings
 import com.asoc.candlepunch.ui.theme.AppearanceState
@@ -53,11 +54,9 @@ fun SettingsScreen(
         subtitle = "Every change applies at once",
         modifier = modifier,
         onBack = onBack,
-        dimSections = true,
-        dimReason = "Leave Settings first",
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = 200.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             GroupLabel("Appearance", texture)

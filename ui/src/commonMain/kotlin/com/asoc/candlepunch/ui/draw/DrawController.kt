@@ -121,7 +121,7 @@ interface DrawHost {
 
     fun openPalette(goToGlyph: Boolean)
 
-    fun openMap()
+    fun showWords()
 
     /** Makes [kind] the shape the Primitives tool drags out, and the Primitives tool the current one. */
     fun pickPrimitive(kind: PrimitiveKind) = Unit
@@ -1756,8 +1756,8 @@ class DrawController(
                 host.openPalette(goToGlyph = true)
             }
 
-            DrawKeyAction.OpenMap -> {
-                host.openMap()
+            DrawKeyAction.ShowWords -> {
+                host.showWords()
             }
 
             DrawKeyAction.ShortcutSheet -> {

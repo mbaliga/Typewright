@@ -35,6 +35,7 @@ import com.asoc.candlepunch.ui.puck.PuckUiState
 import com.asoc.candlepunch.ui.puck.Tool
 import com.asoc.candlepunch.ui.puck.ToolIcon
 import com.asoc.candlepunch.ui.sheet.SheetLayout
+import com.asoc.candlepunch.ui.shell.MenuMark
 import com.asoc.candlepunch.ui.tokens.Argb
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.MeaningColors
@@ -55,6 +56,7 @@ fun DesktopTopBar(
     texture: CanvasTexture,
     projectLine: String,
     modifier: Modifier = Modifier,
+    onMenu: () -> Unit = {},
 ) {
     val muted = texture.muted.toColor()
     val state =
@@ -65,7 +67,7 @@ fun DesktopTopBar(
     val glyph = room.controller?.let { c -> state?.font?.glyph(c.editor.ref) }
     val locked = room.controller?.editor?.isLocked == true
     Row(
-        modifier = modifier.fillMaxWidth().height(SheetLayout.TOP_BAR_DP.dp).padding(horizontal = 18.dp),
+        modifier = modifier.fillMaxWidth().height(SheetLayout.TOP_BAR_DP.dp).padding(start = 18.dp),
         horizontalArrangement = Arrangement.spacedBy(16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -94,6 +96,7 @@ fun DesktopTopBar(
             text = "Command… Ctrl K · shortcuts ?",
             style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
         )
+        MenuMark(texture, onMenu)
     }
 }
 

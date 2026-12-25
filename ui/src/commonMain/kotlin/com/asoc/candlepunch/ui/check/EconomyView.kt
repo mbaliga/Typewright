@@ -41,9 +41,9 @@ import com.asoc.candlepunch.qa.report.faceSpread
 import com.asoc.candlepunch.qa.report.shape
 import com.asoc.candlepunch.qa.report.withThousands
 import com.asoc.candlepunch.qa.report.word
-import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.project.GlyphPathCache
 import com.asoc.candlepunch.ui.project.ProjectFont
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 
@@ -171,14 +171,14 @@ internal fun EconomyPage(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .padding(start = 22.dp, end = 22.dp, top = 8.dp, bottom = (DeckGeometry.HEIGHT.toInt() + FOOTER_ABOVE_DECK_DP).dp),
+                        .padding(start = 22.dp, end = 22.dp, top = 8.dp, bottom = LocalDeckClearance.current),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 BasicText(text = economyLegend(model.faceCount), style = labelStyle(muted, size = 8.5, tracking = 0.06))
                 BasicText(text = ECONOMY_FENCE_SENTENCE, style = sentenceStyle(muted, size = 11.5))
             }
         } else {
-            Spacer(Modifier.height(DeckGeometry.HEIGHT.toInt().dp))
+            Spacer(Modifier.height(LocalDeckClearance.current))
         }
     }
 }

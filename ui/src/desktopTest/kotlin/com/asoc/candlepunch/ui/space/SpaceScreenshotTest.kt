@@ -145,7 +145,7 @@ class SpaceScreenshotTest {
             session.execute(ReplaceOutline(GlyphRef(master, "O"), ufo.glyphs.first { it.name == "O" }.contours, "Draw O"))
             session.execute(SetKerning(master, "H", "H", -30.0))
             rig.frames(40)
-            rig.click(DeckPoints(widthDp, heightDp).seat("Before", KERNING_SEATS))
+            tapExactly("Before")
             rig.frames(60)
             assertTrue(descriptions().any { it.startsWith("Before. Control string HHHHH") }, "Before holds the H that were there, and no O")
             assertNotNull(visibleText("O was not drawn when Before was made, so Before leaves it out."))

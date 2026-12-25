@@ -36,7 +36,7 @@ data class SpaceTarget(
 )
 
 /**
- * What the Space page is showing and what its deck does about it: the view ([mode]), whether the
+ * What the Space page is showing and what its navbar does about it: the view ([mode]), whether the
  * string is drawn as it stands now or as it stood at the Before ([showAfter]), the selected letter
  * or junction, the number that arrows and drags change ([field]), the level a kerning value is
  * written at ([scope]), which sub-view is open ([panel]) and the ⋯ menu. Everything the deck's
@@ -117,8 +117,8 @@ class SpaceRoomState {
 
     /**
      * Runs [exit] now, unless unsaved `.fea` text would be lost by it: then it asks first, and runs [exit] only if the
-     * person agrees. Every way out of the editor that this page can see goes through here: the left circle, a seat on the toggle
-     * arc, a section on the section arc, the Map, and the other entries of the ⋯ menu.
+     * person agrees. Every way out of the editor that this page can see goes through here: the left circle, a view or a
+     * switch, a place on the navbar, and the other entries of the ⋯ menu.
      */
     fun guardExit(exit: () -> Unit) {
         if (panel == SpacePanel.FEATURES && featuresDirty) {
@@ -207,18 +207,18 @@ class SpaceRoomState {
         }
     }
 
-    /** The deck's toggles: Spacing · Kerning, and in Kerning a second group, Before · After. */
-    fun toggles(): List<DeckToggle> =
-        buildList {
-            add(DeckToggle("Spacing", on = mode == SpaceMode.SPACING))
-            add(DeckToggle("Kerning", on = mode == SpaceMode.KERNING))
-            if (mode == SpaceMode.KERNING) {
-                add(DeckToggle("Before", on = !showAfter, groupStart = true))
-                add(DeckToggle("After", on = showAfter))
-            }
-        }
+    /** The navbar's views of the page: Spacing · Kerning. */
+    fun views(): List<DeckToggle> =
+        listOf(
+            DeckToggle("Spacing", on = mode == SpaceMode.SPACING),
+            DeckToggle("Kerning", on = mode == SpaceMode.KERNING),
+        )
 
-    /** A tap on seat [index] of [toggles]. */
+    /** The page's own switch, in Kerning alone: Before · After. */
+    fun switches(): List<DeckToggle> =
+        if (mode == SpaceMode.KERNING) listOf(DeckToggle("Before", on = !showAfter), DeckToggle("After", on = showAfter)) else emptyList()
+
+    /** A tap on seat [index], counted through [views] and then [switches]. */
     fun onToggle(index: Int) {
         guardExit {
             closePanel()

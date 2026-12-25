@@ -7,9 +7,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.toPixelMap
 import com.asoc.candlepunch.ui.Screenshot
 import com.asoc.candlepunch.ui.ScreenshotHarness
+import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.SampleProject
+import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import java.io.File
 import kotlin.test.Test
@@ -88,7 +90,13 @@ class HomeScreenScreenshotTest {
 
     @Test
     fun theProofSetsTheWordsAtEverySizeAndNamesWhatIsNotDrawn() {
-        val proof = shot("home-proof", sample, HomeView.PROOF, height = 2400)
+        val proof =
+            ScreenshotHarness.capture(name = "words", width = 780, height = 2400, density = 2f) {
+                With(sample) {
+                    val project = checkNotNull(rememberOpenProject())
+                    WordsScreen(CanvasTextures.PAPER, project, checkNotNull(project.font), DeckSection.DRAW, glyph = "n", onBack = {})
+                }
+            }
         assertTrue(inkFraction(proof) > 0.05, "the words are there, and a panel of them light on dark")
         val font =
             checkNotNull(sample.current.value).let {
@@ -97,6 +105,9 @@ class HomeScreenScreenshotTest {
                         .first(),
                 )
             }
+        assertTrue(wordsWith('e').startsWith("nen oeo ee "), "a letter is shown between straight ones, round ones and itself first")
+        for (letter in 'a'..'z') assertTrue(wordsWith(letter).split(' ').size >= 6, "$letter has words of its own: ${wordsWith(letter)}")
+        for (letter in 'A'..'Z') assertTrue(wordsWith(letter).split(' ').size >= 4, "$letter has names of its own: ${wordsWith(letter)}")
         assertEquals(listOf('\u4E2D'), notDrawn(font, "nn \u4E2D\u4E2D"))
     }
 

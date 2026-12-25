@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 
 /**
  * Real renders of [CandlepunchApp] through the router: Home with the deck and no corner buttons,
- * every section inside the deck, the Map, and the Learn and Workbook screens full screen.
+ * every section inside the navbar, and the Learn and Workbook screens full screen.
  */
 class CandlepunchAppEntryPointScreenshotTest {
     private val phoneWidthPx = 720
@@ -46,17 +46,6 @@ class CandlepunchAppEntryPointScreenshotTest {
                 }
             assertTrue(shot.file.length() > 0, section.name)
         }
-    }
-
-    @Test
-    fun theMapRendersAllNineSections() {
-        val state = CandlepunchAppNavState()
-        state.mapOpen = true
-        val shot =
-            ScreenshotHarness.capture(name = "app-map", width = phoneWidthPx, height = phoneHeightPx, density = phoneDensity) {
-                CandlepunchApp(navState = state)
-            }
-        assertTrue(shot.file.length() > 0)
     }
 
     @Test

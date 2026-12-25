@@ -27,7 +27,6 @@ import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
-import kotlin.math.min
 
 /** Tests only: Hyle Deco's own outlines (the repository's font file), with the kerning, groups and features a test gives it. */
 internal object SpaceTestProjects {
@@ -88,40 +87,43 @@ internal const val PHONE_DP_H = 844.0
 internal const val DESKTOP_W = 1280
 internal const val DESKTOP_H = 800
 
-/** Where the deck's parts are on a screen [widthDp] by [heightDp], so a test can press them as a person would. */
+/** Where the navbar's and the header's parts are on a screen [widthDp] by [heightDp], so a test can press them as a person would. */
 internal class DeckPoints(
     widthDp: Double,
     heightDp: Double,
 ) {
-    private val k = min(1.0, widthDp / DeckGeometry.WIDTH)
-    private val originX = (widthDp - DeckGeometry.WIDTH * k) / 2.0
-    private val originY = heightDp - DeckGeometry.HEIGHT + DeckGeometry.HEIGHT * (1 - k)
+    private val frame = DeckGeometry.frame(widthDp, heightDp)
+    private val top = heightDp - frame.height
+    private val width = widthDp
 
     private fun at(
-        x: Double,
-        y: Double,
-    ) = Vec2(originX + x * k, originY + y * k)
+        radius: Double,
+        angle: Double,
+    ): Vec2 = frame.point(radius, angle).let { (x, y) -> Vec2(x, top + y) }
 
-    /** The left circle (Back or Close). */
-    val left: Vec2 get() = at(DeckGeometry.LEFT_CIRCLE_X, DeckGeometry.CIRCLE_Y)
+    /** The left button: the words, or the red Close. */
+    val left: Vec2 get() = at(frame.buttonRing, frame.leftAngle)
 
-    /** The right circle (⋯). */
-    val right: Vec2 get() = at(DeckGeometry.RIGHT_CIRCLE_X, DeckGeometry.CIRCLE_Y)
+    /** The page's one main action. */
+    val right: Vec2 get() = at(frame.buttonRing, frame.rightAngle)
 
-    /** The seat called [label] among [toggles] on the toggle arc. */
+    /** The header's ⋯. */
+    val menu: Vec2 get() = Vec2(width - 22.0, 26.0)
+
+    /** The header's ‹, on a page that lies over another. */
+    val back: Vec2 get() = Vec2(22.0, 26.0)
+
+    /** The view called [label] among [views] on the upper band. The widths are near enough: a press lands well inside the seat. */
     fun seat(
         label: String,
-        toggles: List<DeckToggle>,
+        views: List<DeckToggle>,
     ): Vec2 {
-        val labels = DeckGeometry.toggleLabels(toggles)
-        val index = toggles.indexOfFirst { it.label == label }
-        require(index >= 0) { "no seat called $label" }
-        val (x, y) = DeckGeometry.pointAt(DeckGeometry.TOGGLE_RADIUS, DeckGeometry.TOGGLE_HALF_ANGLE, labels[index].centerLength)
-        return at(x, y)
+        val index = views.indexOfFirst { it.label == label }
+        require(index >= 0) { "no view called $label" }
+        val (seats, _) = DeckGeometry.viewSeats(frame.views, views.map { it.label.length * 7.5 })
+        return at(frame.views.radius, seats[index].centre)
     }
 }
 
-/** The seats Space shows in Spacing and in Kerning, as the deck draws them. */
+/** The views Space shows, as the navbar draws them. */
 internal val SPACING_SEATS = listOf(DeckToggle("Spacing", on = true), DeckToggle("Kerning"))
-internal val KERNING_SEATS =
-    listOf(DeckToggle("Spacing"), DeckToggle("Kerning", on = true), DeckToggle("Before", groupStart = true), DeckToggle("After", on = true))

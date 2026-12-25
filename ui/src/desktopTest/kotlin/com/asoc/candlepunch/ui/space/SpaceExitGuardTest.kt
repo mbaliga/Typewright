@@ -30,7 +30,7 @@ class SpaceExitGuardTest {
     }
 
     private fun SpacePageRig.openMenu() {
-        rig.click(DeckPoints(widthDp, heightDp).right)
+        rig.click(DeckPoints(widthDp, heightDp).menu)
         rig.frames(4)
         assertTrue(state.menuOpen)
     }
@@ -68,7 +68,7 @@ class SpaceExitGuardTest {
     }
 
     @Test
-    fun aSectionOnTheArcAsksFirstAndIsGoneToOnlyOnceTheTextIsThrownAway() {
+    fun anotherPlaceAsksFirstAndIsGoneToOnlyOnceTheTextIsThrownAway() {
         val router = RouterLog()
         withSpacePage(ufo, router = router) {
             val typed = typeUnsaved()
@@ -80,23 +80,10 @@ class SpaceExitGuardTest {
             assertEquals(emptyList(), router.sections)
             assertEquals(typed, state.featuresDraft)
 
-            tapExactly("Check")
+            tapExactly("Finish")
             tapExactly("Throw away")
             assertEquals(listOf(DeckSection.CHECK), router.sections, "the section that was last asked for, once")
             assertNull(state.featuresDraft)
-        }
-    }
-
-    @Test
-    fun theMapAsksFirstToo() {
-        val router = RouterLog()
-        withSpacePage(ufo, router = router) {
-            val typed = typeUnsaved()
-            longPressExactly("Draw")
-            assertAsking(typed)
-            assertEquals(0, router.maps)
-            tapExactly("Throw away")
-            assertEquals(1, router.maps)
         }
     }
 
@@ -112,7 +99,7 @@ class SpaceExitGuardTest {
     }
 
     @Test
-    fun theLeftCircleEscAndTheSeatsStillAsk() {
+    fun theRedCloseEscAndTheViewsStillAsk() {
         withSpacePage(ufo) {
             val typed = typeUnsaved()
             val deck = DeckPoints(widthDp, heightDp)

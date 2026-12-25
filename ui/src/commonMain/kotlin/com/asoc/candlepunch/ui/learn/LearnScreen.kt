@@ -35,8 +35,8 @@ fun LearnScreen(
         title = "Learn",
         subtitle = LEARN_SCREEN_SUBTITLE,
         modifier = modifier,
-        toggles = LearnScreenTab.ORDERED.map { DeckToggle(it.label, on = it == uiState.selectedTab) },
-        onToggle = { uiState.select(LearnScreenTab.ORDERED[it]) },
+        views = LearnScreenTab.ORDERED.map { DeckToggle(it.label, on = it == uiState.selectedTab) },
+        onView = { uiState.select(LearnScreenTab.ORDERED[it]) },
         onBack = onBack,
     ) {
         Box(modifier = Modifier.fillMaxSize()) {

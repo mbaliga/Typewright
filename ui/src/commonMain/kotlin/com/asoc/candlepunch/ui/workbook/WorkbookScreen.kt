@@ -55,6 +55,7 @@ import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.ProjectText
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalOpenProjects
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
@@ -129,8 +130,8 @@ public fun WorkbookScreen(
         title = "Workbook · Latin",
         subtitle = "$WORKBOOK_TASK_COUNT tasks · a submission-ready font at the end",
         modifier = modifier,
-        toggles = listOf(DeckToggle("This task", on = !uiState.allTasks), DeckToggle("All tasks", on = uiState.allTasks)),
-        onToggle = { uiState.allTasks = it == 1 },
+        views = listOf(DeckToggle("This task", on = !uiState.allTasks), DeckToggle("All tasks", on = uiState.allTasks)),
+        onView = { uiState.allTasks = it == 1 },
         onBack = onBack,
     ) {
         when (val snapshot = uiState.snapshot) {
@@ -179,7 +180,7 @@ private fun WorkbookAllTasks(
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(start = SpacingTokens.GUTTER_DP.dp, end = SpacingTokens.GUTTER_DP.dp, bottom = 200.dp),
+                .padding(start = SpacingTokens.GUTTER_DP.dp, end = SpacingTokens.GUTTER_DP.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         for (task in snapshot.tasks) {

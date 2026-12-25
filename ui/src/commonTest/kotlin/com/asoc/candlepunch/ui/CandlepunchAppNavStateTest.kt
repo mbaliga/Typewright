@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.ui
 
 import com.asoc.candlepunch.brief.Door
+import com.asoc.candlepunch.ui.deck.DeckPlace
 import com.asoc.candlepunch.ui.deck.DeckSection
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -104,16 +105,53 @@ class CandlepunchAppNavStateTest {
     }
 
     @Test
-    fun anySectionIsReachableFromAnyOtherAndLeavesTheBriefAndTheMap() {
+    fun anySectionIsReachableFromAnyOtherAndLeavesTheBriefAndTheWords() {
         val state = CandlepunchAppNavState()
         state.openBrief()
-        state.mapOpen = true
+        state.toggleWords()
         for (target in DeckSection.entries) {
             state.goToSection(target)
             assertEquals(target, state.section)
             assertFalse(state.showBrief)
-            assertFalse(state.mapOpen)
+            assertFalse(state.wordsShown)
         }
+    }
+
+    @Test
+    fun aPlaceComesBackToTheRoomItWasLeftOnAndPressedAgainGoesToItsFirst() {
+        val state = CandlepunchAppNavState()
+        state.goToPlace(DeckPlace.FINISH)
+        assertEquals(DeckSection.CHECK, state.section)
+        state.goToSection(DeckSection.SHIP)
+        state.goToPlace(DeckPlace.DRAW)
+        state.goToPlace(DeckPlace.FINISH)
+        assertEquals(DeckSection.SHIP, state.section, "where the work was")
+        state.goToPlace(DeckPlace.FINISH)
+        assertEquals(DeckSection.CHECK, state.section, "pressed while open, the place starts over")
+    }
+
+    @Test
+    fun aPlaceUncoversItsRoomWhenSomethingLiesOverIt() {
+        val state = CandlepunchAppNavState(initialSection = DeckSection.SHIP)
+        state.toggleWords()
+        state.goToPlace(DeckPlace.FINISH)
+        assertEquals(DeckSection.SHIP, state.section)
+        assertFalse(state.wordsShown)
+        state.openSettings()
+        state.goToPlace(DeckPlace.FINISH)
+        assertEquals(DeckSection.SHIP, state.section)
+        assertEquals(null, state.overlay)
+    }
+
+    @Test
+    fun theWordsAreLeftForThePageTheyWereOpenedOver() {
+        val state = CandlepunchAppNavState(initialSection = DeckSection.TRACE)
+        state.toggleWords()
+        assertTrue(state.wordsShown)
+        assertEquals(DeckSection.TRACE, state.section)
+        state.toggleWords()
+        assertFalse(state.wordsShown)
+        assertEquals(DeckSection.TRACE, state.section)
     }
 
     @Test

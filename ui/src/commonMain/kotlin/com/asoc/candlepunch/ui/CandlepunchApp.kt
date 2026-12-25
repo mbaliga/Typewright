@@ -14,17 +14,22 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import com.asoc.candlepunch.brief.Door
+import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.ui.brief.BriefScreen
 import com.asoc.candlepunch.ui.brief.LocalOpenBrief
@@ -32,11 +37,15 @@ import com.asoc.candlepunch.ui.brief.LocalOpenNewProjectBrief
 import com.asoc.candlepunch.ui.brief.rememberBriefScreenUiState
 import com.asoc.candlepunch.ui.brief.rememberBriefStateKeeper
 import com.asoc.candlepunch.ui.capture.CaptureScreen
+import com.asoc.candlepunch.ui.capture.CaptureView
 import com.asoc.candlepunch.ui.capture.LocalOpenTemplates
 import com.asoc.candlepunch.ui.capture.rememberCaptureStatus
 import com.asoc.candlepunch.ui.check.CheckScreen
 import com.asoc.candlepunch.ui.check.rememberCheckShipStatus
+import com.asoc.candlepunch.ui.deck.DeckMotion
+import com.asoc.candlepunch.ui.deck.DeckPlace
 import com.asoc.candlepunch.ui.deck.DeckSection
+import com.asoc.candlepunch.ui.deck.LocalDeckMotion
 import com.asoc.candlepunch.ui.deck.LocalSystemBack
 import com.asoc.candlepunch.ui.deck.StationStatus
 import com.asoc.candlepunch.ui.deck.SystemBack
@@ -47,6 +56,7 @@ import com.asoc.candlepunch.ui.learn.LearnScreen
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.LocalZipTransferSupported
 import com.asoc.candlepunch.ui.project.ProjectResumeEffect
+import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.project.rememberProjectStationStatus
 import com.asoc.candlepunch.ui.project.rememberProjectWorkspace
 import com.asoc.candlepunch.ui.settings.AboutScreen
@@ -60,30 +70,29 @@ import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalOpenProjects
 import com.asoc.candlepunch.ui.shell.LocalOpenSettings
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
-import com.asoc.candlepunch.ui.shell.MapScreen
+import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.ProjectsScreen
 import com.asoc.candlepunch.ui.shell.SectionNav
+import com.asoc.candlepunch.ui.shell.WordsScreen
 import com.asoc.candlepunch.ui.shell.sectionFor
 import com.asoc.candlepunch.ui.ship.ShipScreen
 import com.asoc.candlepunch.ui.theme.AppearanceState
 import com.asoc.candlepunch.ui.theme.LocalAppearance
 import com.asoc.candlepunch.ui.theme.Theme
+import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 import com.asoc.candlepunch.ui.trace.TraceScreen
 import com.asoc.candlepunch.ui.workbook.WorkbookScreen
 import com.asoc.candlepunch.ui.workbook.rememberWorkbookScreenUiState
 
 /**
- * The app: one router, one control deck.
+ * The app: one router, one navbar.
  *
- * The router ([CandlepunchAppNavState]) holds which of the nine sections is current, in the order
- * the deck's section arc names them, and whether the Brief is open over it. Every screen draws the
- * deck itself and reaches the router through [LocalSectionNav], so a tap, a swipe, the arrow or digit
- * keys or the Map take the person to any section from any screen. Draw and Space are two regions of
- * one sheet ([CandlepunchSheet], kept in composition so its camera and tool survive a trip to another
- * section); Home, Learn and Workbook are screens; Capture (with Templates as a state under it), Trace, Check and Ship are screens too; a
- * section nothing builds says so inside the real deck rather than being hidden (law 4). The Brief opens over the section it
- * was opened from and keeps its answers when the person leaves it ([rememberBriefStateKeeper]).
+ * The router ([CandlepunchAppNavState]) holds which room is open and what lies over it. Every page draws the navbar itself and reaches the
+ * router through [LocalSectionNav]: the lower band goes to the five places from anywhere, the upper band to the views of the open one, and the
+ * left button shows the font in words and comes back. Learn, the Workbook, the projects and Settings are in the menu every header has. Draw
+ * and Space are two regions of one sheet ([CandlepunchSheet], kept in composition so its camera and tool survive a trip to another place). The
+ * Brief opens over the section it was opened from and keeps its answers when the person leaves it ([rememberBriefStateKeeper]).
  *
  * [workspace] is the app-wide project holder, reachable everywhere through [LocalProjectWorkspace];
  * its own default is an in-memory stopgap, and each platform's `main()` passes its own so its
@@ -133,13 +142,27 @@ fun CandlepunchApp(
     val texture = appearance.resolve(isSystemInDarkTheme()).toTexture()
     LaunchedEffect(texture.dark) { onDarkGround(texture.dark) }
     val density = LocalDensity.current
+    val session = workspace.current.collectAsState().value
+    val lettersToSet = session != null && hasLetters(session)
     val nav =
         SectionNav(
             current = navState.section,
             goTo = navState::goToSection,
-            openMap = { navState.mapOpen = true },
+            goToPlace = navState::goToPlace,
+            goToSheets = { navState.goToCapture(CaptureView.SHEETS) },
+            goToCells = { navState.goToCapture(CaptureView.CELLS) },
             statusOf = rememberDeckStatus(workspace),
+            wordsShown = navState.wordsShown,
+            toggleWords = if (lettersToSet && !navState.showProjects) navState::toggleWords else null,
+            menu =
+                listOf(
+                    PageMenuItem("Projects", "Open another, or start one", navState::openProjects),
+                    PageMenuItem("Learn", "Lineages, anatomy, a scrapbook", navState::openLearn),
+                    PageMenuItem("Workbook", "Twelve tasks to a finished font", navState::openWorkbook),
+                    PageMenuItem("Settings", "Theme, text size, haptics", navState::openSettings),
+                ),
         )
+    val motion = remember { DeckMotion() }
     CompositionLocalProvider(
         LocalProjectWorkspace provides workspace,
         LocalZipTransferSupported provides supportsZipTransfer,
@@ -147,6 +170,7 @@ fun CandlepunchApp(
         LocalSystemBack provides systemBack,
         LocalOpenNewProjectBrief provides navState::openNewProjectBrief,
         LocalSectionNav provides nav,
+        LocalDeckMotion provides motion,
         LocalFontImport provides fontImport,
         LocalOpenTemplates provides navState::openTemplates,
         LocalGlyphNav provides
@@ -176,8 +200,10 @@ fun CandlepunchApp(
                 initialTexture = texture,
                 section = if (onSheet) navState.section else DeckSection.DRAW,
                 onSectionChanged = { if (onSheet && !navState.showBrief) navState.section = it },
-                deckVisible = onSheet && !navState.showBrief && !navState.mapOpen,
+                deckVisible = onSheet && !navState.showBrief && !navState.wordsShown,
             )
+            // What a page was scrolled to and which view it was on are kept while another is open, by the page's name, for this project.
+            val pages = key(session) { rememberSaveableStateHolder() }
             when {
                 navState.showProjects -> {
                     ProjectsScreen(texture = texture, onOpened = navState::goToSection, modifier = Modifier.fillMaxSize())
@@ -226,16 +252,8 @@ fun CandlepunchApp(
                     )
                 }
 
-                navState.mapOpen -> {
-                    MapScreen(
-                        texture = texture,
-                        current = navState.section,
-                        onGo = {
-                            navState.mapOpen = false
-                            navState.goToSection(it)
-                        },
-                        onClose = { navState.mapOpen = false },
-                    )
+                navState.wordsShown -> {
+                    Words(navState, texture)
                 }
 
                 navState.showBrief -> {
@@ -263,48 +281,70 @@ fun CandlepunchApp(
                         onStartDrawing = { navState.goToSection(DeckSection.DRAW) },
                         onOpenLearn = { navState.goToSection(DeckSection.LEARN) },
                         section = navState.briefFrom,
-                        onSection = navState::goToSection,
-                        onMap = nav.openMap,
                     )
                 }
 
                 navState.section == DeckSection.HOME -> {
-                    HomeScreen(
-                        texture = texture,
-                        modifier = Modifier.fillMaxSize(),
-                        onOpenDraw = { navState.goToSection(DeckSection.DRAW) },
-                        onOpenWorkbook = { navState.goToSection(DeckSection.WORKBOOK) },
-                    )
+                    pages.SaveableStateProvider(DeckSection.HOME.name) {
+                        HomeScreen(
+                            texture = texture,
+                            modifier = Modifier.fillMaxSize(),
+                            onOpenDraw = { navState.goToSection(DeckSection.DRAW) },
+                            onOpenWorkbook = { navState.goToSection(DeckSection.WORKBOOK) },
+                        )
+                    }
                 }
 
                 navState.section == DeckSection.LEARN -> {
-                    LearnScreen(modifier = Modifier.fillMaxSize(), texture = texture, onBack = navState::closeLearn)
+                    pages.SaveableStateProvider(DeckSection.LEARN.name) {
+                        LearnScreen(modifier = Modifier.fillMaxSize(), texture = texture, onBack = navState::closeLearn)
+                    }
                 }
 
                 navState.section == DeckSection.WORKBOOK -> {
-                    WorkbookScreen(
-                        modifier = Modifier.fillMaxSize(),
-                        texture = texture,
-                        onBack = navState::closeWorkbook,
-                        uiState = rememberWorkbookScreenUiState(),
-                    )
+                    pages.SaveableStateProvider(DeckSection.WORKBOOK.name) {
+                        WorkbookScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            texture = texture,
+                            onBack = navState::closeWorkbook,
+                            uiState = rememberWorkbookScreenUiState(),
+                        )
+                    }
                 }
 
                 navState.section == DeckSection.CAPTURE -> {
-                    CaptureScreen(texture = texture, modifier = Modifier.fillMaxSize(), startOnTemplates = navState.pendingTemplates)
-                    LaunchedEffect(navState.pendingTemplates) { if (navState.pendingTemplates) navState.pendingTemplates = false }
+                    pages.SaveableStateProvider(DeckSection.CAPTURE.name) {
+                        key(navState.captureAsk) {
+                            CaptureScreen(
+                                texture = texture,
+                                modifier = Modifier.fillMaxSize(),
+                                startOnTemplates = navState.pendingTemplates,
+                                initialView = navState.pendingCaptureView,
+                            )
+                        }
+                        LaunchedEffect(navState.captureAsk) {
+                            navState.pendingTemplates = false
+                            navState.pendingCaptureView = null
+                        }
+                    }
                 }
 
                 navState.section == DeckSection.TRACE -> {
-                    TraceScreen(texture = texture, modifier = Modifier.fillMaxSize())
+                    pages.SaveableStateProvider(DeckSection.TRACE.name) {
+                        TraceScreen(texture = texture, modifier = Modifier.fillMaxSize())
+                    }
                 }
 
                 navState.section == DeckSection.CHECK -> {
-                    CheckScreen(texture = texture, modifier = Modifier.fillMaxSize())
+                    pages.SaveableStateProvider(DeckSection.CHECK.name) {
+                        CheckScreen(texture = texture, modifier = Modifier.fillMaxSize())
+                    }
                 }
 
                 navState.section == DeckSection.SHIP -> {
-                    ShipScreen(texture = texture, modifier = Modifier.fillMaxSize())
+                    pages.SaveableStateProvider(DeckSection.SHIP.name) {
+                        ShipScreen(texture = texture, modifier = Modifier.fillMaxSize())
+                    }
                 }
             }
             // Last, so the import's audit covers whichever screen the person started it from.
@@ -317,7 +357,7 @@ fun CandlepunchApp(
 enum class AppOverlay { SETTINGS, THEME_EDITOR, ABOUT }
 
 /**
- * The router's state: the current [section], whether the [Map][mapOpen] is open, and whether the
+ * The router's state: the current [section], whether the font is showing in words ([wordsShown]), and whether the
  * Brief is open over the section it was opened from ([briefFrom]). A plain class over Compose state,
  * constructible in any state with no simulated gesture. [showLearn], [showWorkbook] and [showBrief]
  * read the same state, so each screen is reachable and testable by its own name.
@@ -357,6 +397,7 @@ class CandlepunchAppNavState(
     /** Goes to Capture on its Templates state: where New project's "draw on paper" leads. */
     fun openTemplates() {
         pendingTemplates = true
+        captureAsk += 1
         goToSection(DeckSection.CAPTURE)
     }
 
@@ -366,8 +407,45 @@ class CandlepunchAppNavState(
     /** True once the last project has been reopened, or there was none; until then the router has not chosen its first section. */
     internal var settled: Boolean by mutableStateOf(false)
 
-    /** True while the Map (S24) covers the screen. */
-    var mapOpen: Boolean by mutableStateOf(false)
+    /** True while the font is showing in words over the page the person is on ([WordsScreen]); leaving goes back to that page. */
+    var wordsShown: Boolean by mutableStateOf(false)
+        internal set
+
+    fun toggleWords() {
+        wordsShown = !wordsShown
+    }
+
+    /** The room each place was left on, so that coming back to Capture or Finish comes back to where the work was. */
+    private val lastRoom = mutableMapOf<DeckPlace, DeckSection>()
+
+    /**
+     * Goes to [place]: to the room of it that was open last. Pressed while the place is already open, it uncovers what lies over its room
+     * (the words, Settings, the Brief); with nothing over it, it goes to the place's first room.
+     */
+    fun goToPlace(place: DeckPlace) {
+        val here = section in place.sections
+        val covered = wordsShown || overlay != null || showBrief || showProjects
+        goToSection(
+            when {
+                here && covered -> section
+                here -> place.sections.first()
+                else -> lastRoom[place] ?: place.sections.first()
+            },
+        )
+    }
+
+    /** The view of Capture that was asked for by name, consumed by the Capture branch; [captureAsk] changes with each ask. */
+    var pendingCaptureView: CaptureView? by mutableStateOf(null)
+        internal set
+    var captureAsk: Int by mutableStateOf(0)
+        private set
+
+    /** Goes to Capture on [view], from another room of its place. */
+    fun goToCapture(view: CaptureView) {
+        pendingCaptureView = view
+        captureAsk += 1
+        goToSection(DeckSection.CAPTURE)
+    }
 
     /** True while Projects (S01), the app's root, covers the screen. */
     var showProjects: Boolean by mutableStateOf(false)
@@ -375,7 +453,7 @@ class CandlepunchAppNavState(
 
     fun openProjects() {
         showBrief = false
-        mapOpen = false
+        wordsShown = false
         overlay = null
         showProjects = true
     }
@@ -393,6 +471,7 @@ class CandlepunchAppNavState(
         private set
 
     fun openSettings() {
+        wordsShown = false
         overlay = AppOverlay.SETTINGS
     }
 
@@ -431,15 +510,16 @@ class CandlepunchAppNavState(
         internal set
 
     /**
-     * Goes to [target] from anywhere, closing the Brief and the Map. The Brief's answers are kept
+     * Goes to [target] from anywhere, closing the Brief and the words. The Brief's answers are kept
      * either way, because its state lives outside this screen.
      */
     fun goToSection(target: DeckSection) {
         showBrief = false
-        mapOpen = false
+        wordsShown = false
         overlay = null
         showProjects = false
         section = target
+        DeckPlace.of(target)?.let { lastRoom[it] = target }
     }
 
     fun openLearn() = goToSection(DeckSection.LEARN)
@@ -462,7 +542,7 @@ class CandlepunchAppNavState(
     ) {
         briefFrom = from
         section = from
-        mapOpen = false
+        wordsShown = false
         showBrief = true
         pendingBriefDoor = door
     }
@@ -502,6 +582,45 @@ fun rememberCandlepunchAppNavState(
     rememberSaveable(saver = CandlepunchAppNavState.Saver) {
         CandlepunchAppNavState(initialShowLearn, initialShowWorkbook, initialShowBrief)
     }
+
+/** The font in words over the room the router is on. It follows the project itself, so that the app around it does not redraw with every edit. */
+@Composable
+private fun Words(
+    navState: CandlepunchAppNavState,
+    texture: CanvasTexture,
+) {
+    val project = rememberOpenProject()
+    val font = project?.font
+    if (project == null || font == null) {
+        LaunchedEffect(Unit) { navState.wordsShown = false }
+        return
+    }
+    WordsScreen(
+        texture = texture,
+        project = project,
+        font = font,
+        section = navState.section,
+        glyph = navState.currentGlyph,
+        onBack = { navState.wordsShown = false },
+        modifier = Modifier.fillMaxSize(),
+    )
+}
+
+/** Whether [session]'s font has a drawing to set in words, followed as it changes. It recomposes its caller only when the answer changes. */
+@Composable
+private fun hasLetters(session: ProjectSession): Boolean {
+    val state = session.state.collectAsState()
+    val has by remember(session) {
+        derivedStateOf {
+            state.value.font.masters
+                .firstOrNull()
+                ?.ufo
+                ?.glyphs
+                ?.any { it.contours.isNotEmpty() && it.unicodes.isNotEmpty() } == true
+        }
+    }
+    return has
+}
 
 /** One status function for the deck: Check and Ship from Candlepunch's own checks, Draw and Trace from the project's locks and outliers, Capture from the sheets held. */
 @Composable

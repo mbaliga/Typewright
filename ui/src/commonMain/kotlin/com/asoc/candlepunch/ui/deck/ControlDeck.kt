@@ -7,6 +7,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,26 +15,30 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -43,7 +48,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontFamily
@@ -57,535 +62,609 @@ import com.asoc.candlepunch.ui.theme.LocalAppearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CloseToken
 import com.asoc.candlepunch.ui.tokens.toColor
+import kotlinx.coroutines.launch
 import kotlin.math.PI
-import kotlin.math.cos
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
+import kotlin.math.roundToInt
 
 /**
- * The control deck (SCREENS_V1 §2): the canvas `Deck` component, drawn as ui/v1-screens/Deck.dc.html
- * draws it. A section arc with an ink band behind the current label, a toggle arc above it with a
- * band behind each toggle that is on, a left circle (Back, or Close in red) and a right circle (the
- * page menu, or the filled primary action Next). The only round things in the app (C2).
+ * The navbar (SCREENS_V1 §2): two solid bands that curve about one centre below the screen, and a round button at each end of the upper one.
  *
- * This is the deck's states, not its router: it draws what it is given and reports taps. Which
- * section is current, what the toggles are, and where Back and Next go belong to whatever hosts a
- * screen (the router is P13's). Only the right circles the Brief needs are drawn: the menu, Next and
- * none. The sections are dimmed on a page that is not in one, as the canvas draws S02.
+ * - The lower band holds the five places of the app ([DeckPlace]), always all in sight. Which one is open is an ink pill.
+ * - The upper band holds the views of the open place and nothing else: no setting, no switch. A page with one view has no upper band.
+ * - The left button shows the font in real words from wherever the person is, and goes back there; or it is the red Close of a page that
+ *   commits nothing until it is finished.
+ * - The right button is the page's one main action. A page with none has no button.
  *
- * It is 390 × 172 dp, at the foot and centred, and scales down on a narrower screen. Its paper fades
- * up over the page (the grain and the page dissolve near the glass, C4), across the whole width.
- * Labels use the app's mono face, as the canvas's IBM Plex Mono is not bundled (OQ 140).
+ * A pill is tapped to or dragged; it springs along its ring and stretches with its speed. On a phone on its side everything is on one ring.
+ * On a tablet or a computer the navbar keeps a phone's width, in the middle. Under it the page fades out on a phone, where the page runs
+ * beneath; on a wide screen only a rim of ground is cut round the bands, so the page stays readable beside them.
+ *
+ * It draws what it is given and reports what was pressed. Everything in it is a button or a tab to a screen reader and can be reached with
+ * the Tab key.
  */
 @Composable
 fun ControlDeck(
     texture: CanvasTexture,
     modifier: Modifier = Modifier,
-    section: DeckSection = DeckSection.HOME,
-    left: DeckLeft = DeckLeft.BACK,
-    right: DeckRight = DeckRight.MENU,
-    toggles: List<DeckToggle> = emptyList(),
-    dimSections: Boolean = false,
-    /** Hides the section arc altogether, as the Camera does: nothing is drawn or can be hit there, and a swipe turns nothing. */
-    hideSections: Boolean = false,
+    /** The room that is open; its place holds the pill. A page in no place (Learn, the Workbook, the projects) leaves the lower band without one. */
+    section: DeckSection? = DeckSection.HOME,
+    left: DeckLeftButton = DeckLeftButton.WORDS,
+    /** The words are what is showing: the left button is pressed in, and a press goes back. */
+    wordsShown: Boolean = false,
+    right: DeckRight = DeckRight.NONE,
+    /** The views on the upper band. */
+    views: List<DeckToggle> = emptyList(),
+    /** False in something that is finished or closed before anything else can be done, as the camera is: the lower band is not there. */
+    showPlaces: Boolean = true,
     rightDimmed: Boolean = false,
     rightLabel: String? = null,
     sectionStatus: (DeckSection) -> StationStatus? = { null },
     onLeft: () -> Unit = {},
     onRight: () -> Unit = {},
     onRightLong: (() -> Unit)? = null,
-    onToggle: (Int) -> Unit = {},
-    onSection: ((DeckSection) -> Unit)? = null,
-    onMap: (() -> Unit)? = null,
+    onView: (Int) -> Unit = {},
+    onPlace: (DeckPlace) -> Unit = {},
 ) {
     val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
+    // Everything is worked out and drawn in dp; this is how many pixels one is.
+    val pixels = LocalDensity.current.density
     val haptics = LocalHapticFeedback.current
     val hapticsOn = LocalAppearance.current?.settings?.haptics ?: true
-    var dragged by remember { mutableStateOf(0.0) }
-    val turned = if (onSection == null || hideSections) 0.0 else DeckKeys.turned(dragged)
-    val sectionLabels = DeckGeometry.sectionLabels(section, shift = turned, status = sectionStatus)
-    val toggleLabels = DeckGeometry.toggleLabels(toggles)
-    val ring = texture.ink.toColor()
-    BoxWithConstraints(
-        modifier
-            .fillMaxWidth()
-            .height(DeckGeometry.HEIGHT.dp)
-            .pointerInput(section, onSection, hideSections) {
-                if (onSection == null || hideSections) return@pointerInput
-                var turning = false
-                var lastApex = section
-                detectHorizontalDragGestures(
-                    onDragStart = { at ->
-                        // Only a drag that starts on the section arc turns it.
-                        turning = at.y > size.height * SECTION_ARC_TOP_FRACTION
-                        lastApex = section
-                    },
-                    onDragEnd = {
-                        if (turning) {
-                            val to = DeckKeys.settle(section, dragged)
-                            dragged = 0.0
-                            if (to != section) {
-                                if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
-                                onSection(to)
+    val still = LocalReducedMotion.current
+    val scope = rememberCoroutineScope()
+    val own = remember { DeckMotion() }
+    val motion = LocalDeckMotion.current ?: own
+    val place = DeckPlace.of(section)
+    val placeIndex = place?.ordinal ?: -1
+
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val frame = DeckGeometry.frame(maxWidth.value.toDouble(), maxHeight.value.toDouble(), views.isNotEmpty())
+        // Labels are measured at one pixel a unit: the canvas is already in dp.
+        val unit = Density(1f, 1f)
+        val labels = remember(views.map { it.label to it.opens }) {
+            views.map { measurer.measure(it.label + if (it.opens) " ›" else "", VIEW_STYLE, density = unit) }
+        }
+        val (viewSeats, viewFit) = remember(frame, labels) { DeckGeometry.viewSeats(frame.views, labels.map { it.size.width.toDouble() }) }
+        val placeSeats = remember(frame) { DeckGeometry.placeSeats(frame.places) }
+        val placeLabels = remember { DeckPlace.entries.map { measurer.measure(it.label, PLACE_STYLE, density = unit) } }
+        val words = remember { measurer.measure(WORDS_MARK, WORDS_STYLE, density = unit) }
+        val viewIndex = views.indexOfFirst { it.on }
+        val wide = maxWidth.value > BLOOM_MAX_WIDTH_DP
+
+        LaunchedEffect(placeIndex) { if (placeIndex >= 0) motion.toPlace(placeIndex, still) }
+        LaunchedEffect(viewIndex, viewSeats) {
+            viewSeats.getOrNull(viewIndex)?.let { motion.toView(views.map { view -> view.label }, it, still) }
+        }
+
+        fun tick(strong: Boolean = false) {
+            if (hapticsOn) haptics.performHapticFeedback(if (strong) HapticFeedbackType.LongPress else HapticFeedbackType.TextHandleMove)
+        }
+        val latestViews by rememberUpdatedState(views)
+        val latestOnView by rememberUpdatedState(onView)
+        val latestOnPlace by rememberUpdatedState(onPlace)
+        val latestPlace by rememberUpdatedState(placeIndex)
+        val latestView by rememberUpdatedState(viewIndex)
+
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(frame.height.dp)
+                .pointerInput(frame, viewSeats, placeSeats, showPlaces) {
+                    var band: DeckBand? = null
+                    var last = -1
+
+                    fun angleAt(at: Offset) = frame.polar(at.x / pixels.toDouble(), at.y / pixels.toDouble()).second
+
+                    fun hold(at: Offset) {
+                        val angle = angleAt(at)
+                        val near =
+                            if (band === frame.places) {
+                                val first = placeSeats.first().centre
+                                val step = placeSeats[1].centre - first
+                                val held = ((angle - first) / step).coerceIn(0.0, placeSeats.lastIndex.toDouble())
+                                motion.heldPlace = held.toFloat()
+                                held.roundToInt()
+                            } else {
+                                val held = angle.coerceIn(viewSeats.first().centre, viewSeats.last().centre)
+                                motion.heldView = held.toFloat()
+                                DeckGeometry.nearest(viewSeats, held)
+                            }
+                        if (near != last) {
+                            if (last >= 0) tick()
+                            last = near
+                        }
+                    }
+
+                    fun letGo(commit: Boolean) {
+                        val was = band ?: return
+                        band = null
+                        val to = last
+                        last = -1
+                        if (was === frame.places) {
+                            val from = motion.heldPlace ?: return
+                            scope.launch {
+                                motion.place.snapTo(from)
+                                motion.heldPlace = null
+                                // Where it settles until the page that was asked for says it is open; a page that asks first keeps its place.
+                                motion.toPlace(latestPlace.coerceAtLeast(0), still)
+                            }
+                            if (commit) {
+                                tick(strong = true)
+                                latestOnPlace(DeckPlace.entries[to])
+                            }
+                        } else {
+                            val from = motion.heldView ?: return
+                            scope.launch {
+                                motion.viewCentre.snapTo(from)
+                                motion.heldView = null
+                                viewSeats.getOrNull(latestView)?.let { motion.toView(latestViews.map { view -> view.label }, it, still) }
+                            }
+                            if (commit && to != latestView) {
+                                tick(strong = true)
+                                latestOnView(to)
                             }
                         }
-                        turning = false
-                    },
-                    onDragCancel = {
-                        dragged = 0.0
-                        turning = false
-                    },
-                ) { _, dx ->
-                    if (!turning) return@detectHorizontalDragGestures
-                    dragged += dx / density.density
-                    val apex = DeckKeys.settle(section, dragged)
-                    if (apex != lastApex) {
-                        lastApex = apex
-                        if (hapticsOn) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     }
+                    detectHorizontalDragGestures(
+                        onDragStart = { at ->
+                            val under = frame.bandAt(at.x / pixels.toDouble(), at.y / pixels.toDouble())
+                            band =
+                                when {
+                                    under === frame.places && showPlaces && latestPlace >= 0 -> under
+                                    under === frame.views && viewSeats.size > 1 && latestView >= 0 -> under
+                                    else -> null
+                                }
+                            if (band != null) hold(at)
+                        },
+                        onDragEnd = { letGo(commit = true) },
+                        onDragCancel = { letGo(commit = false) },
+                    ) { change, _ -> if (band != null) hold(change.position) }
+                },
+        ) {
+            Canvas(Modifier.matchParentSize()) {
+                if (!wide) drawFade(texture)
+                // Before the first frame has set them going, the pills are where they belong.
+                val viewSeat = viewSeats.getOrNull(viewIndex)
+                val placeAt = motion.heldPlace ?: motion.place.value.takeIf { it != DeckMotion.UNSET } ?: placeIndex.toFloat()
+                val viewAt = motion.heldView ?: motion.viewCentre.value.takeIf { it != DeckMotion.UNSET } ?: viewSeat?.centre?.toFloat() ?: 0f
+                val viewHalf = if (motion.viewCentre.value == DeckMotion.UNSET) viewSeat?.half?.toFloat() ?: 0f else motion.viewHalf.value
+                withTransform({ scale(pixels, pixels, pivot = Offset.Zero) }) {
+                    val paint = DeckPaint(texture)
+                    drawRims(
+                        frame,
+                        paint,
+                        views = views.isNotEmpty(),
+                        places = showPlaces,
+                        left = left != DeckLeftButton.NONE,
+                        right = right.isButton,
+                    )
+                    if (showPlaces) {
+                        drawBand(frame, frame.places, paint.band)
+                        if (placeIndex >= 0) {
+                            val first = placeSeats.first().centre
+                            val step = placeSeats[1].centre - first
+                            val pull = stretch(motion.place.velocity * step, frame.places)
+                            drawPill(
+                                frame,
+                                frame.places,
+                                first + placeAt * step,
+                                placeSeats.first().half + pull,
+                                DeckGeometry.INSET,
+                                paint.ink,
+                            )
+                        }
+                        for ((index, seat) in placeSeats.withIndex()) {
+                            val on = placeIndex >= 0 && abs(placeAt - index) < 0.5f
+                            drawPlace(
+                                frame,
+                                seat,
+                                DeckPlace.entries[index],
+                                placeLabels[index],
+                                DeckPlace.entries[index].status(sectionStatus),
+                                if (on) paint.ground else paint.ink,
+                            )
+                        }
+                    }
+                    if (views.isNotEmpty()) {
+                        drawBand(frame, frame.views, paint.band)
+                        if (viewIndex >= 0) {
+                            val pull = stretch(motion.viewCentre.velocity.toDouble(), frame.views)
+                            drawPill(frame, frame.views, viewAt.toDouble(), viewHalf + pull, DeckGeometry.VIEW_INSET, paint.ink)
+                        }
+                        val under = if (viewIndex >= 0) DeckGeometry.nearest(viewSeats, viewAt.toDouble()) else -1
+                        for ((index, seat) in viewSeats.withIndex()) {
+                            val alpha = if (views[index].enabled) 1f else DIMMED
+                            val color = if (index == under) paint.ground else paint.ink
+                            drawOnRing(frame, frame.views.radius, seat.centre) {
+                                drawLabel(labels[index], color.copy(alpha = alpha), 0f, viewFit.toFloat())
+                            }
+                        }
+                    }
+                    drawLeft(frame, left, wordsShown, words, paint, texture.dark)
+                    drawRight(frame, right, if (rightDimmed) DIMMED else 1f, paint)
                 }
-            },
-    ) {
-        val k = min(1f, maxWidth.value / DeckGeometry.WIDTH.toFloat())
-        val originX = (maxWidth - DeckGeometry.WIDTH.dp * k) / 2
-        val originY = DeckGeometry.HEIGHT.dp * (1 - k)
-        Canvas(Modifier.matchParentSize()) {
-            drawBloom(texture)
-            val ox = originX.toPx()
-            val oy = originY.toPx()
-            withTransform({
-                translate(left = ox, top = oy)
-                scale(scaleX = k * density.density, scaleY = k * density.density, pivot = Offset.Zero)
-            }) {
-                drawDeck(texture, measurer, sectionLabels, toggleLabels, section, left, right, dimSections, hideSections, rightDimmed)
             }
-        }
-        if (left != DeckLeft.NONE) {
-            HitArea(
-                description = if (left == DeckLeft.CLOSE) "Close" else "Back",
-                x = originX + 14.dp * k,
-                y = originY + 45.dp * k,
-                w = 52.dp * k,
-                h = 52.dp * k,
-                circular = true,
-                ring = ring,
-                onClick = onLeft,
-            )
-        }
-        if (right != DeckRight.NONE) {
-            HitArea(
-                description =
-                    rightLabel ?: if (right == DeckRight.MENU) {
-                        "More"
-                    } else if (right == DeckRight.PLUS) {
-                        "New project"
-                    } else if (right == DeckRight.REFRESH) {
-                        "Run again"
-                    } else if (right == DeckRight.BUILD) {
-                        "Build"
-                    } else if (right == DeckRight.DOWNLOAD) {
-                        "Export"
-                    } else if (right == DeckRight.SHUTTER) {
-                        "Shutter"
-                    } else {
-                        "Next"
-                    },
-                x = originX + 324.dp * k,
-                y = originY + 45.dp * k,
-                w = 52.dp * k,
-                h = 52.dp * k,
-                circular = true,
-                ring = ring,
-                onClick = onRight,
-                onLongClick = onRightLong,
-                disabled = rightDimmed,
-            )
-        }
-        toggleLabels.forEachIndexed { index, label ->
-            val (cx, cy) = DeckGeometry.pointAt(DeckGeometry.TOGGLE_RADIUS, DeckGeometry.TOGGLE_HALF_ANGLE, label.centerLength)
-            val w = max(label.bandLength, MIN_HIT)
-            HitArea(
-                description = label.text.lowercase().replaceFirstChar { it.uppercase() },
-                x = originX + (cx - w / 2).dp * k,
-                y = originY + (cy - TOGGLE_HIT_HEIGHT / 2).dp * k,
-                w = w.dp * k,
-                h = TOGGLE_HIT_HEIGHT.dp * k,
-                circular = false,
-                ring = ring,
-                selected = label.current,
-                disabled = !label.enabled,
-                onClick = { onToggle(index) },
-            )
-        }
-        if (onSection != null && !hideSections) {
-            sectionLabels.filter { it.section != null }.forEach { label ->
-                val (cx, cy) = DeckGeometry.pointAt(DeckGeometry.SECTION_RADIUS, DeckGeometry.SECTION_HALF_ANGLE, label.centerLength)
-                val w = max(label.bandLength, MIN_HIT)
+
+            val ring = texture.ink.toColor()
+            if (showPlaces) {
+                for ((index, seat) in placeSeats.withIndex()) {
+                    val at = DeckPlace.entries[index]
+                    val status = at.status(sectionStatus)
+                    HitArea(
+                        description = at.label,
+                        frame = frame,
+                        ring = frame.places.radius,
+                        seat = seat,
+                        width = placeSeats[1].centre.minus(placeSeats[0].centre) * frame.places.radius,
+                        height = frame.places.thickness,
+                        focus = ring,
+                        role = Role.Tab,
+                        isSelected = index == placeIndex,
+                        says = listOfNotNull("Current page".takeIf { index == placeIndex }, status?.word),
+                        onClick = { onPlace(at) },
+                    )
+                }
+            }
+            for ((index, seat) in viewSeats.withIndex()) {
                 HitArea(
-                    description = label.section!!.label,
-                    x = originX + (cx - w / 2).dp * k,
-                    y = originY + (cy - MIN_HIT / 2).dp * k,
-                    w = w.dp * k,
-                    h = MIN_HIT.dp * k,
-                    circular = false,
-                    ring = ring,
-                    selected = label.section == section,
-                    selectedWord = "Current page",
-                    onClick = { onSection(label.section) },
-                    onLongClick = onMap,
+                    description = views[index].label,
+                    frame = frame,
+                    ring = frame.views.radius,
+                    seat = seat,
+                    width = max(DeckGeometry.MIN_TOUCH, 2 * seat.half * frame.views.radius + frame.views.thickness - 2 * DeckGeometry.VIEW_INSET),
+                    height = frame.views.thickness,
+                    focus = ring,
+                    role = Role.Tab,
+                    isSelected = views[index].on,
+                    says = listOfNotNull("Not available yet".takeIf { !views[index].enabled }),
+                    onClick = { onView(index) },
+                )
+            }
+            if (left != DeckLeftButton.NONE) {
+                HitArea(
+                    description = if (left == DeckLeftButton.CLOSE) "Close" else WORDS_LABEL,
+                    frame = frame,
+                    ring = frame.buttonRing,
+                    seat = DeckSeatSpan(frame.leftAngle, 0.0),
+                    width = 2 * frame.buttonRadius + BUTTON_SLOP,
+                    height = 2 * frame.buttonRadius + BUTTON_SLOP,
+                    focus = ring,
+                    role = Role.Button,
+                    isSelected = left == DeckLeftButton.WORDS && wordsShown,
+                    says = emptyList(),
+                    onClick = onLeft,
+                )
+            }
+            if (right.isButton) {
+                HitArea(
+                    description = rightLabel ?: right.words,
+                    frame = frame,
+                    ring = frame.buttonRing,
+                    seat = DeckSeatSpan(frame.rightAngle, 0.0),
+                    width = 2 * frame.buttonRadius + BUTTON_SLOP,
+                    height = 2 * frame.buttonRadius + BUTTON_SLOP,
+                    focus = ring,
+                    role = Role.Button,
+                    isSelected = false,
+                    says = listOfNotNull("Not available yet".takeIf { rightDimmed }),
+                    onClick = onRight,
+                    onLongClick = onRightLong,
                 )
             }
         }
     }
 }
 
-/** Every hit target is at least this tall and wide (UI_SPEC §6's floor is 44 dp). */
-private const val MIN_HIT = 44.0
-private const val TOGGLE_HIT_HEIGHT = MIN_HIT
+/** What the left button says to a screen reader. */
+const val WORDS_LABEL = "See it in words"
 
-/** A drag that starts below this fraction of the deck's height is on the section arc. */
-private const val SECTION_ARC_TOP_FRACTION = 0.5f
+private val DeckRight.isButton: Boolean get() = this != DeckRight.NONE && this != DeckRight.MENU
 
-private fun degrees(radians: Double): Double = radians * 180.0 / PI
+/** What a right button says to a screen reader when the page has no better words. */
+private val DeckRight.words: String
+    get() =
+        when (this) {
+            DeckRight.PLUS -> "Add"
+            DeckRight.REFRESH -> "Run again"
+            DeckRight.BUILD -> "Build"
+            DeckRight.DOWNLOAD -> "Export"
+            DeckRight.SHUTTER -> "Shutter"
+            DeckRight.CHECK -> "Done"
+            DeckRight.APPROVE -> "Approve"
+            DeckRight.UNLOCK -> "Unlock"
+            DeckRight.SUGGEST -> "Suggest"
+            DeckRight.NEXT, DeckRight.MENU, DeckRight.NONE -> "Next"
+        }
+
+private const val WORDS_MARK = "abc"
+private const val DIMMED = 0.35f
+private const val BUTTON_SLOP = 4.0
+
+/** Wider than this the page is readable either side of the navbar, so it is not faded out under it. */
+private const val BLOOM_MAX_WIDTH_DP = 640f
+
+private val VIEW_STYLE = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.5.sp, fontWeight = FontWeight.SemiBold)
+private val PLACE_STYLE = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
+private val WORDS_STYLE = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+
+private fun degrees(radians: Double): Float = (radians * 180.0 / PI).toFloat()
+
+/** How much longer a pill is while it moves at [velocity] radians a second along [band], in radians: a sixtieth of a second's travel, no more than its own height. */
+private fun stretch(
+    velocity: Double,
+    band: DeckBand,
+): Double = min(abs(velocity) / 60.0, band.thickness / 3 / band.radius)
+
+private class DeckPaint(
+    texture: CanvasTexture,
+) {
+    val ink = texture.ink.toColor()
+    val ground = texture.canvas.toColor()
+
+    /** The bands: a sheet lying on the ground, lighter than it; on a white ground, where nothing is lighter, a shade darker. */
+    val band: Color =
+        when {
+            texture.dark -> lerp(ground, Color.White, 0.12f)
+            ground.red + ground.green + ground.blue > 2.94f -> lerp(ground, ink, 0.07f)
+            else -> lerp(ground, Color.White, 0.62f)
+        }
+}
+
+/** On a phone the page runs under the navbar, and goes out as it does. */
+private fun DrawScope.drawFade(texture: CanvasTexture) {
+    val ground = texture.canvas.toColor()
+    drawRect(Brush.verticalGradient(0f to ground.copy(alpha = 0f), 0.55f to ground.copy(alpha = 0.9f), 1f to ground))
+}
+
+/** A rim of ground cut round every part of the navbar, so that a drawing under it ends cleanly and never touches it. */
+private fun DrawScope.drawRims(
+    frame: DeckFrame,
+    paint: DeckPaint,
+    views: Boolean,
+    places: Boolean,
+    left: Boolean,
+    right: Boolean,
+) {
+    if (places) drawBand(frame, frame.places, paint.ground, grow = RIM)
+    if (views) drawBand(frame, frame.views, paint.ground, grow = RIM)
+    for (angle in listOfNotNull(frame.leftAngle.takeIf { left }, frame.rightAngle.takeIf { right })) {
+        drawCircle(paint.ground, (frame.buttonRadius + RIM / 2).toFloat(), frame.at(frame.buttonRing, angle))
+    }
+}
+
+private const val RIM = 11.0
+
+private fun DeckFrame.at(
+    radius: Double,
+    angle: Double,
+): Offset = point(radius, angle).let { (x, y) -> Offset(x.toFloat(), y.toFloat()) }
+
+private fun DrawScope.drawBand(
+    frame: DeckFrame,
+    band: DeckBand,
+    color: Color,
+    grow: Double = 0.0,
+) = drawArcStroke(frame, band.radius, band.from, band.to, band.thickness + grow, color)
+
+private fun DrawScope.drawPill(
+    frame: DeckFrame,
+    band: DeckBand,
+    centre: Double,
+    half: Double,
+    inset: Double,
+    color: Color,
+) {
+    // A stretched pill stays inside its band.
+    val from = max(centre - half, band.from)
+    val to = min(centre + half, band.to)
+    drawArcStroke(frame, band.radius, min(from, to), max(from, to), band.thickness - 2 * inset, color)
+}
+
+private fun DrawScope.drawArcStroke(
+    frame: DeckFrame,
+    radius: Double,
+    from: Double,
+    to: Double,
+    thickness: Double,
+    color: Color,
+) {
+    if ((to - from) * radius < 0.5) {
+        drawCircle(color, (thickness / 2).toFloat(), frame.at(radius, (from + to) / 2))
+        return
+    }
+    val r = radius.toFloat()
+    drawArc(
+        color = color,
+        startAngle = degrees(from) - 90f,
+        sweepAngle = degrees(to - from),
+        useCenter = false,
+        topLeft = Offset(frame.centreX.toFloat() - r, frame.centreY.toFloat() - r),
+        size = Size(2 * r, 2 * r),
+        style = Stroke(thickness.toFloat(), cap = StrokeCap.Round),
+    )
+}
+
+/** Draws [content] about the point at [angle] on the ring of [radius], turned to stand on the ring there. */
+private fun DrawScope.drawOnRing(
+    frame: DeckFrame,
+    radius: Double,
+    angle: Double,
+    content: DrawScope.() -> Unit,
+) {
+    val at = frame.at(radius, angle)
+    withTransform({
+        translate(at.x, at.y)
+        rotate(degrees(angle), pivot = Offset.Zero)
+    }) { content() }
+}
+
+/** [text] centred on the origin, [down] below it, [scale] times its size. */
+private fun DrawScope.drawLabel(
+    text: TextLayoutResult,
+    color: Color,
+    down: Float,
+    scale: Float,
+) {
+    withTransform({
+        translate(0f, down)
+        scale(scale, scale, pivot = Offset.Zero)
+    }) {
+        drawText(text, color = color, topLeft = Offset(-text.size.width / 2f, -text.size.height / 2f))
+    }
+}
+
+private fun DrawScope.drawIcon(
+    icon: DeckIcon,
+    color: Color,
+    scale: Float,
+) {
+    withTransform({ scale(scale, scale, pivot = Offset.Zero) }) {
+        drawPath(icon.linePath, color, style = Stroke(icon.width, cap = StrokeCap.Square))
+        icon.solidPath?.let { drawPath(it, color, style = Fill) }
+    }
+}
+
+private fun DrawScope.drawPlace(
+    frame: DeckFrame,
+    seat: DeckSeatSpan,
+    place: DeckPlace,
+    label: TextLayoutResult,
+    status: StationStatus?,
+    color: Color,
+) {
+    val scale = frame.scale.toFloat()
+    val up = if (frame.oneRing) 0f else ICON_UP * scale
+    drawOnRing(frame, frame.places.radius, seat.centre) {
+        withTransform({ translate(0f, -up) }) {
+            drawIcon(DeckGlyphs.of(place), color, scale * if (frame.oneRing) 1.05f else 1f)
+            status?.let { drawStatus(it, color, scale) }
+        }
+        if (!frame.oneRing) drawLabel(label, color, LABEL_DOWN * scale, scale)
+    }
+}
+
+private const val ICON_UP = 7f
+private const val LABEL_DOWN = 14f
+
+/** The place's status, up and to the right of its icon: a dot for work to do, a ring for not started, a tick for done. */
+private fun DrawScope.drawStatus(
+    status: StationStatus,
+    color: Color,
+    scale: Float,
+) {
+    val at = Offset(15.5f * scale, -8f * scale)
+    when (status) {
+        StationStatus.TO_REFIT -> {
+            drawCircle(color, 2.6f * scale, at)
+        }
+
+        StationStatus.NOT_STARTED -> {
+            drawCircle(color, 2.2f * scale, at, style = Stroke(1.1f * scale))
+        }
+
+        StationStatus.DONE -> {
+            val path =
+                Path().apply {
+                    moveTo(at.x - 3f * scale, at.y)
+                    lineTo(at.x - 0.9f * scale, at.y + 2.2f * scale)
+                    lineTo(at.x + 3.2f * scale, at.y - 2.6f * scale)
+                }
+            drawPath(path, color, style = Stroke(1.5f * scale))
+        }
+    }
+}
+
+private fun DrawScope.drawLeft(
+    frame: DeckFrame,
+    left: DeckLeftButton,
+    pressedIn: Boolean,
+    words: TextLayoutResult,
+    paint: DeckPaint,
+    dark: Boolean,
+) {
+    if (left == DeckLeftButton.NONE) return
+    val r = frame.buttonRadius.toFloat()
+    drawOnRing(frame, frame.buttonRing, frame.leftAngle) {
+        if (left == DeckLeftButton.CLOSE) {
+            // The one red in the app (CLAUDE.md law 8).
+            drawCircle(CloseToken.red(dark).toColor(), r, Offset.Zero)
+            drawIcon(DeckGlyphs.CLOSE, CloseToken.CROSS.toColor(), frame.scale.toFloat())
+        } else {
+            val mark = if (pressedIn) paint.ground else paint.ink
+            drawCircle(if (pressedIn) paint.ink else paint.band, r, Offset.Zero)
+            // Letters on their line: a word is what this shows.
+            drawLabel(words, mark, -1.5f, frame.scale.toFloat())
+            val half = words.size.width / 2f * frame.scale.toFloat()
+            drawLine(mark, Offset(-half, 8f), Offset(half, 8f), strokeWidth = 1.5f)
+        }
+    }
+}
+
+private fun DrawScope.drawRight(
+    frame: DeckFrame,
+    right: DeckRight,
+    alpha: Float,
+    paint: DeckPaint,
+) {
+    if (!right.isButton) return
+    val r = frame.buttonRadius.toFloat()
+    drawOnRing(frame, frame.buttonRing, frame.rightAngle) {
+        drawCircle(paint.ink, r, Offset.Zero, alpha = alpha)
+        val icon = DeckGlyphs.of(right)
+        val mark = paint.ground.copy(alpha = alpha)
+        if (icon != null) {
+            drawIcon(icon, mark, frame.scale.toFloat())
+        } else {
+            // The shutter: a ring of ground and a core inside it.
+            drawCircle(mark, r * 0.66f, Offset.Zero, style = Stroke(2f))
+            drawCircle(mark, r * 0.46f, Offset.Zero)
+        }
+    }
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun HitArea(
     description: String,
-    x: Dp,
-    y: Dp,
-    w: Dp,
-    h: Dp,
-    circular: Boolean,
-    ring: Color,
+    frame: DeckFrame,
+    /** The ring its middle is on. */
+    ring: Double,
+    seat: DeckSeatSpan,
+    width: Double,
+    height: Double,
+    focus: Color,
+    role: Role,
+    isSelected: Boolean,
+    says: List<String>,
     onClick: () -> Unit,
     onLongClick: (() -> Unit)? = null,
-    selected: Boolean = false,
-    selectedWord: String = "Selected",
-    disabled: Boolean = false,
 ) {
     var focused by remember { mutableStateOf(false) }
-    val shape = if (circular) CircleShape else RectangleShape
+    val shape = if (role == Role.Button) CircleShape else RoundedCornerShape(percent = 50)
+    val (x, y) = frame.point(ring, seat.centre)
     Box(
         Modifier
-            .offset(x = x, y = y)
-            .size(width = w, height = h)
-            .let { if (circular) it.clip(CircleShape) else it }
-            .let { if (focused) it.border(FOCUS_RING_WIDTH.dp, ring, shape) else it }
+            .offset(x = (x - width / 2).dp, y = (y - height / 2).dp)
+            .size(width = width.dp, height = height.dp)
+            .clip(shape)
+            .let { if (focused) it.border(FOCUS_RING, focus, shape) else it }
             .semantics {
                 contentDescription = description
-                if (selected) {
-                    this.selected = true
-                    stateDescription = selectedWord
-                }
-                if (disabled) stateDescription = "Not available yet"
+                if (role == Role.Tab || isSelected) selected = isSelected
+                if (says.isNotEmpty()) stateDescription = says.joinToString(", ")
             }.onFocusChanged { focused = it.isFocused }
-            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick),
+            .combinedClickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                role = role,
+                onClick = onClick,
+                onLongClick = onLongClick,
+            ),
     )
 }
 
-/** The visible focus ring on every deck control. */
-private const val FOCUS_RING_WIDTH = 2
-
-private fun DrawScope.drawBloom(texture: CanvasTexture) {
-    val paper = texture.canvas.toColor()
-    drawRect(Brush.verticalGradient(0f to paper.copy(alpha = 0f), 0.4f to paper))
-}
-
-private fun lineColor(texture: CanvasTexture): Color = texture.ink.toColor().copy(alpha = if (texture.dark) 0.24f else 0.22f)
-
-/** The close circle's red: the dark-ground red on a dark ground (CLAUDE.md law 8: its only use). */
-private fun closeRed(texture: CanvasTexture): Color = CloseToken.red(texture.dark).toColor()
-
-/** Draws the deck in its own 390 × 172 space (the caller has already moved and scaled the canvas to it). */
-private fun DrawScope.drawDeck(
-    texture: CanvasTexture,
-    measurer: TextMeasurer,
-    sectionLabels: List<DeckLabel>,
-    toggleLabels: List<DeckLabel>,
-    section: DeckSection,
-    left: DeckLeft,
-    right: DeckRight,
-    dimSections: Boolean,
-    hideSections: Boolean,
-    rightDimmed: Boolean,
-) {
-    val ink = texture.ink.toColor()
-    val paper = texture.canvas.toColor()
-    val line = lineColor(texture)
-    val sectionsAlpha = if (dimSections) 0.3f else 1f
-    val c = Offset(DeckGeometry.CENTER_X.toFloat(), DeckGeometry.CENTER_Y.toFloat())
-
-    // The section arc: two hairlines either side of it, a band behind the current label, the labels.
-    if (!hideSections) {
-        arcLine(c, 544.0, DeckGeometry.SECTION_HALF_ANGLE, line.copy(alpha = line.alpha * sectionsAlpha))
-        arcLine(c, 510.0, DeckGeometry.SECTION_HALF_ANGLE, line.copy(alpha = line.alpha * sectionsAlpha))
-        sectionLabels.firstOrNull { it.current && it.text.isNotEmpty() }?.let {
-            band(
-                c,
-                DeckGeometry.SECTION_RADIUS,
-                DeckGeometry.SECTION_HALF_ANGLE,
-                DeckGeometry.SECTION_BAND_THICKNESS,
-                it,
-                ink.copy(
-                    alpha =
-                        ink.alpha * sectionsAlpha,
-                ),
-            )
-        }
-        for (label in sectionLabels) {
-            if (label.text.isEmpty()) continue
-            val color = (if (label.current) paper else ink).copy(alpha = label.alpha.toFloat() * sectionsAlpha)
-            textAlongArc(
-                measurer,
-                c,
-                label,
-                DeckGeometry.SECTION_RADIUS,
-                DeckGeometry.SECTION_HALF_ANGLE,
-                size = 10.5f,
-                spacing = 1.5f,
-                weight = if (label.current) FontWeight.SemiBold else FontWeight.Medium,
-                color = color,
-            )
-        }
-    }
-
-    // The toggle arc: hairlines, a band behind each toggle that is on, the labels.
-    arcLine(c, 600.0, DeckGeometry.TOGGLE_HALF_ANGLE, line)
-    arcLine(c, 570.0, DeckGeometry.TOGGLE_HALF_ANGLE, line)
-    for (label in toggleLabels) {
-        if (label.current) {
-            band(
-                c,
-                DeckGeometry.TOGGLE_RADIUS,
-                DeckGeometry.TOGGLE_HALF_ANGLE,
-                DeckGeometry.TOGGLE_BAND_THICKNESS,
-                label.copy(
-                    bandLength =
-                        label.bandLength - 2,
-                ),
-                ink,
-            )
-        }
-    }
-    for (label in toggleLabels) {
-        textAlongArc(
-            measurer,
-            c,
-            label,
-            DeckGeometry.TOGGLE_RADIUS,
-            DeckGeometry.TOGGLE_HALF_ANGLE,
-            size = 9f,
-            spacing = 1f,
-            weight = FontWeight.Medium,
-            color = (if (label.current) paper else ink).copy(alpha = label.alpha.toFloat()),
-        )
-    }
-
-    // The circles.
-    val cy = DeckGeometry.CIRCLE_Y.toFloat()
-    when (left) {
-        DeckLeft.BACK -> {
-            val at = Offset(DeckGeometry.LEFT_CIRCLE_X.toFloat(), cy)
-            drawCircle(paper, DeckGeometry.CIRCLE_RADIUS.toFloat(), at)
-            drawCircle(ink, DeckGeometry.CIRCLE_RADIUS.toFloat(), at, style = Stroke(1.5f))
-            stroke(
-                Path().apply {
-                    moveTo(at.x + 3, at.y - 8)
-                    lineTo(at.x - 5, at.y)
-                    lineTo(at.x + 3, at.y + 8)
-                },
-                ink,
-                2f,
-            )
-        }
-
-        DeckLeft.CLOSE -> {
-            val at = Offset(DeckGeometry.LEFT_CIRCLE_X.toFloat(), cy)
-            drawCircle(closeRed(texture), DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), at)
-            stroke(
-                Path().apply {
-                    moveTo(at.x - 7, at.y - 7)
-                    lineTo(at.x + 7, at.y + 7)
-                    moveTo(at.x + 7, at.y - 7)
-                    lineTo(
-                        at.x - 7,
-                        at.y + 7,
-                    )
-                },
-                CloseToken.CROSS.toColor(),
-                2.4f,
-            )
-        }
-
-        DeckLeft.NONE -> {
-            Unit
-        }
-    }
-    val rightAlpha = if (rightDimmed) 0.35f else 1f
-    val rightAt = Offset(DeckGeometry.RIGHT_CIRCLE_X.toFloat(), cy)
-    val refreshPath = if (right == DeckRight.REFRESH) DeckGlyphs.refresh() else null
-    when (right) {
-        DeckRight.MENU -> {
-            drawCircle(paper, DeckGeometry.CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            drawCircle(ink, DeckGeometry.CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha, style = Stroke(1.5f))
-            for (dx in listOf(-8f, 0f, 8f)) drawCircle(ink, 2.2f, Offset(rightAt.x + dx, rightAt.y), alpha = rightAlpha)
-        }
-
-        DeckRight.NEXT -> {
-            drawCircle(ink, DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            stroke(
-                Path().apply {
-                    moveTo(rightAt.x - 8, rightAt.y)
-                    lineTo(rightAt.x + 7, rightAt.y)
-                    moveTo(rightAt.x + 2, rightAt.y - 6)
-                    lineTo(rightAt.x + 8, rightAt.y)
-                    lineTo(rightAt.x + 2, rightAt.y + 6)
-                },
-                paper.copy(alpha = paper.alpha * rightAlpha),
-                2.2f,
-            )
-        }
-
-        DeckRight.CHECK -> {
-            drawCircle(ink, DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            stroke(
-                Path().apply {
-                    moveTo(rightAt.x - 8, rightAt.y + 1)
-                    lineTo(rightAt.x - 2, rightAt.y + 7)
-                    lineTo(rightAt.x + 9, rightAt.y - 7)
-                },
-                paper.copy(alpha = paper.alpha * rightAlpha),
-                2.4f,
-            )
-        }
-
-        DeckRight.PLUS -> {
-            drawCircle(ink, DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            stroke(
-                Path().apply {
-                    moveTo(rightAt.x - 9, rightAt.y)
-                    lineTo(rightAt.x + 9, rightAt.y)
-                    moveTo(rightAt.x, rightAt.y - 9)
-                    lineTo(rightAt.x, rightAt.y + 9)
-                },
-                paper.copy(alpha = paper.alpha * rightAlpha),
-                2.4f,
-            )
-        }
-
-        DeckRight.REFRESH -> {
-            drawCircle(ink, DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            // The board's own path (Deck.dc.html), about the circle's centre, with the board's width and the plain ends it draws it with.
-            withTransform({ translate(rightAt.x, rightAt.y) }) {
-                drawPath(
-                    checkNotNull(refreshPath),
-                    paper.copy(alpha = paper.alpha * rightAlpha),
-                    style = Stroke(width = DeckGlyphs.REFRESH_STROKE, cap = StrokeCap.Butt),
-                )
-            }
-        }
-
-        DeckRight.BUILD, DeckRight.DOWNLOAD -> {
-            drawCircle(ink, DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            val arrow = if (right == DeckRight.BUILD) DeckGlyphs.build() else DeckGlyphs.download()
-            withTransform({ translate(rightAt.x, rightAt.y) }) {
-                drawPath(
-                    arrow,
-                    paper.copy(alpha = paper.alpha * rightAlpha),
-                    style = Stroke(width = DeckGlyphs.ARROW_STROKE, cap = StrokeCap.Butt),
-                )
-            }
-        }
-
-        DeckRight.SHUTTER -> {
-            drawCircle(ink, DeckGeometry.FILLED_CIRCLE_RADIUS.toFloat(), rightAt, alpha = rightAlpha)
-            drawCircle(
-                paper.copy(alpha = paper.alpha * rightAlpha),
-                DeckGlyphs.SHUTTER_RING_RADIUS,
-                rightAt,
-                style = Stroke(DeckGlyphs.SHUTTER_RING_STROKE),
-            )
-            drawCircle(paper.copy(alpha = paper.alpha * rightAlpha), DeckGlyphs.SHUTTER_CORE_RADIUS, rightAt)
-        }
-
-        DeckRight.NONE -> {
-            Unit
-        }
-    }
-}
-
-private fun DrawScope.stroke(
-    path: Path,
-    color: Color,
-    width: Float,
-) = drawPath(path, color, style = Stroke(width = width, cap = StrokeCap.Square))
-
-/** A 1-unit hairline arc of [radius] about [c], spanning ±[half] radians from straight up. */
-private fun DrawScope.arcLine(
-    c: Offset,
-    radius: Double,
-    half: Double,
-    color: Color,
-) {
-    val r = radius.toFloat()
-    val start = (degrees(-half) - 90).toFloat()
-    val sweep = degrees(2 * half).toFloat()
-    drawArc(color, start, sweep, useCenter = false, topLeft = Offset(c.x - r, c.y - r), size = Size(2 * r, 2 * r), style = Stroke(1f))
-}
-
-/** An ink band of [thickness] around [label]'s arc position: the annular sector the canvas draws with a dashed stroke. */
-private fun DrawScope.band(
-    c: Offset,
-    radius: Double,
-    half: Double,
-    thickness: Double,
-    label: DeckLabel,
-    color: Color,
-) {
-    val a0 = DeckGeometry.angleAt(radius, half, label.centerLength - label.bandLength / 2)
-    val a1 = DeckGeometry.angleAt(radius, half, label.centerLength + label.bandLength / 2)
-    val outer = (radius + thickness / 2).toFloat()
-    val inner = (radius - thickness / 2).toFloat()
-    val start = (degrees(a0) - 90).toFloat()
-    val sweep = degrees(a1 - a0).toFloat()
-    val path =
-        Path().apply {
-            arcTo(Rect(c.x - outer, c.y - outer, c.x + outer, c.y + outer), start, sweep, true)
-            arcTo(Rect(c.x - inner, c.y - inner, c.x + inner, c.y + inner), start + sweep, -sweep, false)
-            close()
-        }
-    drawPath(path, color)
-}
-
-/** [label] set along the arc, centred on its [DeckLabel.centerLength], each character turned to the arc's tangent. */
-private fun DrawScope.textAlongArc(
-    measurer: TextMeasurer,
-    c: Offset,
-    label: DeckLabel,
-    radius: Double,
-    half: Double,
-    size: Float,
-    spacing: Float,
-    weight: FontWeight,
-    color: Color,
-) {
-    // Measured at one pixel per unit: the canvas is already scaled to the deck's own units.
-    val unit = Density(1f, 1f)
-    val style = TextStyle(fontFamily = FontFamily.Monospace, fontSize = size.sp, fontWeight = weight, color = color)
-    val glyphs = label.text.map { measurer.measure(it.toString(), style, density = unit) }
-    val total = glyphs.sumOf { (it.size.width + spacing).toDouble() }
-    var s = label.centerLength - total / 2
-    for (glyph in glyphs) {
-        val w = glyph.size.width.toFloat()
-        val theta = DeckGeometry.angleAt(radius, half, s + w / 2)
-        val px = c.x + (radius * sin(theta)).toFloat()
-        val py = c.y - (radius * cos(theta)).toFloat()
-        rotate(degrees = degrees(theta).toFloat(), pivot = Offset(px, py)) {
-            drawText(glyph, color = color, topLeft = Offset(px - w / 2, py - glyph.size.height / 2f))
-        }
-        s += w + spacing
-    }
-}
+/** The visible focus ring on every part of the navbar. */
+private val FOCUS_RING: Dp = 2.dp

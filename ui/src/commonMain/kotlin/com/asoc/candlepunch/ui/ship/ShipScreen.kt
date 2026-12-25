@@ -41,7 +41,6 @@ import com.asoc.candlepunch.qa.ship.ShipMode
 import com.asoc.candlepunch.qa.ship.ShipRoute
 import com.asoc.candlepunch.ui.capture.LocalFileExporter
 import com.asoc.candlepunch.ui.check.CheckMemory
-import com.asoc.candlepunch.ui.check.LayerOneState
 import com.asoc.candlepunch.ui.check.appLayerOneChecker
 import com.asoc.candlepunch.ui.check.sentenceStyle
 import com.asoc.candlepunch.ui.deck.DeckLeft
@@ -56,6 +55,7 @@ import com.asoc.candlepunch.ui.shell.FontInfoField
 import com.asoc.candlepunch.ui.shell.FontInfoRules
 import com.asoc.candlepunch.ui.shell.FontInfoScreen
 import com.asoc.candlepunch.ui.shell.LicenceChoice
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
@@ -425,16 +425,16 @@ internal fun ShipFrame(
         title = chrome.title,
         subtitle = chrome.subtitle,
         modifier = modifier,
-        toggles = chrome.toggles,
-        onToggle = { index -> ShipMode.entries.getOrNull(index)?.let { page.mode = it } },
+        switches = chrome.toggles,
+        onSwitch = { index -> ShipMode.entries.getOrNull(index)?.let { page.mode = it } },
         left = chrome.left,
-        onBack = {
+        // A build in progress and what came of one lie over the checklist, and are left for it.
+        onBack =
             when {
-                run is ShipRunState.Building -> actions.onCancel()
-                showingAfter -> actions.onDone()
-                else -> nav?.goTo?.invoke(DeckSection.HOME)
-            }
-        },
+                run is ShipRunState.Building -> actions.onCancel
+                showingAfter -> actions.onDone
+                else -> null
+            },
         right = chrome.right,
         onRight = actions.onPrimary,
         rightDimmed = chrome.rightDimmed,
@@ -444,7 +444,7 @@ internal fun ShipFrame(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
             Box(modifier = Modifier.widthIn(max = PAGE_MAX_WIDTH_DP.dp).fillMaxSize()) {
                 val scroll = rememberScrollState()
-                val body = Modifier.verticalScroll(scroll).padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = BOTTOM_CLEARANCE_DP.dp)
+                val body = Modifier.verticalScroll(scroll).padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = LocalDeckClearance.current)
                 when {
                     project == null -> {
                         NoProjectState(
@@ -527,7 +527,6 @@ internal fun stillNeedsYou(
     result: ShipResult,
 ): List<ShipItem> = sheet.checklistAfter(result).filter { it.mark == ShipMark.WARN }
 
-private const val BOTTOM_CLEARANCE_DP = 200
 
 @Composable
 private fun PageMessage(

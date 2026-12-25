@@ -10,19 +10,19 @@ import kotlin.test.assertTrue
 
 /** [SpaceRoomState]: what the deck's circles and seats do on the Space page, readable without a window. */
 class SpaceRoomStateTest {
-    private fun labels(state: SpaceRoomState) = state.toggles().map { it.label }
+    private fun labels(state: SpaceRoomState) = (state.views() + state.switches()).map { it.label }
 
-    private fun pressed(state: SpaceRoomState) = state.toggles().filter { it.on }.map { it.label }
+    private fun pressed(state: SpaceRoomState) = (state.views() + state.switches()).filter { it.on }.map { it.label }
 
     @Test
-    fun spacingShowsTwoSeatsAndKerningAddsBeforeAndAfterAsASecondGroup() {
+    fun spacingShowsTwoViewsAndKerningAddsBeforeAndAfterOnThePage() {
         val state = SpaceRoomState()
         assertEquals(listOf("Spacing", "Kerning"), labels(state))
         assertEquals(listOf("Spacing"), pressed(state))
         state.onToggle(SpaceRoomState.SEAT_KERNING)
         assertEquals(listOf("Spacing", "Kerning", "Before", "After"), labels(state))
         assertEquals(listOf("Kerning", "After"), pressed(state))
-        assertEquals(listOf(false, false, true, false), state.toggles().map { it.groupStart }, "Before starts the second group")
+        assertEquals(listOf("Spacing", "Kerning"), state.views().map { it.label }, "Before and After are a switch of the page, not views")
     }
 
     @Test

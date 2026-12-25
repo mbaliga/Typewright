@@ -2,75 +2,48 @@
 
 package com.asoc.candlepunch.ui.deck
 
-import androidx.compose.ui.graphics.vector.PathNode
-import androidx.compose.ui.graphics.vector.PathParser
-import java.io.File
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** The deck's Run again arrow is the board's, not an improvised one: its path data is read back out of ui/v1-screens/Deck.dc.html. */
+/** The navbar's icons: each is there, is about its own middle and is of the size the others are, so that a row of them stands even. */
 class DeckGlyphsTest {
-    private val board: String =
-        File("v1-screens/Deck.dc.html").also { assertTrue(it.isFile, "run from the ui module: ${it.absolutePath}") }.readText()
+    private val icons =
+        DeckPlace.entries.map { it.name to DeckGlyphs.of(it) } +
+            DeckRight.entries.mapNotNull { right -> DeckGlyphs.of(right)?.let { right.name to it } } +
+            ("CLOSE" to DeckGlyphs.CLOSE)
 
-    /** The `<path d="...">` the board draws for the refresh glyph: the one whose opacity is `{{rRefresh}}`. */
-    private fun boardPath(): Pair<String, Float> {
-        val line = board.lines().single { "{{rRefresh}}" in it }
-        val d = Regex("""<path d="([^"]+)"""").find(line)!!.groupValues[1]
-        val width = Regex("""stroke-width: ([0-9.]+)""").find(line)!!.groupValues[1].toFloat()
-        return d to width
+    @Test
+    fun everyPlaceAndEveryActionButTheShutterHasAnIcon() {
+        val without = DeckRight.entries.filter { DeckGlyphs.of(it) == null }
+        assertEquals(listOf(DeckRight.MENU, DeckRight.SHUTTER, DeckRight.NONE), without)
+        for (place in DeckPlace.entries) assertNotNull(DeckGlyphs.of(place))
+        assertEquals(DeckPlace.entries.size, DeckPlace.entries.map { DeckGlyphs.of(it).line }.toSet().size, "no two places look the same")
     }
 
     @Test
-    fun theRefreshPathAndItsWidthAreExactlyTheBoards() {
-        val (d, width) = boardPath()
-        assertEquals(d, DeckGlyphs.REFRESH_PATH)
-        assertEquals(width, DeckGlyphs.REFRESH_STROKE)
-    }
-
-    /** The `<path d="...">` and stroke width the board draws for the glyph whose opacity is `{{[flag]}}` (Ship's build and download arrows). */
-    private fun boardArrow(flag: String): Pair<String, Float> {
-        val line = board.lines().single { "{{$flag}}" in it }
-        val d = Regex("""<path d="([^"]+)"""").find(line)!!.groupValues[1]
-        val width = Regex("""stroke-width: ([0-9.]+)""").find(line)!!.groupValues[1].toFloat()
-        return d to width
-    }
-
-    @Test
-    fun shipsBuildAndDownloadArrowsAreExactlyTheBoards() {
-        assertEquals(boardArrow("rBuild"), DeckGlyphs.BUILD_PATH to DeckGlyphs.ARROW_STROKE)
-        assertEquals(boardArrow("rDown"), DeckGlyphs.DOWNLOAD_PATH to DeckGlyphs.ARROW_STROKE)
+    fun everyIconIsAboutTheOriginAndOfOneSize() {
+        for ((name, icon) in icons) {
+            val line = icon.linePath.getBounds()
+            val all = icon.solidPath?.getBounds()?.let { solid -> listOf(line, solid) } ?: listOf(line)
+            val left = all.minOf { it.left }
+            val right = all.maxOf { it.right }
+            val top = all.minOf { it.top }
+            val bottom = all.maxOf { it.bottom }
+            assertTrue(abs(left + right) / 2 <= 1.6f, "$name sits ${(left + right) / 2} to one side")
+            assertTrue(abs(top + bottom) / 2 <= 1.6f, "$name sits ${(top + bottom) / 2} up or down")
+            assertTrue(maxOf(right - left, bottom - top) in 12f..23f, "$name is ${right - left} by ${bottom - top}")
+        }
     }
 
     @Test
-    fun theBuildArrowRisesFromItsBaseAndTheDownloadArrowFallsToItWithTheSameBase() {
-        fun heads(path: String): List<Float> =
-            PathParser()
-                .parsePathString(path)
-                .toNodes()
-                .filterIsInstance<PathNode.LineTo>()
-                .map { it.y }
-        // Both arrows have the same base line (y 9), and their tips are at opposite ends of the shaft.
-        val build = PathParser().parsePathString(DeckGlyphs.BUILD_PATH).toNodes()
-        val download = PathParser().parsePathString(DeckGlyphs.DOWNLOAD_PATH).toNodes()
-        assertEquals(build.filterIsInstance<PathNode.HorizontalTo>(), download.filterIsInstance<PathNode.HorizontalTo>(), "the same base")
-        assertEquals(-8f, heads(DeckGlyphs.BUILD_PATH).minOrNull(), "the build arrow's tip is at the top")
-        assertEquals(5f, heads(DeckGlyphs.DOWNLOAD_PATH).maxOrNull(), "the download arrow's tip is at the bottom")
-        assertTrue(DeckGlyphs.build().isEmpty.not() && DeckGlyphs.download().isEmpty.not())
-    }
-
-    @Test
-    fun theParsedPathHasTheArcAndTheArrowheadTheBoardDraws() {
-        val nodes: List<PathNode> = PathParser().parsePathString(DeckGlyphs.REFRESH_PATH).toNodes()
-        // M 7 -2, A 7.5 7.5 0 1 0 5.4 5.3, M 7.8 -8.5, L 7.4 -1.6, L 1 -2.8.
-        assertEquals(5, nodes.size)
-        val arc = nodes[1] as PathNode.ArcTo
-        assertEquals(7.5f, arc.horizontalEllipseRadius)
-        assertTrue(arc.isMoreThanHalf, "the arc is the long way round")
-        assertEquals(false, arc.isPositiveArc, "and runs anticlockwise, as the board's sweep flag 0 says")
-        assertEquals(5.4f, arc.arcStartX)
-        assertEquals(5.3f, arc.arcStartY)
-        assertTrue(DeckGlyphs.refresh().isEmpty.not(), "the path is something that can be drawn")
+    fun buildRisesFromItsBaseAndDownloadFallsToTheSameOne() {
+        val build = checkNotNull(DeckGlyphs.of(DeckRight.BUILD)).linePath.getBounds()
+        val download = checkNotNull(DeckGlyphs.of(DeckRight.DOWNLOAD)).linePath.getBounds()
+        assertEquals(build.bottom, download.bottom, "the same base")
+        assertEquals(build.top, download.top)
+        assertTrue(checkNotNull(DeckGlyphs.of(DeckRight.BUILD)).line != checkNotNull(DeckGlyphs.of(DeckRight.DOWNLOAD)).line)
     }
 }

@@ -37,6 +37,7 @@ import com.asoc.candlepunch.scripts.sheets.SheetLayout
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -136,8 +137,8 @@ fun TemplatesFrame(
             "${state.script.label} · $glyphCount glyphs · " +
                 (if (state.guides == GuideStyle.LIGHT) "metric guides drawn in" else "no guides printed"),
         modifier = modifier,
-        toggles = scripts.map { DeckToggle(it.label, on = it == state.script) },
-        onToggle = { state.script = scripts[it] },
+        views = scripts.map { DeckToggle(it.label, on = it == state.script) },
+        onView = { state.script = scripts[it] },
         onBack = onBack,
         right = DeckRight.DOWNLOAD,
         onRight = onExportPdf,
@@ -149,7 +150,7 @@ fun TemplatesFrame(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 14.dp)
-                    .padding(bottom = 190.dp),
+                    .padding(bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(26.dp),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

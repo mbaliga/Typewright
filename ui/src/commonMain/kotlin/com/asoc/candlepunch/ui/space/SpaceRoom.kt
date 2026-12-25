@@ -62,6 +62,8 @@ import com.asoc.candlepunch.project.KerningGroups
 import com.asoc.candlepunch.project.KerningTable
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.ui.deck.ControlDeck
+import com.asoc.candlepunch.ui.deck.DeckLeft
+import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.SystemBackHandler
@@ -78,9 +80,10 @@ import com.asoc.candlepunch.ui.sheet.SheetLayout
 import com.asoc.candlepunch.ui.shell.ConfirmBlock
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.PageHeader
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
-import com.asoc.candlepunch.ui.shell.ScreenHeader
+import com.asoc.candlepunch.ui.shell.PageSwitches
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.GridToken
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -99,8 +102,8 @@ internal class SpaceBaseline(
 
 /**
  * The Space page, drawn over the sheet while the router is on Space: the control string in the open
- * project's own outlines with the numbers that matter under it, the inspector, and its own control deck
- * (Spacing · Kerning ‖ Before · After, and the ⋯ menu). It edits the project through a [SpaceEditor], so
+ * project's own outlines with the numbers that matter under it, the inspector, and its own navbar
+ * (Spacing · Kerning, with Before · After as the page's own switch in Kerning). It edits the project through a [SpaceEditor], so
  * every change is an undo step and a locked glyph is spaced the way Draw spaces it. Nothing here is a
  * stand-in: with no project open it says so, and a letter the font has not drawn is left out and named.
  *
@@ -113,7 +116,7 @@ internal class SpaceBaseline(
  * a letter (in Kerning, a pair) is selected and After is showing. With Ctrl or ⌘ held, or when the page has nothing for
  * them to change (no project, no letter drawn, a sub-view open), the arrows are not the page's: they move between
  * sections as they do everywhere else. Unsaved `.fea` text is never lost by leaving: the page asks first wherever it can
- * (the left circle, Esc, the seats, the section arc, the Map, the ⋯ menu), and where it cannot (the command palette, a
+ * (the red Close, Esc, the views, the places, the ⋯ menu), and where it cannot (the command palette, a
  * swipe to another room) the text is kept in [SpaceRoomState] and shown again, marked as not saved, when Space is opened.
  */
 @Composable
@@ -183,7 +186,12 @@ private fun SpacePage(
         val layout = SheetLayout.of(Vec2(maxWidth.value.toDouble(), maxHeight.value.toDouble()))
         if (project == null || master == null || font == null || editor == null) {
             Column(Modifier.fillMaxSize()) {
-                ScreenHeader(title = "Space", subtitle = "Sidebearings and kerning", texture = texture)
+                PageHeader(
+                    title = "Space",
+                    subtitle = "Sidebearings and kerning",
+                    texture = texture,
+                    onMenu = { state.menuOpen = !state.menuOpen },
+                )
                 NoProjectState(texture = texture, what = "the control string", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
             }
         } else {
@@ -194,22 +202,35 @@ private fun SpacePage(
             texture = texture,
             modifier = Modifier.align(Alignment.BottomCenter),
             section = DeckSection.SPACE,
-            left = state.left(),
-            right = DeckRight.MENU,
-            toggles = if (editor == null) emptyList() else state.toggles(),
+            left =
+                when {
+                    state.left() == DeckLeft.CLOSE -> DeckLeftButton.CLOSE
+                    nav?.toggleWords != null -> DeckLeftButton.WORDS
+                    else -> DeckLeftButton.NONE
+                },
+            // Its one main action is the machine's proposal for the whole font; in a sub-view the page has its own.
+            right = if (editor == null || state.panel != null) DeckRight.NONE else DeckRight.SUGGEST,
+            rightLabel = if (state.mode == SpaceMode.KERNING) "Suggest kerning" else "Suggest spacing",
+            views = if (editor == null) emptyList() else state.views(),
             sectionStatus = nav?.statusOf ?: { null },
-            onLeft = { state.onLeft(leave) },
-            onRight = { state.menuOpen = !state.menuOpen },
-            onToggle = state::onToggle,
-            // A section on the arc and the Map leave the page, so unsaved .fea text is asked about first.
-            onSection = nav?.let { router -> { section: DeckSection -> state.guardExit { router.goTo(section) } } },
-            onMap = nav?.openMap?.let { open -> { state.guardExit(open) } },
+            onLeft = { if (state.left() == DeckLeft.CLOSE) state.onLeft(leave) else nav?.toggleWords?.invoke() },
+            onRight = { state.requestPanel(SpacePanel.SUGGEST) },
+            onView = state::onToggle,
+            // Another place leaves the page, so unsaved .fea text is asked about first.
+            onPlace = { place -> nav?.let { router -> state.guardExit { router.goToPlace(place) } } },
         )
-        if (state.menuOpen && project != null && master != null) {
+        if (state.menuOpen) {
+            val elsewhere = nav?.menu.orEmpty().map { item -> PageMenuItem(item.title, item.note) { state.guardExit(item.run) } }
             PageMenu(
                 texture = texture,
-                items = menuItems(project, master, state, baseline, onOpenPalette),
+                items =
+                    if (project != null && master != null) {
+                        menuItems(project, master, state, baseline, onOpenPalette) + elsewhere
+                    } else {
+                        elsewhere
+                    },
                 onDismiss = { state.menuOpen = false },
+                fromHeader = true,
             )
         }
         if (state.confirmingDiscard) {
@@ -322,10 +343,23 @@ private fun SpaceContent(
     Box(Modifier.fillMaxSize()) {
         if (panel == null) SpaceGrid(texture)
         Column(Modifier.fillMaxSize()) {
-            ScreenHeader(
+            PageHeader(
                 title = "Space · " + (if (panel == null) letters else panel.title),
                 subtitle = if (panel == null) state.mode.subtitle else panel.subtitle,
                 texture = texture,
+                // A sub-view lies over the string, and is left for it.
+                onBack = if (panel == null) null else ({ state.onLeft {} }),
+                onMenu = { state.menuOpen = !state.menuOpen },
+                switches =
+                    if (panel == null && state.mode == SpaceMode.KERNING) {
+                        {
+                            PageSwitches(texture, state.switches(), onRefused = {}) {
+                                state.onToggle(SpaceRoomState.SEAT_BEFORE + it)
+                            }
+                        }
+                    } else {
+                        null
+                    },
             )
             // A sub-view scrolls in the room above the dock, so its notice never lies over what is being edited; the string
             // keeps the board's layout, with the dock over its foot.

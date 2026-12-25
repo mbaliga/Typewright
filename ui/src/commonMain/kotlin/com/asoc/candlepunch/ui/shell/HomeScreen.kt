@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.project.imports.scriptCoverage
 import com.asoc.candlepunch.qa.corpus.NodeEconomyVerdict
 import com.asoc.candlepunch.ui.brief.LocalOpenBrief
+import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
 import com.asoc.candlepunch.ui.deck.StationStatus
@@ -77,6 +79,7 @@ import com.asoc.candlepunch.ui.project.projectCounts
 import com.asoc.candlepunch.ui.project.projectStyle
 import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.project.rememberProjectEconomy
+import com.asoc.candlepunch.ui.ship.rememberTrialFont
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -85,12 +88,12 @@ import com.asoc.candlepunch.ui.workbook.loadWorkbookCampaignSnapshot
 import kotlinx.coroutines.delay
 
 /**
- * Home (S04) from what the open project really holds, never a stand-in: its name, style, version and
+ * The Font place (S04) from what the open project really holds, never a stand-in: its name, style, version and
  * save state; the hero word and a pangram set in its own outlines with its own kerning; what it
  * counts and how its letters fare against its style class; the workbook's next task; the glyphs
- * with the most points; and where the pipeline stands. The deck's three views are Specimen, Proof (your own words
- * at every size, [ProofView]) and Glyphs (every glyph, filterable, a tap opens it in Draw). The ⋯ menu adds
- * Font info, where the names, metrics and licence lines are changed. With no project open it says so and offers Projects.
+ * with the most points; and where the pipeline stands. Its three views are Overview, Glyphs (every glyph, filterable, a tap opens it in
+ * Draw; the right button adds the characters it has not got) and Info, where the names, metrics and licence lines are changed. The
+ * overview's right button saves a font to try. With no project open it says so and offers Projects.
  */
 @Composable
 fun HomeScreen(
@@ -98,26 +101,33 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onOpenDraw: () -> Unit = {},
     onOpenWorkbook: () -> Unit = {},
-    /** The view the screen opens on; the person changes it with the deck's toggles and the ⋯ menu. */
+    /** The view the screen opens on; the person changes it on the navbar. */
     initialView: HomeView = HomeView.SPECIMEN,
 ) {
-    var view by remember { mutableStateOf(initialView) }
+    // Kept across a visit to another page, by its place in the list, which every platform can keep.
+    var kept by rememberSaveable { mutableStateOf(initialView.ordinal) }
+    val view = HomeView.entries.getOrElse(kept) { initialView }
+
+    fun show(next: HomeView) {
+        kept = next.ordinal
+    }
     val glyphsView = view == HomeView.GLYPHS
     val openBrief = LocalOpenBrief.current
-    val openProjects = LocalOpenProjects.current
     val glyphNav = LocalGlyphNav.current
     val project = rememberOpenProject()
     val font = project?.font
     // Home is the first page of an opened project, so this is the font as it was opened.
     LaunchedEffect(project?.session) { project?.let { ProofMemory.shared.seen(it.session, it.master) } }
     val economy = rememberProjectEconomy(project)
+    val trial = rememberTrialFont(project)
+    val views = VIEWS.map { (name, of) -> DeckToggle(name, on = view == of) }
     if (view == HomeView.FONT_INFO && project != null && font != null) {
-        FontInfoScreen(texture = texture, project = project, onBack = { view = HomeView.SPECIMEN }, modifier = modifier)
+        FontInfoScreen(texture = texture, project = project, modifier = modifier, views = views, onView = { show(VIEWS[it].second) })
         return
     }
     val onOpenGlyph: (String) -> Unit = { name -> glyphNav?.open?.invoke(name) ?: onOpenDraw() }
     if (view == HomeView.CHARACTERS && project != null && font != null) {
-        CharacterSetScreen(texture, project, onBack = { view = HomeView.SPECIMEN }, onOpenGlyph = onOpenGlyph, modifier = modifier)
+        CharacterSetScreen(texture, project, onBack = { show(HomeView.GLYPHS) }, onOpenGlyph = onOpenGlyph, modifier = modifier)
         return
     }
     val manifest = project?.manifest
@@ -129,33 +139,31 @@ fun HomeScreen(
             when {
                 manifest == null -> "Candlepunch"
                 glyphsView -> "${manifest.name} · glyphs"
-                view == HomeView.PROOF -> "${manifest.name} · proof"
                 else -> manifest.name
             },
         subtitle =
             when {
                 font == null -> projectStatusText()
-                view == HomeView.PROOF -> "Your words, in the letters as they stand"
                 glyphsView -> glyphsSubtitle(manifest?.scripts.orEmpty(), economy, style)
                 else -> specimenSubtitle(font, projectStatusText())
             },
         modifier = modifier,
-        toggles =
-            if (font ==
-                null
-            ) {
-                emptyList()
-            } else {
-                TOGGLES.map { (name, of) -> DeckToggle(name, on = view == of) }
+        views = if (font == null) emptyList() else views,
+        onView = { show(VIEWS[it].second) },
+        right =
+            when {
+                font == null -> DeckRight.NONE
+                glyphsView -> DeckRight.PLUS
+                trial.available -> DeckRight.DOWNLOAD
+                else -> DeckRight.NONE
             },
-        onToggle = { view = TOGGLES[it].second },
-        onBack = { openProjects?.invoke() },
+        rightLabel = if (glyphsView) "Add characters" else "Save a font to try",
+        rightDimmed = !glyphsView && trial.building,
+        rightExplanation = "Building a font to try…",
+        onRight = { if (glyphsView) show(HomeView.CHARACTERS) else trial.save() },
         menuItems =
             listOfNotNull(
-                font?.let { PageMenuItem("Character set", "what Google Fonts asks for") { view = HomeView.CHARACTERS } },
-                font?.let { PageMenuItem("Font info", "names · metrics · licence") { view = HomeView.FONT_INFO } },
                 openBrief?.let { open -> PageMenuItem("Brief", "Find the visual language") { open(null, DeckSection.HOME) } },
-                LocalOpenSettings.current?.let { open -> PageMenuItem("Settings", "Theme, text size, haptics", open) },
             ),
     ) {
         when {
@@ -171,32 +179,36 @@ fun HomeScreen(
                 )
             }
 
-            view == HomeView.PROOF -> {
-                ProofView(texture, project, font)
-            }
-
             glyphsView -> {
                 GlyphsView(texture, project, font, economy, style, onOpenGlyph)
             }
 
             else -> {
-                SpecimenView(texture, project, font, economy, style, onOpenGlyph, onOpenWorkbook) { view = HomeView.CHARACTERS }
+                SpecimenView(
+                    texture,
+                    project,
+                    font,
+                    economy,
+                    style,
+                    if (trial.building) "Building a font to try…" else trial.said,
+                    onOpenGlyph,
+                    onOpenWorkbook,
+                ) { show(HomeView.CHARACTERS) }
             }
         }
     }
 }
 
-/** The views of Home: the deck's three toggles, and the two the ⋯ menu opens over them. */
+/** The views of the Font place: the three on the navbar's upper band, and the character set, which lies under the glyphs. */
 enum class HomeView {
     SPECIMEN,
-    PROOF,
     GLYPHS,
     CHARACTERS,
     FONT_INFO,
 }
 
-/** The deck's toggles, in the order they sit on the arc. */
-private val TOGGLES = listOf("Specimen" to HomeView.SPECIMEN, "Proof" to HomeView.PROOF, "Glyphs" to HomeView.GLYPHS)
+/** The upper band's views, in the order they sit on it. */
+private val VIEWS = listOf("Overview" to HomeView.SPECIMEN, "Glyphs" to HomeView.GLYPHS, "Info" to HomeView.FONT_INFO)
 
 /** The header line under the project's name on the Specimen view: style, version when it has one, then the save state. */
 internal fun specimenSubtitle(
@@ -253,6 +265,8 @@ private fun SpecimenView(
     font: ProjectFont,
     economy: ProjectEconomy?,
     style: ProjectStyle?,
+    /** What came of the last font saved to try, or null. */
+    said: String?,
     onOpenGlyph: (String) -> Unit,
     onOpenWorkbook: () -> Unit,
     onOpenCharacters: () -> Unit,
@@ -266,9 +280,12 @@ private fun SpecimenView(
     val word = remember(font) { font.showWord(HERO_WORD) }
     val snapshot = remember(project.state) { loadWorkbookCampaignSnapshot(project) }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = 200.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        said?.let {
+            BasicText(text = it, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = fg))
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val listed = project.manifest.scripts
             val codes = listed + coverage.map { it.code }.filter { it !in listed }
@@ -493,7 +510,7 @@ private fun GlyphsView(
         LazyVerticalGrid(
             columns = GridCells.Fixed(GRID_COLUMNS),
             modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
-            contentPadding = PaddingValues(bottom = 200.dp),
+            contentPadding = PaddingValues(bottom = LocalDeckClearance.current),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -564,7 +581,7 @@ private fun BoxScope.GlyphBoxNote(
         modifier =
             Modifier
                 .align(Alignment.BottomCenter)
-                .padding(start = 18.dp, end = 18.dp, bottom = 184.dp)
+                .padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current)
                 .background(texture.ink.toColor())
                 .clickable(onClick = onDismiss)
                 .padding(horizontal = 13.dp, vertical = 10.dp),
