@@ -19,12 +19,15 @@ import com.asoc.typewright.project.NewProjectSpec
 import com.asoc.typewright.project.OpenResult
 import com.asoc.typewright.project.ProjectLocation
 import com.asoc.typewright.project.ProjectSession
+import com.asoc.typewright.project.ProjectState
 import com.asoc.typewright.project.ProjectWorkspace
 import com.asoc.typewright.project.ProjectZip
 import com.asoc.typewright.project.SaveStatus
 import com.asoc.typewright.project.SessionEnvironment
 import com.asoc.typewright.project.StorageProvider
 import com.asoc.typewright.project.StoreLookup
+import com.asoc.typewright.ui.capture.ExportOutcome
+import com.asoc.typewright.ui.capture.FileExporter
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -134,7 +137,13 @@ fun createProjectWorkspace(
     io: CoroutineDispatcher = Dispatchers.Default,
     storage: StorageProvider = InMemoryStorageProvider(),
     config: AppConfigStore = InMemoryAppConfigStore(),
-): ProjectWorkspace = ProjectWorkspace(storage, config) { SessionEnvironment(scope = scope, io = io) }
+): ProjectWorkspace = ProjectWorkspace(storage, config, outlierCount = ::outliersIn) { SessionEnvironment(scope = scope, io = io) }
+
+/** How many of [state]'s glyphs are node-economy outliers against the project's style class, or null when that cannot be measured. */
+private fun outliersIn(state: ProjectState): Int? {
+    val master = state.font.masters.firstOrNull { it.isDefault } ?: state.font.masters.firstOrNull() ?: return null
+    return projectEconomy(state.meta.manifest, ProjectFont.of(master))?.outliers
+}
 
 /** [createProjectWorkspace], remembered for the composition's lifetime -- [com.asoc.typewright.ui.TypewrightApp]'s own default when no platform `main()` supplies one. */
 @Composable
@@ -177,37 +186,116 @@ fun blankNewProjectSpec(name: String): NewProjectSpec =
  * `Untitled 3`, … on a name clash (S02 semantics, docs/PROJECT_MODEL.md §13's palette table:
  * "creates Untitled/ inside; name clash gives Untitled 2"). Returns the command palette's own
  * result-line text.
+ *
+ * [onCreated] runs only once a project is actually created, never on a cancelled picker or a
+ * refused folder: "New project…" creates the project, then opens the Brief on S02's second step --
+ * the Brief's Style and Use doors, laid out as the canvas's `NewProject` board.
  */
 suspend fun createUntitledProject(
     workspace: ProjectWorkspace,
     picker: ProjectFolderPicker,
+    onCreated: (() -> Unit)? = null,
+): String =
+    try {
+        createUntitledProjectIn(workspace, picker, onCreated)
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (error: Exception) {
+        // A storage that cannot make the folder says so here instead of taking the app down.
+        "New project…: could not create the project (${error.message ?: error::class.simpleName})."
+    }
+
+private suspend fun createUntitledProjectIn(
+    workspace: ProjectWorkspace,
+    picker: ProjectFolderPicker,
+    onCreated: (() -> Unit)?,
 ): String {
     val parent = picker.pickNewProjectParent() ?: return "New project…: no folder was chosen."
     for (suffix in 1..MAX_UNTITLED_ATTEMPTS) {
         val name = if (suffix == 1) "Untitled" else "Untitled $suffix"
         when (val result = workspace.create(parent, blankNewProjectSpec(name))) {
-            is CreateResult.Created -> return "New project…: created \"$name\"."
+            is CreateResult.Created -> {
+                onCreated?.invoke()
+                return "New project…: created \"$name\"."
+            }
 
             // "Untitled" (or "Untitled N") is already taken; loop around to try the next name.
-            is CreateResult.NotEmpty -> Unit
+            is CreateResult.NotEmpty -> {
+                Unit
+            }
 
-            is CreateResult.NotWritable -> return "New project…: ${result.message}"
+            is CreateResult.NotWritable -> {
+                return "New project…: ${result.message}"
+            }
         }
     }
     return "New project…: too many existing \"Untitled\" projects."
 }
 
-/** "Open project…": a location from [picker], then [ProjectWorkspace.open] on it. Returns the command palette's own result-line text. */
+/**
+ * The platform's own folder for new projects: where the build keeps them (a disk folder on a computer, a
+ * folder the person grants on Android, memory in a browser tab), asked for when the platform has to ask.
+ * [pickProjectToOpen] asks for the folder of a project the person already has, where the platform has a folder
+ * picker ([com.asoc.typewright.ui.imports.PlatformImportSupport.chooseProjectFolder]); where it has none it reopens
+ * the project touched last, as [InMemoryProjectFolderPicker] does.
+ */
+class PlatformProjectFolderPicker(
+    private val workspace: ProjectWorkspace,
+) : ProjectFolderPicker {
+    override suspend fun pickNewProjectParent(): ProjectLocation? {
+        val destination =
+            com.asoc.typewright.ui.imports.PlatformImportSupport.destination
+        return destination.parentFolder() ?: destination.chooseParentFolder()
+    }
+
+    override suspend fun pickProjectToOpen(): ProjectLocation? {
+        val choose = com.asoc.typewright.ui.imports.PlatformImportSupport.chooseProjectFolder
+        return if (choose != null) {
+            choose()
+        } else {
+            workspace.recents.value
+                .maxByOrNull { it.lastOpened }
+                ?.location
+        }
+    }
+}
+
+/**
+ * "Open project…": a location from [picker], then [ProjectWorkspace.open] on it, which closes the project that was open only
+ * once the new one has opened, so a folder that holds no project leaves the app as it was. [onOpened] runs when one is open.
+ * Returns the command palette's own result-line text.
+ */
 suspend fun openPickedProject(
     workspace: ProjectWorkspace,
     picker: ProjectFolderPicker,
+    onOpened: () -> Unit = {},
 ): String {
-    val location = picker.pickProjectToOpen() ?: return "Open project…: nothing to open yet (no real folder picker in this build)."
+    val location =
+        try {
+            picker.pickProjectToOpen()
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            return "Open project…: the folder picker could not be shown (${error.message ?: error::class.simpleName})."
+        } ?: return "Open project…: nothing to open yet."
     return when (val result = workspace.open(location)) {
-        is OpenResult.Opened -> "Open project…: opened \"${result.session.state.value.meta.manifest.name}\"."
-        is OpenResult.NewerFormat -> "Open project…: opened read-only (saved by a newer Typewright)."
-        is OpenResult.NotAProject -> "Open project…: that folder has no Typewright project in it."
-        is OpenResult.Damaged -> "Open project…: ${result.message}"
+        is OpenResult.Opened -> {
+            onOpened()
+            "Open project…: opened \"${result.session.state.value.meta.manifest.name}\"."
+        }
+
+        is OpenResult.NewerFormat -> {
+            onOpened()
+            "Open project…: opened read-only (saved by a newer Typewright)."
+        }
+
+        is OpenResult.NotAProject -> {
+            "Open project…: that folder has no Typewright project in it."
+        }
+
+        is OpenResult.Damaged -> {
+            "Open project…: ${result.message}"
+        }
     }
 }
 
@@ -226,18 +314,22 @@ suspend fun closeCurrentProject(workspace: ProjectWorkspace): String {
 }
 
 /**
- * "Download project (.zip)": builds the open project's own real `.zip` bytes
- * ([ProjectSession.buildSnapshot], [ProjectZip.write], uncompressed -- `deflate = null` needs no
- * platform compression stream). This worktree has no way to hand those bytes to the browser as an
- * actual download (that needs DOM APIs `ui`'s common code cannot reach, and app-web has no such
- * plumbing yet either); the result line says so honestly rather than pretending a download
- * happened.
+ * "Download project (.zip)": the open project's own files as a zip ([ProjectSession.buildSnapshot], [ProjectZip.write],
+ * uncompressed), handed to [exporter], which in the browser is a download. Nothing is sent anywhere.
  */
-suspend fun downloadProjectZip(workspace: ProjectWorkspace): String {
+suspend fun downloadProjectZip(
+    workspace: ProjectWorkspace,
+    exporter: FileExporter,
+): String {
     val session = workspace.current.value ?: return "Download project (.zip): no project is open."
-    val files = session.buildSnapshot(includeBuild = false)
-    val bytes = ProjectZip.write(files, root = "", deflate = null)
-    return "Download project (.zip): built ${bytes.size} bytes (this build has no real browser download wired up yet)."
+    val name = session.state.value.meta.manifest.name
+    val bytes = ProjectZip.write(session.buildSnapshot(includeBuild = false), root = "", deflate = null)
+    return when (val outcome = exporter.export("$name.zip", "application/zip", bytes)) {
+        is ExportOutcome.Saved -> "Download project (.zip): saved ${outcome.where}."
+        is ExportOutcome.Handed -> outcome.sentence
+        ExportOutcome.Cancelled -> "Download project (.zip): cancelled."
+        is ExportOutcome.Failed -> "Download project (.zip): not saved. ${outcome.message}"
+    }
 }
 
 private const val BLANK_PROJECT_SCRIPT = "Latn"

@@ -1,0 +1,341 @@
+{
+ "source": "google/fonts@b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04 (raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/), built by data/scripts/build_brief_cues.py",
+ "commit": "b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04",
+ "charset": "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 .,:;!?'\"-()/&@%#*+=·–—’°",
+ "cues": {
+  "geometric": {
+   "key": "geometric",
+   "family": "Jost",
+   "instance": {
+    "wght": 400
+   },
+   "file": "geometric.ttf",
+   "renamed": "Typewright Cue Geometric",
+   "licence": "OFL-1.1",
+   "licence_file": "jost-OFL.txt",
+   "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/jost/Jost[wght].ttf",
+   "file_size_bytes": 10908,
+   "file_sha256": "7cc6b4dcda40ed480f7a0a3b8b8a0ae4b2959b84979aea9cd52cef633d3fe5b7",
+   "shows": "geometric sans: one-storey a, circular o, even stroke"
+  },
+  "weightLight": {
+   "key": "weightLight",
+   "family": "Jost",
+   "instance": {
+    "wght": 300
+   },
+   "file": "weightLight.ttf",
+   "renamed": "Typewright Cue WeightLight",
+   "licence": "OFL-1.1",
+   "licence_file": "jost-OFL.txt",
+   "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/jost/Jost[wght].ttf",
+   "file_size_bytes": 11032,
+   "file_sha256": "7051dbaa459b47300a1e176590fe346a1a0dc307918324973011034611acccd0",
+   "shows": "one family at three weights: light"
+  },
+  "weightRegular": {
+   "key": "weightRegular",
+   "family": "Jost",
+   "instance": {
+    "wght": 400
+   },
+   "file": "weightRegular.ttf",
+   "renamed": "Typewright Cue WeightRegular",
+   "licence": "OFL-1.1",
+   "licence_file": "jost-OFL.txt",
+   "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/jost/Jost[wght].ttf",
+   "file_size_bytes": 10932,
+   "file_sha256": "8a19a3fb38579a80fd8024bd8aef27a309e505593c106648eddf8cd971da2979",
+   "shows": "one family at three weights: regular"
+  },
+  "weightBold": {
+   "key": "weightBold",
+   "family": "Jost",
+   "instance": {
+    "wght": 700
+   },
+   "file": "weightBold.ttf",
+   "renamed": "Typewright Cue WeightBold",
+   "licence": "OFL-1.1",
+   "licence_file": "jost-OFL.txt",
+   "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/jost/Jost[wght].ttf",
+   "file_size_bytes": 10912,
+   "file_sha256": "978f5a40c9fd9413c71ed818185234e2400c41ca7e375fc8ff614307dd9628a9",
+   "shows": "one family at three weights: bold"
+  },
+  "grotesque": {
+   "key": "grotesque",
+   "family": "Work Sans",
+   "instance": {
+    "wght": 400
+   },
+   "file": "grotesque.ttf",
+   "renamed": "Typewright Cue Grotesque",
+   "licence": "OFL-1.1",
+   "licence_file": "worksans-OFL.txt",
+   "copyright": "Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/worksans/WorkSans[wght].ttf",
+   "file_size_bytes": 22404,
+   "file_sha256": "09fdf3a790307a919f65c1d86cc259b491255c65068f9a887a3250ff649b7114",
+   "shows": "grotesque: two-storey a, flat terminals"
+  },
+  "neogrotesque": {
+   "key": "neogrotesque",
+   "family": "Inter",
+   "instance": {
+    "wght": 400
+   },
+   "file": "neogrotesque.ttf",
+   "renamed": "Typewright Cue Neogrotesque",
+   "licence": "OFL-1.1",
+   "licence_file": "inter-OFL.txt",
+   "copyright": "Copyright 2016 The Inter Project Authors (https://github.com/rsms/inter)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/inter/Inter[opsz,wght].ttf",
+   "file_size_bytes": 20428,
+   "file_sha256": "097e8f4db6544948c1f68b61ec174d8900b808f4fcad66057852ca3ce796fab2",
+   "shows": "neo-grotesque: large x-height, closed apertures"
+  },
+  "humanist": {
+   "key": "humanist",
+   "family": "Source Sans 3",
+   "instance": {
+    "wght": 400
+   },
+   "file": "humanist.ttf",
+   "renamed": "Typewright Cue Humanist",
+   "licence": "OFL-1.1",
+   "licence_file": "sourcesans3-OFL.txt",
+   "copyright": "© 2023 Adobe (http://www.adobe.com/), with Reserved Font Name ‘Source’",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/sourcesans3/SourceSans3[wght].ttf",
+   "file_size_bytes": 19980,
+   "file_sha256": "352617583fe4ec2635dbd27c1ba16c6f53c5d026b40466de4a6d15ac4593ef33",
+   "shows": "humanist sans: open apertures, two-storey g"
+  },
+  "garalde": {
+   "key": "garalde",
+   "family": "EB Garamond",
+   "instance": {
+    "wght": 400
+   },
+   "file": "garalde.ttf",
+   "renamed": "Typewright Cue Garalde",
+   "licence": "OFL-1.1",
+   "licence_file": "ebgaramond-OFL.txt",
+   "copyright": "Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/ebgaramond/EBGaramond[wght].ttf",
+   "file_size_bytes": 28788,
+   "file_sha256": "4173efcb577d71b600c166d49e43e9c44629573a8d3c500b3324677911e06936",
+   "shows": "garalde: diagonal stress, bracketed serifs, small x-height"
+  },
+  "transitional": {
+   "key": "transitional",
+   "family": "Libre Baskerville",
+   "instance": {
+    "wght": 400
+   },
+   "file": "transitional.ttf",
+   "renamed": "Typewright Cue Transitional",
+   "licence": "OFL-1.1",
+   "licence_file": "librebaskerville-OFL.txt",
+   "copyright": "Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/librebaskerville/LibreBaskerville[wght].ttf",
+   "file_size_bytes": 21296,
+   "file_sha256": "710c0094beb4d9de4740e23287e46e368f0404d4389a05bc94887e7db453ffb4",
+   "shows": "transitional serif"
+  },
+  "didone": {
+   "key": "didone",
+   "family": "Playfair Display",
+   "instance": {
+    "wght": 400
+   },
+   "file": "didone.ttf",
+   "renamed": "Typewright Cue Didone",
+   "licence": "OFL-1.1",
+   "licence_file": "playfairdisplay-OFL.txt",
+   "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\".",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/playfairdisplay/PlayfairDisplay[wght].ttf",
+   "file_size_bytes": 26940,
+   "file_sha256": "394f7e9eccd3decbd8cb8e137239eda74eced2ce0296f6785128ec5403b46703",
+   "shows": "didone: vertical stress, hairline serifs, ball terminals"
+  },
+  "slab": {
+   "key": "slab",
+   "family": "Zilla Slab",
+   "instance": {
+    "wght": 400
+   },
+   "file": "slab.ttf",
+   "renamed": "Typewright Cue Slab",
+   "licence": "OFL-1.1",
+   "licence_file": "zillaslab-OFL.txt",
+   "copyright": "Copyright 2017, The Mozilla Foundation",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/zillaslab/ZillaSlab-Regular.ttf",
+   "file_size_bytes": 27316,
+   "file_sha256": "ed6d16d67ba82767e4d55bba1b523716023990df6141f8aed1a563569cf11369",
+   "shows": "slab serif"
+  },
+  "deco": {
+   "key": "deco",
+   "family": "Limelight",
+   "instance": "default",
+   "file": "deco.ttf",
+   "renamed": "Typewright Cue Deco",
+   "licence": "OFL-1.1",
+   "licence_file": "limelight-OFL.txt",
+   "copyright": "Copyright (c) 2010 by Sorkin Type Co with Reserved Font Name Limelight.\r\rThis Font Software is licensed under the SIL Open Font License, Version 1.1.\rThis license is copied below, and is also available with a FAQ at:\rhttp://scripts.sil.org/OFL",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/limelight/Limelight-Regular.ttf",
+   "file_size_bytes": 12320,
+   "file_sha256": "d4a954e4dfa94d5f529521b14a6756e7454b6afeb61916d2a64ed7912fa45a6e",
+   "shows": "art deco, heavy with hairlines, high-waisted"
+  },
+  "decoAiry": {
+   "key": "decoAiry",
+   "family": "Poiret One",
+   "instance": "default",
+   "file": "decoAiry.ttf",
+   "renamed": "Typewright Cue DecoAiry",
+   "licence": "OFL-1.1",
+   "licence_file": "poiretone-OFL.txt",
+   "copyright": "Copyright 2011 The Poiret One Project Authors (https://github.com/alexeiva/poiretone)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/poiretone/PoiretOne-Regular.ttf",
+   "file_size_bytes": 13664,
+   "file_sha256": "7f6a76ca9773a2448174ecdd57dfd5b3497a83ce3226cfab50fdb14ab5f0c7c3",
+   "shows": "art deco, airy and monoline"
+  },
+  "superellipse": {
+   "key": "superellipse",
+   "family": "Michroma",
+   "instance": "default",
+   "file": "superellipse.ttf",
+   "renamed": "Typewright Cue Superellipse",
+   "licence": "OFL-1.1",
+   "licence_file": "michroma-OFL.txt",
+   "copyright": "Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/michroma/Michroma-Regular.ttf",
+   "file_size_bytes": 10976,
+   "file_sha256": "e96a3322b705f61a1397954fc75f7afc843e73ab319357748998eb4e25f1b741",
+   "shows": "squarish rounds, wide"
+  },
+  "techno": {
+   "key": "techno",
+   "family": "Orbitron",
+   "instance": {
+    "wght": 400
+   },
+   "file": "techno.ttf",
+   "renamed": "Typewright Cue Techno",
+   "licence": "OFL-1.1",
+   "licence_file": "orbitron-OFL.txt",
+   "copyright": "Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: \"Orbitron\".",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/orbitron/Orbitron[wght].ttf",
+   "file_size_bytes": 10596,
+   "file_sha256": "1f5e8976f7a8a93031bed9583044fad3985fd16d6360a2461bd2ddf3545b718c",
+   "shows": "square rounds, techno"
+  },
+  "condensed": {
+   "key": "condensed",
+   "family": "League Gothic",
+   "instance": "default",
+   "file": "condensed.ttf",
+   "renamed": "Typewright Cue Condensed",
+   "licence": "OFL-1.1",
+   "licence_file": "leaguegothic-OFL.txt",
+   "copyright": "Copyright 2020 The League Gothic Project Authors (https://github.com/theleagueof/league-gothic)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/leaguegothic/LeagueGothic[wdth].ttf",
+   "file_size_bytes": 10560,
+   "file_sha256": "9f511e9cb0ba259eec3d571655e340b4cc9c471e40b8e43f21bd37b9a77b448a",
+   "shows": "narrow, condensed"
+  },
+  "rounded": {
+   "key": "rounded",
+   "family": "Varela Round",
+   "instance": "default",
+   "file": "rounded.ttf",
+   "renamed": "Typewright Cue Rounded",
+   "licence": "OFL-1.1",
+   "licence_file": "varelaround-OFL.txt",
+   "copyright": "Copyright 2023 The Varela Round Project Authors (https://github.com/alefalefalef/Varela-Round-Hebrew/), with Reserved Font Names 'Varela' and 'Varela Round'.",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/varelaround/VarelaRound-Regular.ttf",
+   "file_size_bytes": 20332,
+   "file_sha256": "e166edeabbf348e9224d02f1eaee3a31b618bb6fd535dc45f6e5a0b9d3c28f72",
+   "shows": "rounded terminals"
+  },
+  "lowWaist": {
+   "key": "lowWaist",
+   "family": "Voltaire",
+   "instance": "default",
+   "file": "lowWaist.ttf",
+   "renamed": "Typewright Cue LowWaist",
+   "licence": "OFL-1.1",
+   "licence_file": "voltaire-OFL.txt",
+   "copyright": "Copyright 2011 The Voltaire Project Authors (https://github.com/SorkinType/Voltaire)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/voltaire/Voltaire-Regular.ttf",
+   "file_size_bytes": 30584,
+   "file_sha256": "a39949a67f1dcb2c715162ea298bd08c51d36d1b9c80af170591be69766f3021",
+   "shows": "a low crossbar, angled terminals"
+  },
+  "script": {
+   "key": "script",
+   "family": "Dancing Script",
+   "instance": {
+    "wght": 400
+   },
+   "file": "script.ttf",
+   "renamed": "Typewright Cue Script",
+   "licence": "OFL-1.1",
+   "licence_file": "dancingscript-OFL.txt",
+   "copyright": "Copyright 2016 The Dancing Script Project Authors (https://github.com/googlefonts/DancingScript), with Reserved Font Name \"Dancing Script\".",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/dancingscript/DancingScript[wght].ttf",
+   "file_size_bytes": 27368,
+   "file_sha256": "3799ae733ccccd8e9fcbeefd52bbfa5474aed23424300b7a9c3446ec478eb800",
+   "shows": "script"
+  },
+  "blackletter": {
+   "key": "blackletter",
+   "family": "UnifrakturMaguntia",
+   "instance": "default",
+   "file": "blackletter.ttf",
+   "renamed": "Typewright Cue Blackletter",
+   "licence": "OFL-1.1",
+   "licence_file": "unifrakturmaguntia-OFL.txt",
+   "copyright": "Copyright (c) 2010 j. 'mach' wust with Reserved Font Name UnifrakturMaguntia.\nCopyright (c) 2009 Peter Wiegel.\n\nThis Font Software is licensed under the SIL Open Font License, Version 1.1.",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/unifrakturmaguntia/UnifrakturMaguntia-Book.ttf",
+   "file_size_bytes": 36512,
+   "file_sha256": "3beb10bfb5a434051bac2570a3f7271f18784b3973ab604cb200ac892a649964",
+   "shows": "blackletter"
+  },
+  "fatface": {
+   "key": "fatface",
+   "family": "Abril Fatface",
+   "instance": "default",
+   "file": "fatface.ttf",
+   "renamed": "Typewright Cue Fatface",
+   "licence": "OFL-1.1",
+   "licence_file": "abrilfatface-OFL.txt",
+   "copyright": "Copyright (c) 2011, Copyright (c) 2011, TypeTogether (www.type-together.com), with Reserved Font Names \"Abril\" and \"Abril Fatface\"",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/abrilfatface/AbrilFatface-Regular.ttf",
+   "file_size_bytes": 17292,
+   "file_sha256": "35fbc2103d44d700617544e588de9f0865b3bd5f97631e5c5b5af88bcb6e5220",
+   "shows": "fat face"
+  },
+  "mono": {
+   "key": "mono",
+   "family": "Space Mono",
+   "instance": "default",
+   "file": "mono.ttf",
+   "renamed": "Typewright Cue Mono",
+   "licence": "OFL-1.1",
+   "licence_file": "spacemono-OFL.txt",
+   "copyright": "Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)",
+   "source_font_url": "https://raw.githubusercontent.com/google/fonts/b5efa9c32e8f9b63005f5cdb1ad5527a77d2cd04/ofl/spacemono/SpaceMono-Regular.ttf",
+   "file_size_bytes": 10920,
+   "file_sha256": "c22b687e717e62042a6239e9660e4b42029ca896bb27f7b3a146417bef7746e3",
+   "shows": "monospace"
+  }
+ }
+}

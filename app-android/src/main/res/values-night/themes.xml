@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+<!-- The same window at night: the System theme's night ground, Black. -->
+<resources>
+    <style name="Theme.Typewright" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_ground</item>
+    </style>
+    <color name="window_ground">#000000</color>
+</resources>

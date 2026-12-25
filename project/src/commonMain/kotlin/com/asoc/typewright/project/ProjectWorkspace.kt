@@ -2,6 +2,7 @@
 
 package com.asoc.typewright.project
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -16,10 +17,15 @@ data class ResumePoint(
     val glyph: String?,
 )
 
-/** S01's row cache for one recent project; the project itself stays the source of truth. */
+/**
+ * S01's row cache for one recent project; the project itself stays the source of truth. [outliers]
+ * is null when nothing measured it: the workspace has no node-economy corpus of its own, so the app
+ * hands it a counter (the `outlierCount` of [ProjectWorkspace]) and a build without one shows no
+ * count rather than a zero.
+ */
 data class ProjectSummary(
     val glyphs: Int,
-    val outliers: Int,
+    val outliers: Int?,
     val styleClass: String?,
 )
 
@@ -42,8 +48,12 @@ data class RecentProject(
 class ProjectWorkspace(
     private val storage: StorageProvider,
     private val config: AppConfigStore,
+    private val outlierCount: (ProjectState) -> Int? = { null },
     private val env: () -> SessionEnvironment,
 ) {
+    /** The app's own small config files (recent projects, settings, themes), outside any project. */
+    val appConfig: AppConfigStore get() = config
+
     private val currentFlow = MutableStateFlow<ProjectSession?>(null)
     val current: StateFlow<ProjectSession?> = currentFlow.asStateFlow()
 
@@ -60,8 +70,13 @@ class ProjectWorkspace(
         return open(entry.location)
     }
 
-    /** Opens the project at [location]; on success it becomes [current] and its recents entry is updated. */
+    /**
+     * Opens the project at [location]; on success it becomes [current], its recents entry is updated, and the project it
+     * replaces is saved and closed. A project that is open already is answered as it is, undo history and all: opening it
+     * a second time would find its own write lease and come back read-only.
+     */
     suspend fun open(location: ProjectLocation): OpenResult {
+        currentFlow.value?.takeIf { it.store.location == location }?.let { return OpenResult.Opened(it) }
         val store =
             when (val lookup = storage.storeFor(location)) {
                 is StoreLookup.Available -> lookup.store
@@ -75,13 +90,39 @@ class ProjectWorkspace(
             }
         val result = ProjectSession.open(store, env())
         sessionOf(result)?.let { session ->
-            currentFlow.value = session
+            replaceCurrent(session)
             rememberOpened(location, session)
         }
         return result
     }
 
-    /** Creates `<spec.name>/` inside [parent] and opens it; on success it becomes [current] and is added to recents. */
+    /**
+     * Runs [prepare] on the store at [location], then opens that folder as a project: how a folder
+     * that holds a UFO but no `typewright.json` is adopted in place (the import writes the project
+     * files, then this opens it). A [location] with no store, or one that needs permission again, answers
+     * [OpenResult.Damaged] without running [prepare]. Whatever [prepare] throws is passed on to the caller.
+     */
+    suspend fun openAfterPreparing(
+        location: ProjectLocation,
+        prepare: suspend (ProjectStore) -> Unit,
+    ): OpenResult {
+        when (val lookup = storage.storeFor(location)) {
+            is StoreLookup.Available -> {
+                prepare(lookup.store)
+            }
+
+            is StoreLookup.Missing -> {
+                return OpenResult.Damaged(displayNameOf(location), "The folder was moved or deleted.")
+            }
+
+            is StoreLookup.PermissionNeeded -> {
+                return OpenResult.Damaged(displayNameOf(location), "Access to this folder needs to be granted again.")
+            }
+        }
+        return open(location)
+    }
+
+    /** Creates `<spec.name>/` inside [parent] and opens it; on success it becomes [current], is added to recents, and the project it replaces is saved and closed. */
     suspend fun create(
         parent: ProjectLocation,
         spec: NewProjectSpec,
@@ -94,7 +135,7 @@ class ProjectWorkspace(
             }
         val result = ProjectSession.create(store, spec, env())
         if (result is CreateResult.Created) {
-            currentFlow.value = result.session
+            replaceCurrent(result.session)
             rememberOpened(childLocation, result.session)
         }
         return result
@@ -107,7 +148,7 @@ class ProjectWorkspace(
     ): OpenResult {
         val store = InMemoryProjectStore(name, files)
         val result = ProjectSession.open(store, env())
-        sessionOf(result)?.let { currentFlow.value = it }
+        sessionOf(result)?.let { replaceCurrent(it) }
         return result
     }
 
@@ -130,12 +171,28 @@ class ProjectWorkspace(
         updateRecents { list -> withResume(list, session.store.location, resume) }
     }
 
+    /**
+     * Reads recents from the app config without opening anything, and publishes them on [recents].
+     * For readers outside the UI (home-screen widgets) that need the list in a process where no
+     * project has been opened yet. Serialised with the writers, so a read never overwrites a newer list.
+     */
+    suspend fun loadRecentProjects(): List<RecentProject> = recentsMutex.withLock { loadRecents().projects }
+
     /** Removes [location] from recents (a SAF grant, if any, is released by the storage layer). */
     suspend fun forget(location: ProjectLocation) {
         updateRecents { list -> withoutLocation(list, location) }
     }
 
     // ---- internals -------------------------------------------------------------------------------
+
+    /** Makes [session] the current one, then saves and closes the one it replaces, so its last edits reach the disk and its write lease is free. */
+    private suspend fun replaceCurrent(session: ProjectSession) {
+        val previous = currentFlow.value
+        currentFlow.value = session
+        if (previous == null || previous === session) return
+        if (recentsFlow.value.any { it.location == previous.store.location }) rememberEdited(previous)
+        previous.close()
+    }
 
     private fun sessionOf(result: OpenResult): ProjectSession? =
         when (result) {
@@ -159,7 +216,7 @@ class ProjectWorkspace(
         val state = session.state.value
         val glyphs = state.font.masters.sumOf { it.ufo.glyphs.size }
         val styleClass = state.meta.manifest.brief.styleClass.confirmed ?: state.meta.manifest.brief.styleClass.declared
-        return ProjectSummary(glyphs, outliers = 0, styleClass = styleClass)
+        return ProjectSummary(glyphs, outliers = runCatching { outlierCount(state) }.getOrNull(), styleClass = styleClass)
     }
 
     private fun withOpened(
@@ -220,11 +277,19 @@ class ProjectWorkspace(
         return list
     }
 
+    // The list is a convenience: when it cannot be written (a full disk, a read-only home folder) the project still opens and
+    // the list holds for this run.
     private suspend fun updateRecents(transform: (RecentProjectsFile) -> RecentProjectsFile) {
         recentsMutex.withLock {
             val updated = transform(loadRecents())
-            config.writeAtomic(RecentProjectsCodec.FILE_NAME, RecentProjectsCodec.encode(updated).encodeToByteArray())
             recentsFlow.value = updated.projects
+            try {
+                config.writeAtomic(RecentProjectsCodec.FILE_NAME, RecentProjectsCodec.encode(updated).encodeToByteArray())
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                return
+            }
         }
     }
 

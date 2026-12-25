@@ -2,7 +2,11 @@
 
 package com.asoc.typewright.ui.project
 
+import com.asoc.typewright.project.ProjectLocation
 import com.asoc.typewright.project.ProjectWorkspace
+import com.asoc.typewright.ui.capture.ExportOutcome
+import com.asoc.typewright.ui.capture.FileExporter
+import com.asoc.typewright.ui.project.ProjectFolderPicker
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -24,6 +28,25 @@ class ProjectPaletteActionsTest {
     private fun workspace(): ProjectWorkspace = createProjectWorkspace(CoroutineScope(Dispatchers.Default))
 
     @Test
+    fun aFolderThatCannotBeMadeIsReportedNotThrown() =
+        runBlocking {
+            val workspace = workspace()
+            val broken =
+                object : ProjectFolderPicker {
+                    override suspend fun pickNewProjectParent(): ProjectLocation =
+                        throw IllegalArgumentException("AndroidStorageProvider.createChild needs a SafTree location")
+
+                    override suspend fun pickProjectToOpen(): ProjectLocation? = null
+                }
+
+            val result = createUntitledProject(workspace, broken)
+
+            assertTrue(result.startsWith("New project…: could not create the project"), result)
+            assertTrue("needs a SafTree location" in result, "the cause is named: $result")
+            assertEquals(null, workspace.current.value, "nothing was opened")
+        }
+
+    @Test
     fun newProjectCreatesABlankUntitledProjectAndItBecomesCurrent() =
         runBlocking {
             val workspace = workspace()
@@ -41,6 +64,36 @@ class ProjectPaletteActionsTest {
                     .single()
                     .styleName,
             )
+        }
+
+    @Test
+    fun newProjectRunsOnCreatedOnceTheProjectActuallyExists() =
+        runBlocking {
+            val workspace = workspace()
+            val picker = InMemoryProjectFolderPicker(workspace)
+            var created = 0
+
+            createUntitledProject(workspace, picker, onCreated = { created++ })
+
+            assertEquals(1, created)
+        }
+
+    @Test
+    fun newProjectWithNoFolderChosenNeverRunsOnCreated() =
+        runBlocking {
+            val workspace = workspace()
+            val picker =
+                object : ProjectFolderPicker {
+                    override suspend fun pickNewProjectParent() = null
+
+                    override suspend fun pickProjectToOpen() = null
+                }
+            var created = 0
+
+            val result = createUntitledProject(workspace, picker, onCreated = { created++ })
+
+            assertTrue(result.contains("no folder was chosen"), result)
+            assertEquals(0, created)
         }
 
     @Test
@@ -139,21 +192,101 @@ class ProjectPaletteActionsTest {
         }
 
     @Test
-    fun downloadProjectZipBuildsRealBytesForTheOpenProject() =
+    fun openProjectClosesTheOneThatWasOpenOnlyOnceAnotherHasOpened() =
         runBlocking {
             val workspace = workspace()
-            val picker = InMemoryProjectFolderPicker(workspace)
-            createUntitledProject(workspace, picker)
+            val home = InMemoryProjectFolderPicker(workspace)
+            createUntitledProject(workspace, home)
+            val first = checkNotNull(workspace.current.value)
+            createUntitledProject(workspace, home)
+            val second = checkNotNull(workspace.current.value)
+            var opened = 0
 
-            val result = downloadProjectZip(workspace)
+            val nowhere = pickerFor(ProjectLocation.InMemory("workspace/never made"))
+            val refused = openPickedProject(workspace, nowhere) { opened++ }
 
-            assertTrue(result.startsWith("Download project (.zip): built "), result)
-            assertTrue(result.contains(" bytes"), result)
+            assertTrue(refused.startsWith("Open project…: "), refused)
+            assertEquals(second, workspace.current.value, "a folder that can't be opened leaves the open project open")
+            assertEquals(0, opened)
+
+            openPickedProject(workspace, pickerFor(second.store.location)) { opened++ }
+            assertEquals(second, workspace.current.value, "a project that is open already stays the same session")
+            assertEquals(1, opened)
+
+            val result = openPickedProject(workspace, pickerFor(first.store.location)) { opened++ }
+            assertTrue(result.contains("opened \"Untitled\""), result)
+            assertEquals(
+                first.store.location,
+                workspace.current.value
+                    ?.store
+                    ?.location,
+            )
+            assertEquals(2, opened)
+        }
+
+    @Test
+    fun aFolderPickerThatCannotBeShownSaysSo() =
+        runBlocking {
+            val broken =
+                object : ProjectFolderPicker {
+                    override suspend fun pickNewProjectParent(): ProjectLocation? = null
+
+                    override suspend fun pickProjectToOpen(): ProjectLocation? = error("no document picker")
+                }
+
+            val result = openPickedProject(workspace(), broken)
+
+            assertEquals("Open project…: the folder picker could not be shown (no document picker).", result)
+        }
+
+    @Test
+    fun downloadProjectZipHandsTheOpenProjectsFilesToTheExporter() =
+        runBlocking {
+            val workspace = workspace()
+            createUntitledProject(workspace, InMemoryProjectFolderPicker(workspace))
+            val exporter = RecordingExporter()
+
+            val result = downloadProjectZip(workspace, exporter)
+
+            assertEquals("Handed over.", result)
+            assertEquals("Untitled.zip", exporter.name)
+            assertEquals("application/zip", exporter.mimeType)
+            val names = mutableListOf<String>()
+            java.util.zip.ZipInputStream(exporter.bytes.inputStream()).use { zip ->
+                while (true) names += (zip.nextEntry ?: break).name
+            }
+            assertTrue("typewright.json" in names, names.toString())
+            assertTrue(names.any { it.endsWith(".ufo/metainfo.plist") }, names.toString())
         }
 
     @Test
     fun downloadProjectZipWithNoProjectOpenSaysSoHonestly() =
         runBlocking {
-            assertEquals("Download project (.zip): no project is open.", downloadProjectZip(workspace()))
+            assertEquals("Download project (.zip): no project is open.", downloadProjectZip(workspace(), RecordingExporter()))
         }
+
+    private fun pickerFor(location: ProjectLocation) =
+        object : ProjectFolderPicker {
+            override suspend fun pickNewProjectParent(): ProjectLocation? = null
+
+            override suspend fun pickProjectToOpen(): ProjectLocation = location
+        }
+
+    private class RecordingExporter : FileExporter {
+        var name = ""
+        var mimeType = ""
+        var bytes = ByteArray(0)
+        override val describe: String get() = "download"
+
+        override suspend fun export(
+            suggestedName: String,
+            mimeType: String,
+            bytes: ByteArray,
+        ): ExportOutcome {
+            name = suggestedName
+            this.mimeType = mimeType
+            this.bytes = bytes
+            return ExportOutcome.Handed("Handed over.")
+        }
+    }
 }

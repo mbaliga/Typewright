@@ -30,13 +30,16 @@ UFO_PORT = "Apache-2.0 AND MIT AND BSD-3-Clause"
 LICENCE_BY_DIR = {
     "ui": FSL,
     "learn": FSL,  # includes learn/scenes
+    "brief": FSL,
     "campaign": FSL,
     "app-android": FSL,
     "app-desktop": FSL,
     "app-web": FSL,
+    "app-ios": FSL,  # SwiftUI shell, Xcode spec and the Kotlin framework module
     "core-geometry": APACHE,
     "core-font": APACHE,
     "engine-trace": APACHE,
+    "capture-testkit": APACHE,  # test support: synthetic photographs for the capture tests and the golden path
     "engine-construct": APACHE,
     "qa": APACHE,  # includes qa/corpus
     "scripts": APACHE,  # generator and pipeline scripts; scripts/templates is called out below
@@ -50,6 +53,8 @@ LICENCE_BY_DIR = {
     "golden-path": FSL,
     "build-logic": APACHE,
     "tools": APACHE,
+    "packaging": APACHE,  # distribution scripts (packaging/linux)
+    "native": APACHE,  # native/fontc-jni: fontc, the font compiler, behind JNI for :compile
     "data/scripts": APACHE,
 }
 ROOT_BUILD_FILES = {"settings.gradle.kts": APACHE, "build.gradle.kts": APACHE}
@@ -61,8 +66,10 @@ ROOT_BUILD_FILES = {"settings.gradle.kts": APACHE, "build.gradle.kts": APACHE}
 LICENCE_BY_FILE = {
     # Hyle Deco Regular, base64-embedded as core-font's own commonTest cross-check fixture.
     "core-font/src/commonTest/kotlin/com/asoc/typewright/core/font/sfnt/HyleDecoRegularTtfBase64.kt": OFL,
-    # Hyle Deco Regular, base64-embedded and shipped in the app itself (Overlay tab project layer).
-    "ui/src/commonMain/kotlin/com/asoc/typewright/ui/learn/HyleDecoProjectFontBytes.kt": OFL,
+    # Hyle Deco Regular, base64-embedded and shipped in the app itself as the "Try the sample" font.
+    "ui/src/commonMain/kotlin/com/asoc/typewright/ui/imports/BundledSampleFont.kt": OFL,
+    # The Brief's cue faces, subset and renamed Modified Versions of OFL families (THIRD_PARTY.md).
+    "ui/src/commonMain/kotlin/com/asoc/typewright/ui/brief/BriefCueFontData.kt": OFL,
     # Hyle Deco Regular, base64-embedded wasmJsTest fixture for the browser shaping preview.
     "shape-preview/src/wasmJsTest/kotlin/com/asoc/typewright/shape/preview/EmbeddedTestFontBytes.kt": OFL,
     # Noto Sans Devanagari Regular, base64-embedded wasmJsTest fixture (real conjunct shaping).
@@ -74,7 +81,7 @@ LICENCE_BY_FILE = {
     "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlyphFileNames.kt": UFO_PORT,
 }
 
-COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#"}
+COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//", ".rs": "//"}
 
 
 def spdx_line(comment: str, licence: str) -> str:

@@ -75,8 +75,9 @@ path, and the Workbook's first playthrough runs on it too.
 
 ## 5. Per-target table
 
-Which golden-path steps must pass on each V1 target. Compile on Android (step 5, and the
-compiled-binary re-check inside step 6) depends on D5's outcome.
+Which golden-path steps must pass on each V1 target. Compile on Android (step 5) runs fontc inside
+the app (D5, taken by default as `docs/DECISIONS.md` D21); the compiled-binary re-check inside step 6
+needs a computer and the page says so.
 
 | Step | Linux desktop | Android | Web |
 |---|---|---|---|
@@ -84,16 +85,17 @@ compiled-binary re-check inside step 6) depends on D5's outcome.
 | 1b New project from a scan | must pass | must pass | must pass (no compile follows) |
 | 2 Capture → Trace | must pass | must pass | must pass |
 | 3 Draw / Space | must pass | must pass | must pass |
-| 4 Check | must pass (layer one + two) | must pass (layer two always; layer one only if the D5 spike shows fontbakery fits, else "layer one needs the desktop app") | layer two only, and says so |
-| 5 Compile | must pass | must pass, route decided by D5 | not applicable — no compile in V1 (D4); Ship offers UFO + folder as a zip |
-| 6 Ship | must pass, writes the repo folder | must pass, writes the repo folder | preview only: exports UFO + Ship folder as a zip, says builds need desktop or Android |
+| 4 Check | must pass (layer one + two) | must pass (layer two always; layer one says "layer one needs the desktop app": Fontbakery is Python, which the phone has not) | layer two only, and says so |
+| 5 Compile | must pass (fontmake; fontc where there is no Python) | must pass (fontc, built into the app; proven on an emulator, owner-verified on a phone) | not applicable — no compile in V1 (D4); Ship offers UFO + folder as a zip |
+| 6 Ship | must pass, writes the repo folder | must pass, writes the repo folder with the font in it | preview only: exports UFO + Ship folder as a zip, says builds need desktop or Android |
 | 7 Reopen unchanged | must pass | must pass (owner-verified: save → kill → restore) | must pass |
 
 ## 6. Decisions still owed
 
-From `PROMPTS_V1.md` §2. D1 and D3 are decided. D7's documents are delivered, but its mockup
-sources, `ui/v1-screens/`, are not in the repository yet (`docs/OPEN_QUESTIONS.md` item 123),
-and P11's UI needs them first. The triage adds D10–D14 (`docs/V1_TRIAGE.md`).
+From `PROMPTS_V1.md` §2. D1 and D3 are decided. D7's documents are delivered, and its mockup
+sources, `ui/v1-screens/`, are in the repository (`docs/OPEN_QUESTIONS.md` item 123, resolved
+19 Oct 2026); the Brief's S25–S27 still need boards (item 139). The triage adds D10–D14
+(`docs/V1_TRIAGE.md`).
 
 
 - **D2 — Name clearance for "Typewright"** (needed by P18): start the TM-A search now; the
@@ -101,10 +103,9 @@ and P11's UI needs them first. The triage adds D10–D14 (`docs/V1_TRIAGE.md`).
 - **D4 — Web V1 compile** (needed by P14): recommendation is no compile in V1 web — export
   UFO plus the Ship folder, build on desktop; revisit the hosted endpoint as a paid product
   later.
-- **D5 — Android compile route** (needed after P14's spike): recommendation is Chaquopy,
-  now that it's confirmed MIT since 12.0.1; the real risk is native wheels on Android
-  (skia-pathops, cffsubr, booleanOperations), with fontc over JNI as the fallback if the
-  spike fails.
+- **D5 — Android compile route**: taken by default on 22 Dec 2026, his to overturn: fontc over
+  JNI, the fallback this document named, because the native parts of fontmake have no Android
+  builds (`docs/DECISIONS.md` D21).
 - **D6 — Workbook in V1: "Early", or hidden until Domestika** (needed by P18):
   recommendation is to ship it as Early — the gates are real.
 - **D8 — The brief's open CONFIRMs** (3 vs 8 trace stages, default texture, the bundled UI
