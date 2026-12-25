@@ -51,6 +51,10 @@ data class SheetLayout(
         const val BESIDE_DECK_DP: Double = 10.0
         const val INSPECTOR_TO_GLYPH_DP: Double = 8.0
 
+        /** More of it on a screen of [TALL_DP] or more, so that a tool's strip over the values does not lie on the letter's foot. */
+        const val STRIP_TO_GLYPH_DP: Double = 24.0
+        const val TALL_DP: Double = 560.0
+
         /** How much of the glyph's side the puck covers (its radius and a little more) when it is pinned there. */
         const val PUCK_SIDE_INSET_DP: Double = 44.0
 
@@ -90,7 +94,9 @@ data class SheetLayout(
                     free =
                         DrawInsets(
                             top = statusBarDp + PHONE_HEADER_DP + ECONOMY_STRIP_DP,
-                            bottom = inspectorBottom + INSPECTOR_ROW_DP + INSPECTOR_TO_GLYPH_DP,
+                            bottom =
+                                inspectorBottom + INSPECTOR_ROW_DP +
+                                    (if (canvasSizeDp.y >= TALL_DP) STRIP_TO_GLYPH_DP else INSPECTOR_TO_GLYPH_DP),
                             left = if (puckEdge == PuckEdge.LEFT) PUCK_SIDE_INSET_DP else 0.0,
                             right = if (puckEdge == PuckEdge.RIGHT) PUCK_SIDE_INSET_DP else 0.0,
                         ),

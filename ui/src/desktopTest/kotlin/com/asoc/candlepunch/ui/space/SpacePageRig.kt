@@ -75,18 +75,21 @@ internal class SpacePageRig(
     /** The control string as the page sets it now. */
     fun string(text: String = ControlStrings.WORKBOOK.first()): SpaceString = SpaceString.set(font(), text)
 
-    /** The page's content column: the whole width on a phone, at most 720 dp centred on a wide screen, less its gutters on each side. */
-    private val columnDp: Double get() = minOf(widthDp, CONTENT_MAX)
+    /** A screen with room for a larger string, which then starts at the page's edge and takes its width. */
+    private val roomy: Boolean get() = widthDp >= 640.0 && heightDp >= 560.0
+
+    /** The page's content column, gutters and all: the whole width, or at most 720 dp in the middle where the string stays small. */
+    private val columnDp: Double get() = if (roomy) widthDp else minOf(widthDp, CONTENT_MAX)
 
     /** Where the row's left edge is and how many dp each font unit takes, as the page lays the string out. */
     fun row(text: String = ControlStrings.WORKBOOK.first()): SpaceRowFit {
-        val maxEm = if (widthDp >= 900.0) 96.0 else SpaceRowLayout.MAX_EM_DP
+        val maxEm = if (roomy) 170.0 else SpaceRowLayout.MAX_EM_DP
         return SpaceRowLayout.fit(string(text), font().unitsPerEm, columnDp - 2 * GUTTER, maxEm)
     }
 
     /** The x (dp) of the left edge of the row. */
     fun rowLeft(text: String = ControlStrings.WORKBOOK.first()): Double {
-        val inset = if (widthDp >= 900.0) 0.0 else (columnDp - 2 * GUTTER - row(text).widthDp) / 2.0
+        val inset = if (roomy) 0.0 else (columnDp - 2 * GUTTER - row(text).widthDp) / 2.0
         return (widthDp - columnDp) / 2.0 + GUTTER + inset
     }
 

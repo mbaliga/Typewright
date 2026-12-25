@@ -403,7 +403,11 @@ private fun LettersToTidy(
 /** What the letters' point counts are compared with, in one sentence that says which part of it is only our estimate (CLAUDE.md law 5). */
 internal fun comparedWith(economy: ProjectEconomy): String =
     "Compared with the same letters in ${economy.classFaces} ${economy.style.name} fonts. " +
-        if (economy.style.isHeuristic) "That style, and where too many begins, are our own estimate." else "Where too many begins is our own estimate."
+        if (economy.style.isHeuristic) {
+            "That style, and where too many begins, are our own estimate."
+        } else {
+            "Where too many begins is our own estimate."
+        }
 
 /** The task of the Workbook the person is on. */
 @Composable

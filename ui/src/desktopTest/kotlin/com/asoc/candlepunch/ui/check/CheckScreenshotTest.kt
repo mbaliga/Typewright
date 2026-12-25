@@ -15,6 +15,7 @@ import com.asoc.candlepunch.qa.report.economyListing
 import com.asoc.candlepunch.ui.Screenshot
 import com.asoc.candlepunch.ui.ScreenshotHarness
 import com.asoc.candlepunch.ui.TextCapture
+import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.ProjectDataPacks
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
@@ -291,8 +292,9 @@ class CheckScreenshotTest {
         val t = points.first()
         val expected = plotLeft + LogAxis.position(1763.0) * (plotRight - plotLeft)
         assertTrue(abs(t.first - expected) < 6.0, "the T's point is at x = ${t.first}, a count of 1,763 belongs at $expected")
-        // A row whose glyph is much closer to the box sits further left.
-        assertTrue(points.drop(1).any { it.first < t.first - 100 }, "the other glyphs are not all as far right as the T")
+        // The worst rows are all far to the right. From A on they are not: D has 60 points and E over a thousand.
+        val az = accentPoints(shot("check-economy-phone-az", page = CheckPageState(view = CheckView.ECONOMY, sort = EconomySort.ALPHABETICAL)))
+        assertTrue(az.maxOf { it.first } - az.minOf { it.first } > 100, "a glyph closer to its box sits further left")
     }
 
     @Test
@@ -332,7 +334,7 @@ class CheckScreenshotTest {
         // The legend and the fence sentence stand together just above the deck, below the rows, not at the end of the scrolling list.
         val fence = page.containing("Outlier: above the top of the box").first().bounds
         val legend = page.containing("middle half of the 30 faces").first().bounds
-        val deckTop = (1688 - 172 * 2).toFloat()
+        val deckTop = (1688 - DeckGeometry.frame(390.0, 844.0).height * 2).toFloat()
         assertTrue(fence.bottom <= deckTop, "the fence sentence is under the deck's top: ${fence.bottom} > $deckTop")
         assertTrue(fence.bottom > deckTop - 40f * 2, "and close to it: ${fence.bottom}")
         assertTrue(legend.bottom <= fence.top, "the legend sits over the fence sentence")

@@ -17,6 +17,7 @@ import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.sheet.Room
+import com.asoc.candlepunch.ui.sheet.SheetLayout
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.CloseToken
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -60,7 +61,7 @@ class DrawSheetReviewFixesTest {
     private fun withSlab(block: DrawSheetRig.() -> Unit) = withDrawSheet(DrawTestProjects.small(slab()), "I", 720, 1560, 2f, block = block)
 
     /** Where the X value of the phone's inspector row is, in dp, on a 360 by 780 dp screen. */
-    private val xValue = Vec2(28.0, 585.0)
+    private val xValue = Vec2(28.0, 780.0 - SheetLayout.of(Vec2(360.0, 780.0)).inspectorBottomDp - 11.0)
 
     // ---- the camera -----------------------------------------------------------------------------------------
 

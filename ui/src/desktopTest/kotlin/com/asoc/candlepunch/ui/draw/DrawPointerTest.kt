@@ -23,6 +23,7 @@ import com.asoc.candlepunch.ui.puck.PuckGestureState
 import com.asoc.candlepunch.ui.puck.Tool
 import com.asoc.candlepunch.ui.sheet.MAX_ZOOM
 import com.asoc.candlepunch.ui.sheet.MIN_ZOOM
+import com.asoc.candlepunch.ui.sheet.SheetLayout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -376,7 +377,7 @@ class DrawPointerTest {
     // ---- the inspector row ---------------------------------------------------------------------------
 
     /** Where the X value of the phone's inspector row is, in dp, on a 360 by 780 dp screen. */
-    private val xValue = Vec2(28.0, 585.0)
+    private val xValue = Vec2(28.0, 780.0 - SheetLayout.of(Vec2(360.0, 780.0)).inspectorBottomDp - 11.0)
 
     @Test
     fun scrubbingTheXValueMovesTheSelectedNodeAndTheWholeScrubIsOneUndoStep() =

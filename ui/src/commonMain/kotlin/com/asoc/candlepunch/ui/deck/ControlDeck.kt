@@ -38,7 +38,6 @@ import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.withTransform
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -61,13 +60,14 @@ import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.ui.theme.LocalAppearance
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CloseToken
+import com.asoc.candlepunch.ui.tokens.sheetOver
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 /**
  * The navbar (SCREENS_V1 §2): two solid bands that curve about one centre below the screen, and a round button at each end of the upper one.
@@ -403,13 +403,7 @@ private class DeckPaint(
     val ink = texture.ink.toColor()
     val ground = texture.canvas.toColor()
 
-    /** The bands: a sheet lying on the ground, lighter than it; on a white ground, where nothing is lighter, a shade darker. */
-    val band: Color =
-        when {
-            texture.dark -> lerp(ground, Color.White, 0.12f)
-            ground.red + ground.green + ground.blue > 2.94f -> lerp(ground, ink, 0.07f)
-            else -> lerp(ground, Color.White, 0.62f)
-        }
+    val band: Color = texture.sheetOver()
 }
 
 /** On a phone the page runs under the navbar, and goes out as it does. */

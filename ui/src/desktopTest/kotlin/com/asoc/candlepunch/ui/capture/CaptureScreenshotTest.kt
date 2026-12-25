@@ -351,7 +351,7 @@ class CaptureScreenshotTest {
             }
         assertTrue(shot.has("$name"), "the header names the glyph")
         if (running) {
-            assertTrue(shot.has("TRACING…"), "while the first run is in flight the page says so")
+            assertTrue(shot.has("Tracing…"), "while the first run is in flight the page says so")
         } else {
             assertTrue(shot.has(outcome.stage(stage)!!.sentence.take(40)), "the stage's sentence is on the page")
         }

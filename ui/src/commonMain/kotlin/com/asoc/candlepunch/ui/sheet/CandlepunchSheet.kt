@@ -532,7 +532,7 @@ fun CandlepunchSheet(
                                         layout.inspectorBottomDp
                                     } else {
                                         layout.inspectorBottomDp + SheetLayout.INSPECTOR_ROW_DP
-                                    } + NOTICE_GAP_DP + TOOL_STRIP_RISE_DP
+                                    } + NOTICE_GAP_DP + (if (controller.notice != null) TOOL_STRIP_RISE_DP else 0.0)
                                 ).dp,
                         ),
             )
@@ -688,7 +688,10 @@ private fun inspectorGroups(
 
 private const val CONSTRUCT_FIRST_GROUP = 3
 private const val NOTICE_GAP_DP = 8.0
+
+/** How far the tool's strip steps up to let a notice stand under it. */
 private const val TOOL_STRIP_RISE_DP = 52.0
+
 private const val LABEL_BAND_SLACK_DP = 4.0
 private const val DECK_DIMMED_ALPHA = 0.3f
 private const val RADIAL_GLYPH_ALPHA = 0.3f
