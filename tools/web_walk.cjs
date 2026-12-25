@@ -180,6 +180,19 @@ async function walkThrough(walk) {
     if (section === 'Check') await walk.step('checked-by-google', () => runGooglesChecks(walk))
     if (section === 'Ship') await walk.step('built-font', () => buildFont(walk))
   }
+  // A point fewer in the bold's n, and the two no longer match: Draw shows the regular behind it, and Weights says which letter and why.
+  await walk.step('one-weight-tidied', async () => {
+    await walk.press('Draw')
+    if (!(await walk.find(SAYS.Draw, 30000))) throw new Error('Draw did not come up')
+    await walk.press('Menu')
+    await walk.press(/^Tidy with live count/)
+    await walk.press('Apply', 30000)
+  })
+  await walk.step('weights-apart', async () => {
+    await walk.press('Font')
+    await walk.press('Weights')
+    if (!(await walk.find(/^● 1 letter does not match Regular yet/, 30000))) throw new Error('the letter that no longer matches is not named')
+  })
 }
 
 /**
