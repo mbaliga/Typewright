@@ -405,7 +405,7 @@ class BriefScreenUiState(
  * the font, not per frame.
  */
 fun briefDrawingOf(font: FontState?): Drawing {
-    val master = font?.masters?.firstOrNull { it.isDefault } ?: font?.masters?.firstOrNull() ?: return Drawing.EMPTY
+    val master = font?.defaultMaster ?: return Drawing.EMPTY
     val glyphs =
         master.ufo.glyphs
             .mapNotNull { glyph ->

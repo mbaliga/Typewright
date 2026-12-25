@@ -61,9 +61,15 @@ fun glyphBoxSentence(
             NodeEconomyVerdict.IN_RANGE -> "✓ As it should be"
             null -> "Not compared"
         }
-    return "$has $verdict: most of ${box.n} ${style.name} fonts draw it with ${wholeOrDecimal(box.q1)}–${wholeOrDecimal(box.q3)}, " +
+    return "$has $verdict: most of ${box.n} ${style.name} fonts draw it with ${rangeText(box.q1, box.q3)}, " +
         "and none with more than ${wholeOrDecimal(box.max)}."
 }
+
+/** "8–11.5": where most of the fonts a letter is compared with lie. */
+internal fun rangeText(
+    low: Double,
+    high: Double,
+): String = if (low == high) wholeOrDecimal(low) else "${wholeOrDecimal(low)}–${wholeOrDecimal(high)}"
 
 private fun wholeOrDecimal(value: Double): String {
     val rounded = (value * 2.0).roundToLong()

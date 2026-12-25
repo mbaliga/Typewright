@@ -11,6 +11,7 @@ import com.asoc.candlepunch.qa.corpus.verdictFor
 import com.asoc.candlepunch.scripts.sheets.PaperSize
 import com.asoc.candlepunch.scripts.sheets.SheetLayout
 import com.asoc.candlepunch.ui.capture.TraceSource
+import com.asoc.candlepunch.ui.project.rangeText
 import kotlin.math.roundToLong
 
 /**
@@ -126,7 +127,7 @@ object TraceView {
                 NodeEconomyVerdict.ABOVE -> "◐ A few points to spare"
                 NodeEconomyVerdict.OUTLIER -> "● Too many points"
             }
-        val span = "${plain(box.q1)}–${plain(box.q3)}"
+        val span = rangeText(box.q1, box.q3)
         return "$verdict. Most of ${box.n} $styleName fonts draw $glyph with $span points, and none with more than ${plain(box.max)}." +
             if (heuristic) " The style is our own estimate." else ""
     }

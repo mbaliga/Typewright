@@ -223,6 +223,8 @@ private fun MetricLabels(
             BasicText(text = line.text.uppercase(), style = style, modifier = Modifier.padding(end = (LABEL_EDGE_DP + endInsetDp).dp))
         }
     }
+    // On a phone the row above the navbar holds these two numbers, right under where they would stand.
+    if (endInsetDp <= 0.0) return
     val labelUnitsY = -LABEL_BELOW_BASELINE_UNITS
     lines.lsb?.let { lsb ->
         Box(
@@ -233,7 +235,7 @@ private fun MetricLabels(
                     IntOffset(at.x.dp.roundToPx() + 4.dp.roundToPx(), if (hidden) HIDDEN_OFFSET_PX else at.y.dp.roundToPx())
                 },
         ) {
-            BasicText(text = "LSB $lsb", style = style)
+            BasicText(text = "LEFT $lsb", style = style)
         }
     }
     lines.rsb?.let { rsb ->
@@ -251,7 +253,7 @@ private fun MetricLabels(
                     },
             contentAlignment = Alignment.TopEnd,
         ) {
-            BasicText(text = "RSB $rsb", style = style)
+            BasicText(text = "RIGHT $rsb", style = style)
         }
     }
 }

@@ -27,7 +27,7 @@ class FontcReportTest {
     @Test
     fun theTemporaryFoldersNameNeverReachesThePerson() {
         val contents = "<plist version=\"1.0\"><dict><key>A</key><string>A_.glif</string></dict></plist>"
-        val files = mapOf("glyphs/contents.plist" to contents.encodeToByteArray())
+        val files = BuildCopy(BUILD_UFO_NAME, mapOf("source.ufo/glyphs/contents.plist" to contents.encodeToByteArray()))
         val path = "/data/user/0/app/cache/candlepunch-build-1/source/source.ufo"
         assertEquals("cannot read glyph \"A\": it ends early", inProjectWords("cannot read '$path/glyphs/A_.glif': it ends early", files))
         assertEquals("features.fea:3:4 no such glyph", inProjectWords("$path/features.fea:3:4\n  no such glyph", files))
@@ -36,5 +36,18 @@ class FontcReportTest {
         val windows = "C:\\\\Users\\\\ANA~1\\\\Temp\\\\candlepunch-build-1\\\\source\\\\source.ufo"
         assertEquals("cannot read glyph \"A\": bad", inProjectWords("cannot read \"$windows\\\\glyphs\\\\A_.glif\": bad", files))
         assertEquals("cannot open the UFO", inProjectWords("cannot open ${windows.replace("\\\\", "\\")}", files))
+    }
+
+    @Test
+    fun aMessageAboutOneOfSeveralWeightsSaysWhich() {
+        val contents = "<plist version=\"1.0\"><dict><key>A</key><string>A_.glif</string></dict></plist>".encodeToByteArray()
+        val copy =
+            BuildCopy(
+                BUILD_DESIGNSPACE_NAME,
+                mapOf("weight-1.ufo/glyphs/contents.plist" to contents, "weight-2.ufo/glyphs/contents.plist" to contents),
+                mapOf("weight-1.ufo" to "Regular", "weight-2.ufo" to "Bold"),
+            )
+        assertEquals("bad glyph \"A\" of Bold", inProjectWords("bad /tmp/candlepunch-build-1/source/weight-2.ufo/glyphs/A_.glif", copy))
+        assertEquals("cannot open the UFO of Regular", inProjectWords("cannot open /tmp/x/source/weight-1.ufo", copy))
     }
 }

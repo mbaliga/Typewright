@@ -68,17 +68,20 @@ internal data class FontcReport(
 /**
  * fontc's words with the temporary build copy's paths replaced by what a person knows: the glyph a `.glif` file holds, or the UFO's own
  * file
- * name. [files] is the copy fontc read, whose `contents.plist` files say which glyph is in which file.
+ * name, and which weight it is in where there are several. [copy] is what fontc read, whose `contents.plist` files say which glyph is in
+ * which file.
  */
 internal fun inProjectWords(
     message: String,
-    files: Map<String, ByteArray>,
+    copy: BuildCopy,
 ): String {
-    val glyphs = glyphsByPath(files)
+    val glyphs = glyphsByPath(copy.files)
     return BUILD_PATH
         .replace(message) { match ->
-            val path = match.groupValues[1].replace(SEPARATORS, "/")
-            glyphs[path]?.let { "glyph \"$it\"" } ?: path.ifEmpty { "the UFO" }
+            val (folder, rest) = match.destructured
+            val path = rest.replace(SEPARATORS, "/")
+            val what = glyphs["$folder/$path"]?.let { "glyph \"$it\"" } ?: path.ifEmpty { "the UFO" }
+            copy.styleNames[folder]?.let { "$what of $it" } ?: what
         }.replace(WHITESPACE, " ")
         .trim()
         .take(MAX_MESSAGE)
@@ -107,8 +110,8 @@ private fun glyphsByPath(files: Map<String, ByteArray>): Map<String, String> =
         }
     }
 
-/** A path into the build copy, quoted or not, up to and into its UFO ([BUILD_UFO_NAME]); the group is what follows, a file of the UFO. */
-private val BUILD_PATH = Regex("""['"]?[^\s'"]*[/\\]source\.ufo[/\\]*([^\s'",:;)]*)['"]?""")
+/** A path into the build copy, quoted or not, up to and into a UFO of it; the groups are that UFO's folder and the file of it that follows. */
+private val BUILD_PATH = Regex("""['"]?[^\s'"]*[/\\]((?:source|weight-\d+)\.ufo)[/\\]*([^\s'",:;)]*)['"]?""")
 
 /** A file separator as fontc prints it: one slash, or on Windows a backslash, doubled where a path is quoted. */
 private val SEPARATORS = Regex("""[/\\]+""")

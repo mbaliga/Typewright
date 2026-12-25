@@ -66,8 +66,8 @@ class EconomyStripTest {
     fun aCountInsideTheBoxIsInRangeAndTheStripNamesTheClassAndItsFaces() {
         val strip = assertIs<EconomyStrip.Judged>(EconomyStrip.of(glyphWithNodes("o", 14), declared, corpus))
         assertEquals(NodeEconomyVerdict.IN_RANGE, strip.verdict)
-        assertEquals("o · 14 on-curve · ✓ in range", strip.line)
-        assertTrue(strip.classLine.startsWith("test-style, n = 3 faces"), strip.classLine)
+        assertEquals("✓ As it should be", strip.line)
+        assertTrue(strip.classLine.startsWith("Most of 3 test-style fonts have 12–16"), strip.classLine)
         assertEquals(14, strip.spec.value)
         assertEquals(12.0, strip.spec.q1)
         assertEquals(16.0, strip.spec.q3)
@@ -81,19 +81,19 @@ class EconomyStripTest {
         assertEquals(30, after.spec.value)
         // The fence is 16 + max(1.5 * 4, 0.25 * 16) = 22, so 30 is an outlier and 18 is above the box but inside the fence.
         assertEquals(NodeEconomyVerdict.OUTLIER, after.verdict)
-        assertTrue(after.line.contains("● outlier"), after.line)
+        assertTrue(after.line.contains("● Too many points"), after.line)
         val above = assertIs<EconomyStrip.Judged>(EconomyStrip.of(glyphWithNodes("o", 18), declared, corpus))
         assertEquals(NodeEconomyVerdict.ABOVE, above.verdict)
-        assertTrue(above.line.contains("◐ above the middle half"), above.line)
+        assertTrue(above.line.contains("◐ A few points to spare"), above.line)
     }
 
     @Test
-    fun aClassTheAppReadOffTheLettersIsCalledOurHeuristicAndAStatedOneIsNot() {
+    fun aClassTheAppReadOffTheLettersIsCalledOurOwnEstimateAndAStatedOneIsNot() {
         val read = ProjectStyle("test-style", StyleOrigin.DETECTED)
         val heuristic = assertIs<EconomyStrip.Judged>(EconomyStrip.of(glyphWithNodes("o", 14), read, corpus))
-        assertTrue(heuristic.classLine.contains("our heuristic"), heuristic.classLine)
+        assertTrue(heuristic.classLine.contains("our own estimate"), heuristic.classLine)
         val stated = assertIs<EconomyStrip.Judged>(EconomyStrip.of(glyphWithNodes("o", 14), declared, corpus))
-        assertFalse(stated.classLine.contains("our heuristic"), stated.classLine)
+        assertFalse(stated.classLine.contains("our own estimate"), stated.classLine)
         assertTrue(stated.classLine.contains("declared by you"), stated.classLine)
         val confirmed =
             assertIs<EconomyStrip.Judged>(
@@ -107,12 +107,12 @@ class EconomyStripTest {
         assertTrue(
             assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(Glyph("o", 500, emptyList()), declared, corpus)).line.contains("nothing drawn"),
         )
-        assertTrue(assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), declared, null)).line.contains("cannot read"))
-        assertTrue(assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), null, corpus)).line.contains("style class"))
+        assertTrue(assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), declared, null)).line.contains("cannot be read"))
+        assertTrue(assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), null, corpus)).line.contains("No style"))
         val noBox = assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("q", 14), declared, corpus))
-        assertTrue(noBox.line.contains("No measured box for q"), noBox.line)
+        assertTrue(noBox.line.contains("to compare q with"), noBox.line)
         val unknownClass =
             assertIs<EconomyStrip.Unjudged>(EconomyStrip.of(glyphWithNodes("o", 14), ProjectStyle("nope", StyleOrigin.DECLARED), corpus))
-        assertTrue(unknownClass.line.contains("No measured box"))
+        assertTrue(unknownClass.line.contains("fonts here to compare"))
     }
 }

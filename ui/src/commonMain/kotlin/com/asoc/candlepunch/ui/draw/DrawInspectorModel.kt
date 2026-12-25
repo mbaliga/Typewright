@@ -63,8 +63,8 @@ object DrawInspectorModel {
         dragging: Boolean = false,
     ): List<FieldSpec> {
         val count = glyph.writtenCount()
-        val on = FieldSpec("on", count.onCurveEquivalent.toString())
-        val off = FieldSpec("off", count.offCurve.toString())
+        val on = FieldSpec("points", count.onCurveEquivalent.toString())
+        val off = FieldSpec("handles", count.offCurve.toString())
         val single = selection.points.singleOrNull()
         val point =
             single?.let {
@@ -115,9 +115,9 @@ object DrawInspectorModel {
 
             else -> {
                 listOf(
-                    FieldSpec("adv", glyph.advanceWidth.toString(), FieldKeys.ADVANCE),
-                    FieldSpec("lsb", lines?.lsb?.toString() ?: "—", if (lines?.lsb != null) FieldKeys.LSB else null),
-                    FieldSpec("rsb", lines?.rsb?.toString() ?: "—", if (lines?.rsb != null) FieldKeys.RSB else null),
+                    FieldSpec("advance", glyph.advanceWidth.toString(), FieldKeys.ADVANCE),
+                    FieldSpec("left", lines?.lsb?.toString() ?: "—", if (lines?.lsb != null) FieldKeys.LSB else null),
+                    FieldSpec("right", lines?.rsb?.toString() ?: "—", if (lines?.rsb != null) FieldKeys.RSB else null),
                     on,
                     off,
                 )
@@ -143,11 +143,11 @@ object DrawInspectorModel {
             FieldGroup(
                 "Glyph",
                 listOf(
-                    FieldSpec("adv", glyph.advanceWidth.toString(), FieldKeys.ADVANCE),
-                    FieldSpec("lsb", lines?.lsb?.toString() ?: "—", if (lines?.lsb != null) FieldKeys.LSB else null),
-                    FieldSpec("rsb", lines?.rsb?.toString() ?: "—", if (lines?.rsb != null) FieldKeys.RSB else null),
-                    FieldSpec("on", count.onCurveEquivalent.toString()),
-                    FieldSpec("off", count.offCurve.toString()),
+                    FieldSpec("advance", glyph.advanceWidth.toString(), FieldKeys.ADVANCE),
+                    FieldSpec("left", lines?.lsb?.toString() ?: "—", if (lines?.lsb != null) FieldKeys.LSB else null),
+                    FieldSpec("right", lines?.rsb?.toString() ?: "—", if (lines?.rsb != null) FieldKeys.RSB else null),
+                    FieldSpec("points", count.onCurveEquivalent.toString()),
+                    FieldSpec("handles", count.offCurve.toString()),
                 ),
             )
         val single = selection.points.singleOrNull()

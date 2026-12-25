@@ -219,10 +219,16 @@ class ProjectSession private constructor(
         }
     }
 
-    /** An in-memory, consistent snapshot of every project file, for a build to read without racing autosave. */
+    /**
+     * An in-memory, consistent snapshot of every project file, for a build to read without racing autosave, with the designspace a font of
+     * several weights is built from ([FontWeights.designspaceOf]).
+     */
     suspend fun buildSnapshot(includeBuild: Boolean): ProjectFiles {
         val encoded = ProjectEncoder.encode(stateFlow.value, caches)
         val files = encoded.files.toMutableMap()
+        FontWeights.designspaceOf(stateFlow.value.font, stateFlow.value.meta.manifest.name)?.let { (path, text) ->
+            files[path] = text.encodeToByteArray()
+        }
         if (includeBuild) {
             for (path in store.list()) {
                 if (path == ProjectEncoder.BUILD_GITIGNORE_PATH || !path.startsWith("build/")) continue

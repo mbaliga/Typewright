@@ -471,7 +471,7 @@ class DrawEditorSessionTest {
         val editor = DrawTestProjects.editor(session, "H")
         val selection = DrawSelection(setOf(PointRef(0, 1)))
         val plan = editor.planDelete(selection)
-        assertEquals("−1 on · 0 off", editor.consequenceOf(plan))
+        assertEquals("−1 points", editor.consequenceOf(plan))
         editor.perform(plan)
         assertEquals(1251, session.glyph("H").count().onCurveEquivalent)
         assertEquals(1, session.undoSteps())
@@ -574,7 +574,7 @@ class DrawEditorSessionTest {
         val session = DrawTestProjects.session(DrawTestProjects.hyleDecoQuadratic())
         val editor = DrawTestProjects.editor(session, "H")
         val before = session.glyph("H")
-        assertEquals("−1252 on · 0 off", editor.consequenceOf(editor.planClear()))
+        assertEquals("−1252 points", editor.consequenceOf(editor.planClear()))
         assertIs<EditOutcome.Done>(editor.clearGlyph())
         assertTrue(session.glyph("H").contours.isEmpty())
         session.undo()
@@ -608,7 +608,7 @@ class DrawEditorSessionTest {
                     DrawCommandContext(editor, DrawSelection(setOf(PointRef(0, 1))), metrics, hooks),
                 ).associateBy { it.id }
 
-        assertEquals("−1 on · 0 off", commands.getValue("delete").consequence)
+        assertEquals("−1 points", commands.getValue("delete").consequence)
         assertTrue(
             commands
                 .getValue("add-extremes")

@@ -375,9 +375,11 @@ fun stationStatusFor(
     state: ProjectState,
     corpus: NodeEconomyCorpus? = ProjectDataPacks.corpus,
     atlas: StyleAtlas? = ProjectDataPacks.atlas,
+    /** The weight that is open; the default one when null. */
+    openWeight: String? = null,
 ): StationStatus? {
     if (section != DeckSection.DRAW && section != DeckSection.TRACE) return null
-    val master = state.font.masters.firstOrNull { it.isDefault } ?: state.font.masters.firstOrNull() ?: return null
+    val master = state.font.masterOrDefault(openWeight) ?: return null
     val font = ProjectFont.of(master)
     return when (section) {
         DeckSection.DRAW -> {

@@ -44,7 +44,7 @@ import com.asoc.candlepunch.ui.tokens.toColor
 import kotlinx.coroutines.delay
 
 /**
- * The header of the Draw room (SCREENS_V1 §2.5): the glyph as "o · 16 on · 16 off" with its unicode and
+ * The header of the Draw room (SCREENS_V1 §2.5): the glyph as "o · 16 points · 16 handles" with its unicode and
  * lock state under it, a padlock beside it while it is locked. While a radial is open it names what the
  * radial is about instead ("o · node 427, 382") and how the ring is being used. No buttons.
  */
@@ -86,7 +86,7 @@ fun DrawHeader(
         else -> {
             title = DrawSubject.glyphLine(glyph)
             val unicode = room.directory.entry(glyph.name)?.unicodeLabel ?: "no unicode"
-            subtitle = controller.modeLine ?: "$unicode · ${if (locked) "locked" else "unlocked"} · ${projectLine.substringBefore(" · ")}"
+            subtitle = controller.modeLine ?: "$unicode · ${if (locked) "approved" else "not approved yet"} · ${projectLine.substringBefore(" · ")}"
         }
     }
     Row(
@@ -250,7 +250,7 @@ fun DrawNoticeBar(
             is DrawNotice.Locked -> {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     BasicText(
-                        text = "${notice.glyph} is approved and locked. Unlock it to edit; the change is kept as a diff.",
+                        text = "${notice.glyph} is approved. Unlock it to change it; what you change is kept.",
                         style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = onInk),
                     )
                 }

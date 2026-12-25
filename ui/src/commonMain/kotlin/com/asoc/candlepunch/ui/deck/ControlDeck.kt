@@ -235,14 +235,7 @@ fun ControlDeck(
                 val viewHalf = if (motion.viewCentre.value == DeckMotion.UNSET) viewSeat?.half?.toFloat() ?: 0f else motion.viewHalf.value
                 withTransform({ scale(pixels, pixels, pivot = Offset.Zero) }) {
                     val paint = DeckPaint(texture)
-                    drawRims(
-                        frame,
-                        paint,
-                        views = views.isNotEmpty(),
-                        places = showPlaces,
-                        left = left != DeckLeftButton.NONE,
-                        right = right.isButton,
-                    )
+                    drawGround(frame, paint, buttons = left != DeckLeftButton.NONE || right.isButton, views = views.isNotEmpty())
                     if (showPlaces) {
                         drawBand(frame, frame.places, paint.band)
                         if (placeIndex >= 0) {
@@ -425,23 +418,45 @@ private fun DrawScope.drawFade(texture: CanvasTexture) {
     drawRect(Brush.verticalGradient(0f to ground.copy(alpha = 0f), 0.55f to ground.copy(alpha = 0.9f), 1f to ground))
 }
 
-/** A rim of ground cut round every part of the navbar, so that a drawing under it ends cleanly and never touches it. */
-private fun DrawScope.drawRims(
+/**
+ * The ground the navbar stands on: one shape under all its parts, whose edge runs along the outer ring, so that a page passing under the
+ * navbar ends in one clean curve and nothing of it shows between the bands or beside the buttons.
+ */
+private fun DrawScope.drawGround(
     frame: DeckFrame,
     paint: DeckPaint,
+    buttons: Boolean,
     views: Boolean,
-    places: Boolean,
-    left: Boolean,
-    right: Boolean,
 ) {
-    if (places) drawBand(frame, frame.places, paint.ground, grow = RIM)
-    if (views) drawBand(frame, frame.views, paint.ground, grow = RIM)
-    for (angle in listOfNotNull(frame.leftAngle.takeIf { left }, frame.rightAngle.takeIf { right })) {
-        drawCircle(paint.ground, (frame.buttonRadius + RIM / 2).toFloat(), frame.at(frame.buttonRing, angle))
+    val onOuterRing = buttons || views || frame.oneRing
+    val ring = if (onOuterRing) frame.buttonRing else frame.places.radius
+    val outer = ring + (if (onOuterRing) max(frame.views.thickness / 2, frame.buttonRadius) else frame.places.thickness / 2)
+    val places = frame.places.to + frame.places.thickness / 2 / frame.places.radius
+    val half = max(places, max(frame.rightAngle, -frame.leftAngle) + frame.buttonRadius / ring)
+    for (step in SOFT_STEPS downTo 0) {
+        val grow = RIM + step * SOFT_STEP
+        val radius = outer + grow
+        val reach = half + grow / ring
+        val path =
+            Path().apply {
+                for (i in 0..EDGE_POINTS) {
+                    val at = frame.at(radius, -reach + 2 * reach * i / EDGE_POINTS)
+                    if (i == 0) moveTo(at.x, at.y) else lineTo(at.x, at.y)
+                }
+                lineTo(frame.at(radius, reach).x, frame.height.toFloat())
+                lineTo(frame.at(radius, -reach).x, frame.height.toFloat())
+                close()
+            }
+        drawPath(path, paint.ground, alpha = if (step == 0) 1f else SOFT_ALPHA)
     }
 }
 
-private const val RIM = 11.0
+/** How far the ground reaches past the navbar, and the steps in which it goes out beyond that. */
+private const val RIM = 7.0
+private const val SOFT_STEPS = 4
+private const val SOFT_STEP = 2.5
+private const val SOFT_ALPHA = 0.3f
+private const val EDGE_POINTS = 24
 
 private fun DeckFrame.at(
     radius: Double,
@@ -452,8 +467,7 @@ private fun DrawScope.drawBand(
     frame: DeckFrame,
     band: DeckBand,
     color: Color,
-    grow: Double = 0.0,
-) = drawArcStroke(frame, band.radius, band.from, band.to, band.thickness + grow, color)
+) = drawArcStroke(frame, band.radius, band.from, band.to, band.thickness, color)
 
 private fun DrawScope.drawPill(
     frame: DeckFrame,

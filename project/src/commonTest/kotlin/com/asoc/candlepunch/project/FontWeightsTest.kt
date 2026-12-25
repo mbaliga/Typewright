@@ -4,18 +4,19 @@ package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.font.weights.MatchProblem
+import com.asoc.candlepunch.core.font.weights.readDesignspace
 import com.asoc.candlepunch.core.font.weights.weightClass
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.GlyphComponent
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.core.geometry.placedContours
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 /** A font with several weights: what every weight shares, what each has for itself, whether they match, and what lies between them. */
 class FontWeightsTest {
@@ -36,6 +37,17 @@ class FontWeightsTest {
         assertEquals(listOf(100, 200, 300, 500, 600, 800, 900), FontWeights.toAdd(two))
         val leaning = regular.copy(styleName = "Italic", ufo = regular.ufo.copy(fontInfo = regular.ufo.fontInfo.copy(styleName = "Italic")))
         assertEquals("Bold Italic", FontWeights.copyOf(leaning, 700, "x.ufo").styleName)
+    }
+
+    @Test
+    fun aBuildGetsTheFileThatTiesTheWeightsTogether() {
+        val (path, text) = checkNotNull(FontWeights.designspaceOf(two, "A project"))
+        assertTrue(path.endsWith(".designspace") && '/' !in path, path)
+        val space = checkNotNull(readDesignspace(text))
+        assertEquals(two.masters.map { it.path }, space.sources.map { it.filename })
+        assertEquals(listOf(400.0, 700.0), space.sources.map { it.weight })
+        assertEquals(400.0, space.defaultWeight)
+        assertNull(FontWeights.designspaceOf(Fixtures.fontState(regular), "A project"), "one weight needs none")
     }
 
     @Test

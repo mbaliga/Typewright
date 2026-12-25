@@ -72,7 +72,7 @@ class DrawGlassModelTest {
     @Test
     fun theGlyphLineCountsTheWayTheFileDoesSoStraightSidesAreNotOffCurvePoints() {
         // Three nodes; only the middle side is a curve, so two off-curve points, not six.
-        assertEquals("o · 3 on · 2 off", DrawSubject.glyphLine(glyph))
+        assertEquals("o · 3 points · 2 handles", DrawSubject.glyphLine(glyph))
     }
 
     // ---- the inspector ----------------------------------------------------------------------------
@@ -80,8 +80,8 @@ class DrawGlassModelTest {
     @Test
     fun withNothingSelectedTheRowShowsTheGlyphsAdvanceSidebearingsAndCounts() {
         val fields = DrawInspectorModel.fields(glyph, DrawSelection.EMPTY, lines)
-        assertEquals(listOf("adv", "lsb", "rsb", "on", "off"), fields.map { it.label })
-        assertEquals("500", labelled(fields)["adv"])
+        assertEquals(listOf("advance", "left", "right", "points", "handles"), fields.map { it.label })
+        assertEquals("500", labelled(fields)["advance"])
         assertEquals(setOf(FieldKeys.ADVANCE, FieldKeys.LSB, FieldKeys.RSB), fields.mapNotNull { it.key }.toSet())
     }
 
@@ -89,8 +89,8 @@ class DrawGlassModelTest {
     fun aGlyphWithNoInkHasNoSidebearingsToEdit() {
         val empty = Glyph("space", 250, emptyList())
         val fields = DrawInspectorModel.fields(empty, DrawSelection.EMPTY, GlyphLines.of(empty))
-        assertEquals("—", labelled(fields)["lsb"])
-        assertNull(fields.first { it.label == "lsb" }.key, "there is no left sidebearing to type into")
+        assertEquals("—", labelled(fields)["left"])
+        assertNull(fields.first { it.label == "left" }.key, "there is no left sidebearing to type into")
     }
 
     @Test
@@ -133,7 +133,7 @@ class DrawGlassModelTest {
         val handles = groups[1].fields
         assertEquals(listOf("handle out", "in"), handles.map { it.label })
         assertEquals("100 · 0°", handles[0].value)
-        assertEquals(listOf("adv", "lsb", "rsb", "on", "off"), groups.last().fields.map { it.label })
+        assertEquals(listOf("advance", "left", "right", "points", "handles"), groups.last().fields.map { it.label })
         assertEquals(listOf("Glyph"), DrawInspectorModel.groups(glyph, DrawSelection.EMPTY, lines).map { it.title })
     }
 

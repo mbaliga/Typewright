@@ -49,6 +49,7 @@ import com.asoc.candlepunch.ui.deck.LocalDeckMotion
 import com.asoc.candlepunch.ui.deck.LocalSystemBack
 import com.asoc.candlepunch.ui.deck.StationStatus
 import com.asoc.candlepunch.ui.deck.SystemBack
+import com.asoc.candlepunch.ui.draw.firstLetterInDraw
 import com.asoc.candlepunch.ui.imports.FontImportHost
 import com.asoc.candlepunch.ui.imports.LocalFontImport
 import com.asoc.candlepunch.ui.imports.rememberFontImportController
@@ -600,7 +601,8 @@ private fun Words(
         project = project,
         font = font,
         section = navState.section,
-        glyph = navState.currentGlyph,
+        // Draw and Space start on a letter of their own until the person picks one.
+        glyph = navState.currentGlyph ?: remember(project.session) { firstLetterInDraw(project) },
         onBack = { navState.wordsShown = false },
         modifier = Modifier.fillMaxSize(),
     )

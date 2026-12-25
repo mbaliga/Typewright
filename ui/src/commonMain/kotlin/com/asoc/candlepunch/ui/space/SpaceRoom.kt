@@ -63,6 +63,7 @@ import com.asoc.candlepunch.project.KerningGroups
 import com.asoc.candlepunch.project.KerningTable
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.ui.deck.ControlDeck
+import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.deck.DeckLeft
 import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
@@ -198,7 +199,7 @@ private fun SpacePage(
                 NoProjectState(texture = texture, what = "the control string", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
             }
         } else {
-            SpaceContent(project, master, font, editor, state, baseline, texture, layout, roomy, feaChecker)
+            SpaceContent(project, master, font, editor, state, baseline, texture, layout, roomy, maxHeight < DeckGeometry.SHORT_DP.dp, feaChecker)
         }
 
         ControlDeck(
@@ -261,6 +262,7 @@ private fun SpaceContent(
     texture: CanvasTexture,
     layout: SheetLayout,
     roomy: Boolean,
+    short: Boolean,
     feaChecker: FeaChecker,
 ) {
     val glyphNav = LocalGlyphNav.current
@@ -482,7 +484,14 @@ private fun SpaceContent(
         }
         // The dock: the notice, always at the same place above the deck - on the string and in every sub-view, so that no refusal
         // happens out of sight - and, on the string, the inspector row under it.
-        Column(modifier = Modifier.align(Alignment.BottomCenter).widthIn(max = (if (panel == null) DOCK_MAX_DP else CONTENT_MAX_DP).dp)) {
+        Column(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    // On a phone on its side the string's proof scrolls under the dock, so the dock has a ground of its own there.
+                    .then(if (short) Modifier.fillMaxWidth().background(texture.canvas.toColor()) else Modifier)
+                    .widthIn(max = (if (panel == null) DOCK_MAX_DP else CONTENT_MAX_DP).dp),
+        ) {
             val notice = state.notice ?: if (panel == null) lockNote(editor, glyphName, state) else readOnlyNote(state)
             if (notice != null) {
                 SpaceNoticeLine(

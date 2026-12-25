@@ -87,7 +87,7 @@ fun DesktopTopBar(
             BasicText(
                 text =
                     room.controller?.modeLine
-                        ?: (DrawSubject.glyphLine(glyph).substringAfter(" · ") + " · $unicode · " + (if (locked) "locked" else "unlocked")),
+                        ?: (DrawSubject.glyphLine(glyph).substringAfter(" · ") + " · $unicode · " + (if (locked) "approved" else "not approved yet")),
                 style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
             )
         }

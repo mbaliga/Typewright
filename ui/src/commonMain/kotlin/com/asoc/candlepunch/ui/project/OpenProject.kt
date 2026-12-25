@@ -17,27 +17,30 @@ import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.StationStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
 /**
  * The open project as a screen reads it: the [session] that owns it, its current [state], and the
- * default master as a [ProjectFont]. "Your font" everywhere in the app means this and nothing else;
+ * open weight as a [ProjectFont]. "Your font" everywhere in the app means this and nothing else;
  * with no project open there is no [OpenProject], and a screen says so rather than showing a
  * stand-in.
  */
 class OpenProject(
     val session: ProjectSession,
     val state: ProjectState,
+    /** The weight the pages show and edit, by id; the default one when null or gone. */
+    val openWeight: String? = null,
 ) {
     /** `candlepunch.json`'s metadata. */
     val manifest: ProjectManifest get() = state.meta.manifest
 
-    /** The default master (the only one in V1), or null for a project with none. */
-    val master: Master? get() = state.font.masters.firstOrNull { it.isDefault } ?: state.font.masters.firstOrNull()
+    /** The weight the pages show and edit: the open one, or null for a project with none. */
+    val master: Master? get() = state.font.masterOrDefault(openWeight)
 
-    /** The default master's font, or null for a project with no master. */
+    /** The open weight's font, or null for a project with no master. */
     val font: ProjectFont? get() = master?.let { ProjectFont.of(it) }
 }
 
@@ -50,7 +53,7 @@ fun rememberOpenProject(): OpenProject? {
             ?.collectAsState()
             ?.value ?: return null
     val state = session.state.collectAsState().value
-    return OpenProject(session, state)
+    return OpenProject(session, state, session.openMaster.collectAsState().value)
 }
 
 /** [rememberOpenProject]'s project judged against its style class, or null when there is no project, no class to judge by, or this target cannot read the corpus. */
@@ -84,11 +87,12 @@ fun rememberProjectStationStatus(
             ?.collectAsState()
             ?.value ?: return NO_STATUS
     val state = session.state.collectAsState()
-    val draw by remember(session) { derivedStateOf { stationStatusFor(DeckSection.DRAW, state.value) } }
+    val weight = session.openMaster.collectAsState()
+    val draw by remember(session) { derivedStateOf { stationStatusFor(DeckSection.DRAW, state.value, openWeight = weight.value) } }
     val trace by produceState<StationStatus?>(null, session) {
-        session.state
+        combine(session.state, session.openMaster) { now, open -> now to open }
             .debounce(TRACE_SETTLE_MILLIS)
-            .map { stationStatusFor(DeckSection.TRACE, it) }
+            .map { (now, open) -> stationStatusFor(DeckSection.TRACE, now, openWeight = open) }
             .flowOn(Dispatchers.Default)
             .collect { value = it }
     }

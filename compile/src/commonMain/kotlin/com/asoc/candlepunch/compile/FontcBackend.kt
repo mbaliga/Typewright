@@ -60,27 +60,48 @@ class FontcBackend internal constructor(
         request: CompileRequest,
         log: BuildLog,
     ): CompileResult {
-        val unsupported = request.options.formats - OutputFormat.TTF
+        val source = request.source
+        // One UFO makes a font of one weight; a designspace makes one font with every weight between its drawings.
+        val format = if (source is CompileSource.Designspace) OutputFormat.VARIABLE_TTF else OutputFormat.TTF
+        val unsupported = request.options.formats - format
         if (unsupported.isNotEmpty()) {
             return failure(
                 log,
-                "Only TTF builds are available in this version; ${unsupported.joinToString { it.name }} cannot be built yet.",
+                "Only ${format.name} builds are available from ${source.path}; ${unsupported.joinToString { it.name }} cannot be built yet.",
             )
         }
-        val source = request.source
-        if (source !is CompileSource.Ufo) {
-            return failure(log, "Building from a designspace is not available in this version; a project is built from its one UFO.")
-        }
-        val ufoPath = source.path.trim('/')
-        val ufoFiles = readUfo(request.project, ufoPath)
-        if (ufoFiles.isEmpty()) return failure(log, "The project has no UFO at \"$ufoPath\", so there is nothing to build.")
+        val path = source.path.trim('/')
+        val drawn =
+            when (source) {
+                is CompileSource.Ufo -> {
+                    val files = readUfo(request.project, path)
+                    if (files.isEmpty()) return failure(log, "The project has no UFO at \"$path\", so there is nothing to build.")
+                    FamilySources.one(files)
+                }
+
+                is CompileSource.Designspace -> {
+                    try {
+                        FamilySources.read(request.project, path)
+                    } catch (e: IllegalArgumentException) {
+                        return failure(log, e.message ?: "The designspace at \"$path\" could not be read.")
+                    }
+                }
+            }
         library.ready()?.let { return failure(log, it) }
         val compiler = versionedName()
         log.info("Using $compiler, built into the app.")
+        if (drawn.space != null) {
+            log.info(
+                "One font from ${drawn.weights.size} weights (${drawn.weights.joinToString { it.styleName }}). Overlapping contours are kept, " +
+                    "as fonts with a weight axis need: joining them would leave the weights with different points.",
+            )
+        }
 
         val prepared =
             try {
-                prepare(ufoFiles, request.options, log)
+                // Joined contours would differ from one weight to the next, and a font with an axis draws overlaps right by itself.
+                val options = if (drawn.space == null) request.options else request.options.copy(removeOverlaps = false)
+                drawn.weights.map { prepare(it.files, options, log, quiet = drawn.space != null) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -88,12 +109,12 @@ class FontcBackend internal constructor(
             }
         if (request.options.autohint) log.info("not hinted: ttfautohint runs only with fontmake on a computer")
 
-        val files = withAsciiFileNames(prepared)
+        val copy = drawn.buildCopy(prepared.map(::withAsciiFileNames))
         log.info("Running fontc…")
         val run =
-            withTimeoutOrNull(timeoutMillis) { runner.run(library, files) }
+            withTimeoutOrNull(timeoutMillis) { runner.run(library, copy) }
                 ?: return failure(log, "fontc did not finish within ${describeDuration(timeoutMillis)}, so its result will not be used.")
-        run.report.warnings.forEach { log.warn("fontc: ${inProjectWords(it, files)}") }
+        run.report.warnings.forEach { log.warn("fontc: ${inProjectWords(it, copy)}") }
         val outcome = run.report.outcome
         val font = run.font
         if (outcome != FontcReport.Outcome.Written || font == null) {
@@ -103,11 +124,11 @@ class FontcBackend internal constructor(
                     is FontcReport.Outcome.Panicked -> outcome.message
                     FontcReport.Outcome.Written -> "it finished but wrote no font file"
                 }
-            return failure(log, explainFontcFailure(outcome, inProjectWords(said, files)))
+            return failure(log, explainFontcFailure(outcome, inProjectWords(said, copy)))
         }
-        val finished = if (request.options.googleFontsFixes) googleFontsFixes(font, GoogleFontsFixes.statedBy(prepared), log) else font
+        val finished = if (request.options.googleFontsFixes) googleFontsFixes(font, GoogleFontsFixes.statedBy(prepared[drawn.default]), log) else font
         return CompileResult.Success(
-            listOf(FontBinary(projectBinaryName(ufoPath), OutputFormat.TTF, finished)),
+            listOf(FontBinary(drawn.binaryName(path), format, finished)),
             log.lines(),
             compiler,
         )
@@ -118,6 +139,7 @@ class FontcBackend internal constructor(
         ufoFiles: Map<String, ByteArray>,
         options: CompileOptions,
         log: BuildLog,
+        quiet: Boolean = false,
     ): Map<String, ByteArray> {
         val context = currentCoroutineContext()
         val cubic = prepareUfoForFontmake(ufoFiles)
@@ -127,7 +149,7 @@ class FontcBackend internal constructor(
                     "(same curves, coordinates rounded to whole units). Your project is unchanged.",
             )
         }
-        if (!options.removeOverlaps) log.info("Overlaps are kept, as the options ask.")
+        if (!options.removeOverlaps && !quiet) log.info("Overlaps are kept, as the options ask.")
         val ufo = prepareUfoForFontc(cubic, options.removeOverlaps) { context.ensureActive() }
         if (ufo.joined.isNotEmpty()) {
             log.info("Joined overlapping contours in ${glyphCount(ufo.joined.size)} of the copy. Your project is unchanged.")
@@ -195,13 +217,13 @@ internal class FontcRun(
 )
 
 /**
- * Writes the files of a UFO to a temporary folder and runs fontc on them, on a thread of its own. When the caller is cancelled this returns
+ * Writes a [BuildCopy] to a temporary folder and runs fontc on it, on a thread of its own. When the caller is cancelled this returns
  * at once and the thread carries on by itself: it removes the folder when fontc ends, and nobody reads what it made.
  */
 internal fun interface FontcRunner {
     suspend fun run(
         library: FontcLibrary,
-        files: Map<String, ByteArray>,
+        copy: BuildCopy,
     ): FontcRun
 }
 

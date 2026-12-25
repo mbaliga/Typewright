@@ -34,6 +34,7 @@ import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.ProjectStyle
 import com.asoc.candlepunch.ui.project.StyleOrigin
 import com.asoc.candlepunch.ui.project.projectStyle
+import com.asoc.candlepunch.ui.project.rangeText
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -46,7 +47,7 @@ import kotlinx.coroutines.flow.map
 /**
  * What the thin strip under the Draw header says about the open glyph's node count: the glyph judged against the
  * corpus's box for its style class, or the plain reason it cannot be. The class and the number of faces behind the box
- * are always named; a class the app read off the letters rather than being told is called our heuristic (law 5).
+ * are always named; a class the app read off the letters rather than being told is called our own estimate (law 5).
  */
 sealed interface EconomyStrip {
     /** The glyph's count sits against a measured box. */
@@ -73,25 +74,25 @@ sealed interface EconomyStrip {
             corpus: NodeEconomyCorpus?,
         ): EconomyStrip {
             if (glyph.contours.isEmpty()) return Unjudged("${glyph.name} · nothing drawn yet")
-            if (corpus == null) return Unjudged("Node economy: this build cannot read the measured faces")
-            if (style == null) return Unjudged("Node economy: no style class yet. Declare one in the brief, or draw more letters.")
+            if (corpus == null) return Unjudged("The fonts to compare points with cannot be read here")
+            if (style == null) return Unjudged("No style to compare points with yet. Choose one in the Brief, or draw more letters.")
             val box =
                 corpus.onCurveBox(style.key, glyph.name)
-                    ?: return Unjudged("No measured box for ${glyph.name} in ${style.name}")
+                    ?: return Unjudged("No ${style.name} fonts here to compare ${glyph.name} with")
             val count = glyph.count().onCurveEquivalent
             val verdict = verdictFor(count, box)
             val word =
                 when (verdict) {
-                    NodeEconomyVerdict.OUTLIER -> "● outlier"
-                    NodeEconomyVerdict.ABOVE -> "◐ above the middle half"
-                    NodeEconomyVerdict.IN_RANGE -> "✓ in range"
+                    NodeEconomyVerdict.OUTLIER -> "● Too many points"
+                    NodeEconomyVerdict.ABOVE -> "◐ A few points to spare"
+                    NodeEconomyVerdict.IN_RANGE -> "✓ As it should be"
                 }
-            val origin = if (style.isHeuristic) " · class read from your letters: our heuristic" else " · ${style.provenance}"
+            val origin = if (style.isHeuristic) " · the style is our own estimate" else " · style ${style.provenance}"
             return Judged(
                 spec = BoxPlotSpec.of(box, count),
                 verdict = verdict,
-                line = "${glyph.name} · $count on-curve · $word",
-                classLine = "${style.name}, n = ${box.n} faces$origin",
+                line = word,
+                classLine = "Most of ${box.n} ${style.name} fonts have ${rangeText(box.q1, box.q3)}$origin",
             )
         }
 
@@ -121,9 +122,8 @@ private fun rememberDrawStyle(session: ProjectSession): ProjectStyle? {
         session.state
             .debounce(STYLE_SETTLE_MILLIS)
             .map { settled ->
-                EconomyStrip.statedStyle(settled.meta.manifest) ?: settled.font.let { font ->
-                    val master = font.masters.firstOrNull { it.isDefault } ?: font.masters.firstOrNull()
-                    master?.let { projectStyle(settled.meta.manifest, ProjectFont.of(it)) }
+                EconomyStrip.statedStyle(settled.meta.manifest) ?: settled.font.defaultMaster?.let {
+                    projectStyle(settled.meta.manifest, ProjectFont.of(it))
                 }
             }.flowOn(Dispatchers.Default)
             .collect { value = it }

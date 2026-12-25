@@ -126,8 +126,8 @@ data class DrawSelection(
 
 /**
  * The one line that says what a menu or the header is about, as INTERACTION_V1 §5 writes it:
- * "1 node · 427, 382 · smooth" for a node, "3 nodes" for several, "o · outer contour · 8 on · 8 off"
- * for a contour, "o · 16 on · 16 off" for the glyph. Counts are measured on the glyph, not guessed.
+ * "1 node · 427, 382 · smooth" for a node, "3 nodes" for several, "o · outer contour · 8 points · 8 handles"
+ * for a contour, "o · 16 points · 16 handles" for the glyph. Counts are measured on the glyph, not guessed.
  */
 object DrawSubject {
     fun describe(
@@ -187,11 +187,21 @@ object DrawSubject {
         }
     }
 
-    /** "o · 16 on · 16 off": the glyph's name and its measured point counts. */
+    /** "o · 16 points · 16 handles": the glyph's name and its measured point counts. */
     fun glyphLine(glyph: Glyph): String {
         val count = glyph.writtenCount()
-        return "${glyph.name} · ${count.onCurveEquivalent} on · ${count.offCurve} off"
+        return "${glyph.name} · ${pointsAndHandles(count.onCurveEquivalent, count.offCurve)}"
     }
+
+    /** "16 points · 16 handles", and only the points of a drawing that has no handle. */
+    private fun pointsAndHandles(
+        points: Int,
+        handles: Int,
+    ): String =
+        listOfNotNull(
+            if (points == 1) "1 point" else "$points points",
+            if (handles == 1) "1 handle" else "$handles handles".takeIf { handles > 0 },
+        ).joinToString(" · ")
 
     /** "outer contour" or "inner contour" (a counter: one that sits inside another) with its counts. */
     fun contourWord(
@@ -201,7 +211,7 @@ object DrawSubject {
         val contour: Contour = glyph.contours[contourIndex]
         val kind = if (isInner(glyph, contourIndex)) "inner contour" else "outer contour"
         val count = contour.writtenCount()
-        return "$kind · ${count.onCurveEquivalent} on · ${count.offCurve} off"
+        return "$kind · ${pointsAndHandles(count.onCurveEquivalent, count.offCurve)}"
     }
 
     /**

@@ -41,7 +41,7 @@ internal class BrowserFontcBackend : CompileBackend {
         FontcBackend(
             library,
             CompileLocation.OnThisDevice(runtime = "fontc, in this browser"),
-            runner = FontcRunner { _, files -> runInWorker(files) },
+            runner = FontcRunner { _, copy -> runInWorker(copy.files) },
             background = Dispatchers.Default,
         )
 

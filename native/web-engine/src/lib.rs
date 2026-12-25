@@ -3,13 +3,18 @@
 //! What `engine-worker.js` calls. Files go in and come out through WASI's file system, which the worker keeps in memory:
 //! the source and the answer are files under `/work`, and each function answers how long its answer file is.
 
-/// Compiles `/work/source.ufo` to `/work/font.ttf` and writes the report (`Report::to_wire`) to `/work/report.txt`.
+/// Compiles `/work/source.designspace`, or `/work/source.ufo` where there is none, to `/work/font.ttf` and writes the report (`Report::to_wire`) to `/work/report.txt`.
 #[cfg(feature = "compile")]
 #[unsafe(no_mangle)]
 pub extern "C" fn candlepunch_compile() {
     use std::path::Path;
-    let report =
-        candlepunch_fontc::compile(Path::new("/work/source.ufo"), Path::new("/work/font.ttf"));
+    let family = Path::new("/work/source.designspace");
+    let source = if family.exists() {
+        family
+    } else {
+        Path::new("/work/source.ufo")
+    };
+    let report = candlepunch_fontc::compile(source, Path::new("/work/font.ttf"));
     let _ = std::fs::write("/work/report.txt", report.to_wire());
 }
 

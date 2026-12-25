@@ -1414,7 +1414,7 @@ class DrawEditor(
     // ---- consequence estimates ---------------------------------------------------------------
 
     /**
-     * The measured effect of [plan]: "−1 on · −2 off", "no change in points", or the reason it cannot
+     * The measured effect of [plan]: "−1 points · −2 handles", "no change in points", or the reason it cannot
      * be made. Run through the session's own `simulate`, so the number is what the edit would really
      * do, not a guess (law 5), and a locked glyph comes back as "locked".
      */
@@ -1441,7 +1441,7 @@ class DrawEditor(
                     val after = current.copy(contours = plan.contours).writtenCount()
                     val on = after.onCurveEquivalent - before.onCurveEquivalent
                     val off = after.offCurve - before.offCurve
-                    if (on == 0 && off == 0) "no change in points" else "${signed(on)} on · ${signed(off)} off"
+                    if (on == 0 && off == 0) "no change in points" else listOfNotNull("${signed(on)} points".takeIf { on != 0 }, "${signed(off)} handles".takeIf { off != 0 }).joinToString(" · ")
                 }
             }
         }
@@ -1514,13 +1514,12 @@ class DrawEditor(
         private const val SEGMENT_GONE = "That segment is gone."
         private const val NOT_AVAILABLE = "That is not available for this outline."
 
-        /** The editor for the glyph named [name] in the default master of [session], or null if the project has no such glyph. */
+        /** The editor for the glyph named [name] in the open weight of [session], or null if the project has no such glyph. */
         fun forGlyph(
             session: ProjectSession,
             name: String,
         ): DrawEditor? {
-            val font = session.state.value.font
-            val master = font.masters.firstOrNull { it.isDefault } ?: font.masters.firstOrNull() ?: return null
+            val master = session.state.value.font.masterOrDefault(session.openMaster.value) ?: return null
             if (master.ufo.glyphs.none { it.name == name }) return null
             return DrawEditor(session, GlyphRef(master.id, name))
         }

@@ -102,10 +102,10 @@ actual fun platformFontChecks(): FontChecks? = IosFontc.checks
 internal object IosFontcRunner : FontcRunner {
     override suspend fun run(
         library: FontcLibrary,
-        files: Map<String, ByteArray>,
+        copy: BuildCopy,
     ): FontcRun =
         suspendCancellableCoroutine { waiting ->
-            onItsOwnThread("candlepunch-fontc") { waiting.resumeWith(runCatching { build(library, files) }) }
+            onItsOwnThread("candlepunch-fontc") { waiting.resumeWith(runCatching { build(library, copy) }) }
         }
 
     fun onItsOwnThread(
@@ -134,20 +134,20 @@ internal object IosFontcRunner : FontcRunner {
 
     private fun build(
         library: FontcLibrary,
-        files: Map<String, ByteArray>,
+        copy: BuildCopy,
     ): FontcRun {
         val manager = NSFileManager.defaultManager
         val work = "${NSTemporaryDirectory().trimEnd('/')}/candlepunch-build-${NSUUID().UUIDString}"
         try {
-            val ufo = "$work/source/$BUILD_UFO_NAME"
-            for ((path, bytes) in files) {
-                require(path.split('/').none { it.isEmpty() || it == "." || it == ".." }) { "\"$path\" is outside the UFO" }
-                makeFolder(manager, "$ufo/$path".substringBeforeLast('/'))
-                write("$ufo/$path", bytes)
+            val folder = "$work/source"
+            for ((path, bytes) in copy.files) {
+                require(path.split('/').none { it.isEmpty() || it == "." || it == ".." }) { "\"$path\" is outside the build's folder" }
+                makeFolder(manager, "$folder/$path".substringBeforeLast('/'))
+                write("$folder/$path", bytes)
             }
             makeFolder(manager, "$work/out")
             val out = "$work/out/$BUILD_FONT_NAME"
-            val report = FontcReport.parse(library.compile(ufo, out))
+            val report = FontcReport.parse(library.compile("$folder/${copy.entry}", out))
             return FontcRun(report, read(out))
         } finally {
             manager.removeItemAtPath(work, error = null)

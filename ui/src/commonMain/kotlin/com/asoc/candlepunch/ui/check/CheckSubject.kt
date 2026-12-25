@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.ui.check
 
 import com.asoc.candlepunch.compile.ProjectDirectory
+import com.asoc.candlepunch.project.FontState
 import com.asoc.candlepunch.project.ProjectState
 import com.asoc.candlepunch.qa.corpus.NodeEconomyCorpus
 import com.asoc.candlepunch.qa.corpus.StyleAtlas
@@ -39,7 +40,7 @@ class CheckSubject(
 }
 
 /**
- * Check's view of [project]: its default master's font, judged against [ProjectStyle] (the class the person
+ * Check's view of [project]: its open weight's font, judged against [ProjectStyle] (the class the person
  * confirmed or declared, else the one the detector reads, which every line that uses it calls our heuristic),
  * with what the project records of where its outlines began. Null when the project has no master font.
  */
@@ -66,9 +67,16 @@ fun checkSubjectOf(
             ),
         masterPath = master.path,
         snapshot = { project.session.buildSnapshot(includeBuild = false) },
-        version = state.font,
+        // Each weight has a report of its own; the default one's is the one Ship and the navbar go by.
+        version = if (master.id == state.font.defaultMaster?.id) state.font else DrawnWeight(state.font, master.id),
     )
 }
+
+/** One weight of a font as it was drawn at a moment. */
+private data class DrawnWeight(
+    val font: FontState,
+    val weight: String,
+)
 
 /**
  * The shape the deck's Check label carries once the report is known: ● (the same mark as Trace's "to refit")

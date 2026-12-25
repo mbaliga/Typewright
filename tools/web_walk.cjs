@@ -117,7 +117,7 @@ class Walk {
 }
 
 /** Every room, and what is pressed to get there from the one before it: a place, a view of it, or an entry of the menu. */
-const SECTIONS = { Capture: ['Capture'], Trace: ['Trace'], Draw: ['Draw'], Space: ['Space'], Check: ['Finish'], Ship: ['Ship'], Learn: ['Menu', 'Learn'], Workbook: ['Menu', 'Workbook'] }
+const SECTIONS = { Capture: ['Capture'], Trace: ['Trace'], Draw: ['Draw'], Space: ['Space'], Check: ['Finish'], Ship: ['Ship'], Learn: ['Menu', /^Learn /], Workbook: ['Menu', /^Workbook /] }
 
 async function walkThrough(walk) {
   await walk.step('opened', async () => {

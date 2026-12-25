@@ -23,12 +23,12 @@ export async function compilerVersion(module) {
 }
 
 /**
- * Builds the UFO in `source`, a map of path to bytes with paths relative to the UFO's own folder. Answers the report as
+ * Builds what is in `source`, a map of path to bytes: the files of `source.ufo`, or `source.designspace` and the UFOs it names. Answers the report as
  * native/fontc-jni writes it, and the font when there is one. A panic in fontc traps, and is reported as its `panic` line.
  */
 export async function compile(module, source) {
   const files = new MemoryFolder()
-  for (const [path, bytes] of source) files.write(`source.ufo/${path}`, bytes)
+  for (const [path, bytes] of source) files.write(path, bytes)
   const instance = await start(module, files)
   try {
     instance.exports.candlepunch_compile()

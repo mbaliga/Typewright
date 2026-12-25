@@ -141,7 +141,7 @@ fun createProjectWorkspace(
 
 /** How many of [state]'s glyphs are node-economy outliers against the project's style class, or null when that cannot be measured. */
 private fun outliersIn(state: ProjectState): Int? {
-    val master = state.font.masters.firstOrNull { it.isDefault } ?: state.font.masters.firstOrNull() ?: return null
+    val master = state.font.defaultMaster ?: return null
     return projectEconomy(state.meta.manifest, ProjectFont.of(master))?.outliers
 }
 

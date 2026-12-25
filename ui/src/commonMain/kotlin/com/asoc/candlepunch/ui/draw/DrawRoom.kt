@@ -20,7 +20,9 @@ import com.asoc.candlepunch.core.geometry.houseSlopes
 import com.asoc.candlepunch.core.geometry.outlineBounds
 import com.asoc.candlepunch.project.Ethos
 import com.asoc.candlepunch.project.ProjectSession
+import com.asoc.candlepunch.project.ProjectState
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
+import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.puck.PrimitiveKind
 import com.asoc.candlepunch.ui.puck.PuckUiState
 import com.asoc.candlepunch.ui.puck.Tool
@@ -66,6 +68,27 @@ class DrawRoom(
     }
 }
 
+/** The code points the project's brief asks to be drawn, in its order. */
+private fun lettersInPlanOrder(state: ProjectState?): List<Int> {
+    val ethos =
+        state
+            ?.meta
+            ?.manifest
+            ?.brief
+            ?.ethos ?: Ethos()
+    return runCatching { planFor(resolveBrief(ethos, null)).flatMap { step -> step.glyphs.map { it.code } } }.getOrDefault(emptyList())
+}
+
+/** The letter Draw shows when the router holds none, or null for a font with none: what "the letter in hand" is until the person picks one. */
+internal fun firstLetterInDraw(project: OpenProject): String? =
+    GlyphDirectory
+        .of(
+            project.master
+                ?.ufo
+                ?.glyphs
+                .orEmpty(),
+        ).defaultGlyph(lettersInPlanOrder(project.state))
+
 /**
  * Finds the glyph Draw is on and builds its controller. Which glyph: the one the router holds
  * ([LocalGlyphNav]), if the open project has it; otherwise the first glyph of the brief's drawing
@@ -93,19 +116,11 @@ fun rememberDrawRoom(
     val nav = LocalGlyphNav.current
     var localChoice by remember { mutableStateOf<String?>(null) }
 
-    val master = projectState?.font?.let { font -> font.masters.firstOrNull { it.isDefault } ?: font.masters.firstOrNull() }
+    val openWeight = session?.openMaster?.collectAsState()?.value
+    val master = projectState?.font?.masterOrDefault(openWeight)
     val glyphs = master?.ufo?.glyphs.orEmpty()
     val directory = remember(glyphs) { GlyphDirectory.of(glyphs) }
-    val planOrder =
-        remember(session, glyphs.isEmpty()) {
-            val ethos =
-                projectState
-                    ?.meta
-                    ?.manifest
-                    ?.brief
-                    ?.ethos ?: Ethos()
-            runCatching { planFor(resolveBrief(ethos, null)).flatMap { step -> step.glyphs.map { it.code } } }.getOrDefault(emptyList())
-        }
+    val planOrder = remember(session, glyphs.isEmpty()) { lettersInPlanOrder(projectState) }
     val wanted = nav?.current ?: localChoice
     val glyphName = if (directory.entry(wanted) != null) wanted else directory.defaultGlyph(planOrder)
 
@@ -125,13 +140,10 @@ fun rememberDrawRoom(
         if (cameraState.currentRoom != Room.DRAW) return@fit
         val name = latestGlyphName
         val live = session?.state?.value
-        val current =
-            live?.font?.let { f -> f.masters.firstOrNull { it.isDefault } ?: f.masters.firstOrNull() }?.ufo?.glyphs?.firstOrNull {
-                it.name ==
-                    name
-            }
-        if (current != null && live != null) {
-            val info = (live.font.masters.firstOrNull { it.isDefault } ?: live.font.masters.first()).ufo.fontInfo
+        val drawn = live?.font?.masterOrDefault(session.openMaster.value)
+        val current = drawn?.ufo?.glyphs?.firstOrNull { it.name == name }
+        if (current != null) {
+            val info = drawn.ufo.fontInfo
             val bounds = current.outlineBounds()
             val (lowest, highest) = DrawFit.heights(bounds?.yMin, bounds?.yMax, drawMetricsFor(info))
             val area =

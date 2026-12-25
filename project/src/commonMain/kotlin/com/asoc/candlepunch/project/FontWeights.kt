@@ -4,6 +4,8 @@ package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.font.ufo.UfoProject
+import com.asoc.candlepunch.core.font.weights.Designspace
+import com.asoc.candlepunch.core.font.weights.DesignspaceSource
 import com.asoc.candlepunch.core.font.weights.MatchProblem
 import com.asoc.candlepunch.core.font.weights.NAMED_WEIGHTS
 import com.asoc.candlepunch.core.font.weights.between
@@ -12,6 +14,7 @@ import com.asoc.candlepunch.core.font.weights.isItalicStyleName
 import com.asoc.candlepunch.core.font.weights.matchProblems
 import com.asoc.candlepunch.core.font.weights.styleNameOf
 import com.asoc.candlepunch.core.font.weights.withWeightClass
+import com.asoc.candlepunch.core.font.weights.writeDesignspace
 import com.asoc.candlepunch.core.geometry.Glyph
 
 /** One letter that two weights of the font do not draw alike enough to blend, and why. */
@@ -91,6 +94,30 @@ object FontWeights {
             .replace(Regex("[^a-z0-9]+"), "-")
             .trim('-')
             .ifEmpty { "weight" }
+
+    /**
+     * The `.designspace` that ties the weights of [font] together, by its file name beside their UFOs, or null for a font of one weight. It is
+     * worked out from the weights each time and is never a file the project keeps: a build, an exported zip and Ship's folder get one.
+     */
+    fun designspaceOf(
+        font: FontState,
+        projectName: String,
+    ): Pair<String, String>? {
+        val default = font.defaultMaster ?: return null
+        if (font.masters.size < 2) return null
+        val family =
+            default.ufo.fontInfo.familyName
+                ?.takeIf { it.isNotBlank() } ?: projectName
+        val space =
+            Designspace(
+                family,
+                font.masters.map { DesignspaceSource(it.path, it.ufo.fontInfo.styleName ?: it.styleName, it.weight.toDouble()) },
+                default.weight.toDouble(),
+            )
+        val italic = isItalicStyleName(default.ufo.fontInfo.styleName ?: default.styleName)
+        val stem = family.filter { it.isLetterOrDigit() || it == '-' }.ifEmpty { "Font" }
+        return "$stem${if (italic) "-Italic" else ""}.designspace" to writeDesignspace(space, italic)
+    }
 
     /** The weights Google Fonts names that [font] does not have yet, lightest first. */
     fun toAdd(font: FontState): List<Int> = NAMED_WEIGHTS.keys.filter { weight -> font.masters.none { it.weight == weight } }
