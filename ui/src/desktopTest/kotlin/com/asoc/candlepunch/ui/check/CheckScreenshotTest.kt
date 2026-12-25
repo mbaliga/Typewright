@@ -293,7 +293,8 @@ class CheckScreenshotTest {
         val expected = plotLeft + LogAxis.position(1763.0) * (plotRight - plotLeft)
         assertTrue(abs(t.first - expected) < 6.0, "the T's point is at x = ${t.first}, a count of 1,763 belongs at $expected")
         // The worst rows are all far to the right. From A on they are not: D has 60 points and E over a thousand.
-        val az = accentPoints(shot("check-economy-phone-az", page = CheckPageState(view = CheckView.ECONOMY, sort = EconomySort.ALPHABETICAL)))
+        val az =
+            accentPoints(shot("check-economy-phone-az", page = CheckPageState(view = CheckView.ECONOMY, sort = EconomySort.ALPHABETICAL)))
         assertTrue(az.maxOf { it.first } - az.minOf { it.first } > 100, "a glyph closer to its box sits further left")
     }
 

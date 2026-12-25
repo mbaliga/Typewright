@@ -118,7 +118,14 @@ fun HomeScreen(
     val project = rememberOpenProject()
     val font = project?.font
     // Home is the first page of an opened project, so this is the font as it was opened.
-    LaunchedEffect(project?.session, project?.state?.font?.masters?.size) {
+    LaunchedEffect(
+        project?.session,
+        project
+            ?.state
+            ?.font
+            ?.masters
+            ?.size,
+    ) {
         project?.let { ProofMemory.shared.seen(it.session, it.state.font.masters) }
     }
     val economy = rememberProjectEconomy(project)
@@ -328,7 +335,14 @@ private fun SpecimenView(
                 for (line in ALPHABETS) {
                     val drawn = line.filter { font.canSet(it.toString()) }
                     if (drawn.isNotEmpty()) {
-                        ProjectText(font = font, text = drawn.toList().joinToString(" "), sizeSp = 24f, color = ink, wrap = true, lineHeight = 1.5f)
+                        ProjectText(
+                            font = font,
+                            text = drawn.toList().joinToString(" "),
+                            sizeSp = 24f,
+                            color = ink,
+                            wrap = true,
+                            lineHeight = 1.5f,
+                        )
                     }
                 }
             }
@@ -381,7 +395,13 @@ private fun LettersToTidy(
         if (heaviest.isNotEmpty()) {
             BasicText(
                 text = "Tidy these first",
-                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = texture.fg.toColor()),
+                style =
+                    TextStyle(
+                        fontFamily = FontFamily.Default,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = texture.fg.toColor(),
+                    ),
                 modifier = Modifier.padding(top = 8.dp),
             )
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -425,7 +445,13 @@ private fun NextTask(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
             BasicText(
                 text = "Next in the Workbook: ${task.title}",
-                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = texture.fg.toColor()),
+                style =
+                    TextStyle(
+                        fontFamily = FontFamily.Default,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = texture.fg.toColor(),
+                    ),
             )
             BasicText(
                 text = doneWhen(task.gate.summary),
@@ -439,8 +465,7 @@ private fun NextTask(
 }
 
 /** When a task is done, in words: the task's own measure, or that it is for the person to say. */
-internal fun doneWhen(summary: String): String =
-    if (summary == "yours to judge") "Done when you say it is" else "What decides it: $summary"
+internal fun doneWhen(summary: String): String = if (summary == "yours to judge") "Done when you say it is" else "What decides it: $summary"
 
 /** Where Capture, Trace and Check stand, each a line that opens it. */
 @Composable
@@ -457,10 +482,19 @@ private fun WhereThingsStand(
             ) {
                 BasicText(
                     text = section.label,
-                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = texture.fg.toColor()),
+                    style =
+                        TextStyle(
+                            fontFamily = FontFamily.Default,
+                            fontSize = 12.5.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = texture.fg.toColor(),
+                        ),
                     modifier = Modifier.width(60.dp),
                 )
-                BasicText(text = words, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, color = texture.muted.toColor()))
+                BasicText(
+                    text = words,
+                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, color = texture.muted.toColor()),
+                )
             }
         }
     }

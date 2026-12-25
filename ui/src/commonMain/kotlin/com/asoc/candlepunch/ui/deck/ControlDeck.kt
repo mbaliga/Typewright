@@ -62,12 +62,12 @@ import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CloseToken
 import com.asoc.candlepunch.ui.tokens.sheetOver
 import com.asoc.candlepunch.ui.tokens.toColor
+import kotlinx.coroutines.launch
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
-import kotlinx.coroutines.launch
 
 /**
  * The navbar (SCREENS_V1 §2): two solid bands that curve about one centre below the screen, and a round button at each end of the upper one.
