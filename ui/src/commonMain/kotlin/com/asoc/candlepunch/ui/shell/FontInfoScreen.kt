@@ -204,7 +204,8 @@ private fun FontInfoPage(
                 onChoose = { choice ->
                     when (val outcome = editor.chooseLicence(choice)) {
                         is FontInfoOutcome.Done -> {
-                            notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, "The ${choice.label} lines are written to name IDs 13 and 14.")
+                            notice =
+                                Notice(FontInfoSection.PEOPLE_AND_LICENCE, "The ${choice.label} lines are written to name IDs 13 and 14.")
                             editing = null
                         }
 
@@ -212,7 +213,13 @@ private fun FontInfoPage(
                             // The person's own words: open the text to type.
                             notice = Notice(FontInfoSection.PEOPLE_AND_LICENCE, outcome.reason)
                             editing =
-                                if (choice == LicenceChoice.PROPRIETARY || choice == LicenceChoice.OTHER) FontInfoField.LICENCE_TEXT else null
+                                if (choice == LicenceChoice.PROPRIETARY ||
+                                    choice == LicenceChoice.OTHER
+                                ) {
+                                    FontInfoField.LICENCE_TEXT
+                                } else {
+                                    null
+                                }
                         }
 
                         is FontInfoOutcome.Refused -> {

@@ -89,7 +89,8 @@ fun rememberTrialFont(project: OpenProject?): TrialFont {
     val backend = remember { platformCompileBackend() }
     val exporter = LocalFileExporter.current
     val scope = rememberCoroutineScope()
-    val trial = remember(project?.session, project?.state?.font, project?.master?.id, exporter) { TrialFont(project, backend, exporter, scope) }
+    val trial =
+        remember(project?.session, project?.state?.font, project?.master?.id, exporter) { TrialFont(project, backend, exporter, scope) }
     LaunchedEffect(trial) { trial.available = project != null && backend.availability() is BackendAvailability.Available }
     return trial
 }
