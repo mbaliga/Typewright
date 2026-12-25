@@ -51,7 +51,7 @@ jobs are Candlepunch's own. This section replaces the control deck of September;
 | Part | Its one job |
 |---|---|
 | Lower band | **Where you are in making the font.** Font · Capture · Draw · Space · Finish, always all five in sight, each an icon over its name. A place with work left carries its status: ● to refit, ○ not started, ✓ done. |
-| Upper band | **The views of the open place**, and nothing else: Capture · Trace, Check · Ship, Overview · Glyphs · Info. A page with no views has no upper band. |
+| Upper band | **The views of the open place**, and nothing else: Capture · Trace, Check · Ship, Overview · Glyphs · Weights · Info. A page with no views has no upper band. |
 | Left button | **The font in real words** (§2.3), from any page and back again. While something unfinished is open it is the red **Close**. |
 | Right button | **The page's one main action**: save a font to try, add a sheet, accept, approve, suggest, run again, build. A page with none has no right button. |
 
@@ -92,7 +92,7 @@ same button goes back to where you were, with the page as you left it.
 | Page | Right button |
 |---|---|
 | Projects | + a new project |
-| Font | save a font to try; on Glyphs, + characters |
+| Font | save a font to try; on Glyphs, + characters; on Weights, + a weight |
 | Capture | + a sheet |
 | Trace | ✓ accept, then the next letter |
 | Draw | ✓ approve the letter, or unlock an approved one |
@@ -311,6 +311,15 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
 - **Actions:** tap a glyph to open Draw on it; tap the counts to open Check › Economy; tap
   the taskcard to open Workbook.
 - **Done when:** every number comes from the open project, never the fixture.
+
+- **Content (Weights):** each drawn weight, lightest first, as the same word with its name under it, the open one's name in an ink block; a tap
+  opens a weight, and every page then shows it. Under them, with two weights or more, the word at any weight between, over a slider whose line
+  thickens from light to heavy: a ring at each drawn weight, a notch at each named one. Beside or under that, how the open weight matches the
+  other: "✓ Every letter matches Regular", or "● 12 letters do not match Regular yet" with each letter in both weights and what is
+  different; a tap opens it in Draw. "Line up n letters" mends the ones that only start or run another way, and moves no point.
+- **The weight switch**, in the header of every page of the font once there are two weights: the open weight's name beside one bar a weight,
+  as thick as the weight is heavy. A tap goes to the next. In Draw the other weight stands behind the letter as a dashed line, middle on
+  middle; the menu hides it.
 
 ### S05 (merged into S04's Glyphs toggle)
 

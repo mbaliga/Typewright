@@ -12,6 +12,11 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Added
 
+- **A font can have several weights.** The Font place has a Weights view: every drawn weight with the same word in it, a slider that shows
+  any weight in between, and the letters that do not match yet with what is different about each. A weight starts as a copy to draw on, or
+  comes from a file of the same font. The header says which weight is open and goes to the next one on every page; Draw shows the other
+  weight as a thin line behind the letter. Where every letter matches, "Save a font to try" and Ship make one font file with every weight
+  in it, with the drawings, the designspace and the builder's settings in Ship's folder. Nothing thickens a letter by itself: a bold is drawn.
 - **A new navbar.** Two curved bands and two buttons, each with one job. The lower band is where you are in making the font: Font,
   Capture, Draw, Space, Finish, all five always in sight. The upper band is the views of the open place. The left button shows the font in
   real words from any page and goes back again; the right button is the page's one main action. A part with no job is not drawn. The page's

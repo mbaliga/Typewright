@@ -47,31 +47,38 @@ import com.asoc.candlepunch.ui.tokens.toColor
 internal class ProofMemory {
     var text: String by mutableStateOf(START)
 
-    /** The Before, and the project it belongs to: another project starts with a Before of its own. */
+    /** The Before of each weight by its id, and the project they belong to: another project starts with Befores of its own. */
     private var of: Any? = null
-    var before: Master? by mutableStateOf(null)
-        private set
-    var since: String by mutableStateOf(OPENED)
-        private set
+    private var befores: Map<String, Before> by mutableStateOf(emptyMap())
 
-    /** Takes [master] as the Before the first time [project] is seen. */
+    /** Takes each of [weights] as its own Before the first time it is seen in [project]. */
     fun seen(
         project: Any,
-        master: Master?,
+        weights: List<Master>,
     ) {
-        if (of === project || master == null) return
+        if (of !== project) befores = emptyMap()
         of = project
-        before = master
-        since = OPENED
+        val new = weights.filter { it.id !in befores }
+        if (new.isNotEmpty()) befores = befores + new.associate { it.id to Before(it, OPENED) }
     }
 
-    /** Whether [now] differs from the Before. */
-    fun changed(now: Master?): Boolean = before != null && before?.ufo != now?.ufo
+    /** What the weight [now] is compared with, or null for one never seen. */
+    fun before(now: Master?): Master? = befores[now?.id]?.master
+
+    /** When that was, in words. */
+    fun since(now: Master?): String = befores[now?.id]?.since ?: OPENED
+
+    /** Whether [now] differs from its Before. */
+    fun changed(now: Master?): Boolean = before(now)?.let { it.ufo != now?.ufo } == true
 
     fun makeBefore(master: Master) {
-        before = master
-        since = "you last kept it"
+        befores = befores + (master.id to Before(master, "you last kept it"))
     }
+
+    private class Before(
+        val master: Master,
+        val since: String,
+    )
 
     /** The view that was open last, shown again when the words are opened from a page with no letter in hand. */
     internal var view: WordsView by mutableStateOf(WordsView.WORDS)
@@ -110,8 +117,10 @@ internal fun ProofView(
     val fg = texture.fg.toColor()
     val ink = texture.ink.toColor()
     val muted = texture.muted.toColor()
-    val beforeFont = remember(memory.before) { memory.before?.let { ProjectFont(it) } }
+    val before = memory.before(project.master)
+    val beforeFont = remember(before) { before?.let { ProjectFont(it) } }
     val changed = memory.changed(project.master)
+    val since = memory.since(project.master)
     val shown = if (asBefore && changed && beforeFont != null) beforeFont else font
     val text = own ?: memory.text.ifBlank { ProofMemory.START }
     val missing = remember(shown, text) { notDrawn(shown, text) }
@@ -158,7 +167,7 @@ internal fun ProofView(
                 }
             }
             BasicText(
-                text = if (changed) "Before is the font when ${memory.since}." else "Nothing has changed since ${memory.since}.",
+                text = if (changed) "Before is the font when $since." else "Nothing has changed since $since.",
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, lineHeight = 16.sp, color = muted),
             )
         }

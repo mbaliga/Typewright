@@ -60,6 +60,7 @@ internal object ShipFixtures {
         font: ShipFont = this.font,
         dateAdded: String? = "2026-10-24",
         branch: String? = "main",
+        weights: ShipWeights? = null,
     ) = ShipInputs(
         mode = mode,
         facts = ShipFacts.of(info),
@@ -72,7 +73,18 @@ internal object ShipFixtures {
         layerOne = layerOne,
         dateAdded = dateAdded,
         branch = branch,
+        weights = weights,
     )
+
+    /** The family in two weights. */
+    val weights =
+        ShipWeights(
+            designspaceName = "HyleDeco.designspace",
+            designspace = "<designspace/>".encodeToByteArray(),
+            ufos = mapOf("HyleDeco-Regular.ufo" to ufo, "HyleDeco-Bold.ufo" to ufo),
+            lightest = "Regular" to 400,
+            heaviest = "Bold" to 700,
+        )
 
     fun plan(
         info: UfoFontInfo = completeInfo,

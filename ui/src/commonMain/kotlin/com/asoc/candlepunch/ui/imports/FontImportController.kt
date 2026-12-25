@@ -103,6 +103,22 @@ sealed interface ImportState {
     ) : ImportState
 }
 
+/** What came of asking for a font file to read and nothing more ([FontImportController.read]). */
+sealed interface ReadFont {
+    /** Nothing was chosen. */
+    data object None : ReadFont
+
+    /** It could not be asked for or read; [message] says why. */
+    data class Failed(
+        val message: String,
+    ) : ReadFont
+
+    /** The file, read, with its licence audited; [review] may be a refusal. */
+    data class Read(
+        val review: ImportReview,
+    ) : ReadFont
+}
+
 /**
  * The "Open a font" flow as a state machine with no Compose in it: pick a file (or a UFO folder, or
  * the bundled sample), read and audit it, show the audit, and on Import make the project and open
@@ -156,6 +172,26 @@ class FontImportController(
                 val review = withContext(reviewDispatcher) { BundledSampleFont.review() }
                 showAudit(from, review, sample = true)
             }
+    }
+
+    /**
+     * Asks for a font file, or a UFO folder, and reads and audits it, for a page that puts it into the open project (another weight of the font).
+     * No project is made and [state] stays as it is.
+     */
+    suspend fun read(ufoFolder: Boolean): ReadFont {
+        if (mutableState.value != ImportState.Idle) return ReadFont.Failed("Another font is being opened. Finish or close that first.")
+        return try {
+            when (val picked = if (ufoFolder) picker.pickUfoFolder() else picker.pickFont()) {
+                PickResult.Cancelled -> ReadFont.None
+                is PickResult.Failed -> ReadFont.Failed(picked.message)
+                is PickResult.Font -> ReadFont.Read(withContext(reviewDispatcher) { reviewFontFile(picked.name, picked.bytes) })
+                is PickResult.Ufo -> ReadFont.Read(withContext(reviewDispatcher) { picked.folder.review() })
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            ReadFont.Failed("Something went wrong opening that file: ${e.message ?: e::class.simpleName}.")
+        }
     }
 
     private fun start(

@@ -100,7 +100,7 @@ fun ShipScreen(
     val backend = remember { platformCompileBackend() }
     val runner = controller ?: remember { ShipController(scope, backend, appLayerOneChecker()) }
     val where = destination ?: remember { platformShipDestination() }
-    val subject = remember(project?.state?.font) { project?.let { shipSubjectOf(it) } }
+    val subject = remember(project?.state?.font) { project?.let { shipSubjectOf(OpenProject(it.session, it.state)) } }
     val page = remember { ShipPageState() }
     val clipboard = LocalClipboardManager.current
     val nav = LocalSectionNav.current
@@ -515,7 +515,7 @@ internal fun ShipFrame(
                             message = page.message ?: ShipText.CANCELLED.takeIf { run is ShipRunState.Cancelled },
                             showDetails = page.showDetails,
                             actions = pageActions,
-                            trialSaid = page.trialSaid,
+                            trialSaid = page.trialSaid ?: subject.oneWeightBecause,
                             trialBuilding = page.trialBuilding,
                         )
                     }

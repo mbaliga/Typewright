@@ -41,6 +41,7 @@ import com.asoc.candlepunch.ui.shell.MenuMark
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
+import com.asoc.candlepunch.ui.weights.WeightSwitch
 import kotlinx.coroutines.delay
 
 /**
@@ -120,6 +121,7 @@ fun DrawHeader(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        WeightSwitch(texture)
         MenuMark(texture, onMenu)
     }
 }

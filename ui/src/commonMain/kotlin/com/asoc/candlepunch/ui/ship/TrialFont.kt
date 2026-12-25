@@ -12,9 +12,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import com.asoc.candlepunch.compile.BackendAvailability
 import com.asoc.candlepunch.compile.CompileBackend
+import com.asoc.candlepunch.compile.CompileOptions
 import com.asoc.candlepunch.compile.CompileRequest
 import com.asoc.candlepunch.compile.CompileResult
-import com.asoc.candlepunch.compile.CompileSource
 import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.compile.platformCompileBackend
 import com.asoc.candlepunch.ui.capture.ExportOutcome
@@ -34,17 +34,19 @@ internal suspend fun saveTrialFont(
     backend: CompileBackend,
     exporter: FileExporter,
 ): String? {
-    val request = CompileRequest(subject.check.snapshot(), CompileSource.Ufo(subject.masterPath))
+    val request = CompileRequest(subject.check.snapshot(), subject.source, CompileOptions(formats = setOf(subject.format)))
     val built =
         when (val result = backend.compile(request)) {
             is CompileResult.NotImplemented -> return "The font was not built. ${result.planned}"
             is CompileResult.Failure -> return "The font was not built. ${result.reason}"
-            is CompileResult.Success -> result.binaries.firstOrNull { it.format == OutputFormat.TTF } ?: result.binaries.firstOrNull()
+            is CompileResult.Success -> result.binaries.firstOrNull { it.format == subject.format } ?: result.binaries.firstOrNull()
         } ?: return "The compiler finished but wrote no font file."
     val name = built.fileName.ifBlank { subject.check.binaryName }
+    val whole = if (subject.weights == null) "" else " It has every weight."
+    val inside = subject.oneWeightBecause?.let { " $it" } ?: whole
     return when (val outcome = exporter.export(name, FONT_MIME, built.bytes)) {
-        is ExportOutcome.Saved -> "Saved ${outcome.where}."
-        is ExportOutcome.Handed -> outcome.sentence
+        is ExportOutcome.Saved -> "Saved ${outcome.where}.$inside"
+        is ExportOutcome.Handed -> outcome.sentence + inside
         ExportOutcome.Cancelled -> null
         is ExportOutcome.Failed -> "The font was built and not saved. ${outcome.message}"
     }

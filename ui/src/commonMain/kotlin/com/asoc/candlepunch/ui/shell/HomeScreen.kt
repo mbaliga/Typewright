@@ -83,6 +83,7 @@ import com.asoc.candlepunch.ui.ship.rememberTrialFont
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
+import com.asoc.candlepunch.ui.weights.WeightsScreen
 import com.asoc.candlepunch.ui.workbook.WorkbookCampaignSnapshot
 import com.asoc.candlepunch.ui.workbook.loadWorkbookCampaignSnapshot
 import kotlinx.coroutines.delay
@@ -117,7 +118,9 @@ fun HomeScreen(
     val project = rememberOpenProject()
     val font = project?.font
     // Home is the first page of an opened project, so this is the font as it was opened.
-    LaunchedEffect(project?.session) { project?.let { ProofMemory.shared.seen(it.session, it.master) } }
+    LaunchedEffect(project?.session, project?.state?.font?.masters?.size) {
+        project?.let { ProofMemory.shared.seen(it.session, it.state.font.masters) }
+    }
     val economy = rememberProjectEconomy(project)
     val trial = rememberTrialFont(project)
     val views = VIEWS.map { (name, of) -> DeckToggle(name, on = view == of) }
@@ -128,6 +131,11 @@ fun HomeScreen(
     val onOpenGlyph: (String) -> Unit = { name -> glyphNav?.open?.invoke(name) ?: onOpenDraw() }
     if (view == HomeView.CHARACTERS && project != null && font != null) {
         CharacterSetScreen(texture, project, onBack = { show(HomeView.GLYPHS) }, onOpenGlyph = onOpenGlyph, modifier = modifier)
+        return
+    }
+    val open = project?.master
+    if (view == HomeView.WEIGHTS && project != null && open != null) {
+        WeightsScreen(texture, project, open, views, onView = { show(VIEWS[it].second) }, onOpenGlyph = onOpenGlyph, modifier = modifier)
         return
     }
     val manifest = project?.manifest
@@ -199,16 +207,18 @@ fun HomeScreen(
     }
 }
 
-/** The views of the Font place: the three on the navbar's upper band, and the character set, which lies under the glyphs. */
+/** The views of the Font place: the four on the navbar's upper band, and the character set, which lies under the glyphs. */
 enum class HomeView {
     SPECIMEN,
     GLYPHS,
     CHARACTERS,
     FONT_INFO,
+    WEIGHTS,
 }
 
 /** The upper band's views, in the order they sit on it. */
-private val VIEWS = listOf("Overview" to HomeView.SPECIMEN, "Glyphs" to HomeView.GLYPHS, "Info" to HomeView.FONT_INFO)
+private val VIEWS =
+    listOf("Overview" to HomeView.SPECIMEN, "Glyphs" to HomeView.GLYPHS, "Weights" to HomeView.WEIGHTS, "Info" to HomeView.FONT_INFO)
 
 /** The header line under the project's name on the Specimen view: style, version when it has one, then the save state. */
 internal fun specimenSubtitle(

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.core.geometry.Axis
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.Vec2
+import com.asoc.candlepunch.project.FontWeights
 import com.asoc.candlepunch.ui.deck.ControlDeck
 import com.asoc.candlepunch.ui.deck.DeckLeftButton
 import com.asoc.candlepunch.ui.deck.DeckRight
@@ -188,6 +189,7 @@ fun CandlepunchSheet(
     var altHeld by remember { mutableStateOf(false) }
     // C4: construction geometry is drawn at full strength; this switch only turns it off by choice. On by default.
     var construction by remember { mutableStateOf(true) }
+    var otherWeightShown by remember { mutableStateOf(true) }
     var fill by remember { mutableStateOf(initialFill) }
 
     // Read through derivedStateOf so a pan, which changes the camera every frame, recomposes the sheet only when the room changes.
@@ -363,6 +365,7 @@ fun CandlepunchSheet(
             texture = texture,
             fill = fill,
             construction = construction,
+            otherWeight = otherWeightShown,
             labelBand = layout.free.top..(canvasSizeDp.y - layout.free.bottom + LABEL_BAND_SLACK_DP),
             labelEndInsetDp = layout.free.right,
             // While an object's radial is open, sweeping or waiting for a tap, the glyph steps back to 30% (S12); the metric lines do not (C4).
@@ -589,6 +592,9 @@ fun CandlepunchSheet(
                         onLayers = { layersOpen = !layersOpen },
                         construction = construction,
                         onConstruction = { construction = !construction },
+                        otherWeight = otherWeightName(drawRoom),
+                        otherWeightShown = otherWeightShown,
+                        onOtherWeight = { otherWeightShown = !otherWeightShown },
                     ) + nav?.menu.orEmpty().map { PageMenuEntry(it.title, run = it.run) },
                 onDismiss = { pageMenuOpen = false },
             )
@@ -642,6 +648,17 @@ private fun inspectorEdit(
         onScrubEnd = { commit -> controller.scrubEnd(commit) },
         slow = { puckState.modifierHeld },
     )
+
+/** The name of the weight the open one is held against, or null for a font of one weight. */
+private fun otherWeightName(room: DrawRoom): String? {
+    val font =
+        room.session
+            ?.state
+            ?.value
+            ?.font ?: return null
+    val open = room.controller?.let { font.master(it.editor.ref.master) } ?: return null
+    return FontWeights.partnerOf(font, open)?.styleName
+}
 
 /** What the desktop inspector column shows: the construction being parameterised, or the selection and the glyph. */
 private fun inspectorGroups(

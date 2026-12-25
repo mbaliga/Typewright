@@ -44,9 +44,13 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.Guideline
 import com.asoc.candlepunch.core.geometry.PenPath
 import com.asoc.candlepunch.core.geometry.Vec2
+import com.asoc.candlepunch.project.FontState
+import com.asoc.candlepunch.project.FontWeights
+import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.ui.puck.Tool
 import com.asoc.candlepunch.ui.sheet.GridFocus
 import com.asoc.candlepunch.ui.sheet.SheetCameraState
@@ -55,10 +59,10 @@ import com.asoc.candlepunch.ui.toVec2
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.time.TimeSource
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** The grid around the glyph being drawn: only when there is one, densest at the letter, dissolving into paper. */
 @Composable
@@ -115,6 +119,8 @@ fun DrawInkLayer(
     labelEndInsetDp: Double = 0.0,
     /** How strongly the glyph is drawn: 0.3 while a radial ring is open over it (S12). */
     glyphAlpha: Float = 1f,
+    /** Whether the weight this one is held against shows behind the letter. */
+    otherWeight: Boolean = true,
 ) {
     val colors = remember(texture) { texture.drawColors() }
     val controller = room.controller
@@ -154,12 +160,23 @@ fun DrawInkLayer(
                     metricGrips = controller?.activeTool == Tool.METRICS,
                     metricSelected = controller?.metricKind,
                     glyphAlpha = glyphAlpha,
+                    behind = if (otherWeight) controller?.let { c -> state?.font?.let { sameLetterBehind(it, c.editor.ref) } } else null,
                 )
             drawDrawRoom(scene, DrawSpace.of(cameraState.camera), colors)
         }
         MetricLabels(room, cameraState, texture, projectState, labelBand, labelEndInsetDp)
         AnchorLabels(room, cameraState, texture, projectState)
     }
+}
+
+/** The letter [ref] as the weight it is held against draws it, or null when that is no other drawing. */
+internal fun sameLetterBehind(
+    font: FontState,
+    ref: GlyphRef,
+): Glyph? {
+    val open = font.master(ref.master) ?: return null
+    val partner = FontWeights.partnerOf(font, open) ?: return null
+    return font.glyph(GlyphRef(partner.id, ref.glyph))?.takeIf { it !== font.glyph(ref) }
 }
 
 /** The names of the glyph's anchors, written beside them. */

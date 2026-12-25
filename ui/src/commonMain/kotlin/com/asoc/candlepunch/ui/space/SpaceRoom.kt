@@ -355,6 +355,7 @@ private fun SpaceContent(
                 texture = texture,
                 // A sub-view lies over the string, and is left for it.
                 onBack = if (panel == null) null else ({ state.onLeft {} }),
+                weights = panel == null,
                 onMenu = { state.menuOpen = !state.menuOpen },
                 switches =
                     if (panel == null && state.mode == SpaceMode.KERNING) {

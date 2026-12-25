@@ -10,13 +10,13 @@ import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.GlyphComponent
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.core.geometry.placedContours
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.test.runTest
 
 /** A font with several weights: what every weight shares, what each has for itself, whether they match, and what lies between them. */
 class FontWeightsTest {
@@ -72,6 +72,46 @@ class FontWeightsTest {
         val font = Fixtures.fontState(regular).after(AddMaster(bold, ApprovalOrigin.IMPORT))
         assertEquals(setOf("A", "B", "C"), font.locks.keys.mapTo(HashSet()) { it.glyph })
         assertIs<Refusal.Locked>(font.refusal(RemoveGlyph(GlyphRef("regular", "A"))))
+    }
+
+    @Test
+    fun aFileBecomesAWeightOnlyOfItsOwnFont() {
+        val one = Fixtures.fontState(regular)
+        val drawn = bold.ufo.copy(fontInfo = bold.ufo.fontInfo.copy(versionMajor = 9, copyright = null))
+        assertNull(FontWeights.whyNotAWeight(one, drawn))
+        val stranger = drawn.copy(fontInfo = drawn.fontInfo.copy(familyName = "Somebody Else"))
+        assertTrue("not this font" in FontWeights.whyNotAWeight(one, stranger).orEmpty())
+        assertTrue("already" in FontWeights.whyNotAWeight(one, regular.ufo).orEmpty())
+        val large = drawn.copy(fontInfo = drawn.fontInfo.copy(unitsPerEm = 2048))
+        assertTrue("2048" in FontWeights.whyNotAWeight(one, large).orEmpty())
+
+        val pairs = mapOf("A" to mapOf("B" to -30.0, "gone" to 5.0), "public.kern1.gone" to mapOf("A" to 1.0))
+        val read = FontWeights.fromFile(one, drawn.copy(kerningInfo = drawn.kerningInfo.copy(kerning = pairs)), "x.ufo")
+        assertEquals("bold" to "Bold", read.id to read.styleName)
+        assertEquals(regular.ufo.fontInfo.copyright, read.ufo.fontInfo.copyright, "the family's facts are the family's")
+        assertEquals(regular.ufo.fontInfo.versionMajor, read.ufo.fontInfo.versionMajor)
+        assertEquals(mapOf("A" to mapOf("B" to -30.0)), read.ufo.kerningInfo.kerning, "a pair of something the font has not got is left out")
+        assertEquals(two.masters.map { it.id }, one.after(AddMaster(read)).masters.map { it.id })
+    }
+
+    @Test
+    fun aWeightIsHeldAgainstTheOneTheFontOpensOn() {
+        val black = FontWeights.copyOf(regular, 900, "Fixture-Black.ufo")
+        val three = two.after(AddMaster(black))
+        assertEquals(listOf("bold", "regular", "regular"), three.masters.map { FontWeights.partnerOf(three, it)?.id })
+        assertNull(FontWeights.partnerOf(Fixtures.fontState(regular), regular))
+        assertEquals(listOf("regular", "regular", "bold"), listOf(300, 500, 800).map { FontWeights.nearest(two, it)?.id })
+    }
+
+    @Test
+    fun aFewLettersBlendAsTheWholeFontDoes() {
+        val wide = two.after(ReplaceOutline(GlyphRef("bold", "A"), listOf(Fixtures.squareContour(0, 0, 500, 700)), "Widen"))
+        val few = FontWeights.only(wide, setOf("A"))
+        assertEquals(listOf(listOf("A"), listOf("A")), few.masters.map { m -> m.ufo.glyphs.map { it.name } })
+        assertEquals(
+            FontWeights.at(wide, 550.0)!!.master.ufo.glyphs.first { it.name == "A" },
+            FontWeights.at(few, 550.0)!!.master.ufo.glyphs.single(),
+        )
     }
 
     @Test

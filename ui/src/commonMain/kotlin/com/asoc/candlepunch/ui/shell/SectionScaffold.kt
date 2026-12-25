@@ -73,6 +73,7 @@ import com.asoc.candlepunch.ui.glass.commandPaletteShortcut
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
+import com.asoc.candlepunch.ui.weights.WeightSwitch
 import kotlinx.coroutines.delay
 
 /** One line of a page's ⋯ menu: [title], a mono [note] under it, and what it does. */
@@ -205,6 +206,7 @@ fun SectionScaffold(
                 onBack = onBack.takeIf { !closing && backLabel != null },
                 backLabel = backLabel ?: "Back",
                 onMenu = { menuOpen = !menuOpen },
+                weights = section != null && places && !closing,
                 switches =
                     if (switches.isEmpty()) {
                         null
@@ -283,6 +285,8 @@ fun PageHeader(
     onBack: (() -> Unit)? = null,
     backLabel: String = "Back",
     onMenu: (() -> Unit)? = null,
+    /** Whether the page shows the open weight of the font, and so has the switch to the next one. */
+    weights: Boolean = false,
     switches: (@Composable () -> Unit)? = null,
 ) {
     BoxWithConstraints(modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars)) {
@@ -312,6 +316,7 @@ fun PageHeader(
                     }
                 }
                 if (besideTitle) switches?.invoke()
+                if (weights) WeightSwitch(texture)
                 if (onMenu != null) HeaderMark("Menu", texture, onMenu) { ink -> drawDots(ink) }
             }
             if (!besideTitle && switches != null) Box(Modifier.padding(start = 11.dp, bottom = 8.dp)) { switches() }

@@ -136,6 +136,17 @@ async function walkThrough(walk) {
   })
   await walk.step('built', () => walk.press(/^Build (all|it)/, 30000))
   await walk.step('back-home', () => walk.press('Back'))
+  await walk.step('weights', async () => {
+    await walk.press('Weights')
+    if (!(await walk.find(/Draw a second weight/, 30000))) throw new Error('the weights did not come up')
+  })
+  await walk.step('weight-menu', () => walk.press('Add a weight'))
+  // The new weight is a copy to draw on, and opens: the header then has a switch on every page.
+  await walk.step('second-weight', async () => {
+    await walk.press(/^Bold/)
+    if (!(await walk.find(/^Weight: Bold/, 60000))) throw new Error('the new weight did not open')
+    if (!(await walk.find(/Every letter matches Regular/, 30000))) throw new Error('a copy does not match what it was copied from')
+  })
   await walk.step('info', () => walk.press('Info'))
   await walk.step('overview', () => walk.press('Overview'))
   await walk.step('words', async () => {
@@ -229,7 +240,7 @@ async function buildFont(walk) {
   await walk.press(/^Save a font to try/)
   const download = await coming
   if (download instanceof Error) throw download
-  const path = join(out, `${walk.name}-${download.suggestedFilename()}`)
+  const path = join(out, `${walk.name}-${download.suggestedFilename().replace(/[[\]]/g, '-')}`)
   await download.saveAs(path)
   const font = readFileSync(path)
   if (font.length < 10000 || font.readUInt32BE(0) !== 0x00010000) throw new Error(`${download.suggestedFilename()} is not a font`)

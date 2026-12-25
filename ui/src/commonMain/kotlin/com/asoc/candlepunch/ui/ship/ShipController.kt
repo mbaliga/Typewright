@@ -8,8 +8,6 @@ import com.asoc.candlepunch.compile.CompileLogLine
 import com.asoc.candlepunch.compile.CompileOptions
 import com.asoc.candlepunch.compile.CompileRequest
 import com.asoc.candlepunch.compile.CompileResult
-import com.asoc.candlepunch.compile.CompileSource
-import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.project.TreeReplacement
 import com.asoc.candlepunch.project.TreeWriteException
 import com.asoc.candlepunch.project.TreeWriter
@@ -28,7 +26,7 @@ import com.asoc.candlepunch.qa.ship.ShipInputs
 import com.asoc.candlepunch.qa.ship.ShipMode
 import com.asoc.candlepunch.qa.ship.binaryGate
 import com.asoc.candlepunch.qa.ship.buildShipPlan
-import com.asoc.candlepunch.qa.ship.shipFileStem
+import com.asoc.candlepunch.qa.ship.shipFontPath
 import com.asoc.candlepunch.qa.ship.shipGate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
@@ -394,8 +392,8 @@ class ShipController(
                         // compiler's, untouched.
                         CompileRequest(
                             snapshot,
-                            CompileSource.Ufo(request.subject.masterPath),
-                            CompileOptions(googleFontsFixes = request.mode == ShipMode.GOOGLE_FONTS),
+                            request.subject.source,
+                            CompileOptions(setOf(request.subject.format), googleFontsFixes = request.mode == ShipMode.GOOGLE_FONTS),
                         ),
                     ) { line ->
                         log.update { it + line }
@@ -415,7 +413,7 @@ class ShipController(
                     }
 
                     is CompileResult.Success -> {
-                        val compiled = result.binaries.firstOrNull { it.format == OutputFormat.TTF } ?: result.binaries.firstOrNull()
+                        val compiled = result.binaries.firstOrNull { it.format == request.subject.format } ?: result.binaries.firstOrNull()
                         if (compiled == null) {
                             fail(ShipStep.COMPILE, "The compiler finished but wrote no font file, so there is nothing to ship.")
                             return
@@ -434,7 +432,7 @@ class ShipController(
                             set(ShipStep.CHECK, StepState.RUNNING)
                             // Under the name the folder will give it: the profile judges a file by its name, and the UFO it came from
                             // may be called anything.
-                            val shippedName = shipFileStem(request.subject.facts, request.subject.ufoFolderName) + ".ttf"
+                            val shippedName = shipFontPath(request.subject.facts, request.subject.ufoFolderName, request.subject.weights != null).substringAfterLast('/')
                             val checked = layerOne.check(LayerOneInput(shippedName, compiled.bytes))
                             if (checked.isUnavailable) {
                                 checkSkipped = checked.results.single().message
@@ -485,6 +483,7 @@ class ShipController(
                             dateAdded = request.dateAdded,
                             branch = request.branch,
                             compiler = compiledWith,
+                            weights = request.subject.weights?.shipped(snapshot),
                         ),
                     )
                 }

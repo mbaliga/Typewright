@@ -82,6 +82,8 @@ class DrawScene(
      * is open over it (S12). The metric lines, guidelines, snap targets and the selection stay at full strength (C4).
      */
     val glyphAlpha: Float = 1f,
+    /** The same letter in the weight this one is held against, drawn as a thin line behind it; null when it is not wanted or there is none. */
+    val behind: Glyph? = null,
 )
 
 /**
@@ -108,6 +110,7 @@ fun DrawScope.drawDrawRoom(
     if (scene.construction) drawGuidelines(scene.guidelines, space, colors)
     val glyph = scene.glyph
     if (glyph != null) {
+        scene.behind?.let { drawBehind(it, glyph, space, colors) }
         // A locked glyph refuses the edit a mark invites, so it shows none.
         val marks = if (scene.locked) emptyList() else RetractedHandles.marks(glyph, space, scene.selection)
         withGroupAlpha(scene.glyphAlpha) {
@@ -303,6 +306,22 @@ private fun DrawScope.drawGuidelines(
         drawLine(colors.guide, a, b, strokeWidth = 1.dp.toPx(), pathEffect = dash)
     }
 }
+
+/** [other] weight's drawing of [glyph], the middles of the two on one another, so that a bold is seen to grow to both sides. */
+private fun DrawScope.drawBehind(
+    other: Glyph,
+    glyph: Glyph,
+    space: DrawSpace,
+    colors: DrawColors,
+) {
+    val shift = (glyph.advanceWidth - other.advanceWidth) / 2.0
+    val path = Path()
+    for (contour in other.contours) path.addContour(contour) { screenOf(space, Vec2(it.x + shift, it.y)) }
+    val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx()))
+    drawPath(path, colors.ink.copy(alpha = BEHIND_ALPHA), style = Stroke(width = 1.25.dp.toPx(), pathEffect = dash))
+}
+
+private const val BEHIND_ALPHA = 0.6f
 
 private fun DrawScope.drawGlyphBody(
     glyph: Glyph,

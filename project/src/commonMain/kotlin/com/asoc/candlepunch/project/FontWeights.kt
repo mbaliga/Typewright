@@ -13,9 +13,11 @@ import com.asoc.candlepunch.core.font.weights.blended
 import com.asoc.candlepunch.core.font.weights.isItalicStyleName
 import com.asoc.candlepunch.core.font.weights.matchProblems
 import com.asoc.candlepunch.core.font.weights.styleNameOf
+import com.asoc.candlepunch.core.font.weights.weight
 import com.asoc.candlepunch.core.font.weights.withWeightClass
 import com.asoc.candlepunch.core.font.weights.writeDesignspace
 import com.asoc.candlepunch.core.geometry.Glyph
+import kotlin.math.abs
 
 /** One letter that two weights of the font do not draw alike enough to blend, and why. */
 data class UnmatchedGlyph(
@@ -85,6 +87,83 @@ object FontWeights {
         val italic = isItalicStyleName(from.ufo.fontInfo.styleName ?: from.styleName)
         val style = styleNameOf(weight, italic)
         return Master(idOf(style), path, style, isDefault = false, ufo = from.ufo.copy(fontInfo = namedAfter(from.ufo, style, weight)))
+    }
+
+    /**
+     * Why [read], a font opened from a file, cannot become a weight of [font], in a sentence, or null when it can. A weight comes from the same
+     * font: one that is somebody else's drawing is refused, whatever its licence, because its letters would go out under this font's name.
+     */
+    fun whyNotAWeight(
+        font: FontState,
+        read: UfoProject,
+    ): String? {
+        val default = font.defaultMaster ?: return "This project has no letters yet, so open that file as a project."
+        val mine = default.ufo.fontInfo
+        val theirs = read.fontInfo
+        val family = theirs.familyName ?: "a font with no name"
+        val sameFamily = mine.familyName != null && plain(mine.familyName) == plain(theirs.familyName)
+        val sameOwner = mine.copyright != null && mine.copyright == theirs.copyright
+        if (!sameFamily && !sameOwner) return "That file is $family, which is not this font. A weight has to be of the same font."
+        val weight = theirs.weight()
+        font.masters.firstOrNull { it.weight == weight }?.let { return "That file is ${styleNameOf(weight)}, and the font has a ${it.styleName} already." }
+        val (grid, ours) = (theirs.unitsPerEm ?: DEFAULT_EM) to (mine.unitsPerEm ?: DEFAULT_EM)
+        if (grid != ours) return "That file is drawn on $grid units and this font on $ours. Both have to use the same number."
+        return null
+    }
+
+    /**
+     * [read], a font opened from a file, as a weight of [font]: its own letters, spacing and heights, and the family's names, licence, groups
+     * and features, which every weight shares. A pair of a group this font does not have is left out. [path] as in [copyOf].
+     */
+    fun fromFile(
+        font: FontState,
+        read: UfoProject,
+        path: String,
+    ): Master {
+        val default = font.defaultMaster ?: error("a font with no weights")
+        val weight = read.fontInfo.weight()
+        val style = styleNameOf(weight, isItalicStyleName(default.ufo.fontInfo.styleName ?: default.styleName))
+        val info = FamilyInfo.carried(read.fontInfo, read.fontInfo, default.ufo.fontInfo)
+        val shared = default.ufo.kerningInfo
+        val known = read.glyphs.mapTo(HashSet()) { it.name } + shared.groups.keys
+        val pairs =
+            read.kerningInfo.kerning
+                .filterKeys { it in known }
+                .mapValues { (_, seconds) -> seconds.filterKeys { it in known } }
+                .filterValues { it.isNotEmpty() }
+        val ufo = read.copy(fontInfo = info, kerningInfo = read.kerningInfo.copy(groups = shared.groups, features = shared.features, kerning = pairs))
+        return Master(idOf(style), path, style, isDefault = false, ufo = ufo.copy(fontInfo = namedAfter(ufo, style, weight)))
+    }
+
+    /** UFO's units per em where a font states none. */
+    private const val DEFAULT_EM = 1000
+
+    private fun plain(name: String?): String? = name?.lowercase()?.filter { it.isLetterOrDigit() }
+
+    /** The first weight that does not blend with the one the font opens on, or null when all do and one font file can hold every weight. */
+    fun firstUnmatched(font: FontState): WeightMatch? {
+        val default = font.defaultMaster ?: return null
+        return font.masters
+            .asSequence()
+            .filter { it.id != default.id }
+            .map { match(default, it) }
+            .firstOrNull { !it.blends }
+    }
+
+    /** The drawn weight a new [weight] is best started from: the nearest one, the lighter of two as near. */
+    fun nearest(
+        font: FontState,
+        weight: Int,
+    ): Master? = font.masters.sortedBy { it.weight }.minByOrNull { abs(it.weight - weight) }
+
+    /** The weight that [open] is held against: the one the font opens on, or for that one the nearest other. Null for a font of one weight. */
+    fun partnerOf(
+        font: FontState,
+        open: Master,
+    ): Master? {
+        val default = font.defaultMaster
+        if (default != null && default.id != open.id) return default
+        return font.masters.filter { it.id != open.id }.minByOrNull { abs(it.weight - open.weight) }
     }
 
     /** The id a weight called [styleName] goes by in the project's record: `extrabold-italic`. */
@@ -171,6 +250,27 @@ object FontWeights {
         if (below == null || above == null || below === above) return (below ?: above)?.let { Blend(it, emptyList()) }
         return blend(below, above, (weight - below.weight) / (above.weight - below.weight))
     }
+
+    /** [font] with nothing in it but the letters [glyphs] and the pairs between them: what a line of words needs, quick enough to blend on every move of a hand. */
+    fun only(
+        font: FontState,
+        glyphs: Set<String>,
+    ): FontState =
+        FontState(
+            font.masters.map { master ->
+                val kerning = master.ufo.kerningInfo
+                val kept = glyphs + kerning.groups.filterValues { members -> members.any { it in glyphs } }.keys
+                val pairs =
+                    kerning.kerning
+                        .filterKeys { it in kept }
+                        .mapValues { (_, seconds) -> seconds.filterKeys { it in kept } }
+                        .filterValues { it.isNotEmpty() }
+                master.copy(
+                    ufo = master.ufo.copy(glyphs = master.ufo.glyphs.filter { it.name in glyphs }, kerningInfo = kerning.copy(kerning = pairs)),
+                )
+            },
+            emptyMap(),
+        )
 
     private fun blend(
         below: Master,

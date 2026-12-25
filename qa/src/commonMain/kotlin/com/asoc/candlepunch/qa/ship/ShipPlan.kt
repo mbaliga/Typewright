@@ -88,6 +88,18 @@ class LayerOneSummary(
     val pass: Int,
 )
 
+/** A font of several weights as the folder holds it: every weight's own UFO and the designspace that ties them, for one font file with a weight axis. */
+class ShipWeights(
+    /** `HyleSans.designspace`: its name, beside the UFOs in `sources/`, and what it says. */
+    val designspaceName: String,
+    val designspace: ByteArray,
+    /** Each weight's UFO files, by the folder name the designspace gives it. */
+    val ufos: Map<String, Map<String, ByteArray>>,
+    /** The names of the lightest and the heaviest weight, and their numbers. */
+    val lightest: Pair<String, Int>,
+    val heaviest: Pair<String, Int>,
+)
+
 /** Everything [buildShipPlan] reads. [ufo] holds the master UFO's files exactly as the session wrote them, keyed by path inside the UFO. */
 class ShipInputs(
     val mode: ShipMode,
@@ -114,6 +126,8 @@ class ShipInputs(
     val branch: String? = null,
     /** What compiled [binary], for the request text: "fontmake", "fontc 2.0.1". */
     val compiler: String = DEFAULT_COMPILER,
+    /** Every weight, for a font of several that goes out as one file; [ufo] and [facts] are then those of the weight it opens on. */
+    val weights: ShipWeights? = null,
 )
 
 /** The compiler a font is taken to be made with where nothing says otherwise: the one Google Fonts' own pipeline runs. */
@@ -195,7 +209,9 @@ const val REQUEST_TEXT_PATH: String = "documentation/GOOGLE_FONTS_REQUEST.md"
  * [ShipPlan.omissions], and a line of a file whose fact is missing is left out of that file.
  *
  * Google Fonts mode writes `OFL.txt`, `AUTHORS.txt`, `DESCRIPTION.en_us.html` (a draft from what the project and its brief say),
- * `METADATA.pb`, `upstream.yaml`, `fonts/ttf/<Family>-<Style>.ttf`, `sources/<Family>-<Style>.ufo/` and the request text. Own licence mode
+ * `METADATA.pb`, `upstream.yaml`, `fonts/ttf/<Family>-<Style>.ttf`, `sources/<Family>-<Style>.ufo/` and the request text. A font of several weights
+ * has `fonts/variable/<Family>[wght].ttf` instead, and in `sources/` every weight's UFO, the designspace and the `config.yaml` that Google
+ * Fonts' builder reads. Own licence mode
  * writes the font, the sources and the licence file the person's licence calls for, and nothing that is only for Google Fonts.
  */
 fun buildShipPlan(inputs: ShipInputs): ShipPlan {
@@ -210,11 +226,10 @@ fun buildShipPlan(inputs: ShipInputs): ShipPlan {
     ) {
         files[path] = text.encodeToByteArray()
     }
-    for ((inside, bytes) in inputs.ufo) files["sources/$stem.ufo/$inside"] = bytes
-    inputs.binary?.let { files["fonts/ttf/$stem.ttf"] = it }
-    if (inputs.binary == null) {
-        omissions += Omission("fonts/ttf/$stem.ttf", "nothing was compiled here, so there is no font file")
-    }
+    val sources = putSources(inputs, stem, files)
+    val fontPath = shipFontPath(facts, inputs.ufoFolderName, inputs.weights != null)
+    inputs.binary?.let { files[fontPath] = it }
+    if (inputs.binary == null) omissions += Omission(fontPath, "nothing was compiled here, so there is no font file")
 
     val copyright = facts.copyright
     when (inputs.mode) {
@@ -232,7 +247,7 @@ fun buildShipPlan(inputs: ShipInputs): ShipPlan {
             if (inputs.binary != null) {
                 put("METADATA.pb", metadataPb(inputs, stem, omissions))
                 if (inputs.branch != null) {
-                    put("upstream.yaml", upstreamYaml(facts, stem, files.keys, inputs.branch, omissions))
+                    put("upstream.yaml", upstreamYaml(facts, fontPath, files.keys, inputs.branch, omissions))
                 } else {
                     omissions += Omission("upstream.yaml", UPSTREAM_WITHOUT_BRANCH)
                 }
@@ -250,15 +265,44 @@ fun buildShipPlan(inputs: ShipInputs): ShipPlan {
     }
 
     val sorted = files.entries.sortedBy { it.key }.associate { it.key to it.value }
-    val (directory, family) = familyFilesOf(inputs, stem, sorted)
+    val (directory, family) = familyFilesOf(inputs, fontPath, sorted)
     return ShipPlan(
         files = sorted,
         omissions = omissions,
         requestText = if (inputs.mode == ShipMode.GOOGLE_FONTS) files[REQUEST_TEXT_PATH]?.decodeToString() else null,
         familyDirectory = directory,
         familyFiles = family,
-        ownedDirectories = if (inputs.ufo.isEmpty()) emptyList() else listOf("sources/$stem.ufo"),
+        ownedDirectories = sources,
     )
+}
+
+/** Puts the drawings into [files] and answers the folders they are in: the one UFO, or every weight's with what ties them together. */
+private fun putSources(
+    inputs: ShipInputs,
+    stem: String,
+    files: MutableMap<String, ByteArray>,
+): List<String> {
+    val weights = inputs.weights
+    if (weights == null) {
+        for ((inside, bytes) in inputs.ufo) files["sources/$stem.ufo/$inside"] = bytes
+        return if (inputs.ufo.isEmpty()) emptyList() else listOf("sources/$stem.ufo")
+    }
+    for ((folder, ufo) in weights.ufos) for ((inside, bytes) in ufo) files["sources/$folder/$inside"] = bytes
+    files["sources/${weights.designspaceName}"] = weights.designspace
+    files["sources/config.yaml"] = builderConfig(inputs.facts, weights).encodeToByteArray()
+    return weights.ufos.keys.map { "sources/$it" }
+}
+
+/** Where the folder keeps the font file: `fonts/ttf/HyleDeco-Regular.ttf`, or `fonts/variable/HyleSans[wght].ttf` for one with [weights]. */
+fun shipFontPath(
+    facts: ShipFacts,
+    ufoFolderName: String,
+    weights: Boolean,
+): String {
+    val stem = shipFileStem(facts, ufoFolderName)
+    if (!weights) return "fonts/ttf/$stem.ttf"
+    val family = facts.family?.let(ShipFacts::pathSafe)?.takeIf { it.isNotEmpty() } ?: stem.substringBefore('-')
+    return "fonts/variable/$family${if (facts.italic) "-Italic" else ""}[wght].ttf"
 }
 
 /** Why there is no `upstream.yaml`: the reason the plan lists and the page shows. */
@@ -281,7 +325,7 @@ fun googleFontsDirectoryName(family: String): String = asciiFolded(family).lower
 
 private fun familyFilesOf(
     inputs: ShipInputs,
-    stem: String,
+    fontPath: String,
     files: Map<String, ByteArray>,
 ): Pair<String?, Map<String, ByteArray>> {
     if (inputs.mode != ShipMode.GOOGLE_FONTS) return null to emptyMap()
@@ -290,18 +334,18 @@ private fun familyFilesOf(
             ?.let(::googleFontsDirectoryName)
             ?.takeIf { it.isNotEmpty() }
     val mapped = linkedMapOf<String, ByteArray>()
-    for ((from, to) in upstreamFileMap(stem, files.keys)) files[from]?.let { mapped[to] = it }
+    for ((from, to) in upstreamFileMap(fontPath, files.keys)) files[from]?.let { mapped[to] = it }
     return directory to mapped
 }
 
 /** Which files of the repository `upstream.yaml` hands to Google Fonts, from where in the repository to where in the family directory. */
 internal fun upstreamFileMap(
-    stem: String,
+    fontPath: String,
     present: Collection<String>,
 ): List<Pair<String, String>> =
     listOf(
         "OFL.txt" to "OFL.txt",
         "DESCRIPTION.en_us.html" to "DESCRIPTION.en_us.html",
         "METADATA.pb" to "METADATA.pb",
-        "fonts/ttf/$stem.ttf" to "$stem.ttf",
+        fontPath to fontPath.substringAfterLast('/'),
     ).filter { it.first in present }

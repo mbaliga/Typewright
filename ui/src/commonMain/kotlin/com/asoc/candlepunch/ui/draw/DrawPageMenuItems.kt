@@ -23,6 +23,10 @@ object DrawPageMenuItems {
         /** Whether construction lines are drawn, and what turns them on and off. */
         construction: Boolean = true,
         onConstruction: (() -> Unit)? = null,
+        /** The other weight's name, where the font has one, whether it shows behind the letter, and what turns it on and off. */
+        otherWeight: String? = null,
+        otherWeightShown: Boolean = true,
+        onOtherWeight: () -> Unit = {},
     ): List<PageMenuEntry> {
         val items = mutableListOf(PageMenuEntry("Command…", "Ctrl or ⌘ K", run = onCommand))
         val layers = onLayers?.let { PageMenuEntry(if (layersShown) "Hide layers" else "Layers", run = it) }
@@ -51,6 +55,7 @@ object DrawPageMenuItems {
         }
         layers?.let { items += it }
         lines?.let { items += it }
+        otherWeight?.let { items += PageMenuEntry(if (otherWeightShown) "Hide $it behind" else "Show $it behind", run = onOtherWeight) }
         commands["clear"]?.let { command ->
             items += PageMenuEntry("● ${command.label}", reason = command.reason, run = runnerFor(controller, command))
         }

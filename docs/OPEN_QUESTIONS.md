@@ -4139,3 +4139,13 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 
 256. **The point counts are said in plain words, and the statistics stay in Check.** Home and Trace say "too many points" where Check's
     Economy page shows the quartiles and the fence. Both say that where too many begins is our own estimate (law 5). Owner: lead.
+
+257. **A new weight starts as a copy, and nothing makes it bolder.** The app could offset every outline to rough out a bold; KNOWLEDGE B1 says a
+    bold is drawn, so it offers the copy, the weight it is held against behind the letter, and the check that the two still match. A rough
+    bold to redraw from, plainly marked as one, stays possible. Owner: lead.
+258. **A weight from a file has to be of the same font**: the same family name or the same copyright line, on the same em. Somebody else's
+    letters under this font's name would be wrong whatever their licence allows. Owner: lead.
+259. **Check's own report is of one weight at a time**, the one the header names, and Ship is held back by the report of the weight the font
+    opens on; Google's checks on the finished file cover every weight. Ship could wait for every weight's report. Owner: lead.
+260. **Two weights that do not match in every letter are not one font file.** A font to try is then the open weight alone, Ship's folder the
+    weight the font opens on, and both say so and which weight does not match. Owner: lead.

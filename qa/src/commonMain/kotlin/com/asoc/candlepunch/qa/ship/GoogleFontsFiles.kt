@@ -48,7 +48,8 @@ internal fun descriptionHtml(inputs: ShipInputs): String {
         )
     val sentences =
         listOfNotNull(
-            facts.style?.let { "The style in this folder is $it." },
+            inputs.weights?.let { "It has every weight from ${it.lightest.first} to ${it.heaviest.first}." }
+                ?: facts.style?.let { "The style in this folder is $it." },
             "It has ${inputs.font.glyphCount} glyphs${if (coverage != null) " covering $coverage" else ""}.",
             facts.unitsPerEm?.let { upm ->
                 "It is drawn on an em of $upm units${if (heights.isEmpty()) "" else ", with ${heights.joinToString(" and ")}"}."
@@ -130,12 +131,20 @@ internal fun metadataPb(
     } else {
         omissions += Omission("METADATA.pb weight", "the style name is not a weight and the project states no weight class")
     }
-    text.appendLine("  filename: ${protoString("$stem.ttf")}")
+    val fontName = shipFontPath(facts, inputs.ufoFolderName, inputs.weights != null).substringAfterLast('/')
+    text.appendLine("  filename: ${protoString(fontName)}")
     text.appendLine("  post_script_name: ${protoString(facts.postScriptName ?: stem)}")
     facts.fullName?.let { text.appendLine("  full_name: ${protoString(it)}") }
     facts.copyright?.let { text.appendLine("  copyright: ${protoString(it)}") }
     text.appendLine("}")
     for (subset in subsetsOf(inputs)) text.appendLine("subsets: ${protoString(subset)}")
+    inputs.weights?.let {
+        text.appendLine("axes {")
+        text.appendLine("  tag: ${protoString("wght")}")
+        text.appendLine("  min_value: ${it.lightest.second}.0")
+        text.appendLine("  max_value: ${it.heaviest.second}.0")
+        text.appendLine("}")
+    }
     facts.repositoryUrl?.let {
         text.appendLine("source {")
         text.appendLine("  repository_url: ${protoString(it)}")
@@ -169,7 +178,7 @@ private val LATIN_EXTENDED = listOf(0x100..0x24F, 0x1E00..0x1EFF, 0x2C60..0x2C7F
  */
 internal fun upstreamYaml(
     facts: ShipFacts,
-    stem: String,
+    fontPath: String,
     present: Collection<String>,
     branch: String,
     omissions: MutableList<Omission>,
@@ -183,7 +192,21 @@ internal fun upstreamYaml(
     }
     text.appendLine("branch: ${yamlScalar(branch)}")
     text.appendLine("files:")
-    for ((from, to) in upstreamFileMap(stem, present)) text.appendLine("  ${yamlScalar(from)}: ${yamlScalar(to)}")
+    for ((from, to) in upstreamFileMap(fontPath, present)) text.appendLine("  ${yamlScalar(from)}: ${yamlScalar(to)}")
+    return text.toString()
+}
+
+/** `sources/config.yaml`, which tells Google Fonts' builder what to build: the designspace, and that weight is its one axis. */
+internal fun builderConfig(
+    facts: ShipFacts,
+    weights: ShipWeights,
+): String {
+    val text = StringBuilder()
+    text.appendLine("sources:")
+    text.appendLine("  - ${yamlScalar(weights.designspaceName)}")
+    text.appendLine("axisOrder:")
+    text.appendLine("  - wght")
+    facts.family?.let { text.appendLine("familyName: ${yamlScalar(it)}") }
     return text.toString()
 }
 
@@ -199,14 +222,18 @@ internal fun requestText(
     lines += ""
     lines += "I would like to add **$family** to Google Fonts."
     lines += ""
-    val style = facts.style?.let { s -> facts.weight?.let { "$s, $it" } ?: s }
+    val style =
+        inputs.weights?.let { "${it.lightest.first} to ${it.heaviest.first}, one variable font" }
+            ?: facts.style?.let { s -> facts.weight?.let { "$s, $it" } ?: s }
     lines += "- Family: $family" + (style?.let { " ($it)" } ?: "")
     facts.designer?.let { lines += "- Designer: $it" }
     inputs.category?.let { lines += "- Category: ${it.label}" }
     lines += "- Licence: SIL Open Font License 1.1, in `OFL.txt`"
     facts.repositoryUrl?.let { lines += "- Upstream repository: $it" }
-    lines += "- Sources: `sources/$stem.ufo` (UFO 3)"
-    if (inputs.binary != null) lines += "- Font file: `fonts/ttf/$stem.ttf`, built from those sources with ${inputs.compiler}"
+    val sources = inputs.weights?.let { "`sources/${it.designspaceName}` and the ${it.ufos.size} UFOs beside it" } ?: "`sources/$stem.ufo` (UFO 3)"
+    lines += "- Sources: $sources"
+    val fontPath = shipFontPath(facts, inputs.ufoFolderName, inputs.weights != null)
+    if (inputs.binary != null) lines += "- Font file: `$fontPath`, built from those sources with ${inputs.compiler}"
     inputs.layerOne?.let {
         lines +=
             "- Checked with ${it.tool}'s Google Fonts profile on the compiled font: " +

@@ -285,6 +285,7 @@ internal fun previewPlan(
             layerOne = null,
             dateAdded = dateAdded,
             branch = branch,
+            weights = subject.weights?.preview(),
         ),
     )
 

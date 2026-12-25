@@ -4,6 +4,10 @@ package com.asoc.candlepunch.ui.ship
 
 import com.asoc.candlepunch.brief.genreByKey
 import com.asoc.candlepunch.brief.useById
+import com.asoc.candlepunch.compile.CompileSource
+import com.asoc.candlepunch.compile.OutputFormat
+import com.asoc.candlepunch.compile.ProjectDirectory
+import com.asoc.candlepunch.project.FontWeights
 import com.asoc.candlepunch.qa.corpus.NodeEconomyCorpus
 import com.asoc.candlepunch.qa.corpus.StyleAtlas
 import com.asoc.candlepunch.qa.report.CheckInputs
@@ -15,6 +19,7 @@ import com.asoc.candlepunch.qa.ship.ShipBrief
 import com.asoc.candlepunch.qa.ship.ShipFacts
 import com.asoc.candlepunch.qa.ship.ShipFont
 import com.asoc.candlepunch.qa.ship.ShipNames
+import com.asoc.candlepunch.qa.ship.ShipWeights
 import com.asoc.candlepunch.qa.ship.firstSentence
 import com.asoc.candlepunch.ui.check.CheckSubject
 import com.asoc.candlepunch.ui.check.checkSubjectOf
@@ -41,7 +46,17 @@ class ShipSubject(
     val categoryFromClass: String?,
     /** The folder name of the master's UFO in the project (`HyleDeco-Regular.ufo`). */
     val ufoFolderName: String,
+    /** Every weight, for a font of several that all match and so goes out as one file; null otherwise. */
+    val weights: SubjectWeights? = null,
+    /** Why a font of several weights is still built from one, in a sentence, or null. */
+    val oneWeightBecause: String? = null,
 ) {
+    /** What the font file is built from: every weight as one font where they match, else the open weight alone. */
+    val source: CompileSource get() = weights?.let { CompileSource.Designspace(it.designspacePath) } ?: CompileSource.Ufo(masterPath)
+
+    /** The kind of font file that makes. */
+    val format: OutputFormat get() = if (weights != null) OutputFormat.VARIABLE_TTF else OutputFormat.TTF
+
     /** The path of the master's UFO in the project's files. */
     val masterPath: String get() = check.masterPath
 
@@ -50,6 +65,41 @@ class ShipSubject(
 
     /** The name the page is titled with: the family, else the project's name. */
     val title: String get() = facts.family ?: check.name
+}
+
+/** The weights of a font that goes out as one file: where the project's snapshot has the designspace and the UFOs, and the two ends of the axis. */
+class SubjectWeights(
+    val designspacePath: String,
+    val ufoPaths: List<String>,
+    val lightest: Pair<String, Int>,
+    val heaviest: Pair<String, Int>,
+) {
+    /** The same with nothing in the files yet, for the names a page shows before anything is built. */
+    fun preview(): ShipWeights =
+        ShipWeights(designspacePath, ByteArray(0), ufoPaths.associateWith { mapOf("metainfo.plist" to ByteArray(0)) }, lightest, heaviest)
+
+    /** What the folder is made of, out of [files], the project as it was built. */
+    fun shipped(files: ProjectDirectory): ShipWeights {
+        val all = files.listFiles()
+        return ShipWeights(
+            designspaceName = designspacePath,
+            designspace = files.readBytes(designspacePath),
+            ufos =
+                ufoPaths.associateWith { path ->
+                    all.filter { it.startsWith("$path/") }.associate { it.removePrefix("$path/") to files.readBytes(it) }
+                },
+            lightest = lightest,
+            heaviest = heaviest,
+        )
+    }
+}
+
+private fun weightsOf(project: OpenProject): SubjectWeights? {
+    val font = project.state.font
+    val (path, _) = FontWeights.designspaceOf(font, project.manifest.name) ?: return null
+    val order = font.masters.sortedBy { it.weight }
+    val (first, last) = order.first() to order.last()
+    return SubjectWeights(path, order.map { it.path }, first.styleName to first.weight, last.styleName to last.weight)
 }
 
 /** [project] as Ship reads it, or null when the project has no master font. */
@@ -67,6 +117,7 @@ fun shipSubjectOf(
     val uses = ethos?.uses.orEmpty().mapNotNull { useById(it)?.name }
     val style = projectStyle(project.manifest, font, atlas)
     val fromClass = style?.takeIf { it.origin != StyleOrigin.DETECTED }
+    val unmatched = FontWeights.firstUnmatched(project.state.font)
     return ShipSubject(
         check = check,
         facts = ShipFacts.of(ufo.fontInfo),
@@ -82,6 +133,8 @@ fun shipSubjectOf(
         categoryReading = fromClass?.let { GfCategory.fromStyleKey(it.key) },
         categoryFromClass = fromClass?.name?.lowercase(),
         ufoFolderName = master.path.substringAfterLast('/'),
+        weights = if (unmatched == null) weightsOf(project) else null,
+        oneWeightBecause = unmatched?.let { "Only ${master.styleName} is in it: ${it.other.styleName} does not match ${it.reference.styleName} in every letter yet." },
     )
 }
 

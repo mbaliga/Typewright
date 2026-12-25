@@ -41,6 +41,7 @@ import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.MeaningColors
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
+import com.asoc.candlepunch.ui.weights.WeightSwitch
 
 /** The tint the desktop rail and column fade in from: the paper, a touch toward the ink, so the panels read as part of the sheet (the explorer: panels fade into the canvas, no borders). */
 private fun panelColor(texture: CanvasTexture): Color = lerp(texture.canvas.toColor(), texture.ink.toColor(), PANEL_TINT)
@@ -96,6 +97,7 @@ fun DesktopTopBar(
             text = "Command… Ctrl K · shortcuts ?",
             style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
         )
+        WeightSwitch(texture)
         MenuMark(texture, onMenu)
     }
 }

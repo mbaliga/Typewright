@@ -75,6 +75,32 @@ class ShipPlanTest {
     }
 
     @Test
+    fun aFontOfSeveralWeightsGoesOutAsOneFileWithEveryDrawingBesideIt() {
+        val plan = buildShipPlan(ShipFixtures.inputs(weights = ShipFixtures.weights))
+        assertEquals(
+            listOf(
+                "fonts/variable/HyleDeco[wght].ttf",
+                "sources/HyleDeco-Bold.ufo/",
+                "sources/HyleDeco-Regular.ufo/",
+                "sources/HyleDeco.designspace",
+                "sources/config.yaml",
+            ),
+            plan.tree.filter { it.startsWith("fonts/") || it.startsWith("sources/") },
+        )
+        assertEquals(listOf("sources/HyleDeco-Regular.ufo", "sources/HyleDeco-Bold.ufo"), plan.ownedDirectories)
+        val config = plan.files.getValue("sources/config.yaml").decodeToString()
+        assertEquals("sources:\n  - HyleDeco.designspace\naxisOrder:\n  - wght\nfamilyName: Hyle Deco\n", config)
+        val metadata = plan.files.getValue("METADATA.pb").decodeToString()
+        assertTrue("filename: \"HyleDeco[wght].ttf\"" in metadata)
+        assertTrue("axes {\n  tag: \"wght\"\n  min_value: 400.0\n  max_value: 700.0\n}" in metadata)
+        assertTrue("HyleDeco[wght].ttf" in plan.familyFiles)
+        assertTrue("  \"fonts/variable/HyleDeco[wght].ttf\": \"HyleDeco[wght].ttf\"" in plan.files.getValue("upstream.yaml").decodeToString())
+        assertTrue("every weight from Regular to Bold" in plan.files.getValue("DESCRIPTION.en_us.html").decodeToString())
+        assertTrue("`sources/HyleDeco.designspace` and the 2 UFOs beside it" in plan.requestText.orEmpty())
+        assertTrue("[wght]" !in buildShipPlan(ShipFixtures.inputs()).paths.joinToString())
+    }
+
+    @Test
     fun theTreeOnThePageIsTheBoardsFiveLinesAndTheRequestTextIsAlsoWritten() {
         assertEquals(
             listOf(
