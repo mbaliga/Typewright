@@ -166,6 +166,9 @@ const PAGES = [
 /** The rooms that are not a place of their own on the navbar: Finish opens on Check, and Learn and the Workbook are in the menu. */
 const PRESSED_FIRST = { Check: /^Finish$/, Learn: /^Menu$/, Workbook: /^Menu$/ }
 
+/** An entry of the menu says what it is for after its name. */
+const IN_THE_MENU = { Learn: /^Learn /, Workbook: /^Workbook / }
+
 server.listen(0, '127.0.0.1', async () => {
   const safari = await Safari.open(`http://127.0.0.1:${server.address().port}/`)
   let step = 'open'
@@ -185,12 +188,19 @@ server.listen(0, '127.0.0.1', async () => {
     await safari.find(/^Your words$/)
     await safari.picture('03-words')
     await safari.press(/^See it in words$/)
+    step = 'weights'
+    await safari.press(/^Weights$/)
+    await safari.find(/Draw a second weight/)
+    await safari.press(/^Add a weight$/)
+    await safari.press(/^Bold/)
+    await safari.find(/^Weight: Bold/)
+    await safari.picture('04-weights')
     for (const [index, [page, says]] of PAGES.entries()) {
       step = page
       if (PRESSED_FIRST[page]) await safari.press(PRESSED_FIRST[page])
-      if (page !== 'Check') await safari.press(new RegExp(`^${page}$`))
+      if (page !== 'Check') await safari.press(IN_THE_MENU[page] || new RegExp(`^${page}$`))
       await safari.find(says, 240000)
-      await safari.picture(`${String(index + 4).padStart(2, '0')}-${page.toLowerCase()}`)
+      await safari.picture(`${String(index + 5).padStart(2, '0')}-${page.toLowerCase()}`)
     }
     console.log('Every page came up.')
   } catch (error) {
