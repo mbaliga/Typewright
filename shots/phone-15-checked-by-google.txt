@@ -1,0 +1,218 @@
+1717,530 164x52 [] SPACE
+3340,530 167x52 [] LEARN
+306,-50000 74x10 [] ASCENDER 984
+298,-50000 82x10 [] CAP HEIGHT 700
+311,122 69x10 [] X-HEIGHT 500
+322,482 58x10 [] BASELINE 0
+296,-50000 83x10 [] DESCENDER -292
+62,-50000 34x10 [] LSB 46
+341,-50000 35x10 [] RSB 51
+0,0 393x760 [] Drawing. n · 44 on · 0 off
+32,319 42x11 [] SELECT
+18,532 23x11 [] ADV
+18,543 32x18 [] 469
+108,532 21x11 [] LSB
+108,543 22x18 [] 46
+197,532 22x11 [] RSB
+197,543 22x18 [] 51
+287,532 16x11 [] ON
+287,543 22x18 [] 44
+354,532 22x11 [] OFF
+354,543 11x18 [] 0
+14,12 163x17 [] Check · Hyle Deco Regular
+14,31 296x13 [] Layer one: Fontspector 1.10.4 in this browser · layer two here
+22,64 10x20 [] 3
+22,84 31x17 [] ● fail
+73,64 10x20 [] 6
+73,84 40x17 [] ◐ warn
+133,64 10x20 [] 5
+133,84 39x17 [] ✓ pass
+192,64 130x50 [] 14 layer-two checks, sorted by what a reviewer attacks first
+22,134 195x11 [] LAYER ONE · 2 FAIL · 14 WARN · 95 PASS
+22,171 55x11 [] OUTLINES
+22,191 12x17 [] ●
+46,190 81x14 [] Node economy
+133,192 153x11 [] 36 OF 52 LETTERS ARE OUTLIERS
+291,192 77x11 [] · OUR HEURISTIC
+46,209 325x89 [] Your T has 1,763 points. In 30 humanist sans faces a T has 8 to 13.75, at most 30. That is more than 10 times the most any of those faces has: a point at every step of a pixel is the footprint a tracer leaves (our heuristic). The style class was read from your letters by our heuristic.
+46,304 325x22 [] T: 1,763 against a box of 8 to 13.75, whiskers 8 to 30
+46,328 211x10 [] T · yours 1,763 · middle half 8 to 13.75 · log scale
+46,343 219x14 [] Reviewer: “lots of precision, many nodes”
+46,362 178x23 [button] See every glyph against its box ›
+22,404 12x17 [] ●
+46,403 108x14 [] Curves are polygons
+160,405 169x11 [] 0 OFF-CURVE POINTS IN 338 GLYPHS
+46,421 325x52 [] Every curve is a many-sided polygon pretending. Outlines have a second kind of point that pulls a line into a curve; this font has none.
+46,478 219x14 [] Reviewer: “lots of precision, many nodes”
+46,497 65x23 [button] Refit g S Q ›
+22,538 12x17 [] ●
+46,537 45x14 [] Anchors
+97,539 73x11 [] 52 OF 52 BASES
+176,539 77x11 [] · OUR HEURISTIC
+46,556 325x70 [] 157 accented letters are in this font and none of the 52 base letters carries an anchor. Without anchors every accent is placed by hand; draw the mark once, place the anchor once, and every composite builds itself.
+46,631 250x14 [] Reviewer: “the diacritics may need some work.”
+46,650 92x23 [button] Open A in Draw ›
+22,691 12x17 [] ◐
+46,690 83x14 [] Alignment miss
+135,692 135x11 [] 1,174 PLACES IN 244 GLYPHS
+46,709 325x52 [] 1,174 points sit 1 to 2 units off a metric line (baseline 0, x-height 500 and cap height 700). The A has a point at y = 2, 2 units off the baseline. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Collinear segments
+0,0 0x0 [] 45,424 PLACES IN 271 GLYPHS
+0,0 0x0 [] 45,424 places in 271 glyphs where two neighbouring segments turn by less than 0.1 radians (5.7 degrees): the point between them adds weight and no shape. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Jaggy turns
+0,0 0x0 [] 55,818 PLACES IN 289 GLYPHS
+0,0 0x0 [] 55,818 places in 289 glyphs where two segments meet at a turn of 0.25 radians (14.3 degrees) or less: too small to read as a corner, too sharp to read as a curve. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Short segments
+0,0 0x0 [] 54,835 PLACES IN 249 GLYPHS
+0,0 0x0 [] 54,835 segments in 249 glyphs are shorter than 3 units or 0.6% of their contour: too short to draw, long enough to catch a renderer. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Almost vertical or horizontal
+0,0 0x0 [] 194 PLACES IN 94 GLYPHS
+0,0 0x0 [] 194 segments in 94 glyphs are within half a degree of exactly vertical or horizontal, but not on it: they look intended and are not quite there. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open B in Draw ›
+0,0 0x0 [] ✓
+0,0 0x0 [] No overshoot
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] No round shape sits exactly on a metric line.
+0,0 0x0 [] ✓
+0,0 0x0 [] Extrema off the curve
+0,0 0x0 [] Every curve reaches its highest, lowest, leftmost and rightmost points on a point.
+0,0 0x0 [] METRICS
+0,0 0x0 [] ◐
+0,0 0x0 [] Vertical metrics
+0,0 0x0 [] 128% OF THE EM
+0,0 0x0 [] fsSelection bit 7 (use typo metrics) is not set, so Windows may read different line spacing than other systems.
+0,0 0x0 [button] Set the metrics in Font info ›
+0,0 0x0 [] PROVENANCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Source is a fossil
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] Nothing in this project says its outlines came from a compiled font that has not been redrawn: the source is the origin.
+0,0 0x0 [] NAMES
+0,0 0x0 [] ✓
+0,0 0x0 [] Family and style names
+0,0 0x0 [] HYLE DECO REGULAR
+0,0 0x0 [] "Hyle Deco Regular" is present, within 32 characters, keeps no reserved name, and clashes with none of the 242 family names compared in our corpus. That is our heuristic: not every font in the world is in it.
+0,0 0x0 [] LICENCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Copyright and licence
+0,0 0x0 [] The copyright line is there and the name table names the SIL Open Font License, Version 1.1.
+0,0 0x0 [] LAYER ONE · FONTSPECTOR 1.10.4 IN THIS BROWSER
+0,0 0x0 [] 202 checks · 2 fail · 14 warn · 95 pass · 84 skipped · 7 notes
+0,0 0x0 [] ●
+0,0 0x0 [] googlefonts/glyphsets/shape_languages
+0,0 0x0 [] FAIL
+0,0 0x0 [] Failed language shaping: | Message                                                        | Languages         | |----------------------------------------------------------------|-------------------| | Mandatory orthography codepoints:                              | * nl_Latn (Dutch) | |   Shaper didn't attach uni0301 to J when shaping the text 'ÍJ́' |                   | |   Shaper didn't attach …
+0,0 0x0 [] ●
+0,0 0x0 [] googlefonts/name/mandatory_entries
+0,0 0x0 [] FAIL
+0,0 0x0 [] Font lacks entry with nameId=9 (DESIGNER)
+0,0 0x0 [] ◐
+0,0 0x0 [] opentype/STAT/ital_axis
+0,0 0x0 [] WARN
+0,0 0x0 [] Static font is missing the 'STAT' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/metadata/unreachable_subsetting
+0,0 0x0 [] WARN
+0,0 0x0 [] HyleDeco-Regular.ttf: The following codepoints supported by the font are not covered by any subsets defined in the font's metadata file, and will never be served. You can solve this by either manually adding additional subset declarations to METADATA.pb, or by editing the glyphset definitions. * U+02D8 BREVE: try adding one of: yi, canadian-aboriginal * U+02D9 DOT ABOVE: try adding one of: yi, ca…
+0,0 0x0 [] ◐
+0,0 0x0 [] opentype/fsselection_wws
+0,0 0x0 [] WARN
+0,0 0x0 [] OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.
+0,0 0x0 [] ◐
+0,0 0x0 [] alt_caron
+0,0 0x0 [] WARN
+0,0 0x0 [] uni013E is decomposed and therefore could not be checked. Please check manually. uni0165 is decomposed and therefore could not be checked. Please check manually.
+0,0 0x0 [] ◐
+0,0 0x0 [] contour_count
+0,0 0x0 [] WARN
+0,0 0x0 [] This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are      inferred from the typical amounts of contours observed in a      large collection of reference font families. The divergences      listed below may simply indicate a significantly different      design on some of your glyphs. On the other hand, some of these      may flag a…
+0,0 0x0 [] ◐
+0,0 0x0 [] math_signs_width
+0,0 0x0 [] WARN
+0,0 0x0 [] The most common width is 470 among a set of 8  math glyphs. The following math glyphs have a different width, though: width=503: multiply width=229: myst5, myst6 width=413: equal width=415: divide width=405: myst7
+0,0 0x0 [] ◐
+0,0 0x0 [] unreachable_glyphs
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs could not be reached by codepoint or substitution rules: * numbersign * less * greater * quotesingle * quotedbl * zero.tf * one.tf * two.tf * three.tf ... and 9 others
+0,0 0x0 [] ◐
+0,0 0x0 [] overlaps_bit
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs have overlaps but the overlaps bit is not set: * uni017D (U+017D) * uni00D2 (U+00D2) * uni00CA (U+00CA) * uni00C5 (U+00C5) * uni00DB (U+00DB) * uni0170 (U+0170) * uni011A (U+011A) * uni0116 (U+0116) * uni0105 (U+0105) ... and 33 others
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/separator_glyphs
+0,0 0x0 [] WARN
+0,0 0x0 [] Missing separator glyph U+2028 Missing separator glyph U+2029
+0,0 0x0 [] ◐
+0,0 0x0 [] soft_dotted
+0,0 0x0 [] WARN
+0,0 0x0 [] The dot of soft dotted characters used in orthographies _must_ disappear in the following strings: * j́ * j̀ * j̄ * j̈ * j̃ * i̋ * i̊ * į̂ * į́ ... and 4 othersThe dot of soft dotted characters _should_ disappear in other cases, for example: * ĵ * j̆ * ǰ * j̋ * j̇ * j̊ * ĭ * ǐ * i̇ ... and 6 others
+0,0 0x0 [] ◐
+0,0 0x0 [] outline_jaggy_segments
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs have jaggy segments: * uni015F (U+015F): Line(Line { p0: (212.0, 1.0), p1: (198.0, 0.0) })/Line(Line { p0: (198.0, 0.0), p1: (217.0, 0.0) }) = 4.085616779974798 degrees
+0,0 0x0 [] ◐
+0,0 0x0 [] outline_semi_vertical
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs have semi-vertical/semi-horizontal lines: * B (U+0042): Line(Line { p0: (229.0, 656.0), p1: (104.0, 655.0) }) (angle: -179.54 degrees, expected: -180.00 degrees) * B (U+0042): Line(Line { p0: (154.0, 46.0), p1: (293.0, 47.0) }) (angle: 0.41 degrees, expected: 0.00 degrees) * D (U+0044): Line(Line { p0: (105.0, 647.0), p1: (104.0, 46.0) }) (angle: -90.10 degrees, expected: -90…
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/meta/script_lang_tags
+0,0 0x0 [] WARN
+0,0 0x0 [] This font file does not have a 'meta' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/vendor_id
+0,0 0x0 [] WARN
+0,0 0x0 [] OS/2 VendorID value '????' is not yet recognized. If you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx
+0,0 0x0 [] NOTES · NOT PROBLEMS
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/description/has_article
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font doesn't have an ARTICLE.en_us.html file.
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/STAT/axis_order
+0,0 0x0 [] NOTE
+0,0 0x0 [] All of the fonts lack a STAT table.
+0,0 0x0 [] i
+0,0 0x0 [] hinting_impact
+0,0 0x0 [] NOTE
+0,0 0x0 [] Hinting filesize impact:  |               | HyleDeco-Regular.ttf     |  |:------------- | ---------------:|  | Dehinted Size | 66356 |  | Hinted Size   | 66380   |  | Increase      | 24      |  | Change        | 0.0 %  |
+0,0 0x0 [] i
+0,0 0x0 [] name/repeating_characters
+0,0 0x0 [] NOTE
+0,0 0x0 [] Name table record 3/1/1033/COPYRIGHT_NOTICE has repeated characters `/`: `Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)` Name table record 3/1/1033/UNIQUE_ID has repeated characters `?`: `1.024;????;HyleDeco-Regular` Name table record 3/1/1033/LICENSE_DESCRIPTION has repeated characters `/`: `This Font Software is licensed under the SIL Open Font License, …
+0,0 0x0 [] i
+0,0 0x0 [] required_tables
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font contains the following optional tables:     prep     GPOS     gasp
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/old_ttfautohint
+0,0 0x0 [] NOTE
+0,0 0x0 [] Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 1.024;fontc 2.0.1
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/gasp
+0,0 0x0 [] NOTE
+0,0 0x0 [] These are the ppm ranges declared on the gasp table: | PPM <= 65535 | - Use grid-fitting                                    | |              | 	- Use grayscale rendering                            | |              | 	- Use gridfitting with ClearType symmetric smoothing | |              | 	- Use smoothing along multiple axes with ClearType®  | |--------------|--------------------------------------…
+0,0 0x0 [button] Show the 95 that passed ›
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with no fails means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Layer two does not yet check tangent continuity, stroke consistency, spacing, terminal style, composite completeness or whether an italic was drawn rather than slanted. They are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our heuristic on the item that uses it.
+16,633 52x52 [button] Back
+326,633 52x52 [button] Run again
+98,621 52x44 [button] Report
+149,617 58x44 [button] Economy
+219,618 45x44 [button] Plain
+258,622 44x44 [button] Raw
+-11,704 70x44 [button] Draw
+78,682 62x44 [button] Space
+158,674 77x44 [button] Check
+250,682 70x44 [button] Ship
+339,704 62x44 [button] Learn
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

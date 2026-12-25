@@ -1,0 +1,45 @@
+100,440 164x52 [] SPACE
+1380,440 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,115 69x10 [] X-HEIGHT 500
+1048,403 58x10 [] BASELINE 0
+1023,561 83x10 [] DESCENDER -292
+-1156,449 34x10 [] LSB 46
+-946,449 35x10 [] RSB 51
+14,12 39x16 [] Space
+14,30 87x13 [] Hyle Deco · saved
+14,12 69x16 [] Space · n o
+14,30 235x13 [] Sidebearings in font units · advance lines shown
+382,67 407x156 [] Control string nnonnonon, sidebearings under each letter. Selected n: left 46, right 51, advance 469
+382,189 45x22 [] 46 51
+427,189 45x22 [] 46 51
+472,189 46x22 [] 47 48
+518,189 45x22 [] 46 51
+563,189 45x22 [] 46 51
+608,189 46x22 [] 47 48
+653,189 45x22 [] 46 51
+698,189 46x22 [] 47 48
+744,189 45x22 [] 46 51
+382,241 35x11 [] PROOF
+382,262 110x33 [] nnonnonon
+382,305 676x22 [] HHOHOHOH
+462,647 516x15 [] n is approved. Spacing slides or widens it without redrawing it.
+462,672 27x11 [] LEFT
+462,683 22x18 [] 46
+619,672 34x11 [] RIGHT
+623,683 22x18 [] 51
+775,672 52x11 [] ADVANCE
+775,683 32x18 [] 469
+940,672 38x11 [] GROUP
+940,683 14x18 [] —
+539,773 52x52 [button] Back
+849,773 52x52 [button] More
+662,757 58x44 [button] Spacing
+720,757 58x44 [button] Kerning
+508,843 77x44 [button] Trace
+597,821 70x44 [button] Draw
+689,814 62x44 [button] Space
+769,821 77x44 [button] Check
+859,843 70x44 [button] Ship
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,72 @@
+2607,688 164x52 [] SPACE
+4741,688 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,156 69x10 [] X-HEIGHT 500
+1048,624 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,702 34x10 [] LSB 46
+837,702 35x10 [] RSB 51
+0,0 1440x900 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 23x11 [] ADV
+1150,88 32x18 [] 469
+1212,77 21x11 [] LSB
+1212,88 22x18 [] 46
+1274,77 22x11 [] RSB
+1274,88 22x18 [] 51
+1336,77 16x11 [] ON
+1336,88 22x18 [] 44
+1376,77 22x11 [] OFF
+1376,88 11x18 [] 0
+1150,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 63x16 [] Hyle Deco
+14,30 168x13 [] Regular · 1.024 · Hyle Deco · saved
+18,59 54x13 [] Latin · 221
+18,86 348x69 [] Hamburgefonstiv
+18,169 1404x23 [] Sphinx of black quartz, judge my vow.
+18,206 1404x39 [button] Latin Core: 321 of 324 · 3 to draw ›
+18,259 54x13 [] 339 glyphs
+88,259 67x13 [] 68,948 points
+171,259 42x13 [] 0 curves
+229,259 65x15 [] ● 36 outliers
+310,259 51x15 [] ◐ 9 above
+377,259 60x15 [] ✓ 7 in range
+18,280 741x13 [] Of 52 letters judged against 30 Humanist sans faces. Class read from your letters by our heuristic. The fence's 0.25 · Q3 minimum is our heuristic.
+18,315 1404x33 [button] Task 1 · Choose your reference gate: yours to judge ›
+18,366 71x11 [] WORST FIRST
+18,383 52x67 [button] uni021A
+80,383 52x67 [button] uni0164
+142,383 52x69 [button] T
+204,383 52x69 [button] H
+266,383 52x67 [button] uni0126
+18,470 48x11 [] PIPELINE
+18,487 87x11 [] Capture · not started
+123,487 72x11 [] Trace · 36 to refit
+213,487 70x11 [] Check · has fails
+539,773 52x52 [button] Back
+849,773 52x52 [button] More
+640,758 64x44 [button] Specimen
+704,756 45x44 [button] Proof
+749,759 51x44 [button] Glyphs
+693,814 54x44 [button] Home
+762,821 92x44 [button] Capture
+855,843 77x44 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

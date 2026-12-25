@@ -1,0 +1,71 @@
+1420,440 164x52 [] SPACE
+2700,440 167x52 [] LEARN
+0,0 1024x768 [] Drawing: nothing open
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+353,365 122x18 [] No project is open
+353,389 319x15 [] Open or start a project and its letters appear here to draw.
+14,12 82x17 [] Candlepunch
+14,31 83x13 [] Version 1.0.0-rc1
+18,60 105x18 [] No projects yet.
+18,93 988x38 [button] Start from drawings › A new project; photograph the template sheets or draw on screen.
+18,145 988x38 [button] Open a font › A .ttf file. Its licence is checked before anything is imported.
+18,188 106x19 [button] or a UFO, as a .zip ›
+18,213 197x19 [button] or a Candlepunch project, as a .zip ›
+18,245 988x38 [button] Try the sample (Hyle Deco) › The font this app ships with, opened as a project of your own.
+641,641 52x52 [button] New project
+470,625 52x44 [button] Recent
+516,625 44x44 [button] All
+485,682 55x44 [button] Home
+562,690 77x44 [button] Capture
+655,712 62x44 [button] Trace
+38,116 208x11 [] BEFORE IMPORTING · LICENCE CHECK
+38,131 146x19 [] HyleDeco-Regular.ttf
+38,166 151x56 [] Hamburg
+38,238 116x11 [] LICENCE · NAME ID 13
+38,251 150x15 [] SIL Open Font License 1.1
+38,277 126x11 [] COPYRIGHT · NAME ID 0
+38,289 515x15 [] Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)
+38,315 119x11 [] RESERVED FONT NAME
+38,328 84x15 [] None declared
+38,354 118x11 [] DESIGNER · NAME ID 9
+38,366 61x18 [] ◐ Not set.
+38,395 56x11 [] CONTENTS
+38,407 276x15 [] 338 glyphs · 323 characters mapped (Latin 221)
+38,433 153x11 [] METRICS · HEAD, HHEA, OS/2
+38,446 472x15 [] 1000 units per em · ascender 984 · descender −292 · x-height 500 · cap height 700
+38,472 52x11 [] OUTLINES
+38,484 294x15 [] Quadratic (TrueType) curves, kept exactly as drawn
+38,510 102x3 [] NOT CARRIED OVER
+0,0 0x0 [] 62 glyphs that the file builds from other glyphs are imported as plain outlines.
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] Hinting instructions are not carried over; a compiler can rebuild them.
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] Ligatures, alternates and other features (GSUB) are not read yet, so the project starts with none.
+0,0 0x0 [] WHERE IT GOES
+0,0 0x0 [] This browser keeps the project on this device, and it is here when you come back. Nothing is uploaded. Download project (.zip), in the command palette, saves a copy as a file.
+38,531 597x29 [] Fine to modify. OFL lets you change and redistribute this font. Keep the copyright line; your changes join its Authors file.
+38,531 13x21 [] ✓
+61,531 95x12 [] FINE TO MODIFY
+61,546 574x15 [] OFL lets you change and redistribute this font. Keep the copyright line; your changes join its Authors file.
+331,641 52x52 [button] Close
+641,641 52x52 [button] Import
+485,682 55x44 [button] Home
+562,690 77x44 [button] Capture
+655,712 62x44 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,66 @@
+2607,688 164x52 [] SPACE
+4741,688 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,156 69x10 [] X-HEIGHT 500
+1048,624 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,702 34x10 [] LSB 46
+837,702 35x10 [] RSB 51
+0,0 1440x900 [] Drawing. n · 44 on · 0 off
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 23x11 [] ADV
+1150,88 32x18 [] 469
+1212,77 21x11 [] LSB
+1212,88 22x18 [] 46
+1274,77 22x11 [] RSB
+1274,88 22x18 [] 51
+1336,77 16x11 [] ON
+1336,88 22x18 [] 44
+1376,77 22x11 [] OFF
+1376,88 11x18 [] 0
+1150,137 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+14,12 101x16 [] Ship · Hyle Deco
+14,30 215x13 [] A Google Fonts repository, exported as a zip
+18,63 101x23 [button] Save a font to try ›
+18,88 345x14 [] The font as it stands, to install and type with. It is not the release.
+18,117 684x170 [] fail: Check has 5 fails
+44,134 106x23 [button] Fix them in Check ›
+18,302 684x31 [] done: No name clash among 242 families
+18,348 684x31 [] done: OFL.txt with your copyright line
+18,394 684x31 [] needs you: Designer is not set
+18,440 684x31 [] when you build: DESCRIPTION.en_us.html
+18,486 684x31 [] when you build: Compiled on this device
+18,536 64x11 [] WRITES TO ·
+88,536 219x12 [] A zip your browser downloads: hyle-deco-gf.zip
+18,554 149x89 [] fonts/ttf/HyleDeco-Regular.ttf sources/HyleDeco-Regular.ufo OFL.txt DESCRIPTION.en_us.html METADATA.pb
+30,668 660x15 [] Build is blocked while Check has fails. 5 to go.
+18,708 138x23 [button] Details · 4 still need you ›
+18,746 309x11 [] GITHUB PUSH IS NOT IN V1. YOU PUSH THE FOLDER YOURSELF.
+539,773 52x52 [button] Back
+849,773 52x52 [button] Export a zip
+633,758 90x44 [button] Google fonts
+723,758 83x44 [button] Own licence
+516,843 62x44 [button] Space
+594,821 77x44 [button] Check
+685,814 70x44 [button] Ship
+777,821 62x44 [button] Learn
+851,843 85x44 [button] Workbook
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

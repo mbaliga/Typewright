@@ -1,0 +1,54 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 63x17 [] Hyle Deco
+14,31 168x13 [] Regular · 1.024 · Hyle Deco · saved
+18,60 54x14 [] Latin · 221
+18,87 348x69 [] Hamburgefonstiv
+18,170 376x23 [] Sphinx of black quartz, judge my vow.
+18,207 376x39 [button] Latin Core: 321 of 324 · 3 to draw ›
+18,260 54x13 [] 339 glyphs
+88,260 67x13 [] 68,948 points
+170,260 42x13 [] 0 curves
+228,260 65x15 [] ● 36 outliers
+308,260 51x15 [] ◐ 9 above
+18,281 60x15 [] ✓ 7 in range
+18,302 376x46 [] Of 52 letters judged against 30 Humanist sans faces. Class read from your letters by our heuristic. The fence's 0.25 · Q3 minimum is our heuristic.
+18,370 376x34 [button] Task 1 · Choose your reference gate: yours to judge ›
+18,421 71x11 [] WORST FIRST
+18,438 52x67 [button] uni021A
+80,438 52x67 [button] uni0164
+142,438 52x69 [button] T
+204,438 52x69 [button] H
+266,438 52x67 [button] uni0126
+18,525 48x11 [] PIPELINE
+18,541 87x11 [] Capture · not started
+123,541 72x11 [] Trace · 36 to refit
+213,541 70x11 [] Check · has fails
+25,653 52x52 [button] Back
+335,653 52x52 [button] More
+126,638 64x44 [button] Specimen
+190,636 45x44 [button] Proof
+235,639 52x44 [button] Glyphs
+179,694 55x44 [button] Home
+248,702 93x44 [button] Capture
+341,724 77x44 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,37 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+14,12 93x17 [] n · 44 on · 0 off
+14,31 137x13 [] U+006E · locked · Hyle Deco
+14,62 111x13 [] n · 44 on-curve · ● outlier
+14,75 222x18 [] Humanist sans, n = 30 faces · class read from your letters: our heuristic
+248,62 150x30 [] n: 44 against a box of 16.25 to 21.75, whiskers 12 to 50
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+25,653 52x52 [button] Back
+335,653 52x52 [button] More
+107,640 58x44 [button] Outline
+162,637 44x44 [button] Fill
+215,639 90x44 [button] Construction
+-13,724 93x44 [button] Capture
+80,702 77x44 [button] Trace
+171,694 70x44 [button] Draw
+263,702 62x44 [button] Space
+341,724 77x44 [button] Check
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

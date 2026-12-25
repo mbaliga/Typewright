@@ -1,0 +1,40 @@
+1810,552 164x52 [] SPACE
+3521,552 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,123 69x10 [] X-HEIGHT 500
+341,502 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+63,-50000 34x10 [] LSB 46
+359,-50000 35x10 [] RSB 51
+0,0 412x780 [] Drawing. n · 44 on · 0 off
+32,327 42x11 [] SELECT
+18,552 23x11 [] ADV
+18,563 32x18 [] 469
+113,552 21x11 [] LSB
+113,563 22x18 [] 46
+207,552 22x11 [] RSB
+207,563 22x18 [] 51
+301,552 16x11 [] ON
+301,563 22x18 [] 44
+373,552 22x11 [] OFF
+373,563 11x18 [] 0
+14,12 84x17 [] Character set
+14,31 223x13 [] What Google Fonts asks for, against your font
+18,60 83x40 [button] Latin Core
+107,60 82x40 [button] Latin Plus
+195,60 93x40 [button] Vietnamese
+18,110 376x34 [] What Google Fonts asks of every Latin font: the languages of Europe and the Americas, and the usual signs.
+18,153 163x40 [] 321 of 324
+18,215 376x15 [] 1 built. Undo takes them out again in one step.
+18,256 54x15 [] 3 to draw
+18,275 376x34 [] The ones that let most others be built come first. Tap one to draw it.
+18,315 71x65 [button] Draw periodcentered.loclCAT
+95,315 71x65 [button] Draw periodcentered.loclCAT.case
+171,315 71x65 [button] Draw caroncomb.alt
+25,653 52x52 [button] Back
+335,653 52x52 [button] More
+179,694 55x44 [button] Home
+248,702 93x44 [button] Capture
+341,724 77x44 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
