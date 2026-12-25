@@ -1,0 +1,37 @@
+2255,606 164x52 [] SPACE
+4297,606 167x52 [] LEARN
+586,-50000 74x10 [] ASCENDER 984
+578,-50000 82x10 [] CAP HEIGHT 700
+591,96 69x10 [] X-HEIGHT 500
+602,545 58x10 [] BASELINE 0
+576,-50000 83x10 [] DESCENDER -292
+0,0 673x800 [] Drawing. n · 44 points
+32,335 42x11 [] SELECT
+18,585 52x11 [] ADVANCE
+18,596 32x18 [] 469
+171,585 27x11 [] LEFT
+171,596 22x18 [] 46
+316,585 34x11 [] RIGHT
+316,596 22x18 [] 51
+461,585 41x11 [] POINTS
+461,596 22x18 [] 44
+603,585 52x11 [] HANDLES
+603,596 11x18 [] 0
+18,12 35x17 [] Trace
+18,31 101x13 [] nothing captured yet
+570,4 60x44 [button] Weight: Bold. Press for Regular
+629,4 44x44 [button] Menu
+14,72 325x163 [] A pen drawing of the letter o, and the same letter as an outline with eight points
+379,62 190x17 [] Nothing has been captured yet
+379,86 280x52 [] Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.
+379,146 53x27 [button] Capture ›
+116,721 89x68 [button] Font
+204,710 89x68 [button] Capture
+293,706 89x68 [button] Draw
+381,710 89x68 [button] Space
+469,721 89x68 [button] Finish
+183,653 109x51 [button] Sheets
+292,649 97x51 [button] Cells
+389,653 101x51 [button] Trace
+118,663 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

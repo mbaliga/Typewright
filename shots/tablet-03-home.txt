@@ -1,0 +1,77 @@
+2464,628 164x52 [] SPACE
+4597,628 167x52 [] LEARN
+665,-50000 74x10 [] ASCENDER 984
+657,-50000 82x10 [] CAP HEIGHT 700
+670,96 69x10 [] X-HEIGHT 500
+681,564 58x10 [] BASELINE 0
+655,-50000 83x10 [] DESCENDER -292
+274,-50000 40x10 [] LEFT 46
+643,-50000 46x10 [] RIGHT 51
+0,0 1024x768 [] Drawing. n · 44 points
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+782,60 34x11 [] GLYPH
+782,77 52x11 [] ADVANCE
+782,88 32x18 [] 469
+852,77 27x11 [] LEFT
+852,88 22x18 [] 46
+914,77 34x11 [] RIGHT
+914,88 22x18 [] 51
+782,127 41x11 [] POINTS
+782,138 22x18 [] 44
+841,127 52x11 [] HANDLES
+841,138 11x18 [] 0
+782,171 224x48 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+18,12 63x17 [] Hyle Deco
+18,31 168x13 [] Regular · 1.024 · Hyle Deco · saved
+980,4 44x44 [button] Menu
+18,62 668x132 [] Hamburgefonstiv
+18,212 668x44 [] Sphinx of black quartz, judge my vow.
+18,273 668x31 [] A B C D E F G H I J K L M N O P Q R S T U V W X Y Z
+18,322 668x31 [] a b c d e f g h i j k l m n o p q r s t u v w x y z
+18,370 668x31 [] 0 1 2 3 4 5 6 7 8 9 & ? ! @
+726,62 54x14 [] Latin · 221
+726,93 280x58 [button] Latin Core: 320 of 324 · 1 can be built now · 3 to draw ›
+726,169 280x81 [button] Turn its curves into ones to draw with › It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.
+726,268 130x15 [] ● 36 with too many points
+872,268 114x15 [] ◐ 9 with a few to spare
+726,289 107x15 [] ✓ 7 as they should be
+726,310 280x46 [] Compared with the same letters in 30 Humanist sans fonts. That style, and where too many begins, are our own estimate.
+726,369 86x15 [] Tidy these first
+726,390 50x67 [button] uni021A
+782,390 50x67 [button] uni0164
+838,390 50x69 [button] T
+894,390 50x69 [button] H
+950,390 50x67 [button] uni0126
+726,477 280x44 [button] Next in the Workbook: Choose your reference Done when you say it is ›
+726,539 280x27 [button] Capture nothing captured yet
+726,565 280x27 [button] Trace 36 letters to trace again
+726,592 280x27 [button] Check problems to put right
+726,636 189x13 [] 338 characters · 68,941 points · 0 curves
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 90x51 [button] Overview
+448,617 76x51 [button] Glyphs
+524,618 84x51 [button] Weights
+607,624 59x51 [button] Info
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

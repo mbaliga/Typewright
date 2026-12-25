@@ -1,0 +1,67 @@
+2607,694 164x52 [] SPACE
+4741,694 167x52 [] LEARN
+1032,-100000 74x10 [] ASCENDER 984
+1024,-100000 82x10 [] CAP HEIGHT 700
+1037,162 69x10 [] X-HEIGHT 500
+1048,630 58x10 [] BASELINE 0
+1023,-100000 83x10 [] DESCENDER -292
+458,708 40x10 [] LEFT 46
+826,708 46x10 [] RIGHT 51
+0,0 1440x900 [] Drawing. n · 44 points
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,352 155x15 [] Master
+167,353 31x12 [] editing
+12,382 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,412 131x15 [] Background
+143,413 55x12 [] none loaded
+12,856 139x26 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 34x11 [] GLYPH
+1150,77 52x11 [] ADVANCE
+1150,88 32x18 [] 469
+1220,77 27x11 [] LEFT
+1220,88 22x18 [] 46
+1282,77 34x11 [] RIGHT
+1282,88 22x18 [] 51
+1150,127 41x11 [] POINTS
+1150,138 22x18 [] 44
+1209,127 52x11 [] HANDLES
+1209,138 11x18 [] 0
+1150,172 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+18,12 123x16 [] Hyle Deco · weights
+18,30 85x13 [] one weight so far
+1396,4 44x44 [button] Menu
+18,61 1084x158 [button] Regular, open, Hamburgefonstiv
+1142,61 280x37 [] Draw a second weight and the font has every weight between the two.
+1142,104 80x23 [button] Add a weight ›
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,753 89x51 [button] Overview
+656,748 75x51 [button] Glyphs
+731,749 83x51 [button] Weights
+815,755 58x51 [button] Info
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Add a weight
+708,230 230x50 [button] Bold 700 · START FROM REGULAR
+708,282 230x50 [button] Open a font file A .TTF OF THE SAME FONT
+708,334 230x50 [button] Open a drawing A UFO IN A .ZIP
+708,386 230x50 [button] Thin 100 · START FROM REGULAR
+708,438 230x50 [button] ExtraLight 200 · START FROM REGULAR
+708,490 230x50 [button] Light 300 · START FROM REGULAR
+708,542 230x50 [button] Medium 500 · START FROM REGULAR
+708,594 230x50 [button] SemiBold 600 · START FROM REGULAR
+708,646 230x50 [button] ExtraBold 800 · START FROM REGULAR
+708,698 230x50 [button] Black 900 · START FROM REGULAR
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

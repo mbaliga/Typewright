@@ -1,0 +1,54 @@
+1810,554 164x52 [] SPACE
+3521,554 167x52 [] LEARN
+325,-50000 74x10 [] ASCENDER 984
+317,-50000 82x10 [] CAP HEIGHT 700
+330,125 69x10 [] X-HEIGHT 500
+341,504 58x10 [] BASELINE 0
+315,-50000 83x10 [] DESCENDER -292
+0,0 412x780 [] Drawing. n · 44 points
+32,327 42x11 [] SELECT
+18,572 52x11 [] ADVANCE
+18,583 32x18 [] 469
+106,572 27x11 [] LEFT
+106,583 22x18 [] 46
+186,572 34x11 [] RIGHT
+186,583 22x18 [] 51
+266,572 41x11 [] POINTS
+266,583 22x18 [] 44
+342,572 52x11 [] HANDLES
+342,583 11x18 [] 0
+18,12 63x17 [] Hyle Deco
+18,31 168x13 [] Regular · 1.024 · Hyle Deco · saved
+368,4 44x44 [button] Menu
+18,56 348x69 [] Hamburgefonstiv
+18,143 376x23 [] Sphinx of black quartz, judge my vow.
+18,184 54x14 [] Latin · 221
+18,215 376x39 [button] Latin Core: 320 of 324 · 1 can be built now · 3 to draw ›
+18,272 376x63 [button] Turn its curves into ones to draw with › It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.
+18,353 130x15 [] ● 36 with too many points
+164,353 114x15 [] ◐ 9 with a few to spare
+18,374 107x15 [] ✓ 7 as they should be
+18,395 376x30 [] Compared with the same letters in 30 Humanist sans fonts. That style, and where too many begins, are our own estimate.
+18,438 86x15 [] Tidy these first
+18,459 50x67 [button] uni021A
+74,459 50x67 [button] uni0164
+130,459 50x69 [button] T
+186,459 50x69 [button] H
+242,459 50x67 [button] uni0126
+18,546 376x44 [button] Next in the Workbook: Choose your reference Done when you say it is ›
+18,608 376x27 [button] Capture nothing captured yet
+18,634 376x27 [button] Trace 36 letters to trace again
+18,661 376x27 [button] Check problems to put right
+18,705 189x13 [] 338 characters · 68,941 points · 0 curves
+14,704 78x65 [button] Font
+90,695 78x65 [button] Capture
+168,691 78x65 [button] Draw
+245,695 78x65 [button] Space
+321,704 78x65 [button] Finish
+75,640 79x48 [button] Overview
+153,636 65x48 [button] Glyphs
+218,637 73x48 [button] Weights
+290,642 48x48 [button] Info
+11,648 52x52 [button] See it in words
+349,648 52x52 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

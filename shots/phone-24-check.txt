@@ -1,0 +1,220 @@
+1717,535 164x52 [] SPACE
+3340,535 167x52 [] LEARN
+306,-50000 74x10 [] ASCENDER 984
+298,-50000 82x10 [] CAP HEIGHT 700
+311,127 69x10 [] X-HEIGHT 500
+322,487 58x10 [] BASELINE 0
+296,-50000 83x10 [] DESCENDER -292
+0,0 393x760 [] Drawing. n · 44 points
+32,319 42x11 [] SELECT
+18,558 52x11 [] ADVANCE
+18,569 32x18 [] 469
+101,558 27x11 [] LEFT
+101,569 22x18 [] 46
+176,558 34x11 [] RIGHT
+176,569 22x18 [] 51
+251,558 41x11 [] POINTS
+251,569 22x18 [] 44
+323,558 52x11 [] HANDLES
+323,569 11x18 [] 0
+18,12 144x17 [] Check · Hyle Deco Bold
+18,31 272x26 [] Layer one: Fontspector 1.10.4 in this browser · layer two here
+290,4 60x44 [button] Weight: Bold. Press for Regular
+349,4 44x44 [button] Menu
+11,69 52x44 [button] Report
+63,69 66x44 [button] Economy
+143,69 42x44 [button] Plain
+185,69 38x44 [button] Raw
+22,125 10x20 [] 3
+22,145 31x17 [] ● fail
+73,125 10x20 [] 6
+73,145 40x17 [] ◐ warn
+133,125 10x20 [] 5
+133,145 39x17 [] ✓ pass
+192,125 130x50 [] 14 layer-two checks, sorted by what a reviewer attacks first
+22,195 195x11 [] LAYER ONE · 2 FAIL · 14 WARN · 95 PASS
+22,232 55x11 [] OUTLINES
+22,254 12x17 [] ●
+46,253 81x14 [] Node economy
+133,255 153x11 [] 36 OF 52 LETTERS ARE OUTLIERS
+291,255 77x11 [] · OUR HEURISTIC
+46,272 325x89 [] Your T has 1,763 points. In 30 humanist sans faces a T has 8 to 13.75, at most 30. That is more than 10 times the most any of those faces has: a point at every step of a pixel is the footprint a tracer leaves (our heuristic). The style class was read from your letters by our heuristic.
+46,367 325x22 [] T: 1,763 against a box of 8 to 13.75, whiskers 8 to 30
+46,391 211x10 [] T · yours 1,763 · middle half 8 to 13.75 · log scale
+46,406 219x14 [] Reviewer: “lots of precision, many nodes”
+46,425 178x23 [button] See every glyph against its box ›
+22,467 12x17 [] ●
+46,466 108x14 [] Curves are polygons
+160,468 169x11 [] 0 OFF-CURVE POINTS IN 338 GLYPHS
+46,484 325x52 [] Every curve is a many-sided polygon pretending. Outlines have a second kind of point that pulls a line into a curve; this font has none.
+46,541 219x14 [] Reviewer: “lots of precision, many nodes”
+46,560 65x23 [button] Refit g S Q ›
+22,601 12x17 [] ●
+46,600 45x14 [] Anchors
+97,602 73x11 [] 52 OF 52 BASES
+176,602 77x11 [] · OUR HEURISTIC
+46,619 325x70 [] 157 accented letters are in this font and none of the 52 base letters carries an anchor. Without anchors every accent is placed by hand; draw the mark once, place the anchor once, and every composite builds itself.
+46,694 250x14 [] Reviewer: “the diacritics may need some work.”
+46,713 92x23 [button] Open A in Draw ›
+22,754 12x6 [] ◐
+46,753 83x7 [] Alignment miss
+135,755 135x5 [] 1,174 PLACES IN 244 GLYPHS
+0,0 0x0 [] 1,174 points sit 1 to 2 units off a metric line (baseline 0, x-height 500 and cap height 700). The A has a point at y = 2, 2 units off the baseline. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Collinear segments
+0,0 0x0 [] 45,424 PLACES IN 271 GLYPHS
+0,0 0x0 [] 45,424 places in 271 glyphs where two neighbouring segments turn by less than 0.1 radians (5.7 degrees): the point between them adds weight and no shape. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Jaggy turns
+0,0 0x0 [] 55,818 PLACES IN 289 GLYPHS
+0,0 0x0 [] 55,818 places in 289 glyphs where two segments meet at a turn of 0.25 radians (14.3 degrees) or less: too small to read as a corner, too sharp to read as a curve. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Short segments
+0,0 0x0 [] 54,835 PLACES IN 249 GLYPHS
+0,0 0x0 [] 54,835 segments in 249 glyphs are shorter than 3 units or 0.6% of their contour: too short to draw, long enough to catch a renderer. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Almost vertical or horizontal
+0,0 0x0 [] 194 PLACES IN 94 GLYPHS
+0,0 0x0 [] 194 segments in 94 glyphs are within half a degree of exactly vertical or horizontal, but not on it: they look intended and are not quite there. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open B in Draw ›
+0,0 0x0 [] ✓
+0,0 0x0 [] No overshoot
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] No round shape sits exactly on a metric line.
+0,0 0x0 [] ✓
+0,0 0x0 [] Extrema off the curve
+0,0 0x0 [] Every curve reaches its highest, lowest, leftmost and rightmost points on a point.
+0,0 0x0 [] METRICS
+0,0 0x0 [] ◐
+0,0 0x0 [] Vertical metrics
+0,0 0x0 [] 128% OF THE EM
+0,0 0x0 [] fsSelection bit 7 (use typo metrics) is not set, so Windows may read different line spacing than other systems.
+0,0 0x0 [button] Set the metrics in Font info ›
+0,0 0x0 [] PROVENANCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Source is a fossil
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] Nothing in this project says its outlines came from a compiled font that has not been redrawn: the source is the origin.
+0,0 0x0 [] NAMES
+0,0 0x0 [] ✓
+0,0 0x0 [] Family and style names
+0,0 0x0 [] HYLE DECO BOLD
+0,0 0x0 [] "Hyle Deco Bold" is present, within 32 characters, keeps no reserved name, and clashes with none of the 242 family names compared in our corpus. That is our heuristic: not every font in the world is in it.
+0,0 0x0 [] LICENCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Copyright and licence
+0,0 0x0 [] The copyright line is there and the name table names the SIL Open Font License, Version 1.1.
+0,0 0x0 [] LAYER ONE · FONTSPECTOR 1.10.4 IN THIS BROWSER
+0,0 0x0 [] 202 checks · 2 fail · 14 warn · 95 pass · 84 skipped · 7 notes
+0,0 0x0 [] ●
+0,0 0x0 [] googlefonts/glyphsets/shape_languages
+0,0 0x0 [] FAIL
+0,0 0x0 [] Failed language shaping: | Message                                                        | Languages         | |----------------------------------------------------------------|-------------------| | Mandatory orthography codepoints:                              | * nl_Latn (Dutch) | |   Shaper didn't attach uni0301 to J when shaping the text 'ÍJ́' |                   | |   Shaper didn't attach …
+0,0 0x0 [] ●
+0,0 0x0 [] googlefonts/name/mandatory_entries
+0,0 0x0 [] FAIL
+0,0 0x0 [] Font lacks entry with nameId=9 (DESIGNER)
+0,0 0x0 [] ◐
+0,0 0x0 [] opentype/STAT/ital_axis
+0,0 0x0 [] WARN
+0,0 0x0 [] Static font is missing the 'STAT' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/metadata/unreachable_subsetting
+0,0 0x0 [] WARN
+0,0 0x0 [] HyleDeco-Bold.ttf: The following codepoints supported by the font are not covered by any subsets defined in the font's metadata file, and will never be served. You can solve this by either manually adding additional subset declarations to METADATA.pb, or by editing the glyphset definitions. * U+02D8 BREVE: try adding one of: yi, canadian-aboriginal * U+02D9 DOT ABOVE: try adding one of: yi, canad…
+0,0 0x0 [] ◐
+0,0 0x0 [] opentype/fsselection_wws
+0,0 0x0 [] WARN
+0,0 0x0 [] OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.
+0,0 0x0 [] ◐
+0,0 0x0 [] alt_caron
+0,0 0x0 [] WARN
+0,0 0x0 [] uni013E is decomposed and therefore could not be checked. Please check manually. uni0165 is decomposed and therefore could not be checked. Please check manually.
+0,0 0x0 [] ◐
+0,0 0x0 [] contour_count
+0,0 0x0 [] WARN
+0,0 0x0 [] This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are      inferred from the typical amounts of contours observed in a      large collection of reference font families. The divergences      listed below may simply indicate a significantly different      design on some of your glyphs. On the other hand, some of these      may flag a…
+0,0 0x0 [] ◐
+0,0 0x0 [] math_signs_width
+0,0 0x0 [] WARN
+0,0 0x0 [] The most common width is 470 among a set of 8  math glyphs. The following math glyphs have a different width, though: width=229: myst6, myst5 width=415: divide width=503: multiply width=405: myst7 width=413: equal
+0,0 0x0 [] ◐
+0,0 0x0 [] unreachable_glyphs
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs could not be reached by codepoint or substitution rules: * numbersign * less * greater * quotesingle * quotedbl * zero.tf * one.tf * two.tf * three.tf ... and 9 others
+0,0 0x0 [] ◐
+0,0 0x0 [] overlaps_bit
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs have overlaps but the overlaps bit is not set: * uni0172 (U+0172) * uni00C3 (U+00C3) * uni00D3 (U+00D3) * uni0119 (U+0119) * uni0118 (U+0118) * uni0176 (U+0176) * uni00D4 (U+00D4) * uni014C (U+014C) * uni00CA (U+00CA) ... and 33 others
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/separator_glyphs
+0,0 0x0 [] WARN
+0,0 0x0 [] Missing separator glyph U+2028 Missing separator glyph U+2029
+0,0 0x0 [] ◐
+0,0 0x0 [] soft_dotted
+0,0 0x0 [] WARN
+0,0 0x0 [] The dot of soft dotted characters used in orthographies _must_ disappear in the following strings: * i̊ * i̋ * j̃ * j̀ * j̄ * j̈ * j́ * į̃ * į̀ ... and 4 othersThe dot of soft dotted characters _should_ disappear in other cases, for example: * ĩ * ǐ * ĭ * i̇ * ǰ * ĵ * j̊ * j̋ * j̆ ... and 6 others
+0,0 0x0 [] ◐
+0,0 0x0 [] outline_jaggy_segments
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs have jaggy segments: * uni015F (U+015F): Line(Line { p0: (212.0, 1.0), p1: (198.0, 0.0) })/Line(Line { p0: (198.0, 0.0), p1: (217.0, 0.0) }) = 4.085616779974798 degrees
+0,0 0x0 [] ◐
+0,0 0x0 [] outline_semi_vertical
+0,0 0x0 [] WARN
+0,0 0x0 [] The following glyphs have semi-vertical/semi-horizontal lines: * B (U+0042): Line(Line { p0: (229.0, 656.0), p1: (104.0, 655.0) }) (angle: -179.54 degrees, expected: -180.00 degrees) * B (U+0042): Line(Line { p0: (154.0, 46.0), p1: (293.0, 47.0) }) (angle: 0.41 degrees, expected: 0.00 degrees) * D (U+0044): Line(Line { p0: (105.0, 647.0), p1: (104.0, 46.0) }) (angle: -90.10 degrees, expected: -90…
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/meta/script_lang_tags
+0,0 0x0 [] WARN
+0,0 0x0 [] This font file does not have a 'meta' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] googlefonts/vendor_id
+0,0 0x0 [] WARN
+0,0 0x0 [] OS/2 VendorID value '????' is not yet recognized. If you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx
+0,0 0x0 [] NOTES · NOT PROBLEMS
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/description/has_article
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font doesn't have an ARTICLE.en_us.html file.
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/STAT/axis_order
+0,0 0x0 [] NOTE
+0,0 0x0 [] All of the fonts lack a STAT table.
+0,0 0x0 [] i
+0,0 0x0 [] hinting_impact
+0,0 0x0 [] NOTE
+0,0 0x0 [] Hinting filesize impact:  |               | HyleDeco-Bold.ttf     |  |:------------- | ---------------:|  | Dehinted Size | 66332 |  | Hinted Size   | 66356   |  | Increase      | 24      |  | Change        | 0.0 %  |
+0,0 0x0 [] i
+0,0 0x0 [] name/repeating_characters
+0,0 0x0 [] NOTE
+0,0 0x0 [] Name table record 3/1/1033/COPYRIGHT_NOTICE has repeated characters `/`: `Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)` Name table record 3/1/1033/UNIQUE_ID has repeated characters `?`: `1.024;????;HyleDeco-Bold` Name table record 3/1/1033/LICENSE_DESCRIPTION has repeated characters `/`: `This Font Software is licensed under the SIL Open Font License, Ver…
+0,0 0x0 [] i
+0,0 0x0 [] required_tables
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font contains the following optional tables:     prep     GPOS     gasp
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/old_ttfautohint
+0,0 0x0 [] NOTE
+0,0 0x0 [] Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 1.024;fontc 2.0.1
+0,0 0x0 [] i
+0,0 0x0 [] googlefonts/gasp
+0,0 0x0 [] NOTE
+0,0 0x0 [] These are the ppm ranges declared on the gasp table: | PPM <= 65535 | - Use grid-fitting                                    | |              | 	- Use grayscale rendering                            | |              | 	- Use gridfitting with ClearType symmetric smoothing | |              | 	- Use smoothing along multiple axes with ClearType®  | |--------------|--------------------------------------…
+0,0 0x0 [button] Show the 95 that passed ›
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with no fails means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Layer two does not yet check tangent continuity, stroke consistency, spacing, terminal style, composite completeness or whether an italic was drawn rather than slanted. They are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our heuristic on the item that uses it.
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 130x46 [button] Check
+202,624 119x46 [button] Ship
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Run again
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

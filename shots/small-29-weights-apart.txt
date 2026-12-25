@@ -1,0 +1,45 @@
+1446,433 164x52 [] SPACE
+2800,433 167x52 [] LEARN
+273,-50000 74x10 [] ASCENDER 984
+265,-50000 82x10 [] CAP HEIGHT 700
+278,90 69x10 [] X-HEIGHT 500
+289,393 58x10 [] BASELINE 0
+263,-50000 83x10 [] DESCENDER -292
+0,0 360x620 [] Drawing. n · 31 points · 24 handles
+32,263 42x11 [] SELECT
+18,427 52x11 [] ADVANCE
+18,438 32x18 [] 469
+93,427 27x11 [] LEFT
+93,438 22x18 [] 46
+160,427 34x11 [] RIGHT
+160,438 22x18 [] 51
+227,427 41x11 [] POINTS
+227,438 22x18 [] 31
+290,427 52x11 [] HANDLES
+290,438 22x18 [] 24
+18,12 123x17 [] Hyle Deco · weights
+18,31 196x13 [] 2 weights, and everything between them
+257,4 60x44 [button] Weight: Bold. Press for Regular
+316,4 44x44 [button] Menu
+18,56 324x89 [button] Regular. Press to open it, Hamburgefonstiv
+18,166 324x89 [button] Bold, open, Hamburgefonstiv
+96,232 52x23 [button] Remove ›
+18,277 323x64 [] Hamburgefonstiv
+18,345 22x15 [] 550
+18,363 324x48 [] Weight between the drawn ones
+18,415 273x14 [] n jumps from one weight to the other until it matches.
+18,451 233x19 [] ● 1 letter does not match Regular yet
+18,480 324x30 [] A letter matches when both weights draw it with the same points in the same order.
+18,520 324x48 [button] n: a shape with 31 points here and 44 in Regular. Opens it in Bold
+15,552 67x57 [button] Font
+81,544 67x57 [button] Capture
+147,542 67x57 [button] Draw
+213,544 67x57 [button] Space
+279,552 67x57 [button] Finish
+70,494 68x44 [button] Overview
+138,491 54x44 [button] Glyphs
+191,492 62x44 [button] Weights
+249,495 44x44 [button] Info
+11,501 48x48 [button] See it in words
+302,501 48x48 [button] Add a weight
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,53 @@
+2415,788 164x52 [] SPACE
+4548,788 167x52 [] LEARN
+733,-50000 74x10 [] ASCENDER 984
+725,-50000 82x10 [] CAP HEIGHT 700
+738,256 69x10 [] X-HEIGHT 500
+749,724 58x10 [] BASELINE 0
+723,-50000 83x10 [] DESCENDER -292
+0,0 820x1140 [] Drawing. n · 44 points
+32,471 42x11 [] SELECT
+18,925 52x11 [] ADVANCE
+18,936 32x18 [] 469
+208,925 27x11 [] LEFT
+208,936 22x18 [] 46
+390,925 34x11 [] RIGHT
+390,936 22x18 [] 51
+572,925 41x11 [] POINTS
+572,936 22x18 [] 44
+750,925 52x11 [] HANDLES
+750,936 11x18 [] 0
+18,12 120x17 [] Hyle Deco in words
+18,31 121x13 [] The letters as they stand
+776,4 44x44 [button] Menu
+18,56 214x14 [] Nothing has changed since you opened it.
+18,83 13x11 [] 64
+18,96 784x152 [] nnn ono nn again even jinx minimum noon unusual window
+18,262 13x11 [] 36
+18,274 784x86 [] nnn ono nn again even jinx minimum noon unusual window
+18,374 13x11 [] 24
+18,386 784x31 [] nnn ono nn again even jinx minimum noon unusual window
+18,431 13x11 [] 18
+18,443 784x23 [] nnn ono nn again even jinx minimum noon unusual window
+18,480 13x11 [] 14
+18,493 784x18 [] nnn ono nn again even jinx minimum noon unusual window
+18,525 13x11 [] 11
+18,537 784x14 [] nnn ono nn again even jinx minimum noon unusual window
+32,581 13x11 [] 36
+32,594 756x86 [] nnn ono nn again even jinx minimum noon unusual window
+32,691 13x11 [] 18
+32,704 756x23 [] nnn ono nn again even jinx minimum noon unusual window
+32,739 13x11 [] 14
+32,751 756x18 [] nnn ono nn again even jinx minimum noon unusual window
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,995 72x51 [button] Words
+329,990 71x51 [button] With n
+399,989 87x51 [button] Alphabet
+486,995 78x51 [button] Figures
+191,1003 55x55 [button] See it in words
+575,1003 55x55 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

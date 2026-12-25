@@ -1,0 +1,142 @@
+2258,688 164x52 [] SPACE
+4391,688 167x52 [] LEARN
+420,-50000 74x10 [] ASCENDER 984
+412,-50000 82x10 [] CAP HEIGHT 700
+425,156 69x10 [] X-HEIGHT 500
+436,624 58x10 [] BASELINE 0
+410,-50000 83x10 [] DESCENDER -292
+0,0 507x940 [] Drawing. n · 44 points
+32,391 42x11 [] SELECT
+18,725 52x11 [] ADVANCE
+18,736 32x18 [] 469
+130,725 27x11 [] LEFT
+130,736 22x18 [] 46
+233,725 34x11 [] RIGHT
+233,736 22x18 [] 51
+337,725 41x11 [] POINTS
+337,736 22x18 [] 44
+437,725 52x11 [] HANDLES
+437,736 11x18 [] 0
+18,12 115x17 [] Hyle Deco · glyphs
+18,31 374x13 [] Latin · compared with 30 Humanist sans fonts · the style is our own estimate
+404,4 60x44 [button] Weight: Bold. Press for Regular
+463,4 44x44 [button] Menu
+18,56 51x25 [button] All 339
+75,56 122x27 [button] ● Too many points 36
+203,56 106x27 [button] ◐ A few to spare 9
+314,56 121x27 [button] ✓ As they should be 7
+18,88 71x25 [button] Approved 0
+18,151 54x63 [button] .notdef, 8 points, .notdef
+78,151 54x63 [button] space, 0 points, space
+138,151 54x62 [button] A, 517 points, too many, A
+198,151 54x62 [button] B, 101 points, too many, B
+257,151 54x62 [button] C, 68 points, too many, C
+317,151 54x62 [button] D, 60 points, too many, D
+376,151 54x62 [button] E, 1092 points, too many, E
+436,151 54x62 [button] F, 911 points, too many, F
+18,217 54x63 [button] G, 69 points, too many, G
+78,217 54x63 [button] H, 1252 points, too many, H
+138,217 54x62 [button] I, 508 points, too many, I
+198,217 54x62 [button] J, 44 points, too many, J
+257,217 54x62 [button] K, 37 points, a few to spare, K
+317,217 54x62 [button] L, 746 points, too many, L
+376,217 54x62 [button] M, 35 points, a few to spare, M
+436,217 54x62 [button] N, 43 points, too many, N
+18,284 54x63 [button] O, 83 points, too many, O
+78,284 54x63 [button] P, 49 points, too many, P
+138,284 54x62 [button] Q, 96 points, too many, Q
+198,284 54x62 [button] R, 124 points, too many, R
+257,284 54x62 [button] S, 129 points, too many, S
+317,284 54x62 [button] T, 1763 points, too many, T
+376,284 54x62 [button] U, 72 points, too many, U
+436,284 54x62 [button] V, 19 points, a few to spare, V
+18,350 54x63 [button] W, 131 points, too many, W
+78,350 54x63 [button] X, 23 points, a few to spare, X
+138,350 54x62 [button] Y, 986 points, too many, Y
+198,350 54x62 [button] Z, 1086 points, too many, Z
+257,350 54x62 [button] zero, 91 points, zero
+317,350 54x62 [button] one, 22 points, one
+376,350 54x62 [button] two, 62 points, two
+436,350 54x62 [button] three, 60 points, three
+18,417 54x63 [button] four, 14 points, four
+78,417 54x63 [button] five, 63 points, five
+138,417 54x62 [button] six, 85 points, six
+198,417 54x62 [button] seven, 862 points, seven
+257,417 54x62 [button] eight, 154 points, eight
+317,417 54x62 [button] nine, 79 points, nine
+376,417 54x62 [button] a, 183 points, too many, a
+436,417 54x62 [button] b, 73 points, too many, b
+18,483 54x63 [button] c, 98 points, too many, c
+78,483 54x63 [button] d, 74 points, too many, d
+138,483 54x62 [button] e, 224 points, too many, e
+198,483 54x62 [button] f, 33 points, too many, f
+257,483 54x62 [button] g, 87 points, a few to spare, g
+317,483 54x62 [button] h, 44 points, too many, h
+376,483 54x62 [button] i, 8 points, as it should be, i
+436,483 54x62 [button] j, 21 points, as it should be, j
+18,550 54x63 [button] k, 12 points, as it should be, k
+78,550 54x63 [button] l, 4 points, as it should be, l
+138,550 54x62 [button] m, 72 points, too many, m
+198,550 54x62 [button] n, 44 points, too many, n
+257,550 54x62 [button] o, 80 points, too many, o
+317,550 54x62 [button] p, 71 points, too many, p
+376,550 54x62 [button] q, 74 points, too many, q
+436,550 54x62 [button] r, 21 points, a few to spare, r
+18,616 54x63 [button] s, 87 points, too many, s
+78,616 54x63 [button] t, 12 points, as it should be, t
+138,616 54x62 [button] u, 50 points, too many, u
+198,616 54x62 [button] v, 14 points, a few to spare, v
+257,616 54x62 [button] w, 29 points, a few to spare, w
+317,616 54x62 [button] x, 12 points, as it should be, x
+376,616 54x62 [button] y, 9 points, as it should be, y
+436,616 54x62 [button] z, 18 points, a few to spare, z
+18,683 54x63 [button] question, 134 points, question
+78,683 54x63 [button] exclam, 191 points, exclam
+138,683 54x62 [button] colon, 136 points, colon
+198,683 54x62 [button] period, 68 points, period
+257,683 54x62 [button] semicolon, 202 points, semicolon
+317,683 54x62 [button] comma, 134 points, comma
+376,683 54x62 [button] quoteleft, 134 points, quoteleft
+436,683 54x62 [button] quoteright, 134 points, quoteright
+18,749 54x63 [button] quotedblleft, 252 points, quotedblleft
+78,749 54x63 [button] quotedblright, 252 points, quotedblright
+138,749 54x62 [button] yen, 23 points, yen
+198,749 54x62 [button] backslash, 11 points, backslash
+257,749 54x62 [button] parenleft, 58 points, parenleft
+317,749 54x62 [button] parenright, 53 points, parenright
+376,749 54x62 [button] bracketleft, 14 points, bracketleft
+436,749 54x62 [button] bracketright, 952 points, bracketright
+18,816 54x63 [button] braceleft, 94 points, braceleft
+78,816 54x63 [button] braceright, 90 points, braceright
+138,816 54x62 [button] multiply, 25 points, multiply
+198,816 54x62 [button] equal, 542 points, equal
+257,816 54x62 [button] divide, 408 points, divide
+317,816 54x62 [button] slash, 11 points, slash
+376,816 54x62 [button] numbersign, 270 points, numbersign
+436,816 54x62 [button] hyphen, 4 points, hyphen
+18,882 54x58 [button] myst0, 90 points, myst0
+78,882 54x58 [button] myst1, 78 points, myst1
+138,882 54x58 [button] myst2, 71 points, myst2
+198,882 54x58 [button] myst3, 56 points, myst3
+257,882 54x58 [button] myst4, 306 points, myst4
+317,882 54x58 [button] myst5, 12 points, myst5
+376,882 54x58 [button] myst6, 456 points, myst6
+436,882 54x58 [button] myst7, 26 points, myst7
+33,861 89x68 [button] Font
+121,850 89x68 [button] Capture
+210,846 89x68 [button] Draw
+298,850 89x68 [button] Space
+386,861 89x68 [button] Finish
+101,794 90x51 [button] Overview
+190,789 76x51 [button] Glyphs
+265,790 84x51 [button] Weights
+348,796 59x51 [button] Info
+35,803 55x55 [button] See it in words
+418,803 55x55 [button] Add characters
+267,48 230x50 [button] Brief FIND THE VISUAL LANGUAGE
+267,100 230x50 [button] Projects OPEN ANOTHER, OR START ONE
+267,151 230x50 [button] Learn LINEAGES, ANATOMY, A SCRAPBOOK
+267,203 230x50 [button] Workbook TWELVE TASKS TO A FINISHED FONT
+267,254 230x50 [button] Settings THEME, TEXT SIZE, HAPTICS
+267,306 230x52 [button] Command… CTRL OR ⌘ K
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

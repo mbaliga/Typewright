@@ -1,0 +1,63 @@
+2255,606 164x52 [] SPACE
+4297,606 167x52 [] LEARN
+586,-50000 74x10 [] ASCENDER 984
+578,-50000 82x10 [] CAP HEIGHT 700
+591,96 69x10 [] X-HEIGHT 500
+602,545 58x10 [] BASELINE 0
+576,-50000 83x10 [] DESCENDER -292
+0,0 673x800 [] Drawing. n · 44 points
+32,335 42x11 [] SELECT
+18,585 52x11 [] ADVANCE
+18,596 32x18 [] 469
+171,585 27x11 [] LEFT
+171,596 22x18 [] 46
+316,585 34x11 [] RIGHT
+316,596 22x18 [] 51
+461,585 41x11 [] POINTS
+461,596 22x18 [] 44
+603,585 52x11 [] HANDLES
+603,596 11x18 [] 0
+0,4 44x44 [button] Back
+44,12 105x17 [] Workbook · Latin
+44,31 219x13 [] 12 tasks · a submission-ready font at the end
+629,4 44x44 [button] Menu
+18,56 244x33 [button] 01 Choose your reference
+18,91 244x33 [button] 02 Read it
+18,126 244x33 [button] 03 Set metrics
+18,161 244x33 [button] 04 Control characters
+18,196 244x33 [button] 05 Derive the family
+18,231 244x33 [button] 06 The hard letters
+18,266 244x33 [button] 07 Spacing
+18,301 244x33 [button] 08 Kerning
+18,336 244x33 [button] 09 Diacritics and anchors
+18,371 244x33 [button] 10 Extend a script (optional)
+18,406 244x33 [button] 11 Test
+18,441 244x33 [button] 12 Ship
+322,60 78x12 [] TASK 1 OF 12
+322,73 177x21 [] Choose your reference
+509,78 37x12 [] DRAFT
+322,138 27x12 [] WHY
+322,158 333x70 [] Pick a font you admire and work out why it looks like itself. Serif or sans, for reading or for headlines, and what gives it away: the angle of its thin parts, how much thick and thin differ, how its strokes end, how open its round letters are.
+322,232 333x33 [] Everything after this is easier with one clear example in front of you than with a vague idea.
+322,289 199x12 [] DEMONSTRATION · LESSON SCENE
+322,306 195x18 [] Lineages · transitional
+322,330 238x13 [] Open the Learn page to move through it yourself.
+322,367 30x12 [] TASK
+322,386 333x89 [] Choose one font and say what makes it that font: its time, the tool that shaped it, and one or two things you can measure. The Learn page shows how a few eras differ, with the tool that made each. Then keep a photo, a specimen or a note in the scrapbook.
+322,483 107x13 [button] Pick in the Brief ›
+322,519 142x12 [] GATE · YOURS TO JUDGE
+343,544 99x14 [] yours to judge
+448,544 53x13 [] BY EYE
+343,560 145x15 [] This one is yours to judge.
+322,603 241x12 [] REFLECTION · SAVES TO THE SCRAPBOOK
+322,619 333x33 [] In your own words: what makes your example itself? Name its time, its tool, and one or two things you can measure.
+322,660 124x14 [] Write three sentences…
+322,682 111x13 [button] Save to scrapbook
+322,704 333x21 [] Kept with the project. Where a task is yours to judge, saving this marks it done.
+116,721 89x68 [button] Font
+204,710 89x68 [button] Capture
+293,706 89x68 [button] Draw
+381,710 89x68 [button] Space
+469,721 89x68 [button] Finish
+118,663 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

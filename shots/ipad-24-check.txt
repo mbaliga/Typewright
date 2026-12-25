@@ -1,0 +1,134 @@
+2415,788 164x52 [] SPACE
+4548,788 167x52 [] LEARN
+733,-50000 74x10 [] ASCENDER 984
+725,-50000 82x10 [] CAP HEIGHT 700
+738,256 69x10 [] X-HEIGHT 500
+749,724 58x10 [] BASELINE 0
+723,-50000 83x10 [] DESCENDER -292
+0,0 820x1140 [] Drawing. n · 44 points
+32,471 42x11 [] SELECT
+18,925 52x11 [] ADVANCE
+18,936 32x18 [] 469
+208,925 27x11 [] LEFT
+208,936 22x18 [] 46
+390,925 34x11 [] RIGHT
+390,936 22x18 [] 51
+572,925 41x11 [] POINTS
+572,936 22x18 [] 44
+750,925 52x11 [] HANDLES
+750,936 11x18 [] 0
+18,12 144x17 [] Check · Hyle Deco Bold
+18,31 296x13 [] Layer one: Fontspector 1.10.4 in this browser · layer two here
+491,4 52x44 [button] Report
+543,4 66x44 [button] Economy
+623,4 42x44 [button] Plain
+665,4 38x44 [button] Raw
+717,4 60x44 [button] Weight: Bold. Press for Regular
+776,4 44x44 [button] Menu
+22,66 55x11 [] OUTLINES
+22,88 12x17 [] ●
+46,87 81x14 [] Node economy
+133,89 153x11 [] 36 OF 52 LETTERS ARE OUTLIERS
+291,89 77x11 [] · OUR HEURISTIC
+46,105 432x70 [] Your T has 1,763 points. In 30 humanist sans faces a T has 8 to 13.75, at most 30. That is more than 10 times the most any of those faces has: a point at every step of a pixel is the footprint a tracer leaves (our heuristic). The style class was read from your letters by our heuristic.
+46,182 432x22 [] T: 1,763 against a box of 8 to 13.75, whiskers 8 to 30
+46,206 211x10 [] T · yours 1,763 · middle half 8 to 13.75 · log scale
+46,221 219x14 [] Reviewer: “lots of precision, many nodes”
+46,240 178x23 [button] See every glyph against its box ›
+22,282 12x17 [] ●
+46,281 108x14 [] Curves are polygons
+160,283 169x11 [] 0 OFF-CURVE POINTS IN 338 GLYPHS
+46,299 432x33 [] Every curve is a many-sided polygon pretending. Outlines have a second kind of point that pulls a line into a curve; this font has none.
+46,337 219x14 [] Reviewer: “lots of precision, many nodes”
+46,356 65x23 [button] Refit g S Q ›
+22,398 12x17 [] ●
+46,397 45x14 [] Anchors
+97,399 73x11 [] 52 OF 52 BASES
+176,399 77x11 [] · OUR HEURISTIC
+46,415 432x52 [] 157 accented letters are in this font and none of the 52 base letters carries an anchor. Without anchors every accent is placed by hand; draw the mark once, place the anchor once, and every composite builds itself.
+46,472 250x14 [] Reviewer: “the diacritics may need some work.”
+46,491 92x23 [button] Open A in Draw ›
+22,532 12x17 [] ◐
+46,531 83x14 [] Alignment miss
+135,533 135x11 [] 1,174 PLACES IN 244 GLYPHS
+46,550 432x89 [] 1,174 points sit 1 to 2 units off a metric line (baseline 0, x-height 500 and cap height 700). The A has a point at y = 2, 2 units off the baseline. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+46,643 92x23 [button] Open A in Draw ›
+22,685 12x17 [] ◐
+46,684 103x14 [] Collinear segments
+155,686 141x11 [] 45,424 PLACES IN 271 GLYPHS
+46,702 432x89 [] 45,424 places in 271 glyphs where two neighbouring segments turn by less than 0.1 radians (5.7 degrees): the point between them adds weight and no shape. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+46,796 92x23 [button] Open A in Draw ›
+22,837 12x17 [] ◐
+46,836 63x14 [] Jaggy turns
+115,838 141x11 [] 55,818 PLACES IN 289 GLYPHS
+46,855 432x89 [] 55,818 places in 289 glyphs where two segments meet at a turn of 0.25 radians (14.3 degrees) or less: too small to read as a corner, too sharp to read as a curve. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+46,948 92x23 [button] Open A in Draw ›
+22,990 12x17 [] ◐
+46,989 85x14 [] Short segments
+137,991 141x11 [] 54,835 PLACES IN 249 GLYPHS
+46,1007 432x89 [] 54,835 segments in 249 glyphs are shorter than 3 units or 0.6% of their contour: too short to draw, long enough to catch a renderer. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+46,1101 92x23 [button] Open A in Draw ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Almost vertical or horizontal
+0,0 0x0 [] 194 PLACES IN 94 GLYPHS
+0,0 0x0 [] 194 segments in 94 glyphs are within half a degree of exactly vertical or horizontal, but not on it: they look intended and are not quite there. That is more than 100 places. Fontbakery's own check takes that many for design intent and says nothing; Candlepunch lists them anyway, because an outline drawn point by point rarely has so many.
+0,0 0x0 [button] Open B in Draw ›
+0,0 0x0 [] ✓
+0,0 0x0 [] No overshoot
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] No round shape sits exactly on a metric line.
+0,0 0x0 [] ✓
+0,0 0x0 [] Extrema off the curve
+0,0 0x0 [] Every curve reaches its highest, lowest, leftmost and rightmost points on a point.
+0,0 0x0 [] METRICS
+0,0 0x0 [] ◐
+0,0 0x0 [] Vertical metrics
+0,0 0x0 [] 128% OF THE EM
+0,0 0x0 [] fsSelection bit 7 (use typo metrics) is not set, so Windows may read different line spacing than other systems.
+0,0 0x0 [button] Set the metrics in Font info ›
+0,0 0x0 [] PROVENANCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Source is a fossil
+0,0 0x0 [] · OUR HEURISTIC
+0,0 0x0 [] Nothing in this project says its outlines came from a compiled font that has not been redrawn: the source is the origin.
+0,0 0x0 [] NAMES
+0,0 0x0 [] ✓
+0,0 0x0 [] Family and style names
+0,0 0x0 [] HYLE DECO BOLD
+0,0 0x0 [] "Hyle Deco Bold" is present, within 32 characters, keeps no reserved name, and clashes with none of the 242 family names compared in our corpus. That is our heuristic: not every font in the world is in it.
+0,0 0x0 [] LICENCE
+0,0 0x0 [] ✓
+0,0 0x0 [] Copyright and licence
+0,0 0x0 [] The copyright line is there and the name table names the SIL Open Font License, Version 1.1.
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with no fails means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Layer two does not yet check tangent continuity, stroke consistency, spacing, terminal style, composite completeness or whether an italic was drawn rather than slanted. They are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our heuristic on the item that uses it.
+518,66 123x11 [] LAYER ONE · RUNNING
+518,83 11x18 [] ✓
+541,84 232x16 [] Compile the project with fontc 2.0.1
+785,89 14x12 [] 9 s
+518,110 12x18 [] ◐
+542,112 211x16 [] Check the compiled binary
+765,116 34x12 [] running
+518,147 84x11 [] ELAPSED 00:09
+608,147 191x10 [] CANCEL LEAVES THE PROJECT UNTOUCHED
+518,164 45x23 [button] Cancel ›
+581,164 140x23 [button] Show fontc 2.0.1 output ›
+518,206 10x20 [] 3
+518,226 31x17 [] ● fail
+569,206 10x20 [] 6
+569,226 40x17 [] ◐ warn
+629,206 10x20 [] 5
+629,226 39x17 [] ✓ pass
+518,249 130x50 [] 14 layer-two checks, sorted by what a reviewer attacks first
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,991 159x51 [button] Check
+416,992 148x51 [button] Ship
+191,1003 55x55 [button] See it in words
+575,1003 55x55 [button] Run again
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

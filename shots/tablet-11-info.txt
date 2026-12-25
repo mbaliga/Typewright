@@ -1,0 +1,101 @@
+2464,628 164x52 [] SPACE
+4597,628 167x52 [] LEARN
+665,-50000 74x10 [] ASCENDER 984
+657,-50000 82x10 [] CAP HEIGHT 700
+670,96 69x10 [] X-HEIGHT 500
+681,564 58x10 [] BASELINE 0
+655,-50000 83x10 [] DESCENDER -292
+274,-50000 40x10 [] LEFT 46
+643,-50000 46x10 [] RIGHT 51
+0,0 1024x768 [] Drawing. n · 44 points
+12,60 35x11 [] TOOLS
+0,75 210x30 [button] Select V
+0,105 210x30 [button] Pen P
+0,135 210x30 [button] Primitives S
+0,165 210x30 [button] Boolean B
+0,195 210x30 [button] Stroke K
+0,225 210x30 [button] Measure M
+0,255 210x30 [button] Anchors A
+0,285 210x30 [button] Metrics T
+0,315 210x29 [button] LAYERS · show
+12,351 156x15 [] Master
+168,353 31x12 [] editing
+12,381 131x15 [] Sketch
+143,383 55x12 [] none loaded
+12,411 131x15 [] Background
+143,413 55x12 [] none loaded
+12,724 139x27 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+782,60 34x11 [] GLYPH
+782,77 52x11 [] ADVANCE
+782,88 32x18 [] 469
+852,77 27x11 [] LEFT
+852,88 22x18 [] 46
+914,77 34x11 [] RIGHT
+914,88 22x18 [] 51
+782,127 41x11 [] POINTS
+782,138 22x18 [] 44
+841,127 52x11 [] HANDLES
+841,138 11x18 [] 0
+782,171 224x48 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+18,12 56x17 [] Font info
+18,31 268x13 [] Names, measures and licence · tap a value to change it
+921,4 60x44 [button] Weight: Bold. Press for Regular
+980,4 44x44 [button] Menu
+22,62 40x11 [] FAMILY
+22,76 68x22 [button] Hyle Deco
+361,62 35x11 [] STYLE
+361,76 30x22 [button] Bold
+22,111 49x11 [] VERSION
+22,125 38x22 [button] 1.024
+361,111 79x11 [] UNITS PER EM
+361,125 34x18 [] 1000
+22,161 231x14 [] Units per em is fixed when a project begins.
+22,197 107x11 [] VERTICAL METRICS
+22,218 59x11 [] ASCENDER
+22,229 32x18 [] 984
+178,218 23x11 [] CAP
+182,229 32x18 [] 700
+318,218 53x11 [] X-HEIGHT
+318,229 32x18 [] 500
+468,218 66x11 [] DESCENDER
+468,229 43x18 [] −292
+630,218 52x11 [] LINE GAP
+630,229 11x18 [] 0
+22,276 660x61 [] Hamburgefonstiv
+quartz judge vow
+22,347 246x14 [] Line spacing preview at 1.276 em (984 + 292).
+22,371 326x14 [] A number, or = and a name: =xheight, =capheight/2, =n.rsb+4.
+722,62 120x11 [] PEOPLE AND LICENCE
+722,83 79x10 [] DESIGNER · ID 9
+722,96 122x23 [button] ◐ Not set · add one
+722,129 107x10 [] DESIGNER URL · ID 12
+722,142 11x19 [button] —
+722,171 87x10 [] COPYRIGHT · ID 0
+722,184 280x38 [button] Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)
+722,232 70x10 [] LICENCE KIND
+722,245 34x27 [button] OFL
+759,245 55x27 [button] APACHE
+817,245 84x27 [button] PROPRIETARY
+904,245 48x27 [button] OTHER
+722,281 78x10 [] LICENCE · ID 13
+722,294 280x79 [button] This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+722,383 100x10 [] LICENCE URL · ID 14
+722,396 158x19 [button] https://openfontlicense.org
+722,425 54x10 [] VENDOR ID
+722,438 27x21 [button] ????
+722,469 280x42 [] Candlepunch writes only what you type here, or the standard lines of the licence you choose. It never fills in a name for you.
+722,533 71x11 [] NAME TABLE
+722,550 98x13 [] 1 Hyle Deco · 2 Bold
+722,569 172x13 [] 4 Hyle Deco Bold · 6 HyleDeco-Bold
+722,588 280x28 [] What the keys above say. This is a preview of the names a compiler would write, not a build.
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 90x51 [button] Overview
+448,617 76x51 [button] Glyphs
+524,618 84x51 [button] Weights
+607,624 59x51 [button] Info
+293,631 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
