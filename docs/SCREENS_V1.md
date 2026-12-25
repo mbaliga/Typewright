@@ -3,7 +3,7 @@
 Status: V1 design spec, 25 Sep 2026. It sits beside `UI_SPEC.md` and the explorer, and it
 replaces both wherever it says so (§1). The mockups are the Design canvas "Candlepunch V1
 screens": one phone artboard per screen ID below. Their sources are in
-`ui/v1-screens/*.dc.html`, where `Deck.dc.html` is the shared control deck. **Together with
+`ui/v1-screens/*.dc.html`. `Deck.dc.html` is the control deck of September, replaced by §2 on 25 Dec 2026. **Together with
 this document they're the look source for law 6 for every V1 screen.** The explorer stays
 the source only for what they don't show (the Lens, Overlay and Scrapbook tabs, and the
 desktop frame). Every number in them comes from `fonts/HyleDeco-Regular.ttf` and
@@ -24,150 +24,102 @@ same PR, with this document as the written reason.
 
 | # | Was | Now |
 |---|---|---|
-| C1 | Rooms switch by header swipe, edge marks and the map. The header carries the room name. | Rooms switch through the **control deck**'s section arc (§2). The header carries the page title only. Edge marks are removed. Two-finger swipe and ← → stay. |
-| C2 | §6: "no rounded corners except the puck". | **Round means thumb instrument.** The puck, the two deck circles, the section arc and the toggle arc are round. Everything else stays square, flat and shadowless. |
-| C3 | Law 8: never red as meaning. | **One red, one use.** Red (#D0342C on light grounds, #FF5A4E on dark) is only ever the fill of the deck's left circle in its **Close** state, with a white ✕. The ✕ shape carries the meaning; red reinforces it. Nothing else may be red, and themes can't reassign it (§3). |
-| C4 | §5.3: grid, metric lines and grain dissolve near the glass. | **Construction stays visible.** Only the grid and the grain dissolve. Metric lines, guides and construction geometry (circles, offsets, skeletons, tangents, Hobby control polygons) are drawn at full strength everywhere, including under the glass. Draw's toggle arc has a Construction switch, on by default. |
+| C1 | Rooms switch by header swipe, edge marks and the map. The header carries the room name. | Rooms switch through the **navbar** (§2). The header carries the page title. Edge marks and the Map are removed. ← → stay. |
+| C2 | §6: "no rounded corners except the puck". | **Round means thumb instrument.** The puck, the navbar's two bands and its two buttons are round. Everything else stays square, flat and shadowless. |
+| C3 | Law 8: never red as meaning. | **One red, one use.** Red (#D0342C on light grounds, #FF5A4E on dark) is only ever the fill of the navbar's left button in its **Close** state, with a white ✕. The ✕ shape carries the meaning; red reinforces it. Nothing else may be red, and themes can't reassign it (§3). |
+| C4 | §5.3: grid, metric lines and grain dissolve near the glass. | **Construction stays visible.** Only the grid and the grain dissolve. Metric lines, guides and construction geometry (circles, offsets, skeletons, tangents, Hobby control polygons) are drawn at full strength everywhere, including under the glass. Draw's header has a Construction switch, on by default. |
 | C5 | Meaning colours are fixed (violet selected, cyan snap). | The **roles** are fixed and the **values** are themeable (§3). Every role also has a shape, so colour is never the only signal. |
-| C6 | Economy is a separate station. | Economy is a toggle inside Check (Report · Economy). |
+| C6 | Economy is a separate station. | Economy is a switch inside Check (Report · Economy). |
 | C7 | The command palette is on Ctrl/⌘ K only. | The palette is also the first item of every ⋯ menu, so touch users can reach it. |
 
 ---
 
-## 2. The control deck
+## 2. The navbar and the page header
 
-Every screen has the same deck at the bottom. From the bottom up:
+Redrawn on 25 December 2026 to the owner's reference of an arc dock ("make sure the two levels of navbar and
+the two floating buttons are used meaningfully"). The reference gives the shape only: the marks, colours and
+jobs are Candlepunch's own. This section replaces the control deck of September; `ui/deck/` is the code.
 
 ```
-            ( ‹ )   ◜ toggle · toggle · toggle ◝   ( ⋯ )      ← row 2: left circle · toggle arc · right circle
-      ◜  Capture   Trace   [ DRAW ]   Space   Check  ◝         ← row 1: section arc
+               ◜  view · view · view  ◝                 ← upper band: the views of the open place
+       ( W )                              ( ✓ )         ← the two buttons
+    ◜  Font   Capture   Draw   Space   Finish  ◝        ← lower band: the five places
 ```
 
-**Geometry.** The two arcs are concentric: one circle whose centre sits below the screen,
-at radius ≈ 1.35 × screen width. The section arc spans the full width. The toggle arc is one
-ring up (+58 dp) and spans only the space between the two circles. The circles sit on the
-toggle arc's ring, at its ends. The circles are 52 dp. Both arcs are 44 dp tall bands. The
-whole deck is 150 dp plus the bottom safe area. The bloom lies under the whole deck, so the
-canvas dissolves behind it.
+**Four parts, four jobs, no two alike.**
 
-### 2.1 Section arc (row 1)
-
-- The sections, in pipeline order: **Home · Capture · Trace · Draw · Space · Check · Ship ·
-  Learn · Workbook**.
-- The current section sits at the apex as an ink block with paper text (§5.4 of the brief).
-  Its neighbours are plain ink text, fading with distance along the arc (100 / 70 / 40 %).
-  About five labels show at once. Labels follow the arc's tangent.
-- **The arc is live.** Each label is a hit target at least 44 dp tall that a screen reader
-  names, and the current one is announced as the current page. **Swipe along the arc** to
-  rotate it. On release it settles, and the section at the apex opens (600 ms camera pan, the
-  brief's curve). **Tap** a label to go there. **Long-press** opens the Map (S24).
-- Each label carries its station's status shape from the Home stations (● to refit, ○ not
-  started, ✓ done), so this level also tells you where the work is.
-- Keyboard: ← → step between sections, digits 1–9 jump straight to one, M opens the Map. They
-  are ignored while a text field, a list or a radio group has focus, or anything else that
-  uses the arrows itself, so the deck never steals a key; Esc always leaves, as the left
-  circle does.
-- On Android rotation ticks lightly at each section and more firmly when it settles. Reduced
-  motion settles instantly.
-- **The Brief sits under the section it was opened from**: Home, or Workbook when opened from
-  Task 1. That section is current and live, not dimmed.
-- Sections are dimmed only in a flow that commits nothing until it finishes (S02, new
-  project). A tap on a dimmed section says why in one line on the glass ("Finish or close the
-  new project first"); it never silently does nothing.
-- Draw and Space are regions of one sheet, so switching between them pans the sheet rather
-  than changing screens.
-
-### 2.2 Left circle: Back or Close
-
-| State | Look | Used when | Does |
-|---|---|---|---|
-| **Back** | ink ring, ‹ glyph | the default | Goes up one level: a sub-view → its section. A section → Home. Home → Projects. Nothing is lost, because everything autosaves. |
-| **Close** | red fill, white ✕ | only where leaving discards something: a flow that commits nothing until finished (new project, import audit, camera, theme editor with unsaved changes), or an edit mode. Not the Brief, whose answers autosave: its left circle is Back, at the doors too. | Leaves without committing. If there's something to lose, an ink-block confirmation appears on the glass first ("Discard 3 captured sheets?"), as §4.5 of the brief allows. |
-| hidden | — | Projects (the root) | — |
-
-System back (Android back, Esc, browser back) always does what the left circle does.
-
-### 2.3 Right circle: ⋯ or the page's primary action
-
-- By default it's **⋯**, which opens the page menu (S20): a list on the glass rising from
-  the circle. The first item is always "Command…".
-- It becomes the page's **primary action** where one action clearly dominates. The ⋯ items
-  then move to a long-press on the circle.
-
-| Screen | Right circle |
+| Part | Its one job |
 |---|---|
-| Projects | **+** new project |
-| New project | **→** next / **✓** create |
-| Brief: doors, a single-choice question, revisiting one answer, the Brief tab | **⋯** |
-| Brief: a several-choice question (uses, feelings, references) | **✓** done |
-| Brief: the wordmark | **✓** set |
-| Brief: the Mirror, after a reading | **✓** use these answers |
-| Brief: the Mirror with nothing drawn, and the Guide | **→** start drawing |
-| Brief: the wrap-up | **→** draw first (draw next once letters exist) |
-| Capture (sheets) | **+** add sheet (camera, gallery or file) |
-| Camera | **shutter** (a filled ink ring). It arms itself once all four fiducials lock. |
-| Trace | **✓** accept glyph, then go to the next one |
-| Check | **↻** run again |
-| Ship | **↑** build and write the repository |
-| Theme editor | **✓** save theme |
-| everything else | **⋯** |
+| Lower band | **Where you are in making the font.** Font · Capture · Draw · Space · Finish, always all five in sight, each an icon over its name. A place with work left carries its status: ● to refit, ○ not started, ✓ done. |
+| Upper band | **The views of the open place**, and nothing else: Capture · Trace, Check · Ship, Overview · Glyphs · Info. A page with no views has no upper band. |
+| Left button | **The font in real words** (§2.3), from any page and back again. While something unfinished is open it is the red **Close**. |
+| Right button | **The page's one main action**: save a font to try, add a sheet, accept, approve, suggest, run again, build. A page with none has no right button. |
 
-The primary action is removed from the page, so it has one place. The ⋯ menu's first item is
-always "Command…"; for the Brief it goes on to Try another door, Start over (an ink-block
-confirmation first), Read the brief and See your guide. A circle with no job is hidden, never
-drawn as a button that does nothing.
+**A part with no job is not drawn.** No empty hairline, no menu dressed up as a button.
 
-The primary-action circle is filled ink with a paper glyph. The ⋯ circle is an ink ring. A
-circle whose action is unavailable (Ship blocked by fails) stays visible at 35% and
-explains itself on tap.
+**Geometry.** Both bands are arcs of concentric rings whose centre lies below the screen, at most 460 dp
+across and centred. The pill under the open place and the pill under the open view slide along their bands.
+Targets are at least 44 dp. On a screen under 480 dp high and at least 600 dp wide (a phone on its side) the
+places and the views share one ring, so the navbar takes half the height.
 
-### 2.4 Toggle arc: views of this page
+### 2.1 Places (lower band)
 
-- It holds the **views this page already has**, and nothing else, and every seat does one of
-  three things: it switches a view, it scrolls to a section the page has (then moves focus to
-  that section's heading), or it opens another page, shown as a seat that visibly goes
-  somewhere (a trailing ›). Going to another page by any other seat is not allowed. One
-  module, `ui/deck/DeckSeats.kt`, says for each page and state which seats show and what the
-  two circles are.
-- Labels are at most 10 characters, the first seat is the default, each page remembers its
-  last seat (and drops one it no longer has), and a page in a state no seat names shows none
-  pressed. A page's own controls and the arc stay in step both ways.
-- A seat that cannot be chosen yet shows at 35% and says why on tap.
-- A segmented group has 2–4 options, the selected one as an ink block. A binary switch is a
-  word that becomes an ink block when on. Two groups at most, separated by a gap.
-- If a page has no toggles, the arc shows as an empty hairline, so the deck's shape never
-  changes.
+- **Font** (overview, letters, info) · **Capture** (Capture, Trace) · **Draw** · **Space** · **Finish**
+  (Check, Ship). A tap goes to the room of that place that was open last.
+- Learn, the Workbook, Projects and Settings are in the page's menu: they are about the work, not steps of it.
+- While a flow that commits nothing until it finishes is open (new project, import audit, camera) the places
+  are dimmed, and a tap says why.
+- Keys: ← → step between places, 1–5 go to one, [ and ] step between views, W shows the words, Esc leaves.
+  They are ignored while a text field, a list or a radio group has the focus.
 
-| Screen | Toggles |
+### 2.2 The page header
+
+- ‹ where a page has one above it, the title with its sentence under it, and ⋯.
+- **⋯ is the page's menu**, always in the same corner, and hangs from it. The page's own items come first,
+  then Projects, Learn, Workbook and Settings.
+- A page's **switches** (Outline · Fill, Construction, Plain · Raw, Raster) change how it draws, not where you
+  are, so they are in the header and never in the navbar.
+- System back does what ‹ does, or Close while there is something to lose.
+
+### 2.3 The font in words
+
+The left button sets the font in **words** from wherever you are: Words · With the open letter · Alphabet ·
+Figures. The type runs large to small, dark on light and light on dark, with Before to flip to in place. The
+same button goes back to where you were, with the page as you left it.
+
+### 2.4 Right button
+
+| Page | Right button |
 |---|---|
-| Projects | Recent · All |
-| Home | Specimen · Glyphs |
-| Capture | Sheets · Cells |
-| Trace | Simple · All stages ‖ Raster |
-| Draw | Outline · Fill ‖ Construction |
-| Space | Spacing · Kerning (‖ Before · After, in Kerning only) |
-| Check | Report · Economy ‖ Plain · Raw (Raw shows only in Report) |
-| Ship | Google Fonts · Own licence |
-| Learn | Lineages · Overlay · Lens · Scrapbook |
-| Workbook | This task · All tasks |
-| Brief | Ask · Brief · Guide, always, at the doors too (Ask pressed) |
-| New project | Source · Brief · Metrics (a later step once the earlier ones are valid) |
-| Settings, About, Font info | (empty) |
-| Theme editor | Light · Dark preview |
+| Projects | + a new project |
+| Font | save a font to try; on Glyphs, + characters |
+| Capture | + a sheet |
+| Trace | ✓ accept, then the next letter |
+| Draw | ✓ approve the letter, or unlock an approved one |
+| Space | suggest spacing or kerning |
+| Check | ↻ run again |
+| Ship | ↑ build and write the folder |
+| Camera | the shutter |
+| New project, Brief | → next, ✓ when it is done |
 
-### 2.5 What stays on the glass above the deck
+An action that cannot be taken yet stays in sight, dimmed, and a tap says why.
 
-- **Header** (top-left): the page title at 15 sp semibold, with a mono subtitle beneath it
-  (glyph, counts, file). No buttons.
-- **Puck** (Draw, Trace hand-edit): pinned mid-height to the left or right edge. Never on the
-  bottom edge now, because the deck owns it.
-- **Inspector row** (Draw, Space): one row 12 dp above the deck.
+### 2.5 What stays on the page above the navbar
 
-### 2.6 Desktop and web width
+- **Puck** (Draw, Trace hand-edit): pinned mid-height to the left or right edge.
+- **Inspector row** (Draw, Space): one row 12 dp above the navbar.
 
-At ≥ 900 dp the deck stays bottom-centre at a fixed 560 dp width. The tool rail and the
-inspector column from UI_SPEC §4 stay. Keys: ← → sections, M map, Esc = left circle, Enter =
-primary action where one exists, Ctrl/⌘ K palette.
+### 2.6 Every width its own layout
+
+| Width | What changes |
+|---|---|
+| Under 640 dp (phone, narrow split view) | One column. The larger part first, unless there is nothing to show yet. |
+| 640 dp and up (phone on its side, foldable, iPad, computer) | **Two parts side by side** (`TwoPanes`), each scrolling by itself: the letters and what to do about them; the drawing and its settings; the checklist and the folder it writes; the findings and their count; the list of tasks and the task. Switches stand beside the title from 560 dp. |
+| 900 dp and up in Draw | The tool rail and the inspector column. The column gives way so that the navbar never lies over it. |
+
+Grids fit as many columns as the width holds instead of a fixed number: letters at 50 dp on a phone and 70 dp
+on a wider page, captured cells at 104 dp. In Space the string is set up to 170 dp to the em where there is
+room.
 
 ---
 
@@ -281,8 +233,9 @@ Enter builds.
 ## 6. Screen requirements
 
 Each screen lists: **Purpose · Entry · Deck** (left / toggles / right, with the section
-highlighted) **· Content · States · Actions · Data · Done when**. "Deck" rows take their
-defaults from §2.
+highlighted) **· Content · States · Actions · Data · Done when**. The **Deck** rows were written for the
+deck of September. Where one differs from §2, §2 holds: what a row calls toggles is a view on the upper band or
+a switch in the header, its ⋯ is the menu in the header, and its left ‹ is in the header too.
 
 ### S01 Projects
 - **Purpose:** choose, open or start a project. The only screen without a section, and the
@@ -347,11 +300,12 @@ defaults from §2.
   (Font info · Templates · Export UFO · Project folder · Settings).
 - **Content (Specimen):** the header (family, "Regular · 1.000"); script chips with
   coverage ("◑ Latin 116/324 · ◌ Kana"); the hero word at 54 sp in the user's font; a
-  pangram; the counts line ("338 glyphs · 68,941 points · 0 curves · ● 38 outliers ◐ 7 above
-  ✓ 7 in range"); the **taskcard** ("○ Task 4 · Control characters"); the "worst first"
-  strip (the five heaviest glyphs with their counts); the pipeline line (Capture · Trace ·
-  Check, each with its state).
-- **Content (Glyphs):** a 6-column grid of glyph cells with each glyph's count and severity
+  pangram; in plain words, how the letters' points compare ("● 38 with too many points ◐ 7 with a few to
+  spare ✓ 7 as they should be"), what they are compared with and which part of that is our own estimate;
+  **Tidy these first** (the five heaviest letters with their counts); the next task of the Workbook; and
+  where Capture, Trace and Check stand, each a line that opens it. On a wide page the letters fill the left
+  and all of this stands on the right.
+- **Content (Glyphs):** a grid of glyph cells, as many across as the page holds, with each glyph's count and severity
   shape (UI_SPEC's specimen grid); filter chips (All · Outliers · Unfinished · Locked);
   search by character or name.
 - **Actions:** tap a glyph to open Draw on it; tap the counts to open Check › Economy; tap

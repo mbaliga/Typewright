@@ -64,21 +64,21 @@ class ProjectFormatTest {
         val box = Quartiles(min = 4.0, q1 = 8.0, med = 8.0, q3 = 11.5, max = 16.0, n = 30)
         val text = glyphBoxSentence("T", 1763, result(NodeEconomyVerdict.OUTLIER, box), geometric)
         assertEquals(
-            "T · 1763 on-curve points. ● Outlier. Box over 30 Geometric sans faces: 8–11.5, median 8, range 4–16.",
+            "T has 1763 points. ● Too many: most of 30 Geometric sans fonts draw it with 8–11.5, and none with more than 16.",
             text,
         )
-        assertTrue("◐ Above the box" in glyphBoxSentence("o", 20, result(NodeEconomyVerdict.ABOVE, box), geometric))
-        assertTrue("✓ In range" in glyphBoxSentence("n", 10, result(NodeEconomyVerdict.IN_RANGE, box), geometric))
-        assertTrue("1 on-curve point." in glyphBoxSentence("i", 1, result(NodeEconomyVerdict.IN_RANGE, box), geometric))
+        assertTrue("◐ A few to spare" in glyphBoxSentence("o", 20, result(NodeEconomyVerdict.ABOVE, box), geometric))
+        assertTrue("✓ As it should be" in glyphBoxSentence("n", 10, result(NodeEconomyVerdict.IN_RANGE, box), geometric))
+        assertTrue("i has 1 point." in glyphBoxSentence("i", 1, result(NodeEconomyVerdict.IN_RANGE, box), geometric))
     }
 
     @Test
     fun aGlyphWithNoBoxOrNoClassSaysSoInsteadOfInventingOne() {
         assertEquals(
-            "ß · 40 on-curve points. The Geometric sans data has no box for this glyph.",
+            "ß has 40 points. The Geometric sans fonts here have no such letter to compare it with.",
             glyphBoxSentence("ß", 40, null, geometric),
         )
-        assertEquals("ß · 40 on-curve points. There is no style class to judge it against yet.", glyphBoxSentence("ß", 40, null, null))
+        assertEquals("ß has 40 points. There is no style chosen to compare it with yet.", glyphBoxSentence("ß", 40, null, null))
     }
 
     @Test

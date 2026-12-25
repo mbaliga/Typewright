@@ -51,18 +51,18 @@ fun glyphBoxSentence(
     result: GlyphNodeEconomyResult?,
     style: ProjectStyle?,
 ): String {
-    val points = if (onCurve == 1) "1 on-curve point" else "$onCurve on-curve points"
-    if (style == null) return "$name · $points. There is no style class to judge it against yet."
-    val box = result?.onCurveBox ?: return "$name · $points. The ${style.name} data has no box for this glyph."
+    val has = if (onCurve == 1) "$name has 1 point." else "$name has $onCurve points."
+    if (style == null) return "$has There is no style chosen to compare it with yet."
+    val box = result?.onCurveBox ?: return "$has The ${style.name} fonts here have no such letter to compare it with."
     val verdict =
         when (result.onCurveVerdict) {
-            NodeEconomyVerdict.OUTLIER -> "● Outlier"
-            NodeEconomyVerdict.ABOVE -> "◐ Above the box"
-            NodeEconomyVerdict.IN_RANGE -> "✓ In range"
-            null -> "Not judged"
+            NodeEconomyVerdict.OUTLIER -> "● Too many"
+            NodeEconomyVerdict.ABOVE -> "◐ A few to spare"
+            NodeEconomyVerdict.IN_RANGE -> "✓ As it should be"
+            null -> "Not compared"
         }
-    return "$name · $points. $verdict. Box over ${box.n} ${style.name} faces: ${wholeOrDecimal(box.q1)}–${wholeOrDecimal(box.q3)}, " +
-        "median ${wholeOrDecimal(box.med)}, range ${wholeOrDecimal(box.min)}–${wholeOrDecimal(box.max)}."
+    return "$has $verdict: most of ${box.n} ${style.name} fonts draw it with ${wholeOrDecimal(box.q1)}–${wholeOrDecimal(box.q3)}, " +
+        "and none with more than ${wholeOrDecimal(box.max)}."
 }
 
 private fun wholeOrDecimal(value: Double): String {

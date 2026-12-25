@@ -4123,3 +4123,19 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
 252. **Settled: the icon is the candle i.** Madhav picked it from three on 25 December 2026: a lowercase slab-serif i whose flag is a run of
     wax and whose dot is the flame. `tools/branding/build_icons.py` draws every size from `docs/branding/mark.svg`, with a second drawing
     for 48 px and under. It replaces the Doric column that read as a T. Owner: lead.
+
+## The navbar and the layouts (25 Dec 2026)
+
+253. **The navbar was redrawn to Madhav's arc dock, and the Map went with the old deck.** Five places in sight at once replace nine sections
+    on a turning arc, so there is nothing left for a map to show. SCREENS_V1 §2 is the new source; `ui/v1-screens/Deck.dc.html` shows the
+    old deck and is kept only as history. The grouping (Capture with Trace, Check with Ship, Learn and the Workbook in the menu) and the
+    left button's job (the font in words) are choices of ours that Madhav has not ruled on yet. Owner: Madhav.
+
+254. **The names on the navbar do not grow with the system's text size.** Five names on a curve 460 dp long have no room to. Each place has
+    its name for a screen reader, and its icon. Owner: lead.
+
+255. **Reduced motion is honoured but nothing sets it yet.** The navbar reads `LocalReducedMotion`; no platform provides the system's own
+    setting to it. Owner: lead.
+
+256. **The point counts are said in plain words, and the statistics stay in Check.** Home and Trace say "too many points" where Check's
+    Economy page shows the quartiles and the fence. Both say that where too many begins is our own estimate (law 5). Owner: lead.

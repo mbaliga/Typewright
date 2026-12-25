@@ -12,6 +12,15 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Added
 
+- **A new navbar.** Two curved bands and two buttons, each with one job. The lower band is where you are in making the font: Font,
+  Capture, Draw, Space, Finish, all five always in sight. The upper band is the views of the open place. The left button shows the font in
+  real words from any page and goes back again; the right button is the page's one main action. A part with no job is not drawn. The page's
+  menu is in the header, always in the same corner.
+- **A layout for each screen size.** From 640 dp (a phone on its side, a foldable, an iPad, a computer) a page puts its two parts side by
+  side: the letters and what to do about them, the drawing and its settings, the checklist and the folder. The letters grid, the captured
+  cells and the string in Space use the width there is. An empty Capture shows the sheets to print, and an empty Trace what tracing does.
+- **Home speaks plainly.** "38 with too many points" instead of outliers and fences, what the letters are compared with, and which part of
+  that is our own estimate.
 - **Copy, cut and paste in Draw**, within a letter, between letters and between projects (Ctrl C, X and V, and in the menu for touch).
   With one curve copied, or a few in a row, Paste gives its shape to as many curves of another letter: their nodes stay where they are, so
   a stem keeps its width, and the curve is mirrored or read from its other end to suit the place. Contours can be flipped and turned.

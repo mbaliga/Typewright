@@ -82,7 +82,7 @@ fun summaryLine(
     now: Instant,
 ): String =
     listOfNotNull(
-        project.summary?.let { summary -> "${summary.glyphs} glyphs" + (summary.outliers?.let { " · ● $it outliers" } ?: "") }
+        project.summary?.let { summary -> "${summary.glyphs} glyphs" + (summary.outliers?.let { " · ● $it to tidy" } ?: "") }
             ?: "not opened since it was listed",
         project.lastEdited?.let { "edited ${agoText(now, it)}" },
     ).joinToString(" · ")

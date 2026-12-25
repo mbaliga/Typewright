@@ -35,7 +35,7 @@ class ProjectsScreenTest {
 
     @Test
     fun theRowSaysWhatTheProjectHoldsAndWhenItWasEdited() {
-        assertEquals("338 glyphs · ● 38 outliers · edited 2 h ago", summaryLine(project, now))
+        assertEquals("338 glyphs · ● 38 to tidy · edited 2 h ago", summaryLine(project, now))
         // A project nothing has measured shows its glyph count and no outlier count, never a zero.
         assertEquals(
             "338 glyphs · edited 2 h ago",

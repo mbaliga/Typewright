@@ -131,7 +131,7 @@ layout.
 ‹ › at mid-height, 22 sp, ink at 30%; hidden at the ends of the row and in map mode.
 
 > **V1 canon C1 (SCREENS_V1 §1, 25 Sep 2026):** Edge marks are removed. Rooms switch
-> through the control deck's section arc (SCREENS_V1 §2); two-finger swipe and ← → stay.
+> through the navbar (SCREENS_V1 §2, redrawn 25 Dec 2026); ← → stay.
 
 ### Map
 World scaled to 0.3 and centred; each room outlined with a 2 dp ink 25% outline; room name
@@ -139,9 +139,8 @@ as a 44 sp ink block centred on the room; room contents at 55%; bloom hidden; pu
 Tap a room to fly to it (600 ms). Enter/exit: tap room name, MAP, pinch past the specimen,
 or the `M` key.
 
-> **V1 canon C1 (SCREENS_V1 §1, 25 Sep 2026):** Entry is now a long-press on the control
-> deck's section arc, pinch out past the specimen, or `M`; there is no header room name or
-> MAP button to tap. The deck shows only the left Close circle while the map is open.
+> **V1 canon C1 (SCREENS_V1 §1, changed 25 Dec 2026):** There is no Map. The navbar shows
+> all five places at once, so there is nothing left for a map to show.
 
 ### Stage scrubber (Trace)
 Row of stage names (mono-free: sentence case, 12 sp; current as an ink block; passed at
