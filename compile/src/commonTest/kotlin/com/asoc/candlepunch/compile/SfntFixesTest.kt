@@ -78,6 +78,33 @@ class SfntFixesTest {
         assertSame(hinted.font, again.font)
     }
 
+    private fun numbers(vararg values: Int): ByteArray = values.flatMap { listOf((it shr 8).toByte(), it.toByte()) }.toByteArray()
+
+    @Test
+    fun aFontWithAWeightAxisNamesItsWeightsAndMarksItsOverlaps() {
+        val wght = "wght".encodeToByteArray()
+        // One axis from 400 to 700 named 256, and two instances, 400 named 257 and 700 named 258.
+        val fvar =
+            numbers(1, 0, 16, 2, 1, 20, 2, 8) + wght + numbers(400, 0, 400, 0, 700, 0, 0, 256) +
+                numbers(257, 0, 400, 0) + numbers(258, 0, 700, 0)
+        // A letter of one contour with a one-byte program and two points, then one built of others.
+        val drawn = numbers(1, 0, 0, 0, 0, 1, 1) + byteArrayOf(7, 1, 1) + byteArrayOf(0)
+        val built = numbers(0xFFFF, 0, 0, 0, 0, 0)
+        val fixed = SfntFixes.apply(tinyFont("fvar" to fvar, "glyf" to drawn + built, "loca" to numbers(0, 9, 15)), emptyList())
+        val after = tables(fixed.font)
+        assertContentEquals(
+            numbers(1, 1, 8, 1, 0, 20, 2, 0, 28, 2) + wght + numbers(256, 0) +
+                numbers(4, 20, 3, 0, 2, 257, 400, 0, 700, 0, 1, 0, 0, 258, 700, 0),
+            after.getValue("STAT"),
+        )
+        val glyf = after.getValue("glyf")
+        assertEquals(0x41, glyf[15].toInt(), "the first point's flag, after the program")
+        assertEquals(1, glyf[16].toInt(), "and no other")
+        assertContentEquals(built, glyf.copyOfRange(18, 30))
+        assertEquals(2, fixed.changes.count { "weight" in it })
+        assertEquals(emptyList(), SfntFixes.apply(fixed.font, emptyList()).changes, "a second pass finds nothing to do")
+    }
+
     @Test
     fun somethingThatIsNotAFontIsRefused() {
         assertFailsWith<IllegalArgumentException> { SfntFixes.apply(ByteArray(0), emptyList()) }

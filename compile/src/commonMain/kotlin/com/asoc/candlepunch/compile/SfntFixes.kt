@@ -9,7 +9,8 @@ package com.asoc.candlepunch.compile
  * itself;
  * - a font that is not hinted (no `fpgm`) gets the `gasp` table that asks for grid-fitting and smoothing at every size and the `prep`
  * program
- *   that turns on smart dropout control, unless it already has one.
+ *   that turns on smart dropout control, unless it already has one;
+ * - a font with a weight axis gets what [fixVariableFont] lists.
  *
  * Every other table keeps its bytes. The table directory is written in tag order with each table's checksum, and `head.checkSumAdjustment`
  * is worked out again, as the OpenType specification has it.
@@ -68,6 +69,7 @@ internal object SfntFixes {
                 changes += "prep table added (smart dropout control, as for any unhinted font)"
             }
         }
+        changes += fixVariableFont(tables)
         return Fixed(if (changes.isEmpty()) font else writeTables(font.u32(0), tables), changes, kept)
     }
 
@@ -138,26 +140,6 @@ internal object SfntFixes {
 
     private fun padded(size: Int): Int = (size + 3) / 4 * 4
 
-    private fun ByteArray.u16(at: Int): Int = ((this[at].toInt() and 0xFF) shl 8) or (this[at + 1].toInt() and 0xFF)
-
-    private fun ByteArray.u32(at: Int): Long = (u16(at).toLong() shl 16) or u16(at + 2).toLong()
-
-    private fun ByteArray.putU16(
-        at: Int,
-        value: Int,
-    ) {
-        this[at] = (value shr 8).toByte()
-        this[at + 1] = value.toByte()
-    }
-
-    private fun ByteArray.putU32(
-        at: Int,
-        value: Long,
-    ) {
-        putU16(at, (value shr 16).toInt() and 0xFFFF)
-        putU16(at + 2, value.toInt() and 0xFFFF)
-    }
-
     private const val HEADER_BYTES = 12
     private const val RECORD_BYTES = 16
     private const val TRUETYPE = 0x00010000L
@@ -173,4 +155,24 @@ internal object SfntFixes {
 
     /** `PUSHW 0x01FF, SCANCTRL, PUSHB 4, SCANTYPE`, the bytes Google Fonts' checker looks for. */
     private val PREP = byteArrayOf(0xB8.toByte(), 0x01, 0xFF.toByte(), 0x85.toByte(), 0xB0.toByte(), 0x04, 0x8D.toByte())
+}
+
+internal fun ByteArray.u16(at: Int): Int = ((this[at].toInt() and 0xFF) shl 8) or (this[at + 1].toInt() and 0xFF)
+
+internal fun ByteArray.u32(at: Int): Long = (u16(at).toLong() shl 16) or u16(at + 2).toLong()
+
+internal fun ByteArray.putU16(
+    at: Int,
+    value: Int,
+) {
+    this[at] = (value shr 8).toByte()
+    this[at + 1] = value.toByte()
+}
+
+internal fun ByteArray.putU32(
+    at: Int,
+    value: Long,
+) {
+    putU16(at, (value shr 16).toInt() and 0xFFFF)
+    putU16(at + 2, value.toInt() and 0xFFFF)
 }

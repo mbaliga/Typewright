@@ -85,6 +85,8 @@ fun writeDesignspace(
                 .append(family)
                 .append("\" stylename=\"")
                 .append(styleNameOf(weight, italic))
+                .append("\" postscriptfontname=\"")
+                .append(postScriptName(space.familyName, styleNameOf(weight, italic)))
                 .append("\">\n")
             location(weight.toDouble())
             append("    </instance>\n")
@@ -93,6 +95,12 @@ fun writeDesignspace(
         append("</designspace>\n")
     }
 }
+
+/** `HyleSans-BoldItalic`: the name a printer or a PDF knows a style by, in the few characters such a name may have. */
+private fun postScriptName(
+    family: String,
+    style: String,
+): String = listOf(family, style).joinToString("-") { part -> part.filter { it in 'A'..'Z' || it in 'a'..'z' || it in '0'..'9' } }
 
 /**
  * The UFOs a `.designspace` document blends along its weight axis, or null when it has another axis with more than one value drawn (width,

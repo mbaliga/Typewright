@@ -25,7 +25,7 @@ class DesignspaceTest {
     @Test
     fun everyNamedWeightBetweenTheDrawnOnesIsAnInstance() {
         val xml = writeDesignspace(space)
-        val names = Regex("""<instance familyname="[^"]*" stylename="([^"]*)"""").findAll(xml).map { it.groupValues[1] }.toList()
+        val names = Regex("""<instance familyname="[^"]*" stylename="([^"]*)" postscriptfontname="[A-Za-z0-9]+-[A-Za-z0-9]+">""").findAll(xml).map { it.groupValues[1] }.toList()
         assertEquals(listOf("Regular", "Medium", "SemiBold", "Bold"), names)
         assertTrue("minimum=\"400\" maximum=\"700\" default=\"400\"" in xml)
         assertTrue("stylename=\"Bold Italic\"" in writeDesignspace(space, italic = true))
