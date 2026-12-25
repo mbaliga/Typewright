@@ -213,6 +213,8 @@ async function openWhatTheFormerNameKept(walk, address) {
   await walk.page.goto(address)
   // The app opens where it was left, in the Workbook of the same project; Ship says which one that is.
   await walk.press('Finish', 90000)
+  // The Workbook's list has a task called Ship too, so Check has to be up first.
+  if (!(await walk.find(SAYS.Check, 30000))) throw new Error('Check did not come up')
   await walk.press('Ship', 30000)
   if (!(await walk.find(/Hyle Deco/, 30000))) throw new Error('the project kept under the former name did not open')
 }
