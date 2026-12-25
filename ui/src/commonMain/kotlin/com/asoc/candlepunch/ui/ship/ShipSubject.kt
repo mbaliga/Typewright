@@ -134,7 +134,10 @@ fun shipSubjectOf(
         categoryFromClass = fromClass?.name?.lowercase(),
         ufoFolderName = master.path.substringAfterLast('/'),
         weights = if (unmatched == null) weightsOf(project) else null,
-        oneWeightBecause = unmatched?.let { "Only ${master.styleName} is in it: ${it.other.styleName} does not match ${it.reference.styleName} in every letter yet." },
+        oneWeightBecause =
+            unmatched?.let {
+                "Only ${master.styleName} is in it: ${it.other.styleName} does not match ${it.reference.styleName} in every letter yet."
+            },
     )
 }
 

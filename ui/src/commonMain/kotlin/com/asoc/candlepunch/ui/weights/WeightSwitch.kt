@@ -45,7 +45,10 @@ internal fun WeightSwitch(
             ?.current
             ?.collectAsState()
             ?.value ?: return
-    val font = session.state.collectAsState().value.font
+    val font =
+        session.state
+            .collectAsState()
+            .value.font
     val open = font.masterOrDefault(session.openMaster.collectAsState().value) ?: return
     val next = nextWeight(font, open) ?: return
     val order = font.masters.sortedBy { it.weight }
@@ -69,7 +72,13 @@ internal fun WeightSwitch(
         BasicText(
             text = open.styleName,
             maxLines = 1,
-            style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, fontWeight = FontWeight(open.shownWeight()), color = ink),
+            style =
+                TextStyle(
+                    fontFamily = FontFamily.Default,
+                    fontSize = 12.5.sp,
+                    fontWeight = FontWeight(open.shownWeight()),
+                    color = ink,
+                ),
         )
         Canvas(Modifier.size((order.sumOf { it.barDp() } + BAR_GAP_DP * (order.size - 1)).dp, BAR_HEIGHT_DP.dp)) {
             var x = 0f

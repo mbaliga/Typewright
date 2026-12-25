@@ -90,7 +90,11 @@ class FontWeightsTest {
         assertEquals("bold" to "Bold", read.id to read.styleName)
         assertEquals(regular.ufo.fontInfo.copyright, read.ufo.fontInfo.copyright, "the family's facts are the family's")
         assertEquals(regular.ufo.fontInfo.versionMajor, read.ufo.fontInfo.versionMajor)
-        assertEquals(mapOf("A" to mapOf("B" to -30.0)), read.ufo.kerningInfo.kerning, "a pair of something the font has not got is left out")
+        assertEquals(
+            mapOf("A" to mapOf("B" to -30.0)),
+            read.ufo.kerningInfo.kerning,
+            "a pair of something the font has not got is left out",
+        )
         assertEquals(two.masters.map { it.id }, one.after(AddMaster(read)).masters.map { it.id })
     }
 
@@ -109,8 +113,14 @@ class FontWeightsTest {
         val few = FontWeights.only(wide, setOf("A"))
         assertEquals(listOf(listOf("A"), listOf("A")), few.masters.map { m -> m.ufo.glyphs.map { it.name } })
         assertEquals(
-            FontWeights.at(wide, 550.0)!!.master.ufo.glyphs.first { it.name == "A" },
-            FontWeights.at(few, 550.0)!!.master.ufo.glyphs.single(),
+            FontWeights
+                .at(wide, 550.0)!!
+                .master.ufo.glyphs
+                .first { it.name == "A" },
+            FontWeights
+                .at(few, 550.0)!!
+                .master.ufo.glyphs
+                .single(),
         )
     }
 

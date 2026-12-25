@@ -78,9 +78,13 @@ internal class WeightsActions(
         val opener = files ?: return
         scope.launch {
             when (val read = opener.read(ufoFolder)) {
-                ReadFont.None -> Unit
+                ReadFont.None -> {
+                    Unit
+                }
 
-                is ReadFont.Failed -> say(read.message)
+                is ReadFont.Failed -> {
+                    say(read.message)
+                }
 
                 is ReadFont.Read -> {
                     when (val review = read.review) {
@@ -101,7 +105,13 @@ internal class WeightsActions(
             return
         }
         val master = FontWeights.fromFile(font, ufo, session.freeMasterPath(styleNameOf(ufo.fontInfo.weight())))
-        if (perform(AddMaster(master, ApprovalOrigin.IMPORT), "${master.styleName} is in, from ${review.fileName}.")) session.openMaster(master.id)
+        if (perform(
+                AddMaster(master, ApprovalOrigin.IMPORT),
+                "${master.styleName} is in, from ${review.fileName}.",
+            )
+        ) {
+            session.openMaster(master.id)
+        }
     }
 
     fun remove(master: Master) {
@@ -198,6 +208,13 @@ private fun addItems(
         } else {
             null
         }
-    val file = if (actions.canOpenFiles) PageMenuItem("Open a font file", "a .ttf of the same font") { actions.addFromFile(ufoFolder = false) } else null
+    val file =
+        if (actions.canOpenFiles) {
+            PageMenuItem("Open a font file", "a .ttf of the same font") {
+                actions.addFromFile(ufoFolder = false)
+            }
+        } else {
+            null
+        }
     return copies.take(1) + listOfNotNull(file, folder) + copies.drop(1)
 }

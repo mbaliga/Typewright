@@ -188,7 +188,9 @@ private fun Between(
         if (blend.held.isNotEmpty()) {
             val one = blend.held.size == 1
             BasicText(
-                text = "${blend.held.joinToString(" ")} ${if (one) "jumps" else "jump"} from one weight to the other until ${if (one) "it matches" else "they match"}.",
+                text = "${blend.held.joinToString(
+                    " ",
+                )} ${if (one) "jumps" else "jump"} from one weight to the other until ${if (one) "it matches" else "they match"}.",
                 style = sentenceStyle(texture.muted.toColor(), size = 11.5),
             )
         }
@@ -231,7 +233,17 @@ private fun Matching(
             )
         }
         if (outOfStep > 0) {
-            ActionLink(if (outOfStep == 1) "Line up 1 letter" else "Line up $outOfStep letters", texture, onClick = { actions.lineUp(match) })
+            ActionLink(
+                if (outOfStep ==
+                    1
+                ) {
+                    "Line up 1 letter"
+                } else {
+                    "Line up $outOfStep letters"
+                },
+                texture,
+                onClick = { actions.lineUp(match) },
+            )
         }
         Missing(texture, "Only in ${match.reference.styleName}", match.onlyInReference)
         Missing(texture, "Only in ${match.other.styleName}", match.onlyInOther)

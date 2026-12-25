@@ -40,7 +40,13 @@ class WeightWordsTest {
             wrong: Int,
             missing: Int,
         ) = matchWords(
-            WeightMatch(regular, bold, List(wrong) { UnmatchedGlyph("g$it", listOf(MatchProblem.OutOfStep)) }, List(missing) { "m$it" }, emptyList()),
+            WeightMatch(
+                regular,
+                bold,
+                List(wrong) { UnmatchedGlyph("g$it", listOf(MatchProblem.OutOfStep)) },
+                List(missing) { "m$it" },
+                emptyList(),
+            ),
         )
         assertEquals("✓ Every letter matches Regular", words(0, 0))
         assertEquals("● 1 letter does not match Regular yet", words(1, 0))

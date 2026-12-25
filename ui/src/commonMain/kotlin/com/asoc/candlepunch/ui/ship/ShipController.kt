@@ -432,7 +432,12 @@ class ShipController(
                             set(ShipStep.CHECK, StepState.RUNNING)
                             // Under the name the folder will give it: the profile judges a file by its name, and the UFO it came from
                             // may be called anything.
-                            val shippedName = shipFontPath(request.subject.facts, request.subject.ufoFolderName, request.subject.weights != null).substringAfterLast('/')
+                            val shippedName =
+                                shipFontPath(
+                                    request.subject.facts,
+                                    request.subject.ufoFolderName,
+                                    request.subject.weights != null,
+                                ).substringAfterLast('/')
                             val checked = layerOne.check(LayerOneInput(shippedName, compiled.bytes))
                             if (checked.isUnavailable) {
                                 checkSkipped = checked.results.single().message

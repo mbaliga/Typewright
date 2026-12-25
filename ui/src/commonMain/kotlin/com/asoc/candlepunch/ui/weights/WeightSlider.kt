@@ -118,7 +118,12 @@ internal fun WeightSlider(
         }
         val block = Size(16.dp.toPx(), 26.dp.toPx())
         val corner = Offset(at(chosen) - block.width / 2, middle - block.height / 2)
-        drawRoundRect(ground, corner - Offset(3.dp.toPx(), 3.dp.toPx()), Size(block.width + 6.dp.toPx(), block.height + 6.dp.toPx()), CornerRadius(3.dp.toPx()))
+        drawRoundRect(
+            ground,
+            corner - Offset(3.dp.toPx(), 3.dp.toPx()),
+            Size(block.width + 6.dp.toPx(), block.height + 6.dp.toPx()),
+            CornerRadius(3.dp.toPx()),
+        )
         drawRect(ink, corner, block)
         if (focused) {
             val out = 5.dp.toPx()

@@ -105,7 +105,10 @@ object FontWeights {
         val sameOwner = mine.copyright != null && mine.copyright == theirs.copyright
         if (!sameFamily && !sameOwner) return "That file is $family, which is not this font. A weight has to be of the same font."
         val weight = theirs.weight()
-        font.masters.firstOrNull { it.weight == weight }?.let { return "That file is ${styleNameOf(weight)}, and the font has a ${it.styleName} already." }
+        font.masters
+            .firstOrNull {
+                it.weight == weight
+            }?.let { return "That file is ${styleNameOf(weight)}, and the font has a ${it.styleName} already." }
         val (grid, ours) = (theirs.unitsPerEm ?: DEFAULT_EM) to (mine.unitsPerEm ?: DEFAULT_EM)
         if (grid != ours) return "That file is drawn on $grid units and this font on $ours. Both have to use the same number."
         return null
@@ -131,7 +134,11 @@ object FontWeights {
                 .filterKeys { it in known }
                 .mapValues { (_, seconds) -> seconds.filterKeys { it in known } }
                 .filterValues { it.isNotEmpty() }
-        val ufo = read.copy(fontInfo = info, kerningInfo = read.kerningInfo.copy(groups = shared.groups, features = shared.features, kerning = pairs))
+        val ufo =
+            read.copy(
+                fontInfo = info,
+                kerningInfo = read.kerningInfo.copy(groups = shared.groups, features = shared.features, kerning = pairs),
+            )
         return Master(idOf(style), path, style, isDefault = false, ufo = ufo.copy(fontInfo = namedAfter(ufo, style, weight)))
     }
 
@@ -266,7 +273,11 @@ object FontWeights {
                         .mapValues { (_, seconds) -> seconds.filterKeys { it in kept } }
                         .filterValues { it.isNotEmpty() }
                 master.copy(
-                    ufo = master.ufo.copy(glyphs = master.ufo.glyphs.filter { it.name in glyphs }, kerningInfo = kerning.copy(kerning = pairs)),
+                    ufo =
+                        master.ufo.copy(
+                            glyphs = master.ufo.glyphs.filter { it.name in glyphs },
+                            kerningInfo = kerning.copy(kerning = pairs),
+                        ),
                 )
             },
             emptyMap(),

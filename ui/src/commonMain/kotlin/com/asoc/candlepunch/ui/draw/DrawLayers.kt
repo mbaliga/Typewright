@@ -59,10 +59,10 @@ import com.asoc.candlepunch.ui.toVec2
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.exp
 import kotlin.math.max
 import kotlin.time.TimeSource
-import kotlinx.coroutines.withTimeoutOrNull
 
 /** The grid around the glyph being drawn: only when there is one, densest at the letter, dissolving into paper. */
 @Composable

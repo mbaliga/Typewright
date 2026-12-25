@@ -94,7 +94,9 @@ class ShipPlanTest {
         assertTrue("filename: \"HyleDeco[wght].ttf\"" in metadata)
         assertTrue("axes {\n  tag: \"wght\"\n  min_value: 400.0\n  max_value: 700.0\n}" in metadata)
         assertTrue("HyleDeco[wght].ttf" in plan.familyFiles)
-        assertTrue("  \"fonts/variable/HyleDeco[wght].ttf\": \"HyleDeco[wght].ttf\"" in plan.files.getValue("upstream.yaml").decodeToString())
+        assertTrue(
+            "  \"fonts/variable/HyleDeco[wght].ttf\": \"HyleDeco[wght].ttf\"" in plan.files.getValue("upstream.yaml").decodeToString(),
+        )
         assertTrue("every weight from Regular to Bold" in plan.files.getValue("DESCRIPTION.en_us.html").decodeToString())
         assertTrue("`sources/HyleDeco.designspace` and the 2 UFOs beside it" in plan.requestText.orEmpty())
         assertTrue("[wght]" !in buildShipPlan(ShipFixtures.inputs()).paths.joinToString())

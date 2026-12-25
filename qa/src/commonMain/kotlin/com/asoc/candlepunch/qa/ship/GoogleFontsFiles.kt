@@ -230,7 +230,8 @@ internal fun requestText(
     inputs.category?.let { lines += "- Category: ${it.label}" }
     lines += "- Licence: SIL Open Font License 1.1, in `OFL.txt`"
     facts.repositoryUrl?.let { lines += "- Upstream repository: $it" }
-    val sources = inputs.weights?.let { "`sources/${it.designspaceName}` and the ${it.ufos.size} UFOs beside it" } ?: "`sources/$stem.ufo` (UFO 3)"
+    val sources =
+        inputs.weights?.let { "`sources/${it.designspaceName}` and the ${it.ufos.size} UFOs beside it" } ?: "`sources/$stem.ufo` (UFO 3)"
     lines += "- Sources: $sources"
     val fontPath = shipFontPath(facts, inputs.ufoFolderName, inputs.weights != null)
     if (inputs.binary != null) lines += "- Font file: `$fontPath`, built from those sources with ${inputs.compiler}"
