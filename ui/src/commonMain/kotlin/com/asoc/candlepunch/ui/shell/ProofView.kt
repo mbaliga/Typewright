@@ -116,10 +116,20 @@ internal fun ProofView(
     val text = own ?: memory.text.ifBlank { ProofMemory.START }
     val missing = remember(shown, text) { notDrawn(shown, text) }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(
+                    rememberScrollState(),
+                ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        said?.let { BasicText(text = it, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = fg)) }
+        said?.let {
+            BasicText(
+                text = it,
+                style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = fg),
+            )
+        }
         if (own == null) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 BasicTextField(
@@ -127,7 +137,13 @@ internal fun ProofView(
                     onValueChange = { memory.text = it.take(MOST_CHARACTERS) },
                     textStyle = TextStyle(fontFamily = FontFamily.Default, fontSize = 14.sp, lineHeight = 20.sp, color = fg),
                     cursorBrush = SolidColor(ink),
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp).ownsDeckKeys().semantics { contentDescription = "Your words" },
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(
+                                vertical = 6.dp,
+                            ).ownsDeckKeys()
+                            .semantics { contentDescription = "Your words" },
                 )
                 Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
             }

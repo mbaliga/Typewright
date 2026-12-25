@@ -102,7 +102,14 @@ class DeckGeometryTest {
         assertEquals(3, seats.size)
         assertTrue(seats.zipWithNext().all { (a, b) -> a.centre < b.centre })
         val end = seats.last().centre + seats.last().half
-        assertTrue(abs(end * band.radius + band.thickness / 2 - DeckGeometry.VIEW_INSET - (band.to * band.radius + band.thickness / 2 - DeckGeometry.VIEW_INSET)) < 0.5, "the last pill ends where the band does")
+        assertTrue(
+            abs(
+                end * band.radius + band.thickness / 2 - DeckGeometry.VIEW_INSET -
+                    (band.to * band.radius + band.thickness / 2 - DeckGeometry.VIEW_INSET),
+            ) <
+                0.5,
+            "the last pill ends where the band does",
+        )
         val (_, tight) = DeckGeometry.viewSeats(band, listOf(90.0, 90.0, 90.0, 90.0))
         assertTrue(tight < 1.0 && tight >= 0.6)
         assertEquals(1, DeckGeometry.nearest(seats, seats[1].centre + 0.001))

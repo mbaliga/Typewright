@@ -148,7 +148,12 @@ private fun FontInfoPage(
     ): String? = settle(field, editor.commit(field, typed))
 
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 22.dp, end = 22.dp, bottom = LocalDeckClearance.current),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(
+                    rememberScrollState(),
+                ).padding(start = 22.dp, end = 22.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(22.dp),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {

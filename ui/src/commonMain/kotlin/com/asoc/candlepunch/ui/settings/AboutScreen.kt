@@ -109,7 +109,12 @@ fun AboutScreen(
             ),
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(
+                        rememberScrollState(),
+                    ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BasicText(text = "A System of Cells", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))

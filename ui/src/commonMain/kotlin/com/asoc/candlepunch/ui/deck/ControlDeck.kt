@@ -124,9 +124,10 @@ fun ControlDeck(
         val frame = DeckGeometry.frame(maxWidth.value.toDouble(), maxHeight.value.toDouble(), views.isNotEmpty())
         // Labels are measured at one pixel a unit: the canvas is already in dp.
         val unit = Density(1f, 1f)
-        val labels = remember(views.map { it.label to it.opens }) {
-            views.map { measurer.measure(it.label + if (it.opens) " ›" else "", VIEW_STYLE, density = unit) }
-        }
+        val labels =
+            remember(views.map { it.label to it.opens }) {
+                views.map { measurer.measure(it.label + if (it.opens) " ›" else "", VIEW_STYLE, density = unit) }
+            }
         val (viewSeats, viewFit) = remember(frame, labels) { DeckGeometry.viewSeats(frame.views, labels.map { it.size.width.toDouble() }) }
         val placeSeats = remember(frame) { DeckGeometry.placeSeats(frame.places) }
         val placeLabels = remember { DeckPlace.entries.map { measurer.measure(it.label, PLACE_STYLE, density = unit) } }
@@ -229,7 +230,8 @@ fun ControlDeck(
                 // Before the first frame has set them going, the pills are where they belong.
                 val viewSeat = viewSeats.getOrNull(viewIndex)
                 val placeAt = motion.heldPlace ?: motion.place.value.takeIf { it != DeckMotion.UNSET } ?: placeIndex.toFloat()
-                val viewAt = motion.heldView ?: motion.viewCentre.value.takeIf { it != DeckMotion.UNSET } ?: viewSeat?.centre?.toFloat() ?: 0f
+                val viewAt =
+                    motion.heldView ?: motion.viewCentre.value.takeIf { it != DeckMotion.UNSET } ?: viewSeat?.centre?.toFloat() ?: 0f
                 val viewHalf = if (motion.viewCentre.value == DeckMotion.UNSET) viewSeat?.half?.toFloat() ?: 0f else motion.viewHalf.value
                 withTransform({ scale(pixels, pixels, pivot = Offset.Zero) }) {
                     val paint = DeckPaint(texture)
@@ -314,7 +316,11 @@ fun ControlDeck(
                     frame = frame,
                     ring = frame.views.radius,
                     seat = seat,
-                    width = max(DeckGeometry.MIN_TOUCH, 2 * seat.half * frame.views.radius + frame.views.thickness - 2 * DeckGeometry.VIEW_INSET),
+                    width =
+                        max(
+                            DeckGeometry.MIN_TOUCH,
+                            2 * seat.half * frame.views.radius + frame.views.thickness - 2 * DeckGeometry.VIEW_INSET,
+                        ),
                     height = frame.views.thickness,
                     focus = ring,
                     role = Role.Tab,

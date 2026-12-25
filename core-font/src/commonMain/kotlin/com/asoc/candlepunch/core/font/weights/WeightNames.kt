@@ -52,7 +52,14 @@ val UfoFontInfo.weightClass: Int?
 
 /** This font info stating the weight class [weight]. */
 fun UfoFontInfo.withWeightClass(weight: Int): UfoFontInfo =
-    copy(other = (other.filterNot { it.first == WEIGHT_CLASS_KEY } + (WEIGHT_CLASS_KEY to PlistValue.PInteger(weight.toLong()))).sortedBy { it.first })
+    copy(
+        other =
+            (
+                other.filterNot {
+                    it.first == WEIGHT_CLASS_KEY
+                } + (WEIGHT_CLASS_KEY to PlistValue.PInteger(weight.toLong()))
+            ).sortedBy { it.first },
+    )
 
 /** The weight of a font: the class it states, else what [styleName] or its own style name stands for, else regular. */
 fun UfoFontInfo.weight(styleName: String? = null): Int =

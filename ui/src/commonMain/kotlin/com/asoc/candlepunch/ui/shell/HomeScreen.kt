@@ -280,7 +280,12 @@ private fun SpecimenView(
     val word = remember(font) { font.showWord(HERO_WORD) }
     val snapshot = remember(project.state) { loadWorkbookCampaignSnapshot(project) }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
+        modifier =
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(
+                    rememberScrollState(),
+                ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         said?.let {

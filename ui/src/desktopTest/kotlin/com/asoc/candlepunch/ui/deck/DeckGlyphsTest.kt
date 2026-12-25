@@ -20,7 +20,14 @@ class DeckGlyphsTest {
         val without = DeckRight.entries.filter { DeckGlyphs.of(it) == null }
         assertEquals(listOf(DeckRight.MENU, DeckRight.SHUTTER, DeckRight.NONE), without)
         for (place in DeckPlace.entries) assertNotNull(DeckGlyphs.of(place))
-        assertEquals(DeckPlace.entries.size, DeckPlace.entries.map { DeckGlyphs.of(it).line }.toSet().size, "no two places look the same")
+        assertEquals(
+            DeckPlace.entries.size,
+            DeckPlace.entries
+                .map { DeckGlyphs.of(it).line }
+                .toSet()
+                .size,
+            "no two places look the same",
+        )
     }
 
     @Test

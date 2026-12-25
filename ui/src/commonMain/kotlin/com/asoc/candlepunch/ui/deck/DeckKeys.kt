@@ -40,12 +40,33 @@ object DeckKeys {
         if (key == "Escape") return DeckKeyCommand.Leave
         if (focusOwnsKeys || modified) return null
         return when (key) {
-            "ArrowLeft" -> DeckKeyCommand.StepPlace(-1)
-            "ArrowRight" -> DeckKeyCommand.StepPlace(1)
-            "[" -> DeckKeyCommand.StepView(-1)
-            "]" -> DeckKeyCommand.StepView(1)
-            "w", "W" -> DeckKeyCommand.Words
-            else -> key.singleOrNull()?.digitToIntOrNull()?.let { DeckPlace.entries.getOrNull(it - 1) }?.let(DeckKeyCommand::GoToPlace)
+            "ArrowLeft" -> {
+                DeckKeyCommand.StepPlace(-1)
+            }
+
+            "ArrowRight" -> {
+                DeckKeyCommand.StepPlace(1)
+            }
+
+            "[" -> {
+                DeckKeyCommand.StepView(-1)
+            }
+
+            "]" -> {
+                DeckKeyCommand.StepView(1)
+            }
+
+            "w", "W" -> {
+                DeckKeyCommand.Words
+            }
+
+            else -> {
+                key
+                    .singleOrNull()
+                    ?.digitToIntOrNull()
+                    ?.let { DeckPlace.entries.getOrNull(it - 1) }
+                    ?.let(DeckKeyCommand::GoToPlace)
+            }
         }
     }
 

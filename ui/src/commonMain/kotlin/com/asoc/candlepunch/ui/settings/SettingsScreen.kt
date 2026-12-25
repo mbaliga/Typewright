@@ -56,7 +56,12 @@ fun SettingsScreen(
         onBack = onBack,
     ) {
         Column(
-            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .verticalScroll(
+                        rememberScrollState(),
+                    ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             GroupLabel("Appearance", texture)

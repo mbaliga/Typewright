@@ -67,14 +67,36 @@ class FontWeightsTest {
         val accent = Glyph("mark", 0, listOf(Fixtures.squareContour(0, 700, 100, 800)))
         val wide = two.after(ReplaceOutline(GlyphRef("bold", "A"), listOf(Fixtures.squareContour(0, 0, 500, 700)), "Widen"))
         val marked = wide.after(AddGlyph("regular", accent))
-        assertEquals(listOf("A", "B", "C", "mark"), marked.masters[1].ufo.glyphs.map { it.name })
+        assertEquals(
+            listOf("A", "B", "C", "mark"),
+            marked.masters[1]
+                .ufo.glyphs
+                .map { it.name },
+        )
 
         val parts = listOf(GlyphComponent("A"), GlyphComponent("mark", 200, 0))
-        val regulars = marked.masters[0].ufo.glyphs.associateBy { it.name }
+        val regulars =
+            marked.masters[0]
+                .ufo.glyphs
+                .associateBy { it.name }
         val built = Glyph("Amark", 500, placedContours(parts, regulars::get)!!, components = parts)
         val font = marked.after(AddGlyph("regular", built))
-        assertEquals(500, font.glyph(GlyphRef("bold", "Amark"))!!.contours[0].points.maxOf { it.point.x })
-        assertEquals(450, font.glyph(GlyphRef("regular", "Amark"))!!.contours[0].points.maxOf { it.point.x })
+        assertEquals(
+            500,
+            font
+                .glyph(GlyphRef("bold", "Amark"))!!
+                .contours[0]
+                .points
+                .maxOf { it.point.x },
+        )
+        assertEquals(
+            450,
+            font
+                .glyph(GlyphRef("regular", "Amark"))!!
+                .contours[0]
+                .points
+                .maxOf { it.point.x },
+        )
 
         val renamed = font.after(RenameGlyph(GlyphRef("bold", "B"), "Bee")).after(SetUnicodes(GlyphRef("regular", "Bee"), listOf(66)))
         assertEquals(listOf(66), renamed.glyph(GlyphRef("bold", "Bee"))!!.unicodes)
@@ -175,7 +197,16 @@ class FontWeightsTest {
             session.openMaster("nothing")
             assertEquals("bold", session.openMaster.value)
             // Bent in Regular alone: the straight side of Bold is written as a curve too.
-            val bent = Fixtures.squareContour().let { c -> c.copy(points = c.points.toMutableList().also { it[1] = it[1].copy(point = Point(200, -9)) }) }
+            val bent =
+                Fixtures.squareContour().let { c ->
+                    c.copy(
+                        points =
+                            c.points.toMutableList().also {
+                                it[1] =
+                                    it[1].copy(point = Point(200, -9))
+                            },
+                    )
+                }
             session.execute(ReplaceOutline(GlyphRef("regular", "A"), listOf(bent), "Bend"))
             session.flush()
             assertEquals(1, curvesOf(store, "Fixture-Bold.ufo/glyphs/A_.glif"))
@@ -185,7 +216,11 @@ class FontWeightsTest {
             session.close()
 
             val opened = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
-            assertEquals(listOf("regular", "bold"), opened.state.value.font.masters.map { it.id })
+            assertEquals(
+                listOf("regular", "bold"),
+                opened.state.value.font.masters
+                    .map { it.id },
+            )
             assertEquals("regular", opened.openMaster.value)
             opened.execute(RemoveMaster("bold"))
             opened.flush()

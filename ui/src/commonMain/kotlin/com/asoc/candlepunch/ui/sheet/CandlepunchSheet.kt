@@ -75,6 +75,7 @@ import com.asoc.candlepunch.ui.draw.FieldGroup
 import com.asoc.candlepunch.ui.draw.FieldSpec
 import com.asoc.candlepunch.ui.draw.GlyphLines
 import com.asoc.candlepunch.ui.draw.InspectorColumn
+import com.asoc.candlepunch.ui.draw.PageMenuEntry
 import com.asoc.candlepunch.ui.draw.PointerKind
 import com.asoc.candlepunch.ui.draw.RadialState
 import com.asoc.candlepunch.ui.draw.ToolRail

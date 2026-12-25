@@ -354,7 +354,6 @@ private fun NothingToTrace(
     }
 }
 
-
 @Composable
 private fun TraceBody(
     texture: CanvasTexture,

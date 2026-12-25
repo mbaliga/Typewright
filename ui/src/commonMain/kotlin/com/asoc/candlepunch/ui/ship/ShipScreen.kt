@@ -444,7 +444,11 @@ internal fun ShipFrame(
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) {
             Box(modifier = Modifier.widthIn(max = PAGE_MAX_WIDTH_DP.dp).fillMaxSize()) {
                 val scroll = rememberScrollState()
-                val body = Modifier.verticalScroll(scroll).padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = LocalDeckClearance.current)
+                val body =
+                    Modifier
+                        .verticalScroll(
+                            scroll,
+                        ).padding(start = 18.dp, end = 18.dp, top = 4.dp, bottom = LocalDeckClearance.current)
                 when {
                     project == null -> {
                         NoProjectState(
@@ -526,7 +530,6 @@ internal fun stillNeedsYou(
     sheet: ShipSheet,
     result: ShipResult,
 ): List<ShipItem> = sheet.checklistAfter(result).filter { it.mark == ShipMark.WARN }
-
 
 @Composable
 private fun PageMessage(

@@ -71,7 +71,12 @@ internal object DeckGlyphs {
     private val UNLOCK = DeckIcon("M -6.5 -0.5 H 6.5 V 8 H -6.5 Z M -4 -0.5 V -4 C -4 -9.4 4 -9.4 4 -4.6", width = 2f)
 
     /** Suggest: two stems with a spark between them. */
-    private val SUGGEST = DeckIcon("M -8.5 -7.5 V 7.5 M 8.5 -7.5 V 7.5", "M 0 -7 L 1.7 -1.7 L 5 0 L 1.7 1.7 L 0 7 L -1.7 1.7 L -5 0 L -1.7 -1.7 Z", width = 2f)
+    private val SUGGEST =
+        DeckIcon(
+            "M -8.5 -7.5 V 7.5 M 8.5 -7.5 V 7.5",
+            "M 0 -7 L 1.7 -1.7 L 5 0 L 1.7 1.7 L 0 7 L -1.7 1.7 L -5 0 L -1.7 -1.7 Z",
+            width = 2f,
+        )
 
     /** The icon of the right button, or null for one that is not an icon (the shutter) or not there. */
     fun of(right: DeckRight): DeckIcon? =

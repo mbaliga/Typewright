@@ -58,8 +58,14 @@ object FontWeights {
             reference,
             other,
             unmatched,
-            onlyInReference = reference.ufo.glyphs.map { it.name }.filter { it !in theirs },
-            onlyInOther = other.ufo.glyphs.map { it.name }.filter { it !in ours },
+            onlyInReference =
+                reference.ufo.glyphs
+                    .map { it.name }
+                    .filter { it !in theirs },
+            onlyInOther =
+                other.ufo.glyphs
+                    .map { it.name }
+                    .filter { it !in ours },
         )
     }
 
@@ -79,7 +85,12 @@ object FontWeights {
     }
 
     /** The id a weight called [styleName] goes by in the project's record: `extrabold-italic`. */
-    fun idOf(styleName: String): String = styleName.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifEmpty { "weight" }
+    fun idOf(styleName: String): String =
+        styleName
+            .lowercase()
+            .replace(Regex("[^a-z0-9]+"), "-")
+            .trim('-')
+            .ifEmpty { "weight" }
 
     /** The weights Google Fonts names that [font] does not have yet, lightest first. */
     fun toAdd(font: FontState): List<Int> = NAMED_WEIGHTS.keys.filter { weight -> font.masters.none { it.weight == weight } }
@@ -147,7 +158,10 @@ object FontWeights {
             below.ufo.glyphs.map { glyph ->
                 val other = heavy[glyph.name]
                 other?.let { blended(glyph, it, share) } ?: (near[glyph.name] ?: glyph).also { held += glyph.name }
-            } + above.ufo.glyphs.filterNot { g -> below.ufo.glyphs.any { it.name == g.name } }.onEach { held += it.name }
+            } +
+                above.ufo.glyphs
+                    .filterNot { g -> below.ufo.glyphs.any { it.name == g.name } }
+                    .onEach { held += it.name }
         val low = below.ufo.fontInfo
         val high = above.ufo.fontInfo
 

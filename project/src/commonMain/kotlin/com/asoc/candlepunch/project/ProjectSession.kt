@@ -115,7 +115,8 @@ class ProjectSession private constructor(
      */
     suspend fun freeMasterPath(styleName: String): String {
         val taken = withContext(env.io) { store.list() }.mapTo(HashSet()) { it.substringBefore('/').lowercase() }
-        stateFlow.value.font.masters.mapTo(taken) { it.path.lowercase() }
+        stateFlow.value.font.masters
+            .mapTo(taken) { it.path.lowercase() }
         val family = stateFlow.value.meta.manifest.name
         val wanted = ufoDirectoryName(family, styleName)
         return generateSequence(1) { it + 1 }

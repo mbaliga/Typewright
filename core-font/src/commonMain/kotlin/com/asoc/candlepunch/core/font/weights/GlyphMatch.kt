@@ -5,8 +5,8 @@ package com.asoc.candlepunch.core.font.weights
 import com.asoc.candlepunch.core.geometry.Contour
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.Glyph
-import com.asoc.candlepunch.core.geometry.signedArea
 import com.asoc.candlepunch.core.geometry.reverse
+import com.asoc.candlepunch.core.geometry.signedArea
 import kotlin.math.abs
 import kotlin.math.sign
 

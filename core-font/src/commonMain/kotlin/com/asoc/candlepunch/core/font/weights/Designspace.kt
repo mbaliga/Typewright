@@ -35,7 +35,9 @@ fun writeDesignspace(
     val sources = space.sources.sortedBy { it.weight }
     val lightest = sources.first().weight
     val heaviest = sources.last().weight
-    require(sources.any { it.weight == space.defaultWeight }) { "the default weight ${space.defaultWeight} is not one of the drawn weights" }
+    require(
+        sources.any { it.weight == space.defaultWeight },
+    ) { "the default weight ${space.defaultWeight} is not one of the drawn weights" }
     val family = escapeXmlAttribute(space.familyName)
 
     fun StringBuilder.location(weight: Double) {

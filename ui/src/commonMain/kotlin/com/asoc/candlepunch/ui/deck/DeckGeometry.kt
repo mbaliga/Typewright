@@ -152,7 +152,8 @@ data class DeckFrame(
         val (radius, angle) = polar(x, y)
         return listOf(places, views).firstOrNull { band ->
             val reach = (band.thickness / 2 + slop)
-            kotlin.math.abs(radius - band.radius) <= reach && angle >= band.from - reach / band.radius && angle <= band.to + reach / band.radius
+            kotlin.math.abs(radius - band.radius) <= reach && angle >= band.from - reach / band.radius &&
+                angle <= band.to + reach / band.radius
         }
     }
 }
@@ -186,8 +187,7 @@ object DeckGeometry {
         width: Double,
         screenHeight: Double,
         hasViews: Boolean = true,
-    ): DeckFrame =
-        if (screenHeight < SHORT_DP && width >= ONE_RING_MIN_WIDTH) oneRing(width, hasViews) else twoRings(width)
+    ): DeckFrame = if (screenHeight < SHORT_DP && width >= ONE_RING_MIN_WIDTH) oneRing(width, hasViews) else twoRings(width)
 
     private fun twoRings(width: Double): DeckFrame {
         val across = min(width, MAX_WIDTH)

@@ -39,8 +39,8 @@ import com.asoc.candlepunch.ui.deck.SystemBackHandler
 import com.asoc.candlepunch.ui.shell.PageHeader
 import com.asoc.candlepunch.ui.shell.PageSwitches
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlin.time.TimeSource
 import kotlinx.coroutines.launch
+import kotlin.time.TimeSource
 
 /** Shown where there is no camera to use, so the person is told why and what to do instead (law 4). */
 internal const val NO_CAMERA_HERE: String =

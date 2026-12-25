@@ -55,7 +55,10 @@ class DesignspaceTest {
 
     @Test
     fun aWidthAxisIsNotRead() {
-        val xml = writeDesignspace(space).replace("  </axes>", "<axis tag=\"wdth\" name=\"Width\" minimum=\"75\" maximum=\"100\" default=\"100\"/></axes>")
+        val xml =
+            writeDesignspace(
+                space,
+            ).replace("  </axes>", "<axis tag=\"wdth\" name=\"Width\" minimum=\"75\" maximum=\"100\" default=\"100\"/></axes>")
         assertNull(readDesignspace(xml))
     }
 

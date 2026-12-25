@@ -285,7 +285,11 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val master = font.master(ref.master) ?: return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
         if (master.ufo.glyphs.none { it.name == ref.glyph }) return RawOutcome.Refused(Refusal.NoSuchGlyph(ref))
-        val refs = font.masters.filter { m -> m.ufo.glyphs.any { it.name == ref.glyph } }.map { GlyphRef(it.id, ref.glyph) }.toSet()
+        val refs =
+            font.masters
+                .filter { m -> m.ufo.glyphs.any { it.name == ref.glyph } }
+                .map { GlyphRef(it.id, ref.glyph) }
+                .toSet()
         val masters = font.masters.map { m -> m.copy(ufo = m.ufo.copy(glyphs = m.ufo.glyphs.filterNot { it.name == ref.glyph })) }
         return RawOutcome.Applied(font.copy(masters = masters, locks = font.locks - refs), refs)
     }
@@ -310,7 +314,10 @@ internal object FontCommandEngine {
                     val from = GlyphRef(m.id, ref.glyph)
                     val to = GlyphRef(m.id, command.newName)
                     renamed[from] = to
-                    locks[from]?.let { lock -> locks = locks - from + (to to lock.copy(approved = lock.approved.copy(name = command.newName))) }
+                    locks[from]?.let { lock ->
+                        locks =
+                            locks - from + (to to lock.copy(approved = lock.approved.copy(name = command.newName)))
+                    }
                 }
                 m.copy(ufo = m.ufo.copy(glyphs = glyphs, kerningInfo = renameInKerning(m.ufo.kerningInfo, ref.glyph, command.newName)))
             }
@@ -326,9 +333,15 @@ internal object FontCommandEngine {
             val ref = GlyphRef(weight.id, command.glyph.glyph)
             if (ref != command.glyph && font.glyph(ref) == null) continue
             when (val one = updateGlyphOrInvalid(outcome?.font ?: font, ref) { it.copy(unicodes = command.unicodes) }) {
-                is RawOutcome.Refused -> return one
+                is RawOutcome.Refused -> {
+                    return one
+                }
+
                 is RawOutcome.NoChange -> {}
-                is RawOutcome.Applied -> outcome = one.copy(changed = one.changed + outcome?.changed.orEmpty())
+
+                is RawOutcome.Applied -> {
+                    outcome = one.copy(changed = one.changed + outcome?.changed.orEmpty())
+                }
             }
         }
         if (font.master(command.glyph.master) == null) return RawOutcome.Refused(Refusal.NoSuchGlyph(command.glyph))
