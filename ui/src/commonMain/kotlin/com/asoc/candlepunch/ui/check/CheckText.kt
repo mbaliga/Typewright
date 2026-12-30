@@ -15,15 +15,15 @@ object CheckText {
     /** The Economy page's title (the board's `Economy · on-curve points`). */
     const val ECONOMY_TITLE = "Economy · on-curve points"
 
-    /** What layer one says before it has been looked for. */
-    private const val LAYER_TWO_ONLY = "Layer two here"
+    /** What the page says before Google Fonts' checks (layer one, in the code's words) have been looked for. */
+    private const val LAYER_TWO_ONLY = "Candlepunch's own checks"
 
     /** The Report page's title: `Check · Hyle Deco Regular`. */
     fun title(name: String): String = "Check · $name"
 
     /**
-     * The mono line under the Report page's title: which tool layer one runs here, or why it does not, and
-     * that layer two is always here. A device with no Python says "Layer one needs the desktop app", as the board does.
+     * The line under the Report page's title: whose checks these are. Candlepunch's own (layer two in the code) always run; Google Fonts'
+     * (layer one) run with the tool named, or the line says why they do not.
      */
     fun runtimeLine(state: CheckRunState): String {
         if (!state.probed) return LAYER_TWO_ONLY
@@ -31,18 +31,18 @@ object CheckText {
         // The tool that made a finished report is the one named, which is not the one looked for first when that one's report could not be read.
         val tool = (layerOne as? LayerOneState.Done)?.report?.tool ?: state.runtime
         return when {
-            layerOne is LayerOneState.Unavailable && layerOne.reason.startsWith(NEEDS_DESKTOP) -> "$NEEDS_DESKTOP · layer two here"
-            layerOne is LayerOneState.Unavailable -> "Layer one is not available on this computer · layer two here"
-            tool != null -> "Layer one: ${tool.description} · layer two here"
-            else -> "Layer one runs on this computer · layer two here"
+            layerOne is LayerOneState.Unavailable && layerOne.reason.startsWith(NEEDS_DESKTOP) -> "$LAYER_TWO_ONLY · $NEEDS_DESKTOP"
+            layerOne is LayerOneState.Unavailable -> "$LAYER_TWO_ONLY · Google Fonts' checks are not available on this computer"
+            tool != null -> "$LAYER_TWO_ONLY, and Google Fonts' with ${tool.description}"
+            else -> "$LAYER_TWO_ONLY, and Google Fonts' on this computer"
         }
     }
 
-    /** The heading of a layer-one run that stopped: `Layer one stopped while compiling the project with fontmake`. */
+    /** The heading of a layer-one run that stopped: `Google Fonts' checks stopped while compiling the project with fontmake`. */
     fun failureHeading(
         stage: LayerOneStage,
         compiler: String = DEFAULT_COMPILER,
-    ): String = "Layer one stopped while ${stage.activity(compiler)}"
+    ): String = "Google Fonts' checks stopped while ${stage.activity(compiler)}"
 
     /** What Check says when one of Candlepunch's own checks threw: `Check stopped: <cause>.` */
     fun layerTwoStopped(cause: String): String = "Check stopped: ${cause.trim().trimEnd('.')}."
@@ -59,7 +59,7 @@ object CheckText {
         classIsHeuristic: Boolean,
     ): String {
         val base = "Your glyph against $faces faces · ${sort.label.lowercase()}"
-        return if (classIsHeuristic) "$base · class read by our heuristic" else base
+        return if (classIsHeuristic) "$base · style read from your letters, our own estimate" else base
     }
 
     /** `00:08`: whole seconds as minutes and seconds, as the build page prints elapsed time. */
@@ -71,8 +71,8 @@ object CheckText {
     /** `6 s` for a stage that took [seconds] whole seconds, `under 1 s` for less than one. */
     fun duration(seconds: Int): String = if (seconds < 1) "under 1 s" else "$seconds s"
 
-    /** The words the platform checkers begin with when layer one cannot run on a phone or in a browser. */
-    const val NEEDS_DESKTOP = "Layer one needs the desktop app"
+    /** The words the platform checkers begin with when Google Fonts' checks cannot run on a phone or in a browser. */
+    const val NEEDS_DESKTOP = "Google Fonts' checks need the desktop app"
 }
 
 /** What the Economy page's subtitle needs to know: how many faces the chosen class has, and whether the class is only our reading. */

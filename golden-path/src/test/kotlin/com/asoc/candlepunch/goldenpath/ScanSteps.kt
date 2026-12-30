@@ -46,6 +46,9 @@ import com.asoc.candlepunch.scripts.sheets.GuideStyle
 import com.asoc.candlepunch.scripts.sheets.PaperSize
 import com.asoc.candlepunch.scripts.sheets.PrintScript
 import com.asoc.candlepunch.scripts.sheets.PrintSheets
+import com.asoc.candlepunch.ui.capture.TraceSource
+import com.asoc.candlepunch.ui.trace.TraceFlow
+import com.asoc.candlepunch.ui.trace.TraceRunner
 import kotlinx.coroutines.runBlocking
 import kotlin.math.abs
 import kotlin.test.assertEquals
@@ -246,6 +249,34 @@ internal object ScanSteps {
                 },
         )
     }
+
+    /**
+     * A font as the app makes one from paper: a project with no glyphs at all, and the four letters of the same photograph accepted in Trace one
+     * after the other, with the command its Accept button sends.
+     */
+    fun fontFromPaper(): UfoProject =
+        runBlocking {
+            val traced = tracePhotograph(PhotoLibrary.trace.first { it.traceClass == PhotoLibrary.TraceClass.EXACT })
+            val spec = newSpec().let { it.copy(masters = listOf(it.masters.single().copy(ufo = scanProject().copy(glyphs = emptyList())))) }
+            val store = FileSystemProjectStore(ProjectFixtures.tempDir("from-paper").toPath())
+            val session = (ProjectSession.create(store, spec, ProjectFixtures.env(this)) as CreateResult.Created).session
+            for (t in traced) {
+                val source =
+                    TraceSource.Raster(t.name, PrintScript.LATIN, t.target.char.code, t.photo.label, t.cell.raster!!, t.cell.frame!!)
+                val font = session.state.value.font
+                val command = TraceFlow.acceptCommand(font, font.masters.single(), source, TraceRunner.run(source, traceParams(t.cell)))
+                val result = session.execute(command)
+                assertTrue(result is EditResult.Applied, "${t.name}: accept gave $result")
+            }
+            session.close()
+            val reopened = (ProjectSession.open(store, ProjectFixtures.env(this)) as OpenResult.Opened).session
+            val ufo =
+                reopened.state.value.font.masters
+                    .single()
+                    .ufo
+            reopened.close()
+            ufo
+        }
 
     fun step2() =
         runBlocking {

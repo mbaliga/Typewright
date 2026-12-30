@@ -15,6 +15,7 @@ import com.asoc.candlepunch.qa.report.FontInfoTarget
 import com.asoc.candlepunch.qa.report.ReportFixtures
 import com.asoc.candlepunch.qa.report.ReviewOrder
 import com.asoc.candlepunch.qa.report.Severity
+import com.asoc.candlepunch.qa.report.plain
 import com.asoc.candlepunch.qa.unavailableReport
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,7 +44,7 @@ class ShipGateTest {
         assertEquals(0, clean.counts.fail, "the fixture must be clean for this test to mean anything")
         val gate = shipGate(clean)
         assertFalse(gate.blocked)
-        assertEquals("Check has no fails", gate.title())
+        assertEquals("Check has nothing to fix", gate.title())
         assertEquals("Nothing blocks the build.", gate.explanation())
     }
 
@@ -55,10 +56,10 @@ class ShipGateTest {
         assertEquals(failing.counts.fail, gate.failCount)
         assertEquals(setOf(ReviewOrder.NAMES, ReviewOrder.LICENCE), gate.blockers.map { it.id }.toSet())
         assertTrue(gate.blockers.all { it.source == BlockerSource.LAYER_TWO })
-        assertEquals("Check has 2 fails", gate.title())
-        assertEquals("Build is blocked while Check has fails. 2 to go.", gate.blockedSentence())
+        assertEquals("Check has 2 things to fix", gate.title())
+        assertEquals("Nothing can be built until Check has nothing to fix. 2 to go.", gate.blockedSentence())
         for (blocker in gate.blockers) {
-            assertEquals(failing.item(blocker.id)?.title, blocker.title)
+            assertEquals(failing.item(blocker.id)?.plain?.title, blocker.title)
             assertEquals(firstSentence(failing.item(blocker.id)!!.summary), blocker.sentence)
             assertTrue(blocker.sentence.length <= 161, "a fail is one line: ${blocker.sentence}")
         }
@@ -68,7 +69,7 @@ class ShipGateTest {
     fun oneFailIsSingular() {
         val one = ReportFixtures.report(info = ReportFixtures.cleanInfo.copy(copyright = null))
         assertEquals(1, one.counts.fail)
-        assertEquals("Check has 1 fail", shipGate(one).title())
+        assertEquals("Check has 1 thing to fix", shipGate(one).title())
     }
 
     @Test
@@ -102,9 +103,9 @@ class ShipGateTest {
 
     @Test
     fun aLayerOneThatDidNotRunContributesNothingAndIsNeverAPass() {
-        val gate = shipGate(failing, unavailableReport("Layer one needs the desktop app"))
+        val gate = shipGate(failing, unavailableReport("Google Fonts' checks need the desktop app"))
         assertEquals(failing.counts.fail, gate.failCount)
-        val cleanGate = shipGate(clean, unavailableReport("Layer one needs the desktop app"))
+        val cleanGate = shipGate(clean, unavailableReport("Google Fonts' checks need the desktop app"))
         assertFalse(cleanGate.blocked)
     }
 
@@ -120,7 +121,7 @@ class ShipGateTest {
         val gate = shipGate(failing)
         val words = gate.explanation()
         for (blocker in gate.blockers) assertTrue(blocker.title in words, "${blocker.title} should be named in: $words")
-        assertTrue(words.startsWith("Ship is blocked while Check has fails"))
+        assertTrue(words.startsWith("Check has things to fix first"))
     }
 
     @Test
@@ -129,8 +130,8 @@ class ShipGateTest {
         assertTrue(gate.blocked, "a report that does not exist is not a clean one")
         assertFalse(gate.checkRun)
         assertEquals("Check has not run yet", gate.title())
-        assertEquals("Build is blocked until Check has run.", gate.blockedSentence())
-        assertEquals("Ship is blocked until Check has run: it has not looked at this project yet.", gate.explanation())
+        assertEquals("Nothing can be built until Check has run.", gate.blockedSentence())
+        assertEquals("Nothing can be built until Check has run: it has not looked at this font yet.", gate.explanation())
         assertEquals(0, gate.failCount, "it has no fails: it has not been run")
         assertTrue(shipGate(null, layerOne(CheckStatus.PASS)).blocked, "a layer one alone is not Check")
         assertTrue(shipGate(clean).checkRun)

@@ -27,25 +27,25 @@ class SpaceInspectorModelTest {
 
     @Test
     fun spacingShowsLeftRightAdvanceAndGroupsAndTheActiveOneIsTheInkBlock() {
-        val fields = SpaceInspectorModel.spacing(cell("n"), table, SpaceField.RIGHT, editable = true)
-        assertEquals(listOf("left", "right", "advance", "group"), fields.map { it.label })
-        assertEquals(listOf("46", "51", "500", "straight ·"), fields.map { it.value })
-        assertEquals(listOf(false, true, false, false), fields.map { it.emphasize })
-        assertEquals(listOf("left", "right", "advance", null), fields.map { it.key })
+        val fields = SpaceInspectorModel.spacing(cell("n"), 200, table, SpaceField.RIGHT, editable = true)
+        assertEquals(listOf("left", "right", "advance", "group", "space"), fields.map { it.label })
+        assertEquals(listOf("46", "51", "500", "straight ·", "200"), fields.map { it.value })
+        assertEquals(listOf(false, true, false, false, false), fields.map { it.emphasize })
+        assertEquals(listOf("left", "right", "advance", null, "space"), fields.map { it.key })
     }
 
     @Test
     fun beforeIsReadOnlyAndAGlyphWithNoDrawingHasNoSidebearingsToEdit() {
-        val readOnly = SpaceInspectorModel.spacing(cell("n"), table, SpaceField.LEFT, editable = false)
-        assertEquals(listOf(null, null, null, null), readOnly.map { it.key })
-        val empty =
-            SpaceFixtures
-                .font(listOf(SpaceFixtures.glyph("a", 'a', 480, drawn = false)))
-                .let { SpaceInspectorModel.spacing(SpaceString.set(it, "a").cells.firstOrNull(), it.kerningTable, SpaceField.LEFT, true) }
-        assertEquals(listOf("left", "right", "advance", "group"), empty.map { it.label })
+        val readOnly = SpaceInspectorModel.spacing(cell("n"), 200, table, SpaceField.LEFT, editable = false)
+        assertEquals(listOf(null, null, null, null, null), readOnly.map { it.key })
+        val undrawn = SpaceFixtures.font(listOf(SpaceFixtures.glyph("a", 'a', 480, drawn = false)))
+        val nothing = SpaceString.set(undrawn, "a").cells.firstOrNull()
+        val empty = SpaceInspectorModel.spacing(nothing, null, undrawn.kerningTable, SpaceField.LEFT, true)
+        assertEquals(listOf("left", "right", "advance", "group", "space"), empty.map { it.label })
         assertEquals("—", empty.first().value)
-        val noCell = SpaceInspectorModel.spacing(null, table, SpaceField.LEFT, true)
-        assertEquals(listOf("—", "—", "—", "—"), noCell.map { it.value })
+        val noCell = SpaceInspectorModel.spacing(null, null, table, SpaceField.LEFT, true)
+        assertEquals(listOf("—", "—", "—", "—", "—"), noCell.map { it.value })
+        assertEquals("space", noCell.last().key, "a font with no space can be given one by typing its width")
     }
 
     @Test

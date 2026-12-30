@@ -12,6 +12,8 @@ import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.LockState
 import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.project.Refusal
+import com.asoc.candlepunch.project.RemoveGlyph
+import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.project.Unlock
 import com.asoc.candlepunch.scripts.sheets.PrintScript
 import com.asoc.candlepunch.scripts.sheets.PrintSheets
@@ -47,6 +49,7 @@ class TraceFlowTest {
         val library: CaptureLibrary,
     ) {
         val session get() = checkNotNull(workspace.current.value)
+        val font get() = session.state.value.font
         val master get() =
             checkNotNull(
                 session.state.value.font.masters
@@ -163,10 +166,10 @@ class TraceFlowTest {
         val source = captured.source("T")
         val outcome = run(source)
         // An imported font arrives approved and locked: tracing over a letter needs the person to unlock it first (law 1).
-        val refused = captured.session.execute(TraceFlow.acceptCommand(captured.master, source, outcome))
+        val refused = captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, outcome))
         assertIs<Refusal.Locked>(assertIs<EditResult.Refused>(refused).refusal)
         assertIs<EditResult.Applied>(captured.session.execute(Unlock(GlyphRef(captured.master.id, "T"))))
-        val result = captured.session.execute(TraceFlow.acceptCommand(captured.master, source, outcome))
+        val result = captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, outcome))
         assertIs<EditResult.Applied>(result)
         val state = captured.session.state.value
         assertTrue(TraceFlow.isLocked(state, captured.master.id, "T"))
@@ -184,17 +187,38 @@ class TraceFlowTest {
                 .state,
         )
         // Accepting the same outline again changes nothing; a different one is refused until the glyph is unlocked (law 1).
-        assertEquals(EditResult.NoChange, captured.session.execute(TraceFlow.acceptCommand(captured.master, source, outcome)))
+        val same = captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, outcome))
+        assertEquals(EditResult.NoChange, same)
         val different =
             run(
                 source,
                 TraceParameters().withParameter("fit.tolerance", 8.0).withParameter("fit.adapt", 0.0).withParameter("corner.turn", 70.0),
             )
         assertTrue(different.contours != outcome.contours, "the test needs a different outline")
-        val again = captured.session.execute(TraceFlow.acceptCommand(captured.master, source, different))
+        val again = captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, different))
         assertIs<Refusal.Locked>(assertIs<EditResult.Refused>(again).refusal)
         assertIs<EditResult.Applied>(captured.session.execute(Unlock(GlyphRef(captured.master.id, "T"))))
-        assertIs<EditResult.Applied>(captured.session.execute(TraceFlow.acceptCommand(captured.master, source, different)))
+        assertIs<EditResult.Applied>(captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, different)))
+    }
+
+    @Test
+    fun aFontWithNoSpaceGetsOneWithItsFirstLetterInTheSameStep() {
+        val captured = captured()
+        val space = checkNotNull(SpaceGlyph.of(captured.master.ufo)) { "the sample font has a space to take out" }
+        for (name in listOf(space.name, "T")) {
+            val ref = GlyphRef(captured.master.id, name)
+            captured.session.execute(Unlock(ref))
+            assertIs<EditResult.Applied>(captured.session.execute(RemoveGlyph(ref)))
+        }
+        val source = captured.source("T")
+        assertIs<EditResult.Applied>(
+            captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, run(source))),
+        )
+        val made = assertNotNull(SpaceGlyph.of(captured.master.ufo))
+        assertEquals(SpaceGlyph.suggestedWidth(captured.master.ufo), made.advanceWidth)
+        assertFalse(TraceFlow.isLocked(captured.session.state.value, captured.master.id, made.name), "it is ours until the person sets it")
+        captured.session.undo()
+        assertNull(SpaceGlyph.of(captured.master.ufo), "one step back takes the letter and the space together")
     }
 
     @Test
@@ -203,15 +227,12 @@ class TraceFlowTest {
         // Take 'T' out of the font so the capture is the only thing that knows it.
         captured.session.execute(Unlock(GlyphRef(captured.master.id, "T")))
         assertIs<EditResult.Applied>(
-            captured.session.execute(
-                com.asoc.candlepunch.project
-                    .RemoveGlyph(GlyphRef(captured.master.id, "T")),
-            ),
+            captured.session.execute(RemoveGlyph(GlyphRef(captured.master.id, "T"))),
         )
         val source = captured.source("T")
         val outcome = run(source)
         val before = captured.session.history.value
-        assertIs<EditResult.Applied>(captured.session.execute(TraceFlow.acceptCommand(captured.master, source, outcome)))
+        assertIs<EditResult.Applied>(captured.session.execute(TraceFlow.acceptCommand(captured.font, captured.master, source, outcome)))
         val glyph =
             captured.session.state.value.font.masters
                 .first()

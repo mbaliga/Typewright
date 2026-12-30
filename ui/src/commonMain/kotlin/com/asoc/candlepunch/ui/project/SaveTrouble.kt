@@ -64,8 +64,7 @@ internal fun saveQuestion(
     val (what, waysOut) =
         when (status) {
             is SaveStatus.Failed -> {
-                val file = status.path.substringAfterLast('/')
-                "$file could not be written: ${status.message.trimEnd('.')}." to listOf(SaveChoice.TRY_AGAIN)
+                "${savedThing(status.path)} could not be saved: ${status.message.trimEnd('.')}." to listOf(SaveChoice.TRY_AGAIN)
             }
 
             is SaveStatus.Conflict -> {
@@ -99,6 +98,18 @@ internal fun saveQuestion(
         )
     }
 }
+
+/** What the file at [path] holds, for a sentence to start with: the letter for a drawing (`A_.glif` is A), otherwise the file by its name. */
+internal fun savedThing(path: String): String {
+    val file = path.substringAfterLast('/')
+    if (!file.endsWith(DRAWING)) return file
+    return "The letter ${file.removeSuffix(DRAWING).replace(CAPITAL_MARK, "$1")}"
+}
+
+private const val DRAWING = ".glif"
+
+/** A UFO marks each capital in a drawing's file name with an underscore, for disks that do not tell a from A. */
+private val CAPITAL_MARK = Regex("([A-Z])_")
 
 private fun filesInWords(paths: List<String>): String {
     val first = paths.firstOrNull()?.substringAfterLast('/') ?: return "this project"

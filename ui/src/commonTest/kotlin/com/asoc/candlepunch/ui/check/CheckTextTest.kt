@@ -22,27 +22,27 @@ class CheckTextTest {
 
     @Test
     fun beforeAnythingIsKnownOnlyLayerTwoIsPromised() {
-        assertEquals("Layer two here", CheckText.runtimeLine(CheckRunState()))
+        assertEquals("Candlepunch's own checks", CheckText.runtimeLine(CheckRunState()))
     }
 
     @Test
     fun aComputerNamesTheToolAndItsVersion() {
         val state = CheckRunState(layerOne = LayerOneState.NotRun, runtime = fontbakery, probed = true)
-        assertEquals("Layer one: Fontbakery 0.12.10 on this computer · layer two here", CheckText.runtimeLine(state))
+        assertEquals("Candlepunch's own checks, and Google Fonts' with Fontbakery 0.12.10 on this computer", CheckText.runtimeLine(state))
     }
 
     @Test
     fun aPhoneOrABrowserSaysLayerOneNeedsTheDesktopApp() {
-        val reason = "Layer one needs the desktop app: Fontbakery and Fontspector run on a computer. Layer two runs here."
+        val reason = "Google Fonts' checks need the desktop app: Fontbakery and Fontspector run on a computer."
         val state = CheckRunState(layerOne = LayerOneState.Unavailable(reason), probed = true)
-        assertEquals("Layer one needs the desktop app · layer two here", CheckText.runtimeLine(state))
+        assertEquals("Candlepunch's own checks · Google Fonts' checks need the desktop app", CheckText.runtimeLine(state))
     }
 
     @Test
     fun aComputerWithoutTheToolsSaysSoWithoutClaimingTheyAreThere() {
-        val state =
-            CheckRunState(layerOne = LayerOneState.Unavailable("Layer one did not run: Fontbakery is not installed."), probed = true)
-        assertEquals("Layer one is not available on this computer · layer two here", CheckText.runtimeLine(state))
+        val reason = "Google Fonts' checks did not run: Fontbakery is not installed."
+        val state = CheckRunState(layerOne = LayerOneState.Unavailable(reason), probed = true)
+        assertEquals("Candlepunch's own checks · Google Fonts' checks are not available on this computer", CheckText.runtimeLine(state))
     }
 
     @Test
@@ -50,7 +50,7 @@ class CheckTextTest {
         assertEquals("Your glyph against 30 faces · worst first", CheckText.economySubtitle(30, EconomySort.WORST_FIRST, false))
         assertEquals("Your glyph against 8 faces · a–z", CheckText.economySubtitle(8, EconomySort.ALPHABETICAL, false))
         assertEquals(
-            "Your glyph against 30 faces · worst first · class read by our heuristic",
+            "Your glyph against 30 faces · worst first · style read from your letters, our own estimate",
             CheckText.economySubtitle(30, EconomySort.WORST_FIRST, true),
         )
     }
@@ -66,8 +66,9 @@ class CheckTextTest {
 
     @Test
     fun aFailureHeadingReadsAsASentenceForEachStage() {
-        assertEquals("Layer one stopped while compiling the project with fontmake", CheckText.failureHeading(LayerOneStage.COMPILE))
-        assertEquals("Layer one stopped while checking the compiled binary", CheckText.failureHeading(LayerOneStage.CHECK))
+        val compiling = CheckText.failureHeading(LayerOneStage.COMPILE)
+        assertEquals("Google Fonts' checks stopped while compiling the project with fontmake", compiling)
+        assertEquals("Google Fonts' checks stopped while checking the compiled binary", CheckText.failureHeading(LayerOneStage.CHECK))
         // The old heading put a command after "was": "while it was compile the project with fontmake".
         for (stage in LayerOneStage.entries) assertFalse("while it was" in CheckText.failureHeading(stage))
     }
@@ -85,6 +86,6 @@ class CheckTextTest {
         val report = LayerOneReport(listOf(CheckOutcome("a", CheckStatus.PASS, "ok")), tool = fontbakery)
         // Fontspector was found first, its report could not be read, and Fontbakery's was used: the page says Fontbakery.
         val state = CheckRunState(layerOne = LayerOneState.Done(report, Any()), runtime = spector, probed = true)
-        assertEquals("Layer one: Fontbakery 0.12.10 on this computer · layer two here", CheckText.runtimeLine(state))
+        assertEquals("Candlepunch's own checks, and Google Fonts' with Fontbakery 0.12.10 on this computer", CheckText.runtimeLine(state))
     }
 }

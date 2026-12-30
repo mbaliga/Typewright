@@ -13,7 +13,7 @@ internal class DesktopLayerOneChecker(
     private val fontspector: LayerOneChecker = FontspectorCliChecker(),
     private val fontbakery: LayerOneChecker = FontbakeryCliChecker(),
 ) : LayerOneChecker {
-    override val name: String = "Layer one (Fontspector, else Fontbakery)"
+    override val name: String = "Google Fonts' checks (Fontspector, else Fontbakery)"
 
     override suspend fun availability(): LayerOneAvailability {
         val spector = fontspector.availability()
@@ -25,7 +25,7 @@ internal class DesktopLayerOneChecker(
                 (spector as? LayerOneAvailability.Unavailable)?.reason?.removePrefix("Unavailable: "),
                 (bakery as? LayerOneAvailability.Unavailable)?.reason,
             ).joinToString(" ")
-        return LayerOneAvailability.Unavailable("Layer one did not run: neither Fontspector nor Fontbakery is available. $why")
+        return LayerOneAvailability.Unavailable("Google Fonts' checks did not run: neither Fontspector nor Fontbakery is available. $why")
     }
 
     override suspend fun runtime(): LayerOneRuntime? {
@@ -74,7 +74,7 @@ internal class DesktopLayerOneChecker(
  * one needs the desktop app, and checks nothing. Layer two, Candlepunch's own checks, runs everywhere.
  */
 internal class NeedsDesktopLayerOneChecker : LayerOneChecker {
-    override val name: String = "Layer one (desktop app only)"
+    override val name: String = "Google Fonts' checks (desktop app only)"
 
     override suspend fun availability(): LayerOneAvailability = LayerOneAvailability.Unavailable(REASON)
 
@@ -82,8 +82,8 @@ internal class NeedsDesktopLayerOneChecker : LayerOneChecker {
 
     companion object {
         const val REASON =
-            "Layer one needs the desktop app: Fontbakery and Fontspector run on a computer, not on this device. " +
-                "Layer two, Candlepunch's own checks, runs here."
+            "Google Fonts' checks need the desktop app: Fontbakery and Fontspector run on a computer, not on this device. " +
+                "Candlepunch's own checks run here."
     }
 }
 

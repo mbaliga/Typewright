@@ -12,8 +12,6 @@ import com.asoc.candlepunch.project.capture.CaptureManifest
 import com.asoc.candlepunch.project.capture.CaptureManifestCodec
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifestCodec
-import kotlin.concurrent.Volatile
-import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -28,6 +26,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
+import kotlin.concurrent.Volatile
+import kotlin.time.Instant
 
 /**
  * Owns one open project (docs/PROJECT_MODEL.md §1, §4): holds its state, routes every font edit

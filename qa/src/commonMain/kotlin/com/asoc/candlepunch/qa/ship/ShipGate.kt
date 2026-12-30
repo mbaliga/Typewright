@@ -7,6 +7,7 @@ import com.asoc.candlepunch.qa.LayerOneReport
 import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.CheckRoute
 import com.asoc.candlepunch.qa.report.Severity
+import com.asoc.candlepunch.qa.report.plain
 
 /** Which of the two layers of Check a [ShipBlocker] comes from. */
 enum class BlockerSource(
@@ -16,7 +17,7 @@ enum class BlockerSource(
     LAYER_TWO("Check"),
 
     /** Google Fonts' own profile, run by Fontbakery or Fontspector on a compiled binary. */
-    LAYER_ONE("Layer one"),
+    LAYER_ONE("Google Fonts' checks"),
 }
 
 /**
@@ -49,24 +50,24 @@ class ShipGate(
     /** How many fails there are. */
     val failCount: Int get() = blockers.size
 
-    /** The checklist's first line: `Check has 4 fails`, `Check has no fails`, or `Check has not run yet`. */
+    /** The checklist's first line: `Check has 4 things to fix`, `Check has nothing to fix`, or `Check has not run yet`. */
     fun title(): String =
         when {
             !checkRun -> "Check has not run yet"
-            failCount == 0 -> "Check has no fails"
-            failCount == 1 -> "Check has 1 fail"
-            else -> "Check has $failCount fails"
+            failCount == 0 -> "Check has nothing to fix"
+            failCount == 1 -> "Check has 1 thing to fix"
+            else -> "Check has $failCount things to fix"
         }
 
-    /** The ink block under the checklist while the build is stopped: `Build is blocked while Check has fails. 4 to go.` */
+    /** The ink block under the checklist while the build is stopped: `Nothing can be built until Check has nothing to fix. 4 to go.` */
     fun blockedSentence(): String =
-        if (checkRun) "Build is blocked while Check has fails. $failCount to go." else "Build is blocked until Check has run."
+        "Nothing can be built until Check has " + if (checkRun) "nothing to fix. $failCount to go." else "run."
 
     /** What a tap on the dimmed build circle says. */
     fun explanation(): String =
         when {
-            !checkRun -> "Ship is blocked until Check has run: it has not looked at this project yet."
-            blocked -> "Ship is blocked while Check has fails: ${blockers.joinToString(", ") { it.title }}. Fix them in Check."
+            !checkRun -> "Nothing can be built until Check has run: it has not looked at this font yet."
+            blocked -> "Check has things to fix first: ${blockers.joinToString(", ") { it.title }}. Fix them in Check."
             else -> "Nothing blocks the build."
         }
 }
@@ -86,7 +87,7 @@ fun shipGate(
     val blockers = mutableListOf<ShipBlocker>()
     report.items.filter { it.severity == Severity.FAIL }.forEach {
         val route = (it.action?.route as? CheckRoute.OpenFontInfo)?.let { open -> ShipRoute.FontInfoAt(open.target) } ?: ShipRoute.Check
-        blockers += ShipBlocker(BlockerSource.LAYER_TWO, it.id, it.title, firstSentence(it.summary), route)
+        blockers += ShipBlocker(BlockerSource.LAYER_TWO, it.id, it.plain.title, firstSentence(it.summary), route)
     }
     if (countLayerOne) blockers += layerOneBlockers(layerOne, embeddingStated)
     return ShipGate(blockers)

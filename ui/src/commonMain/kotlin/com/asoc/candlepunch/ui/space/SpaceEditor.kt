@@ -7,6 +7,7 @@ import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.sidebearings
+import com.asoc.candlepunch.project.AddGlyph
 import com.asoc.candlepunch.project.Batch
 import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.FontCommand
@@ -26,6 +27,7 @@ import com.asoc.candlepunch.project.ReplaceKerning
 import com.asoc.candlepunch.project.SetAdvance
 import com.asoc.candlepunch.project.SetFeatures
 import com.asoc.candlepunch.project.SetSidebearings
+import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.project.Unlock
 import com.asoc.candlepunch.ui.draw.ExprResult
 import com.asoc.candlepunch.ui.draw.ExprScope
@@ -33,13 +35,16 @@ import com.asoc.candlepunch.ui.draw.NumericExpr
 import kotlin.math.round
 import kotlin.math.roundToInt
 
-/** The numbers Space edits: the selected glyph's sidebearings and advance, and the selected pair's kerning. */
+/** The numbers Space edits: the selected glyph's sidebearings and advance, the font's space between words, and the selected pair's kerning. */
 enum class SpaceField(
     val label: String,
 ) {
     LEFT("left"),
     RIGHT("right"),
     ADVANCE("advance"),
+
+    /** The width of the space between words, which belongs to the font and not to the selected letter. */
+    WORDS("space"),
     KERN("kern"),
 }
 
@@ -126,6 +131,9 @@ class SpaceEditor(
     /** The glyph called [name] in the master, or null. */
     fun glyph(name: String): Glyph? = ufo?.glyphs?.firstOrNull { it.name == name }
 
+    /** The font's space between words, or null when it has none. */
+    fun space(): Glyph? = ufo?.let(SpaceGlyph::of)
+
     /** The master's kerning as it stands now. */
     fun kerning(): KerningTable = KerningTable(ufo?.kerningInfo ?: UfoKerning())
 
@@ -148,6 +156,10 @@ class SpaceEditor(
         when (field) {
             SpaceField.KERN -> {
                 pair?.let { kerning().value(it.first, it.second) }
+            }
+
+            SpaceField.WORDS -> {
+                space()?.advanceWidth?.toDouble()
             }
 
             else -> {
@@ -186,11 +198,29 @@ class SpaceEditor(
                     SetAdvance(ref, units)
                 }
 
+                SpaceField.WORDS -> {
+                    return setSpace(units)
+                }
+
                 SpaceField.KERN -> {
                     return SpaceOutcome.Refused("Kerning belongs to a pair of glyphs.")
                 }
             }
         return outcome(session.execute(command), glyph, "That is the value already.")
+    }
+
+    /** Makes the space between words [units] wide, and gives the font one where it had none. */
+    fun setSpace(units: Int): SpaceOutcome {
+        endScrub(commit = true)
+        if (units < 0) return SpaceOutcome.Refused("A space cannot be narrower than nothing.")
+        val space = space()
+        val command =
+            if (space == null) {
+                AddGlyph(master, Glyph(SpaceGlyph.NAME, units, emptyList(), unicodes = listOf(SpaceGlyph.CODE)))
+            } else {
+                SetAdvance(GlyphRef(master, space.name), units)
+            }
+        return outcome(session.execute(command), space?.name ?: SpaceGlyph.NAME, "That is the value already.")
     }
 
     /**
@@ -296,7 +326,7 @@ class SpaceEditor(
         pair: Pair<String, String>?,
         scope: KernScope,
     ): SpaceOutcome {
-        val now = valueOf(field, glyph, pair) ?: return if (field == SpaceField.KERN) noPair() else noDrawing(glyph ?: "This glyph")
+        val now = valueOf(field, glyph, pair) ?: return nothingToChange(field, glyph)
         return apply(field, now + delta, glyph, pair, scope)
     }
 
@@ -319,6 +349,7 @@ class SpaceEditor(
     ): SpaceOutcome =
         when (field) {
             SpaceField.KERN -> pair?.let { setKern(it.first, it.second, value, scope) } ?: noPair()
+            SpaceField.WORDS -> setSpace(value.roundToInt())
             else -> glyph?.let { setGlyphField(field, it, value.roundToInt()) } ?: SpaceOutcome.Refused("Pick a glyph first.")
         }
 
@@ -368,11 +399,11 @@ class SpaceEditor(
         scope: KernScope,
     ): SpaceOutcome? {
         endScrub(commit = true)
-        val start = valueOf(field, glyph, pair)
-        if (start == null) return if (field == SpaceField.KERN) noPair() else noDrawing(glyph ?: "This glyph")
+        val start = valueOf(field, glyph, pair) ?: return nothingToChange(field, glyph)
         val key = if (field == SpaceField.KERN) pair?.let { KerningEdits.targetKey(kerning(), it.first, it.second, scope) } else null
         gesture = session.beginGesture(if (field == SpaceField.KERN) "Set kerning" else "Set ${field.label}")
-        scrub = Scrub(field, glyph ?: pair?.first.orEmpty(), pair, key, start)
+        val dragged = if (field == SpaceField.WORDS) space()?.name else glyph
+        scrub = Scrub(field, dragged ?: pair?.first.orEmpty(), pair, key, start)
         return null
     }
 
@@ -399,6 +430,10 @@ class SpaceEditor(
 
                 SpaceField.ADVANCE -> {
                     SetAdvance(ref, target.roundToInt())
+                }
+
+                SpaceField.WORDS -> {
+                    SetAdvance(ref, target.roundToInt().coerceAtLeast(0))
                 }
 
                 SpaceField.KERN -> {
@@ -490,6 +525,17 @@ class SpaceEditor(
             is EditResult.Applied -> SpaceOutcome.Done("$glyph is unlocked. Edits are kept as a diff against the approved outline.")
             is EditResult.NoChange -> SpaceOutcome.Unchanged("$glyph is not locked.")
             is EditResult.Refused -> SpaceOutcome.Refused(result.refusal.message)
+        }
+
+    /** Why [field] has no value to nudge or drag. */
+    private fun nothingToChange(
+        field: SpaceField,
+        glyph: String?,
+    ): SpaceOutcome =
+        when (field) {
+            SpaceField.KERN -> noPair()
+            SpaceField.WORDS -> SpaceOutcome.Refused("This font has no space between words yet. Type a width to give it one.")
+            else -> noDrawing(glyph ?: "This glyph")
         }
 
     private fun noDrawing(glyph: String) = SpaceOutcome.Refused("$glyph has no drawing yet, so it has no sidebearings to set.")

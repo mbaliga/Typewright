@@ -196,13 +196,13 @@ async function walkThrough(walk) {
     await walk.press('Apply', 30000)
   })
   await walk.step('save-failed', async () => {
-    if (!(await walk.find(/^Not saved yet$/, 15000))) throw new Error('nothing says that the save failed')
+    if (!(await walk.find(/^Not saved yet/, 15000))) throw new Error('nothing says that the save failed')
   })
   await walk.step('saved-after-all', async () => {
     await walk.page.evaluate(() => { IDBObjectStore.prototype.put = window.realPut })
     await walk.press('Try again')
     await walk.settled()
-    if (await walk.find(/^Not saved yet$/, 0)) throw new Error('saving again did not work')
+    if (await walk.find(/^Not saved yet/, 0)) throw new Error('saving again did not work')
   })
   await walk.step('weights-apart', async () => {
     await walk.press('Font')
@@ -269,7 +269,7 @@ const SAYS = {
 
 /** Google's own checks, which the Check page starts by itself: their findings are in the report when it says which tool ran. */
 async function runGooglesChecks(walk) {
-  if (!(await walk.find(/Layer one: Fontspector/, 180000))) throw new Error("Google's checks did not finish")
+  if (!(await walk.find(/Google Fonts' with Fontspector/, 180000))) throw new Error("Google's checks did not finish")
 }
 
 /** Ship's "Save a font to try": a real font file has to come down. */

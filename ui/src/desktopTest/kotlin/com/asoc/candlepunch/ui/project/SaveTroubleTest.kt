@@ -17,14 +17,6 @@ import com.asoc.candlepunch.ui.ScreenshotHarness
 import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
-import kotlin.test.AfterTest
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNotNull
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +26,14 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The question a person gets when work is not saved: what it says, what each answer does, and that no way out of a project goes round it. */
 class SaveTroubleTest {
@@ -80,6 +80,14 @@ class SaveTroubleTest {
     }
 
     @Test
+    fun aDrawingIsNamedByItsLetterAndNotByItsFile() {
+        assertEquals("The letter n", savedThing("fonts/Hyle-Bold.ufo/glyphs/n.glif"))
+        assertEquals("The letter A", savedThing("glyphs/A_.glif"))
+        assertEquals("The letter T_h", savedThing("glyphs/T__h.glif"))
+        assertEquals("fontinfo.plist", savedThing("Hyle.ufo/fontinfo.plist"))
+    }
+
+    @Test
     fun aFailedSaveIsSaidUntilItWorks() =
         runBlocking<Unit> {
             val session = newProject("Mine")
@@ -117,7 +125,10 @@ class SaveTroubleTest {
         runBlocking<Unit> {
             val session = newProject("Mine")
             scope.launch { trouble.follow(session) }
-            storage.stores.getValue("Mine").inner.writeAtomic("candlepunch.json", "somebody else's".encodeToByteArray())
+            storage.stores
+                .getValue("Mine")
+                .inner
+                .writeAtomic("candlepunch.json", "somebody else's".encodeToByteArray())
             session.edit()
             assertIs<SaveStatus.Conflict>(session.flush())
             until("the question comes up") { trouble.question != null }

@@ -544,6 +544,6 @@ internal fun layerOneLine(report: LayerOneReport): String {
 }
 
 private fun summaryOf(report: LayerOneReport): LayerOneSummary {
-    val tool = report.tool?.let { listOfNotNull(it.tool, it.version).joinToString(" ") } ?: "A layer-one tool"
+    val tool = report.tool?.let { listOfNotNull(it.tool, it.version).joinToString(" ") } ?: "Google Fonts' tool"
     return LayerOneSummary(tool, report.counts.fail, report.counts.warn, report.counts.pass)
 }

@@ -32,7 +32,7 @@ internal fun metricsItem(inputs: CheckInputs): CheckItem {
     val upm = info.unitsPerEm
     val basisNote =
         "The 120% to 200% span, typo equal to hhea, no line gap and fsSelection bit 7 are Google Fonts' published " +
-            "vertical-metrics rules. Which of them stops a release is our heuristic: layer one, on the compiled font, " +
+            "vertical-metrics rules. Which of them stops a release is our heuristic: Google Fonts' own checks, on the compiled font, " +
             "gives Fontbakery's own verdicts."
     val problems = mutableListOf<Pair<Severity, String>>()
     val raw = mutableListOf<String>()
@@ -168,6 +168,7 @@ internal fun provenanceItem(inputs: CheckInputs): CheckItem {
             basis = Basis.HEURISTIC,
             basisNote = basisNote,
             raw = raw,
+            letters = provenance?.untouchedGlyphs.takeIf { importedFossil },
         )
     }
     return when {

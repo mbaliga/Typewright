@@ -6,18 +6,18 @@ import com.asoc.candlepunch.core.font.ufo.readUfoProject
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.project.scrapbook.ScrapbookPin
 import com.asoc.candlepunch.project.scrapbook.ScrapbookPinKind
-import kotlin.test.Test
-import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertIs
-import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * What [ProjectSession] does after a save that went wrong: it goes on saving. A write that failed half way through the files, an edit made
@@ -260,7 +260,9 @@ class SavingAfterTroubleTest {
         runTest {
             val store = FaultyStore()
             val session = session(Fixtures.env(backgroundScope), store)
-            val pin = { id: String -> ScrapbookPin(id, ScrapbookPinKind.PHOTO, id, captionSource = "test", imagePath = "scrapbook/$id.png") }
+            val pin = { id: String ->
+                ScrapbookPin(id, ScrapbookPinKind.PHOTO, id, captionSource = "test", imagePath = "scrapbook/$id.png")
+            }
             assertIs<EditResult.Applied>(session.update(MetaChange.AddPin(pin("one"), byteArrayOf(1), "png")))
             val gate = CompletableDeferred<Unit>()
             store.gate = gate
@@ -282,7 +284,10 @@ class SavingAfterTroubleTest {
             val workspace = ProjectWorkspace(storage, InMemoryAppConfigStore()) { Fixtures.env(backgroundScope) }
             val spec = NewProjectSpec("Mine", Fixtures.manifest().brief, listOf("Latn"), listOf(NewMaster(ufo = Fixtures.ufoProject())))
             val session = (workspace.create(ProjectLocation.InMemory("root"), spec) as CreateResult.Created).session
-            val location = workspace.recents.value.single().location
+            val location =
+                workspace.recents.value
+                    .single()
+                    .location
             assertFalse(workspace.delete(location), "a folder of the person's own is only taken off the list")
             storage.keeps = true
             session.execute(SetAdvance(a, 600))

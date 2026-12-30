@@ -53,8 +53,8 @@ internal class BrowserFontspectorChecker : LayerOneChecker {
 
     private companion object {
         const val REASON =
-            "This copy of the web app was put online without Google's checks (Fontspector), so layer one cannot run here. " +
-                "Layer two, Candlepunch's own checks, runs here."
+            "This copy of the web app was put online without Google Fonts' checks (Fontspector), so they cannot run here. " +
+                "Candlepunch's own checks do."
     }
 }
 

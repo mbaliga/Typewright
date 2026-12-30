@@ -191,6 +191,28 @@ class SpaceEditorTest {
         assertIs<SpaceOutcome.Refused>(editor.nudge(SpaceField.LEFT, 1, null, null, KernScope.GROUPS))
     }
 
+    // ---- the space between words ------------------------------------------------------------------
+
+    @Test
+    fun theSpaceBetweenWordsIsMadeSetNudgedAndDraggedWhateverLetterIsSelected() {
+        val deco = DrawTestProjects.hyleDecoQuadratic()
+        val session = DrawTestProjects.session(deco.copy(glyphs = deco.glyphs.filterNot { 0x20 in it.unicodes }), coalesceWindowMillis = 0)
+        val editor = SpaceEditor(session, master)
+        assertNull(editor.space(), "it was taken out")
+        assertIs<SpaceOutcome.Refused>(editor.nudge(SpaceField.WORDS, 1, "n", null, KernScope.GROUPS))
+        assertIs<SpaceOutcome.Refused>(editor.beginScrub(SpaceField.WORDS, "n", null, KernScope.GROUPS))
+        assertNull(editor.commit(SpaceField.WORDS, "210", "n", null, KernScope.GROUPS), "typing a width gives the font one")
+        assertEquals(listOf(0x20), editor.space()?.unicodes)
+        val n = session.glyph("n")
+        assertIs<SpaceOutcome.Done>(editor.nudge(SpaceField.WORDS, 10, "n", null, KernScope.GROUPS))
+        assertNull(editor.beginScrub(SpaceField.WORDS, "n", null, KernScope.GROUPS))
+        assertTrue(editor.scrubTo(-15))
+        editor.endScrub(commit = true)
+        assertEquals(205.0, editor.valueOf(SpaceField.WORDS, "n", null))
+        assertEquals(n, session.glyph("n"), "the selected letter is not touched")
+        assertIs<SpaceOutcome.Refused>(editor.setSpace(-1))
+    }
+
     // ---- kerning -------------------------------------------------------------------------------
 
     @Test

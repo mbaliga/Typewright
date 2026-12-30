@@ -128,13 +128,13 @@ fun buildCheckReport(
 object NotMeasured {
     val PARAGRAPHS: List<String> =
         listOf(
-            "A report with no fails means \"will not break\", not \"is good\". These checks read the numbers in your drawing " +
+            "A report with nothing to fix means \"will not break\", not \"is good\". These checks read the numbers in your drawing " +
                 "and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, " +
                 "the weights agree with each other, the design hangs together, or the letters are any good. " +
                 "Your eye, on a rendered proof, is the final gate.",
-            "Layer two does not yet check tangent continuity, stroke consistency, spacing, terminal style, composite " +
+            "Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, spacing, terminal style, composite " +
                 "completeness or whether an italic was drawn rather than slanted. " +
-                "They are not built, so they are not in the count.",
+                "Those checks are not built, so they are not in the count.",
             "Point counts are judged against real faces and say how many. Every other threshold is either a published " +
                 "rule or marked as our heuristic on the item that uses it.",
         )

@@ -20,6 +20,7 @@ object SpaceInspectorModel {
     const val KEY_LEFT = "left"
     const val KEY_RIGHT = "right"
     const val KEY_ADVANCE = "advance"
+    const val KEY_WORDS = "space"
     const val KEY_KERN = "kern"
 
     /** The field a key names, or null. */
@@ -28,6 +29,7 @@ object SpaceInspectorModel {
             KEY_LEFT -> SpaceField.LEFT
             KEY_RIGHT -> SpaceField.RIGHT
             KEY_ADVANCE -> SpaceField.ADVANCE
+            KEY_WORDS -> SpaceField.WORDS
             KEY_KERN -> SpaceField.KERN
             else -> null
         }
@@ -38,19 +40,29 @@ object SpaceInspectorModel {
             SpaceField.LEFT -> KEY_LEFT
             SpaceField.RIGHT -> KEY_RIGHT
             SpaceField.ADVANCE -> KEY_ADVANCE
+            SpaceField.WORDS -> KEY_WORDS
             SpaceField.KERN -> KEY_KERN
         }
 
-    /** The fields for the selected letter [cell] of the string in Spacing. [editable] is false while Before is shown. */
+    /**
+     * The fields for the selected letter [cell] of the string in Spacing, and last the font's [space] between words, which can be typed even
+     * where there is none yet (null). [editable] is false while Before is shown.
+     */
     fun spacing(
         cell: SpaceCell?,
+        space: Int?,
         kerning: KerningTable,
         active: SpaceField,
         editable: Boolean,
     ): List<InspectorField> {
-        if (cell == null) {
-            return listOf("left", "right", "advance", "group").map { InspectorField(it, "—") }
-        }
+        val words =
+            InspectorField(
+                label = SpaceField.WORDS.label,
+                value = space?.toString() ?: "—",
+                emphasize = active == SpaceField.WORDS,
+                key = if (editable) KEY_WORDS else null,
+            )
+        if (cell == null) return listOf("left", "right", "advance", "group").map { InspectorField(it, "—") } + words
         val sb = cell.glyph.sidebearings()
 
         fun field(
@@ -67,6 +79,7 @@ object SpaceInspectorModel {
             field(SpaceField.RIGHT, sb?.right),
             field(SpaceField.ADVANCE, cell.glyph.advanceWidth),
             InspectorField("group", groupText(cell.glyph.name, kerning)),
+            words,
         )
     }
 

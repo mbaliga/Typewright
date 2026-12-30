@@ -411,7 +411,7 @@ internal fun ShipFrame(
             }
 
             run is ShipRunState.Stopped -> {
-                afterChrome(title, "Stopped: the check on the font found fails", platform, primary, "Build again")
+                afterChrome(title, "Stopped: the check on the font found things to fix", platform, primary, "Build again")
             }
 
             else -> {

@@ -20,7 +20,18 @@ only" are built and compile-checked and wait for the owner to try them.
 - **On Android, leaving the app saves at once.** It used to wait for the autosave's pause of up to ten seconds.
 - **The privacy policy says what the browser version keeps** (projects stay in the browser after the tab is closed) and how to remove it.
   A project kept by a browser can now be deleted there; taking it off the list used to leave it behind.
+- **A font made from scanned sheets has a space.** No sheet has a box for it, so it was missing and words ran together. It comes with the
+  first letter accepted, is sized from the font's own letters as they arrive, and stays as it is once you set or approve it.
+- A space started from the character set is as wide as a space, not as an n.
 - The store text no longer says that Google Fonts' checks need the Linux version.
+
+### Changed
+
+- **Check says what is the matter in plain words, and what to do about it.** "Some curves are made of short straight lines", not "Curves are
+  polygons". The term, the font's own numbers, whose rule it is and what a reviewer once wrote are under Details, and Raw is as it was. The two
+  sets of checks are called what they are: Candlepunch's own, and Google Fonts'.
+- **Space uses the room of a large screen.** The string is as large as the page allows, and the proof sets real words from your own letters at
+  four sizes. The width of the space between words is a number of its own beside the letter's.
 
 ### Added
 

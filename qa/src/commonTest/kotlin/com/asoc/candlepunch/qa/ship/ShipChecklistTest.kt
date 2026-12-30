@@ -122,7 +122,7 @@ class ShipChecklistTest {
     @Test
     fun theWordsAreTheBoardsWordsWhereTheyStateWhatWasMeasured() {
         val items = list(situation())
-        assertEquals("Check has no fails", items.getValue(ShipItemId.CHECK).title)
+        assertEquals("Check has nothing to fix", items.getValue(ShipItemId.CHECK).title)
         assertEquals("14 checks · 0 fail · 4 warn", items.getValue(ShipItemId.CHECK).detail)
         assertEquals("OFL.txt with your copyright line", items.getValue(ShipItemId.LICENCE).title)
         assertEquals("Copyright 2026 The Hyle Deco Project Authors", items.getValue(ShipItemId.LICENCE).detail)
@@ -197,7 +197,7 @@ class ShipChecklistTest {
     fun checkFailsShowAsAFailWithALinkToCheck() {
         val item = list(situation(gate = failingGate)).getValue(ShipItemId.CHECK)
         assertEquals(ShipMark.FAIL, item.mark)
-        assertEquals("Check has 2 fails", item.title)
+        assertEquals("Check has 2 things to fix", item.title)
         assertEquals(ShipAction("Fix them in Check", ShipRoute.Check), item.action)
     }
 

@@ -12,6 +12,7 @@ import com.asoc.candlepunch.project.TreeWriter
 import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.Severity
 import com.asoc.candlepunch.qa.report.buildCheckReport
+import com.asoc.candlepunch.qa.report.plain
 import com.asoc.candlepunch.qa.ship.BlockerSource
 import com.asoc.candlepunch.qa.ship.Omission
 import com.asoc.candlepunch.qa.ship.ShipBlocker
@@ -123,7 +124,7 @@ class ShipScreenshotTest {
         val page = shot("ship-ready-phone")
         assertTrue(page.has("Ship · Hyle Deco"), "the title names the open project")
         assertTrue(page.has("A Google Fonts repository, written to a folder"))
-        assertTrue(page.has("Check has no fails"))
+        assertTrue(page.has("Check has nothing to fix"))
         assertTrue(page.has("No name clash among"), "what was measured, not that the name is unique")
         assertFalse(page.has("Names are unique"), "the check compared a corpus, not every font in the world")
         assertTrue(page.has("our heuristic"))
@@ -146,7 +147,7 @@ class ShipScreenshotTest {
         assertFalse(page.has("Category: "), "Category is behind Details")
         assertFalse(page.has("Vendor ID"), "Vendor ID is behind Details")
         assertTrue(page.has("GitHub push is not in V1".uppercase()), "the one-line note about GitHub")
-        assertFalse(page.has("Build is blocked"), "nothing is blocked")
+        assertFalse(page.has("Nothing can be built"), "nothing is blocked")
     }
 
     @Test
@@ -154,9 +155,9 @@ class ShipScreenshotTest {
         val page = shot("ship-blocked-phone", report = realReport)
         val fails = realReport.items.filter { it.severity == Severity.FAIL }
         assertTrue(fails.size >= 3, "the real Hyle Deco report must have fails for this page to mean anything: ${realReport.counts.line()}")
-        assertTrue(page.has("Check has ${fails.size} fails"))
-        for (fail in fails) assertTrue(page.has(fail.title.uppercase()), "${fail.title} is a fail and must be listed")
-        assertTrue(page.has("Build is blocked while Check has fails. ${fails.size} to go."))
+        assertTrue(page.has("Check has ${fails.size} things to fix"))
+        for (fail in fails) assertTrue(page.has(fail.plain.title.uppercase()), "${fail.title} is a fail and must be listed")
+        assertTrue(page.has("Nothing can be built until Check has nothing to fix. ${fails.size} to go."))
         assertTrue(page.has("Fix them in Check"))
         assertTrue(page.has("Open it in Check") || page.has("Set it in Font info"), "each fail links to where it is put right")
     }
@@ -167,16 +168,16 @@ class ShipScreenshotTest {
         val many = realReport.copy(items = realReport.items.map { it.copy(severity = Severity.FAIL) })
         assertTrue(many.items.size > 8)
         val page = shot("ship-blocked-many-phone", report = many)
-        for (item in many.items) assertTrue(page.has(item.title.uppercase()), "${item.title} is a fail and must be listed")
+        for (item in many.items) assertTrue(page.has(item.plain.title.uppercase()), "${item.title} is a fail and must be listed")
         assertFalse(page.has("more in Check"), "no 'and N more'")
-        assertTrue(page.has("Build is blocked while Check has fails. ${many.items.size} to go."))
-        assertTrue(page.isVisible("Build is blocked while Check has fails."), "the block is on the screen, not below the fold")
+        assertTrue(page.has("Nothing can be built until Check has nothing to fix. ${many.items.size} to go."))
+        assertTrue(page.isVisible("Nothing can be built until Check has nothing to fix."), "the block is on the screen, not below the fold")
     }
 
     @Test
     fun withNoReportShipIsBlockedBecauseCheckHasNotRun() {
         val page = shot("ship-no-report-phone", report = null)
-        assertFalse(page.has("Check has no fails"), "a report that does not exist is not a clean one")
+        assertFalse(page.has("Check has nothing to fix"), "a report that does not exist is not a clean one")
     }
 
     @Test
@@ -249,9 +250,9 @@ class ShipScreenshotTest {
                 emptyList(),
             )
         val page = shot("ship-stopped-phone", run = stopped)
-        assertTrue(page.has("The compiled font has 2 fails in Google Fonts' own checks"))
+        assertTrue(page.has("Google Fonts' checks found 2 things to fix in the finished font"))
         assertTrue(page.has("IS THE GASP TABLE SET?") && page.has("Font is missing the 'gasp' table."))
-        assertTrue(page.has("Nothing was written, because Ship stops while Check has fails."))
+        assertTrue(page.has("Nothing was written, because Google Fonts' checks found something to fix."))
     }
 
     @Test

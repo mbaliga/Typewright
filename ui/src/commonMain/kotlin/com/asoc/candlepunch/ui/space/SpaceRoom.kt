@@ -62,6 +62,7 @@ import com.asoc.candlepunch.project.KernSource
 import com.asoc.candlepunch.project.KerningGroups
 import com.asoc.candlepunch.project.KerningTable
 import com.asoc.candlepunch.project.Master
+import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.ui.deck.ControlDeck
 import com.asoc.candlepunch.ui.deck.DeckGeometry
 import com.asoc.candlepunch.ui.deck.DeckLeft
@@ -210,7 +211,7 @@ private fun SpacePage(
                 baseline,
                 texture,
                 layout,
-                roomy,
+                if (roomy) SpaceRowLayout.roomyEmDp(maxHeight.value.toDouble()) else null,
                 maxHeight < DeckGeometry.SHORT_DP.dp,
                 feaChecker,
             )
@@ -275,7 +276,8 @@ private fun SpaceContent(
     baseline: SpaceBaseline,
     texture: CanvasTexture,
     layout: SheetLayout,
-    roomy: Boolean,
+    /** How large the string may be set where the page has the room of a tablet or a computer; null where it has not. */
+    roomyEmDp: Double?,
     short: Boolean,
     feaChecker: FeaChecker,
 ) {
@@ -361,7 +363,7 @@ private fun SpaceContent(
     val viewportFootDp = if (panel == null) 0.0 else layout.inspectorBottomDp + SheetLayout.INSPECTOR_ROW_DP + PANEL_NOTICE_DP
 
     Box(Modifier.fillMaxSize()) {
-        if (panel == null) SpaceGrid(texture)
+        if (panel == null) SpaceGrid(texture, roomyEmDp?.let { it * GRID_EMS } ?: GRID_HEIGHT_DP)
         Column(Modifier.fillMaxSize()) {
             PageHeader(
                 title = "Space · " + (if (panel == null) letters else panel.title),
@@ -395,7 +397,7 @@ private fun SpaceContent(
                     modifier =
                         Modifier
                             // The string takes the page's width; a sub-view is read, so it keeps a line's length.
-                            .widthIn(max = if (panel == null && roomy) Dp.Unspecified else CONTENT_MAX_DP.dp)
+                            .widthIn(max = if (panel == null && roomyEmDp != null) Dp.Unspecified else CONTENT_MAX_DP.dp)
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(
@@ -488,7 +490,7 @@ private fun SpaceContent(
                                 state = state,
                                 baseline = baseline,
                                 texture = texture,
-                                wide = roomy,
+                                roomyEmDp = roomyEmDp,
                                 onSelect = select,
                                 say = say,
                             )
@@ -521,7 +523,8 @@ private fun SpaceContent(
                 val shownTable = if (state.showAfter) table else beforeFont?.kerningTable ?: table
                 val fields: List<InspectorField> =
                     if (state.mode == SpaceMode.SPACING) {
-                        SpaceInspectorModel.spacing(cell, table, state.field, state.editable)
+                        val space = SpaceGlyph.of((if (state.showAfter) font else beforeFont ?: font).ufo)?.advanceWidth
+                        SpaceInspectorModel.spacing(cell, space, table, state.field, state.editable)
                     } else {
                         SpaceInspectorModel.kerning(pair?.first, pair?.second, shownTable, state.editable)
                     }
@@ -560,7 +563,7 @@ private fun StringView(
     state: SpaceRoomState,
     baseline: SpaceBaseline,
     texture: CanvasTexture,
-    wide: Boolean,
+    roomyEmDp: Double?,
     onSelect: (Int) -> Unit,
     say: (SpaceOutcome) -> Unit,
 ) {
@@ -586,9 +589,9 @@ private fun StringView(
         editable = state.editable,
         texture = texture,
         paths = paths,
-        maxEmDp = if (wide) WIDE_EM_DP else SpaceRowLayout.MAX_EM_DP,
+        maxEmDp = roomyEmDp ?: SpaceRowLayout.MAX_EM_DP,
         // On a phone the string sits in the middle, as the board draws it; on a wide screen it lines up with the text under it.
-        centred = !wide,
+        centred = roomyEmDp == null,
         onSelect = onSelect,
         onScrubStart = { target ->
             // The letter or pair the press took hold of, read from the string and not from what the page last published,
@@ -616,11 +619,17 @@ private fun StringView(
     if (state.mode == SpaceMode.KERNING) KerningNotes(font, pair, blend, editor, state, baseline, texture, say)
 
     SpaceLabel("Proof", texture, modifier = Modifier.padding(top = 8.dp))
-    val larger = if (wide) WIDE_PROOF else 1f
-    val others = strings.map { it.text }.filter { it != activeText }
-    ProjectText(proofFont, activeText, sizeSp = PROOF_BIG_SP * larger, color = texture.ink.toColor(), shrinkToFit = true)
-    if (others.isNotEmpty()) {
-        ProjectText(proofFont, others.joinToString(" "), sizeSp = PROOF_SMALL_SP * larger, color = texture.ink.toColor(), wrap = true)
+    val ink = texture.ink.toColor()
+    val words = remember(proofFont) { ProofWords.sentence(proofFont) }
+    val others = strings.map { it.text }.filter { it != activeText }.joinToString(" ")
+    if (roomyEmDp != null) {
+        // The room is for reading: the same words from large to small, since spacing that is right at one size can be wrong at another.
+        for (size in PROOF_SIZES_SP) ProjectText(proofFont, words ?: "$activeText $others".trim(), sizeSp = size, color = ink, wrap = true)
+        if (words != null) ProjectText(proofFont, "$activeText $others".trim(), sizeSp = PROOF_SMALL_SP, color = ink, wrap = true)
+    } else {
+        ProjectText(proofFont, activeText, sizeSp = PROOF_BIG_SP, color = ink, shrinkToFit = true)
+        if (words != null) ProjectText(proofFont, words, sizeSp = PROOF_SMALL_SP, color = ink, wrap = true)
+        if (others.isNotEmpty()) ProjectText(proofFont, others, sizeSp = PROOF_SMALL_SP, color = ink, wrap = true)
     }
 }
 
@@ -718,14 +727,17 @@ internal fun kernSourceSentence(
 
 /** A faint grid behind the string, densest at its middle and gone by its edges: the design space's grid, only where there is a letter under study. */
 @Composable
-private fun SpaceGrid(texture: CanvasTexture) {
+private fun SpaceGrid(
+    texture: CanvasTexture,
+    heightDp: Double,
+) {
     val grid = GridToken.colorFor(texture).toColor()
     val ink = texture.ink.toColor()
     Canvas(Modifier.fillMaxSize().graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen)) {
         val step = GridToken.SIZE_DP.dp.toPx()
         val width = size.width
         val top = GRID_TOP_DP.dp.toPx()
-        val height = GRID_HEIGHT_DP.dp.toPx()
+        val height = heightDp.dp.toPx()
         var x = 0f
         while (x <= width) {
             drawLine(grid, Offset(x, top), Offset(x, top + height), strokeWidth = 1.dp.toPx())
@@ -905,7 +917,7 @@ private fun pageKey(
     }
 }
 
-private val SPACING_FIELDS = listOf(SpaceField.LEFT, SpaceField.RIGHT, SpaceField.ADVANCE)
+private val SPACING_FIELDS = listOf(SpaceField.LEFT, SpaceField.RIGHT, SpaceField.ADVANCE, SpaceField.WORDS)
 private val FEA_OWN_KERN = Regex("""(?m)^\s*feature\s+kern\b""")
 private const val SHIFT_MS = 300
 private const val TITLE_LETTERS = 8
@@ -917,13 +929,15 @@ private const val DOCK_NOTICE_DP = 24.0
 /** The room a sub-view leaves for its notice: two lines of it, so a long one does not climb over what is being edited. */
 private const val PANEL_NOTICE_DP = 44.0
 private const val SCROLL_END_DP = 12
-private const val WIDE_EM_DP = 170.0
 private const val ROOMY_HEIGHT_DP = 560
-private const val WIDE_PROOF = 1.7f
+private val PROOF_SIZES_SP = listOf(44f, 28f, 18f, 13f)
 private const val PROOF_BIG_SP = 26f
 private const val PROOF_SMALL_SP = 17f
 private const val BIG_STEP = 10
 private const val GRID_TOP_DP = 36
-private const val GRID_HEIGHT_DP = 150
+private const val GRID_HEIGHT_DP = 150.0
+
+/** How many ems of the string the grid stands behind on a large screen. */
+private const val GRID_EMS = 1.3
 private const val GRID_SOLID = 0.3f
 private const val GRID_REACH = 0.5f

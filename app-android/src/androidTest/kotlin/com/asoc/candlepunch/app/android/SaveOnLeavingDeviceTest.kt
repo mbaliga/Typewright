@@ -11,8 +11,6 @@ import com.asoc.candlepunch.project.MetaChange
 import com.asoc.candlepunch.project.OpenResult
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.SessionEnvironment
-import kotlin.test.assertIs
-import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -21,6 +19,8 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
 
 /** Leaving the app saves the open project there and then, without waiting for the autosave's pause (docs/PROJECT_MODEL.md §8.2). CI runs it on an emulator. */
 @RunWith(AndroidJUnit4::class)

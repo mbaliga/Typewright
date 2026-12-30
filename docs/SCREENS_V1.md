@@ -435,17 +435,20 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
   (Groups · .fea · Control strings · Shaping preview).
 - **Content:** the control string in the user's font, with sidebearings as numbers under
   each glyph (Spacing) or pair values between glyphs (Kerning); the selected pair as an ink
-  block; the inspector (left · right · kern · group).
+  block; the inspector (left · right · advance · group · space, or the pair's); a proof under it in words the
+  drawn letters can spell, at four sizes on a large screen.
 - **Done when:** kerning groups and .fea round-trip through the UFO.
 
 ### S14 Check: Report
 - **Deck:** Check; left ‹; toggles **Report · Economy** ‖ **Plain · Raw**; right **↻**.
-- **Content:** the counts ("4 fail · 4 warn · 6 pass" of the 14 layer-two checks on
-  Android and web; plus layer one's count on desktop), with a severity bar (solid, then a
+- **Content:** the counts ("4 to fix · 4 to look at · 6 fine" of the 14 checks of our own on every
+  platform; plus Google Fonts' own where they run), with a severity bar (solid, then a
   hatched pattern, never colour); groups (Outlines · Metrics · Provenance · Names · Licence); each item as a
-  severity shape, a mono title, one sentence, the reviewer quote, and an accent action; a
-  last section, "What these checks do not measure"; a runtime line ("layer one: Fontspector
-  0.x on this computer", or "layer one needs the desktop app" on Android and web, in words).
+  severity shape, what is the matter in plain words, what to do about it, how many letters, and an accent
+  action. **Details** opens the trade's name for it, the font's own numbers, whose rule it is, the plot and the
+  reviewer quote; Raw opens them all and adds the tool's lines. A last section, "What these checks do not
+  measure"; a line that says whose checks ran ("Candlepunch's own checks, and Google Fonts' with Fontspector
+  0.x in this browser").
 - **Done when:** J2 passes, and the fail count matches a direct fontbakery run on desktop.
 
 ### S15 Check: Economy

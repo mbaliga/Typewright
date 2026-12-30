@@ -83,7 +83,7 @@ internal class SpacePageRig(
 
     /** Where the row's left edge is and how many dp each font unit takes, as the page lays the string out. */
     fun row(text: String = ControlStrings.WORKBOOK.first()): SpaceRowFit {
-        val maxEm = if (roomy) 170.0 else SpaceRowLayout.MAX_EM_DP
+        val maxEm = if (roomy) SpaceRowLayout.roomyEmDp(heightDp) else SpaceRowLayout.MAX_EM_DP
         return SpaceRowLayout.fit(string(text), font().unitsPerEm, columnDp - 2 * GUTTER, maxEm)
     }
 

@@ -122,7 +122,7 @@ class CheckControllerTest {
     @Test
     fun aPlatformWithoutLayerOneSaysSoAndNeverCompiles() =
         runBlocking<Unit> {
-            val reason = "Layer one needs the desktop app: Fontbakery and Fontspector run on a computer."
+            val reason = "Google Fonts' checks need the desktop app: Fontbakery and Fontspector run on a computer."
             val compiler = FakeCompiler.succeeding()
             val c = controller(compiler, FakeChecker(availability = LayerOneAvailability.Unavailable(reason), runtime = null))
             c.open(CheckTestProject.subject)
@@ -130,7 +130,7 @@ class CheckControllerTest {
             assertEquals(reason, (state.layerOne as LayerOneState.Unavailable).reason)
             assertEquals(0, compiler.calls.get(), "nothing was compiled")
             assertIs<LayerTwoState.Ready>(state.layerTwo)
-            assertEquals("Layer one needs the desktop app · layer two here", CheckText.runtimeLine(state))
+            assertEquals("Candlepunch's own checks · Google Fonts' checks need the desktop app", CheckText.runtimeLine(state))
         }
 
     @Test

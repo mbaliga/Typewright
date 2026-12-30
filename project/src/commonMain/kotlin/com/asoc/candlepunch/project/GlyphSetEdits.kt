@@ -68,7 +68,10 @@ object GlyphSetEdits {
         return Batch(if (built.size == 1) "Build ${built.single().glyph.name}" else "Build ${built.size} glyphs", commands)
     }
 
-    /** An empty glyph for [entry], as wide as the font's n, to be drawn in; null when the font has a glyph of that name already. */
+    /**
+     * An empty glyph for [entry], as wide as the font's n, to be drawn in; null when the font has a glyph of that name already. A space has
+     * nothing to draw, so it is made the width a space suits, and the no-break space the width of the font's own space.
+     */
     fun start(
         master: Master,
         entry: GlyphSetEntry,
@@ -76,11 +79,17 @@ object GlyphSetEdits {
         if (master.ufo.glyphs.any { it.name == entry.name }) return null
         val model = MODELS.firstNotNullOfOrNull { name -> master.ufo.glyphs.firstOrNull { it.name == name && it.contours.isNotEmpty() } }
         val em = master.ufo.fontInfo.unitsPerEm ?: DEFAULT_EM
-        val width = model?.advanceWidth ?: (em * WIDTH_SHARE).toInt()
+        val width =
+            when (entry.codePoint) {
+                SpaceGlyph.CODE -> SpaceGlyph.suggestedWidth(master.ufo)
+                NO_BREAK_SPACE -> SpaceGlyph.of(master.ufo)?.advanceWidth ?: SpaceGlyph.suggestedWidth(master.ufo)
+                else -> model?.advanceWidth ?: (em * WIDTH_SHARE).toInt()
+            }
         return AddGlyph(master.id, Glyph(entry.name, width, emptyList(), unicodes = listOfNotNull(entry.codePoint)))
     }
 
     private val MODELS = listOf("n", "o", "H")
+    private const val NO_BREAK_SPACE = 0xA0
     private const val DEFAULT_EM = 1000
     private const val X_HEIGHT_SHARE = 0.5
     private const val CAP_HEIGHT_SHARE = 0.7

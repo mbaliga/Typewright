@@ -217,7 +217,7 @@ internal fun acceptTrace(
         page.message = "This is still tracing ${source.glyphName} with the settings you just chose. Accept again when it has finished."
         return
     }
-    when (val result = project.session.execute(TraceFlow.acceptCommand(master, source, outcome))) {
+    when (val result = project.session.execute(TraceFlow.acceptCommand(project.session.state.value.font, master, source, outcome))) {
         is EditResult.Applied -> {
             val state = project.session.state.value
             val next = TraceFlow.nextUntraced(sources, source.glyphName) { TraceFlow.isLocked(state, master.id, it) }

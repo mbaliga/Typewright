@@ -4149,3 +4149,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     opens on; Google's checks on the finished file cover every weight. Ship could wait for every weight's report. Owner: lead.
 260. **Two weights that do not match in every letter are not one font file.** A font to try is then the open weight alone, Ship's folder the
     weight the font opens on, and both say so and which weight does not match. Owner: lead.
+261. **How wide a space starts is a rule of our own** (law 5): 0.42 of the font's n, else of its o, else 0.33 of its H, else a quarter of the em.
+    The shares are the middle ones over 18 published fonts measured in December 2026 (0.42 of the n, 0.33 of the H); no foundry's rule is
+    claimed. While nobody has set or locked it, it follows the letters as they are accepted. A designer who sets text large wants less, and
+    one who sets it small wants more: Space is where that is decided. Owner: lead.

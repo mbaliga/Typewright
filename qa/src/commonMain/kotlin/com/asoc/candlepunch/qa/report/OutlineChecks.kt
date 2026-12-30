@@ -133,6 +133,7 @@ internal fun nodeEconomyItem(
         action = CheckAction("See every glyph against its box", CheckRoute.OpenEconomy),
         basis = Basis.HEURISTIC,
         plot = worst?.let { ItemPlot(it.glyphName, it.onCurve, it.onCurveBox!!) },
+        letters = outliers.size,
         basisNote =
             "Each verdict is measured against the ${judged.first().onCurveBox!!.n} ${style.name} faces in qa/corpus. The fence's " +
                 "minimum slack of a quarter of Q3, the quarter of letters that turns a warning into a fail, and calling a count more " +
@@ -277,6 +278,7 @@ internal fun curvesArePolygonsItem(inputs: CheckInputs): CheckItem {
                 listOf("curved letters present: ${expected.joinToString(" ") { it.name }}") +
                     polygons.map(::polygonRawLine),
             ),
+        letters = polygons.size,
     )
 }
 
@@ -334,6 +336,7 @@ internal fun overshootItem(inputs: CheckInputs): CheckItem {
             "That a shape is round where its extreme is joined to a curve, and that it should poke about 6 to 20 units past a line at " +
                 "1000 units per em, are our heuristic (there is no published threshold). Flat-topped shapes are exempt.",
         raw = rawLines(findings.map { it.message }, empty = "no round shape sits on a metric line"),
+        letters = names.size,
     )
 }
 
@@ -386,6 +389,7 @@ private fun geometricItem(
         basis = Basis.PUBLISHED,
         basisNote = "$published (Fontbakery's published outline threshold). Fontbakery reports it as a warning, never a fail.",
         raw = rawLines(findings.map(::findingRawLine)),
+        letters = glyphs.size,
     )
 }
 
@@ -564,5 +568,6 @@ internal fun anchorsItem(inputs: CheckInputs): CheckItem {
         basis = Basis.HEURISTIC,
         basisNote = basisNote,
         raw = rawLines(findings.map { it.message }),
+        letters = missing.size,
     )
 }

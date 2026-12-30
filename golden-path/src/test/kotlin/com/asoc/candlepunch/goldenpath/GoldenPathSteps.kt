@@ -465,7 +465,7 @@ object GoldenPathSteps {
      * A success is checked against the seed project: family name, units per em, every glyph's advance and ink box within 2
      * units, the cmap, no ERROR line in the log, and the sources untouched. Then S-ufo itself, which holds Hyle Deco's
      * quadratic outlines as `qcurve` points exactly as an import keeps them, is built the same way, so a
-     * font opened from a TTF compiles too.
+     * font opened from a TTF compiles too. Last, a font made only from a photographed sheet: nobody draws a space, and the font has one.
      */
     fun step5CompileTtf() {
         val seedProject = Seeds.newSProject()
@@ -499,6 +499,16 @@ object GoldenPathSteps {
             },
             "the build copy should have been rewritten as cubic, and the log say so",
         )
+
+        // From a sheet of paper to a font file: the space between words is in it, at a width that suits its n.
+        val fromPaper = ScanSteps.fontFromPaper()
+        val font = readSfntFont(compileOnTheRealBackend(fromPaper, "ScanSeed").binaries.single().bytes)
+
+        fun advanceOf(character: Char): Int =
+            checkNotNull(font.glyphForCodePoint(character.code)) { "the font from paper has no '$character'" }.advanceWidth
+        val share = advanceOf(' ').toDouble() / advanceOf('n')
+        println("GOLDEN 5: from paper, the space is ${advanceOf(' ')} units, $share of the n")
+        assertTrue(share in 0.3..0.5, "the space should be between a third and a half of the n, was $share")
     }
 
     /** The single [CompileResult.Success] in [result], or a [fail] that quotes the backend's own reason and log. */

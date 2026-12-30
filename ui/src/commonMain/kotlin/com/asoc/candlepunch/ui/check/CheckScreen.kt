@@ -152,7 +152,7 @@ fun CheckScreen(
 private const val NO_GLYPHS = "This project has no glyphs yet, so there is nothing to check. Draw a letter or open a font, then run Check."
 private const val NO_CORPUS = "This build cannot read the measured faces on this device, so there is nothing to compare against."
 private const val NO_CLASS =
-    "No class is declared and too few letters are drawn for our heuristic to read one. Choose one to compare against."
+    "No style is chosen and too few letters are drawn to estimate one. Choose one to compare against."
 private const val TAP_A_STYLE = "Tap a style to compare against a different box."
 private const val CHOOSE_A_STYLE = "Choose a style above to compare."
 
@@ -160,7 +160,7 @@ private const val CHOOSE_A_STYLE = "Choose a style above to compare."
 private const val PAGE_MAX_WIDTH_DP = 1080
 
 /** Why the right circle cannot run again just now. */
-private const val RUNNING_NOW = "Running now. Cancel layer one on the page, or wait for it to finish."
+private const val RUNNING_NOW = "Running now. Cancel Google Fonts' checks on the page, or wait for it to finish."
 
 /** The page itself, drawn from its [run] state with no coroutines of its own: what [CheckScreen] shows and what a screenshot test draws. */
 @Composable

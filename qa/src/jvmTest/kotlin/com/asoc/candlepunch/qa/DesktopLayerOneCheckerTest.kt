@@ -121,7 +121,7 @@ class DesktopLayerOneCheckerTest {
         val checker = NeedsDesktopLayerOneChecker()
         val availability = runSuspend { checker.availability() }
         assertIs<LayerOneAvailability.Unavailable>(availability)
-        assertTrue(availability.reason.startsWith("Layer one needs the desktop app"), availability.reason)
+        assertTrue(availability.reason.startsWith("Google Fonts' checks need the desktop app"), availability.reason)
         val report = runSuspend { checker.check(input) }
         assertEquals(CheckStatus.SKIP, report.results.single().status)
         assertEquals(availability.reason, report.results.single().message)

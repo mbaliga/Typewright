@@ -12,6 +12,7 @@ import com.asoc.candlepunch.qa.LayerOneReport
 import com.asoc.candlepunch.qa.report.EconomySort
 import com.asoc.candlepunch.qa.report.buildCheckReport
 import com.asoc.candlepunch.qa.report.economyListing
+import com.asoc.candlepunch.qa.report.plain
 import com.asoc.candlepunch.ui.Screenshot
 import com.asoc.candlepunch.ui.ScreenshotHarness
 import com.asoc.candlepunch.ui.TextCapture
@@ -25,6 +26,7 @@ import com.asoc.candlepunch.ui.tokens.toColor
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.TimeSource
 
@@ -40,7 +42,7 @@ class CheckScreenshotTest {
     private val subject = CheckTestProject.subject
     private val layerTwo = LayerTwoState.Ready(buildCheckReport(subject.inputs))
     private val needsDesktop =
-        LayerOneState.Unavailable("Layer one needs the desktop app: Fontbakery and Fontspector run on a computer, not on this device.")
+        LayerOneState.Unavailable("Google Fonts' checks need the desktop app: Fontbakery and Fontspector run on a computer.")
 
     private val phoneRun = CheckRunState(layerTwo = layerTwo, layerOne = needsDesktop, probed = true)
 
@@ -148,7 +150,12 @@ class CheckScreenshotTest {
 
     @Test
     fun theReportIsDrawnFromTheProjectsOwnNumbersAndTitles() {
-        val page = shotWithText("check-report-phone")
+        val plain = shotWithText("check-report-phone")
+        // In plain words first: every one of the fourteen checks says what is the matter, and the terms and the numbers wait under Details.
+        for (item in layerTwo.report.items) assertTrue(plain.has(item.plain.title), "${item.plain.title} is not on the page")
+        assertTrue(plain.has("Details ›"))
+        assertFalse(plain.has("Your T has 1,763 points."), "the numbers are one tap further")
+        val page = shotWithText("check-report-phone-raw", page = CheckPageState(raw = true))
         // The page is titled with the project's own name, and says what the project's own T has: 1,763 points.
         assertTrue(page.has("Check · Hyle Deco Regular"), "the title names the open project")
         assertTrue(page.has("Your T has 1,763 points."), "the node-economy sentence quotes the project's own T")
@@ -223,7 +230,7 @@ class CheckScreenshotTest {
             )
         val page = shotWithText("check-error", failed)
         assertTrue(page.isVisible(cause), "the cause is drawn where it is seen, not only held in the state")
-        assertTrue(page.isVisible("Layer one stopped while compiling the project with fontmake"), "the heading is a sentence")
+        assertTrue(page.isVisible("Google Fonts' checks stopped while compiling the project with fontmake"), "the heading is a sentence")
         assertTrue(!page.has("while it was"), "the old heading put a command after 'was'")
         assertTrue(page.isVisible("Run again ›"), "and there is a way to try again")
     }
@@ -259,7 +266,7 @@ class CheckScreenshotTest {
         val run = CheckRunState(layerTwo = layerTwo, layerOne = LayerOneState.Done(report, subject.version), runtime = tool, probed = true)
         val closed = shotWithText("check-layer-one-notes", run)
         assertTrue(
-            closed.has("5 checks · 1 fail · 1 warn · 1 pass · 1 skipped · 1 note"),
+            closed.has("5 checks · 1 to fix · 1 to look at · 1 fine · 1 skipped · 1 note"),
             "the note has its own count, apart from the warning",
         )
         assertTrue(closed.has("NOTES · NOT PROBLEMS") && closed.has("com.google.fonts/check/superfamily/list"))
@@ -313,7 +320,7 @@ class CheckScreenshotTest {
     fun theDesktopWidthKeepsALineReadable() {
         // On a 1,280 dp screen the sentences are set in a column no wider than the page's own cap, not across the whole window.
         val wide = shotWithText("check-report-desktop", width = 1280, height = 800, density = 1f)
-        val sentences = layerTwo.report.items.map { it.summary }
+        val sentences = layerTwo.report.items.mapNotNull { it.plain.advice }
         val widest = sentences.flatMap { sentence -> wide.containing(sentence) }.maxOf { it.bounds.width }
         assertTrue(widest <= 720f, "a sentence was set ${widest.toInt()} dp wide on a 1,280 dp screen; the cap is 720 dp")
         assertTrue(widest > 400f, "the sentences are still set in a real column: ${widest.toInt()} dp")

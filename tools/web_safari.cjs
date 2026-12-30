@@ -157,7 +157,7 @@ const PAGES = [
   ['Trace', /Trace/],
   ['Draw', /^Drawing\. /],
   ['Space', /^Control string /],
-  ['Check', /Layer one: Fontspector/],
+  ['Check', /Google Fonts' with Fontspector/],
   ['Ship', /^Save a font to try/],
   ['Learn', /Learn/],
   ['Workbook', /Workbook/],

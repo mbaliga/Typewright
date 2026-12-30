@@ -113,6 +113,8 @@ data class CheckItem(
     val basisNote: String,
     val raw: String,
     val plot: ItemPlot? = null,
+    /** How many of the font's letters it is about, where it is about letters. */
+    val letters: Int? = null,
 ) {
     init {
         // A check that could not judge has no verdict for a reviewer's words to describe, or for a fix to answer.

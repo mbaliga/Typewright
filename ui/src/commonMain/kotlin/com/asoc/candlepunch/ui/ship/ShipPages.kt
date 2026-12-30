@@ -328,7 +328,7 @@ private fun BlockerRow(
     val link = if (blocker.route == ShipRoute.Check) "Open it in Check" else "Set it in Font info"
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         BasicText(
-            text = "● ${blocker.title}".uppercase() + if (blocker.source == BlockerSource.LAYER_ONE) " · LAYER ONE" else "",
+            text = "● ${blocker.title}".uppercase() + if (blocker.source == BlockerSource.LAYER_ONE) " · GOOGLE FONTS' CHECKS" else "",
             style = labelStyle(fg, size = 9.5, tracking = 0.08),
         )
         // The sentence and its link in one run, as the board's own rows do.
@@ -672,12 +672,12 @@ internal fun StoppedPage(
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         BasicText(
             text =
-                "${ShipMark.FAIL.shape} The compiled font has ${blockers.size} " +
-                    "${if (blockers.size == 1) "fail" else "fails"} in Google Fonts' own checks",
+                "${ShipMark.FAIL.shape} Google Fonts' checks found ${blockers.size} " +
+                    "${if (blockers.size == 1) "thing" else "things"} to fix in the finished font",
             style = sentenceStyle(fg, size = 13.0, weight = FontWeight.SemiBold),
         )
         BasicText(
-            text = "Nothing was written, because Ship stops while Check has fails. Your project and the folder are as they were.",
+            text = "Nothing was written, because Google Fonts' checks found something to fix. Your project is as it was.",
             style = sentenceStyle(muted, size = 12.0),
         )
         for (blocker in blockers) BlockerRow(texture, blocker, actions)

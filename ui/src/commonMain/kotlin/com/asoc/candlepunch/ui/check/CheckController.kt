@@ -300,7 +300,7 @@ class CheckController(
             throw cancelled
         } catch (failure: Throwable) {
             val stage = (mutable.value.layerOne as? LayerOneState.Running)?.stage ?: LayerOneStage.COMPILE
-            val cause = "Layer one stopped: ${failure.message ?: failure::class.simpleName}."
+            val cause = "Google Fonts' checks stopped: ${failure.message ?: failure::class.simpleName}."
             mutable.update { it.copy(layerOne = LayerOneState.Failed(stage, cause, log.value, compiler)) }
         }
     }
@@ -308,7 +308,9 @@ class CheckController(
     /** Why layer one cannot run on this platform now, in the backend's own words, or null when it can. */
     private suspend fun whyLayerOneCannotRun(): String? {
         (layerOne.availability() as? LayerOneAvailability.Unavailable)?.let { return it.reason }
-        (compile.availability() as? BackendAvailability.Unavailable)?.let { return "Layer one needs a compiled font, and ${it.reason}" }
+        (compile.availability() as? BackendAvailability.Unavailable)?.let {
+            return "Google Fonts' checks need a compiled font, and ${it.reason}"
+        }
         return null
     }
 

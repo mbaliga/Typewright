@@ -77,7 +77,8 @@ class CheckControllerPythonIntegrationTest {
                 "the report names its tool: ${layerOne.report.tool}",
             )
             // The page's runtime line names the real tool and version.
-            assertTrue(CheckText.runtimeLine(done).startsWith("Layer one: ${layerOne.report.tool?.tool} "), CheckText.runtimeLine(done))
+            val line = CheckText.runtimeLine(done)
+            assertTrue(line.startsWith("Candlepunch's own checks, and Google Fonts' with ${layerOne.report.tool?.tool} "), line)
             // The traced font fails Google Fonts' own profile somewhere, and layer two fails it too.
             assertTrue(layerOne.report.counts.fail > 0, "Hyle Deco, as a traced font, should fail some layer-one check")
             assertTrue(checkNotNull(done.report).counts.fail > 0)

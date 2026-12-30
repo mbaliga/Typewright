@@ -9,10 +9,12 @@ import com.asoc.candlepunch.project.AcceptTrace
 import com.asoc.candlepunch.project.AddGlyph
 import com.asoc.candlepunch.project.Batch
 import com.asoc.candlepunch.project.FontCommand
+import com.asoc.candlepunch.project.FontState
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.LockState
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.project.ProjectState
+import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.scripts.sheets.PaperSize
 import com.asoc.candlepunch.scripts.sheets.PrintScript
 import com.asoc.candlepunch.scripts.sheets.SheetLayout
@@ -89,30 +91,29 @@ object TraceFlow {
     /**
      * What Accept sends the project for [source]'s glyph: the outline replaced and the glyph approved, as one history entry. A
      * glyph the font does not have yet is added first (with its code point, and the advance the trace suggests), in the same
-     * entry. A glyph that already has an outline keeps its advance; Space is where that is decided.
+     * entry. A glyph that already has an outline keeps its advance; Space is where that is decided. A font with no space between
+     * words gets one in the same entry too ([SpaceGlyph]): a sheet has no box for it, and nobody would miss it until the text ran on.
      */
     fun acceptCommand(
+        font: FontState,
         master: Master,
         source: TraceSource,
         outcome: TraceOutcome,
     ): FontCommand {
         val ref = GlyphRef(master.id, source.glyphName)
         val existing = master.ufo.glyphs.firstOrNull { it.name == source.glyphName }
-        val accept =
-            AcceptTrace(
-                ref,
-                outcome.contours,
-                if (existing == null ||
-                    existing.contours.isEmpty()
-                ) {
-                    outcome.suggestedAdvance
-                } else {
-                    null
-                },
-            )
-        if (existing != null) return accept
+        val advance = if (existing == null || existing.contours.isEmpty()) outcome.suggestedAdvance else null
         val added = Glyph(source.glyphName, outcome.suggestedAdvance, emptyList(), unicodes = listOfNotNull(source.codePoint))
-        return Batch("Accept trace", listOf(AddGlyph(master.id, added), accept))
+        val drawn = (existing ?: added).let { it.copy(contours = outcome.contours, advanceWidth = advance ?: it.advanceWidth) }
+        val locked = SpaceGlyph.of(master.ufo)?.let { font.locks[GlyphRef(master.id, it.name)]?.state == LockState.LOCKED } ?: false
+        val accept = AcceptTrace(ref, outcome.contours, advance)
+        val commands =
+            listOfNotNull(
+                AddGlyph(master.id, added).takeIf { existing == null },
+                accept,
+                SpaceGlyph.keepingUp(master, drawn, locked),
+            )
+        return commands.singleOrNull() ?: Batch(accept.label, commands)
     }
 
     /** Whether [glyph] is locked in [state]'s master [master]. */

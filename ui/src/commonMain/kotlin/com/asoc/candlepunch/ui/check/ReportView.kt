@@ -15,7 +15,11 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -37,6 +41,7 @@ import com.asoc.candlepunch.qa.report.ItemPlot
 import com.asoc.candlepunch.qa.report.NotMeasured
 import com.asoc.candlepunch.qa.report.Severity
 import com.asoc.candlepunch.qa.report.SeverityBar
+import com.asoc.candlepunch.qa.report.plain
 import com.asoc.candlepunch.qa.report.statText
 import com.asoc.candlepunch.qa.report.withThousands
 import com.asoc.candlepunch.ui.shell.TwoPanes
@@ -71,13 +76,23 @@ internal val CheckStatus.shape: String
             CheckStatus.INFO -> NOTE_SHAPE
         }
 
+/** What a verdict is called on the page: what it asks of the person, not the tool's own word for it. */
+internal val Severity.said: String
+    get() =
+        when (this) {
+            Severity.FAIL -> "to fix"
+            Severity.WARN -> "to look at"
+            Severity.PASS -> "fine"
+            Severity.NOT_MEASURED -> "not checked"
+        }
+
 /** The word that goes with a layer-one status's shape; a tool's INFO is a note, never a warning. */
 internal val CheckStatus.word: String
     get() =
         when (this) {
-            CheckStatus.FAIL -> Severity.FAIL.word
-            CheckStatus.WARN -> Severity.WARN.word
-            CheckStatus.PASS -> Severity.PASS.word
+            CheckStatus.FAIL -> Severity.FAIL.said
+            CheckStatus.WARN -> Severity.WARN.said
+            CheckStatus.PASS -> Severity.PASS.said
             CheckStatus.SKIP -> "skipped"
             CheckStatus.INFO -> "note"
         }
@@ -85,10 +100,10 @@ internal val CheckStatus.word: String
 private const val NOTE_SHAPE = "i"
 
 /**
- * Check, Report (S14): the counts and the severity bar, then the fourteen layer-two checks in groups, each with
- * its shape, its mono title, one plain sentence that quotes the project's own numbers, what a reviewer said when it
- * went wrong, and a link that goes where the fix is. Then layer one, wherever it can run, and last what these
- * checks do not measure. Plain reads the sentences; [raw] shows the same findings as the tool prints them.
+ * Check, Report (S14): the counts and the severity bar, then the fourteen checks of our own in groups, each with its shape, what is the
+ * matter in plain words, what to do about it and a link that goes where the fix is. The name a type designer knows it by, the project's own
+ * numbers, what the line rests on and what a reviewer said when it went wrong are under Details. Then Google Fonts' checks, wherever they can
+ * run, and last what these checks do not measure. [raw] opens every Details and adds the findings as the tool prints them.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -111,7 +126,7 @@ internal fun ReportPage(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     BasicText(text = group.group.title.uppercase(), style = labelStyle(muted))
                     Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
-                        for (item in group.items) CheckItemView(texture, item, raw, actions.onRoute)
+                        for (item in group.items) key(item.id) { CheckItemView(texture, item, raw, actions.onRoute) }
                     }
                 }
             }
@@ -127,7 +142,7 @@ internal fun ReportPage(
                     CountStat(counts.pass, Severity.PASS, fg)
                     if (counts.notMeasured > 0) CountStat(counts.notMeasured, Severity.NOT_MEASURED, fg)
                     BasicText(
-                        text = "${counts.total} layer-two checks, sorted by what a reviewer attacks first",
+                        text = "${counts.total} checks of our own, the ones a reviewer looks at first on top",
                         style = sentenceStyle(muted, size = 12.0),
                         modifier = Modifier.widthIn(max = 130.dp),
                     )
@@ -135,7 +150,9 @@ internal fun ReportPage(
                 SeverityBarView(counts.bar(), texture)
                 (run.layerOne as? LayerOneState.Done)?.report?.counts?.let { layerOne ->
                     BasicText(
-                        text = "Layer one · ${layerOne.fail} fail · ${layerOne.warn} warn · ${layerOne.pass} pass".uppercase(),
+                        text =
+                            "Google Fonts' checks · ${layerOne.fail} to fix · ${layerOne.warn} to look at · ${layerOne.pass} fine"
+                                .uppercase(),
                         style = labelStyle(fg, size = 9.5, tracking = 0.06),
                     )
                 }
@@ -156,7 +173,7 @@ private fun CountStat(
 ) {
     Column {
         BasicText(text = count.withThousands(), style = sentenceStyle(color, size = 17.0, weight = FontWeight.SemiBold))
-        BasicText(text = "${severity.shape} ${severity.word}", style = sentenceStyle(color, size = 12.0))
+        BasicText(text = "${severity.shape} ${severity.said}", style = sentenceStyle(color, size = 12.0))
     }
 }
 
@@ -170,9 +187,10 @@ private fun CheckItemView(
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
-    val passed = item.severity == Severity.PASS
-    // A reviewer's words and a fix answer a verdict; a check that could not judge has neither.
+    val plain = item.plain
+    // A fix answers a verdict; what passed, or could not be judged, has nothing to open.
     val judged = item.severity == Severity.FAIL || item.severity == Severity.WARN
+    var open by remember { mutableStateOf(false) }
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         BasicText(
             text = item.severity.shape,
@@ -180,39 +198,68 @@ private fun CheckItemView(
             modifier = Modifier.widthIn(min = 12.dp).padding(top = 1.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.weight(1f)) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            BasicText(
+                text = plain.title,
+                style =
+                    if (judged) {
+                        sentenceStyle(fg, size = 14.5, weight = FontWeight.SemiBold)
+                    } else {
+                        sentenceStyle(muted)
+                    },
+            )
+            plain.advice?.let { BasicText(text = it, style = sentenceStyle(if (judged) fg else muted)) }
+            if (judged) {
+                val letters = item.letters ?: 0
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (letters > 0) {
+                        BasicText(
+                            text = "${letters.withThousands()} ${if (letters == 1) "letter" else "letters"}",
+                            style = sentenceStyle(muted),
+                        )
+                    }
+                    item.action?.let { action -> ActionLink(action.label, texture, onClick = { onRoute(action.route) }) }
+                    if (!raw) ActionLink(if (open) "Hide details" else "Details", texture, onClick = { open = !open })
+                }
+            }
+            if (raw || (open && judged)) ItemDetails(texture, item, judged)
+            if (raw) RawPanel(texture, "basis: ${item.basis.label}\n${item.basisNote}\n\n${item.raw}")
+        }
+    }
+}
+
+/** What stands behind a finding: its name in the trade, the project's own numbers, whose rule it is, the plot, and a reviewer's own words. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ItemDetails(
+    texture: CanvasTexture,
+    item: CheckItem,
+    judged: Boolean,
+) {
+    val fg = texture.fg.toColor()
+    val muted = texture.muted.toColor()
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp), modifier = Modifier.padding(top = 4.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            BasicText(
+                text = item.title,
+                style = Typography.mono(sizeSp = 11.5, weight = FontWeight.SemiBold).copy(color = fg, letterSpacing = 0.02.em),
+                modifier = Modifier.alignByBaseline(),
+            )
+            val whose = item.basis.label.takeIf { item.basis == Basis.HEURISTIC }
+            for (note in listOfNotNull(item.detail, whose?.let { "· $it" })) {
                 BasicText(
-                    text = item.title,
-                    style = Typography.mono(sizeSp = 11.5, weight = FontWeight.SemiBold).copy(color = fg, letterSpacing = 0.02.em),
+                    text = note.uppercase(),
+                    style = labelStyle(muted, size = 9.0, tracking = 0.06),
                     modifier = Modifier.alignByBaseline(),
                 )
-                item.detail?.let {
-                    BasicText(
-                        text = it.uppercase(),
-                        style = labelStyle(muted, size = 9.0, tracking = 0.06),
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                }
-                if (item.basis == Basis.HEURISTIC) {
-                    BasicText(
-                        text = "· ${item.basis.label.uppercase()}",
-                        style = labelStyle(muted, size = 9.0, tracking = 0.06),
-                        modifier = Modifier.alignByBaseline(),
-                    )
-                }
             }
-            BasicText(text = item.summary, style = sentenceStyle(if (passed) muted else fg))
-            if (judged) item.plot?.let { MiniPlot(texture, it) }
-            if (judged) {
-                item.reviewerQuote?.let {
-                    BasicText(
-                        text = "Reviewer: “$it”",
-                        style = sentenceStyle(muted, size = 12.0).copy(fontStyle = FontStyle.Italic),
-                    )
-                }
-                item.action?.let { action -> ActionLink(action.label, texture, onClick = { onRoute(action.route) }) }
+        }
+        BasicText(text = item.summary, style = sentenceStyle(fg))
+        // A reviewer's words describe a verdict; a check that could not judge has none.
+        if (judged) {
+            item.plot?.let { MiniPlot(texture, it) }
+            item.reviewerQuote?.let {
+                BasicText(text = "Reviewer: “$it”", style = sentenceStyle(muted, size = 12.0).copy(fontStyle = FontStyle.Italic))
             }
-            if (raw) RawPanel(texture, "basis: ${item.basis.label}\n${item.basisNote}\n\n${item.raw}")
         }
     }
 }
@@ -290,14 +337,14 @@ private fun LayerOneNotice(
     when (val state = run.layerOne) {
         is LayerOneState.Running -> {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                BasicText(text = "LAYER ONE · RUNNING", style = labelStyle(muted))
+                BasicText(text = "GOOGLE FONTS' CHECKS · RUNNING", style = labelStyle(muted))
                 LayerOneRunning(texture, state, showOutput, actions)
             }
         }
 
         is LayerOneState.Failed -> {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                BasicText(text = "LAYER ONE · STOPPED", style = labelStyle(muted))
+                BasicText(text = "GOOGLE FONTS' CHECKS · STOPPED", style = labelStyle(muted))
                 BasicText(
                     text = "${Severity.FAIL.shape} ${CheckText.failureHeading(state.stage, state.compiler)}",
                     style = sentenceStyle(fg, size = 12.5, weight = FontWeight.SemiBold),
@@ -315,7 +362,7 @@ private fun LayerOneNotice(
 
         LayerOneState.Cancelled -> {
             Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 12.dp)) {
-                BasicText(text = "LAYER ONE · CANCELLED", style = labelStyle(muted))
+                BasicText(text = "GOOGLE FONTS' CHECKS · CANCELLED", style = labelStyle(muted))
                 BasicText(text = "Cancelled. Nothing in your project changed.", style = sentenceStyle(fg))
                 ActionLink("Run again", texture, onClick = actions.onRunAgain)
             }
@@ -340,12 +387,12 @@ private fun LayerOneSection(
     val muted = texture.muted.toColor()
     val state = run.layerOne
     if (state is LayerOneState.Running || state is LayerOneState.Failed || state == LayerOneState.Cancelled) return
-    val heading = "Layer one" + (run.runtime?.let { " · ${it.description}" } ?: "")
+    val heading = "Google Fonts' checks" + (run.runtime?.let { " · ${it.description}" } ?: "")
     BasicText(text = heading.uppercase(), style = labelStyle(muted))
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
         when (state) {
             LayerOneState.NotRun -> {
-                BasicText(text = "Layer one has not run on this drawing yet.", style = sentenceStyle(fg))
+                BasicText(text = "Google Fonts' checks have not run on this drawing yet.", style = sentenceStyle(fg))
                 ActionLink("Run it now", texture, onClick = actions.onRunAgain)
             }
 
@@ -404,7 +451,7 @@ private fun LayerOneResults(
         }
         if (findings.isEmpty()) {
             BasicText(
-                text = "No check failed or warned. A green report means “will not break”, not “is good”.",
+                text = "Nothing to fix. That means “will not break”, not “is good”.",
                 style = sentenceStyle(muted),
             )
         }
@@ -436,12 +483,12 @@ private fun LayerOneResults(
     }
 }
 
-/** Layer one's tally: `140 checks · 1 fail · 2 warn · 130 pass · 3 skipped`, with `· 4 notes` only when the tool made some. */
+/** Layer one's tally: `140 checks · 1 to fix · 2 to look at · 130 fine · 3 skipped`, with `· 4 notes` only when the tool made some. */
 internal fun layerOneCountsLine(report: LayerOneReport): String {
     val c = report.counts
     val notes = if (c.info > 0) " · ${c.info.withThousands()} ${if (c.info == 1) "note" else "notes"}" else ""
-    return "${report.results.size.withThousands()} checks · ${c.fail.withThousands()} fail · ${c.warn.withThousands()} warn · " +
-        "${c.pass.withThousands()} pass · ${c.skip.withThousands()} skipped$notes"
+    return "${report.results.size.withThousands()} checks · ${c.fail.withThousands()} to fix · ${c.warn.withThousands()} to look at · " +
+        "${c.pass.withThousands()} fine · ${c.skip.withThousands()} skipped$notes"
 }
 
 /** One check that passed: its shape, its id in mono, and the tool's own description of it. */
@@ -475,10 +522,11 @@ private fun OutcomeView(
             modifier = Modifier.widthIn(min = 12.dp).padding(top = 1.dp),
         )
         Column(verticalArrangement = Arrangement.spacedBy(3.dp), modifier = Modifier.weight(1f)) {
+            outcome.title?.let { BasicText(text = it, style = sentenceStyle(fg, weight = FontWeight.SemiBold)) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 BasicText(
                     text = outcome.id,
-                    style = Typography.mono(sizeSp = 11.0, weight = FontWeight.SemiBold).copy(color = fg, letterSpacing = 0.02.em),
+                    style = Typography.mono(sizeSp = 10.5).copy(color = muted, letterSpacing = 0.02.em),
                     modifier = Modifier.alignByBaseline(),
                 )
                 BasicText(

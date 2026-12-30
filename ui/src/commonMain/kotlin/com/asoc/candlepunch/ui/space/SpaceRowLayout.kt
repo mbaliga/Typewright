@@ -17,6 +17,12 @@ object SpaceRowLayout {
     /** The biggest the string is set, in dp per em: the board's 72. */
     const val MAX_EM_DP = 72.0
 
+    /**
+     * The biggest the string is set where the page has the room of a tablet or a computer and is [pageHeightDp] high: a share of the height, so
+     * that the string is the largest thing there and the proof still has its place under it.
+     */
+    fun roomyEmDp(pageHeightDp: Double): Double = (pageHeightDp * ROOMY_SHARE).coerceIn(ROOMY_LEAST_DP, ROOMY_MOST_DP)
+
     /** The smallest, below which letters are left off rather than made smaller. */
     const val MIN_EM_DP = 34.0
 
@@ -104,4 +110,7 @@ object SpaceRowLayout {
     }
 
     private const val EPSILON = 0.5
+    private const val ROOMY_SHARE = 0.36
+    private const val ROOMY_LEAST_DP = 170.0
+    private const val ROOMY_MOST_DP = 420.0
 }
