@@ -146,8 +146,10 @@ class BrowserProjects(
         return location
     }
 
+    override fun keepsItself(location: ProjectLocation): Boolean = !nameIn(location).isNullOrEmpty()
+
     /** Deletes the project at [location] from the browser for good; false when it is not one of the browser's own. */
-    suspend fun remove(location: ProjectLocation): Boolean {
+    override suspend fun remove(location: ProjectLocation): Boolean {
         val name = nameIn(location)?.takeIf { it.isNotEmpty() } ?: return false
         bpDeleteAll(name.toJsString()).await<JsAny?>()
         return true

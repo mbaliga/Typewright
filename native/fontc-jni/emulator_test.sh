@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: Apache-2.0
-# Runs FontcDeviceTest on the emulator or phone adb sees (.github/workflows/fontc.yml), and says what the device said.
+# Runs FontcDeviceTest and SaveOnLeavingDeviceTest on the emulator or phone adb sees (.github/workflows/fontc.yml), and says what the device said.
 # Gradle only names a failing device test, so on a failure this prints its stack trace and any crash, and still fails.
 set -uo pipefail
 cd "$(dirname "$0")/../.."
@@ -8,7 +8,7 @@ cd "$(dirname "$0")/../.."
 echo "page size: $(adb shell getconf PAGE_SIZE)"
 adb logcat -c || true
 ./gradlew :app-android:connectedDebugAndroidTest \
-  -Pandroid.testInstrumentationRunnerArguments.class=com.asoc.candlepunch.app.android.FontcDeviceTest
+  -Pandroid.testInstrumentationRunnerArguments.class=com.asoc.candlepunch.app.android.FontcDeviceTest,com.asoc.candlepunch.app.android.SaveOnLeavingDeviceTest
 status=$?
 
 adb logcat -d -s FontcDeviceTest:I

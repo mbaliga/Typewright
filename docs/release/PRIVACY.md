@@ -12,8 +12,19 @@ Last updated: for version 1.0.0-rc1. Publisher: Madhav Baliga, as A System of Ce
 ## What stays on your device
 
 Your projects (UFO and JSON files), the photographs you take of a sheet, the fonts you open or make, your
-settings and your themes are files on your own device, in the places you chose. On the web preview they live in
-the browser tab, and a project you do not download is gone when the tab closes. We never see any of it.
+settings and your themes are files on your own device, in the places you chose. We never see any of it.
+
+**In the browser version** they are kept by the browser itself, in the storage it gives this site on that device, so
+that a project is still there after you close the tab. That holds on a shared or borrowed computer too: whoever uses the
+same browser after you can open what you left. The app keeps:
+
+- your projects, with their letters, their photographs of sheets and your notes;
+- the list of recent projects, your settings and your themes.
+
+To delete one project, press and hold it in Projects and choose "Delete from this browser". To delete everything, clear
+this site's data in the browser's settings, or work in a private window, which clears it when you close it. The browser can also
+clear it by itself: Safari does after about seven days without a visit, and any browser may when it needs the room.
+Download a copy of what you want to keep.
 
 Android's home-screen widgets show counts, times and lesson titles from the project you have open. They never show
 its name, its letters or where it is kept, and what they show is held in the app's own private storage.

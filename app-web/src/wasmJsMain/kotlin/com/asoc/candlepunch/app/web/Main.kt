@@ -53,7 +53,9 @@ fun main() {
     document.addEventListener("visibilitychange") {
         if (documentIsHidden()) workspaceScope.launch { workspace.flush() }
     }
-    window.addEventListener("beforeunload") {
+    window.addEventListener("beforeunload") { event ->
+        // The browser does not wait for a save, so while one is still to be done it asks in its own words whether to leave.
+        if (workspace.current.value?.hasUnsavedWork == true) event.preventDefault()
         workspaceScope.launch { workspace.flush() }
     }
 

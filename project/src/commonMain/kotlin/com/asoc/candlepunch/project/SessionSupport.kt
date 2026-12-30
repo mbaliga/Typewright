@@ -33,10 +33,14 @@ class SessionEnvironment(
     fun now(): Instant = clock.now().truncatedToProjectSeconds()
 }
 
-/** Autosave's timing (docs/PROJECT_MODEL.md §8.1): debounce after the last change, capped from the first unsaved one. */
+/**
+ * Autosave's timing (docs/PROJECT_MODEL.md §8.1): debounce after the last change, capped from the first unsaved one. A save that failed is tried
+ * again after each of [retryMillis] in turn, and then not until the next change or [ProjectSession.flush].
+ */
 data class AutosavePolicy(
     val debounceMillis: Long = 1_500,
     val maxDelayMillis: Long = 10_000,
+    val retryMillis: List<Long> = listOf(5_000, 30_000, 120_000),
     val enabled: Boolean = true,
 )
 
@@ -79,6 +83,11 @@ sealed interface OpenResult {
         val found: Int,
         val session: ProjectSession,
     ) : OpenResult
+
+    /** Nothing was opened: the open project, [name], has work that could not be saved, and it stays open ([ProjectWorkspace.mayLeaveUnsaved]). */
+    data class StillUnsaved(
+        val name: String,
+    ) : OpenResult
 }
 
 /** [ProjectSession.create]'s outcome. */
@@ -96,6 +105,11 @@ sealed interface CreateResult {
     /** The target could not be written to. */
     data class NotWritable(
         val message: String,
+    ) : CreateResult
+
+    /** Nothing was made: the open project, [name], has work that could not be saved, and it stays open ([ProjectWorkspace.mayLeaveUnsaved]). */
+    data class StillUnsaved(
+        val name: String,
     ) : CreateResult
 }
 

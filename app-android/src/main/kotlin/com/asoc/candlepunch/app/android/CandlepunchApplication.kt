@@ -75,6 +75,14 @@ class CandlepunchApplication : Application() {
         )
     }
 
+    /**
+     * Saves the open project at once, for the moment the app leaves the screen: Android may end the process soon after. It runs on [appScope],
+     * so it goes on when the activity that asked for it is gone.
+     */
+    fun saveNow() {
+        appScope.launch { workspace.flush() }
+    }
+
     private val widgetOpeningFlow = MutableStateFlow(false)
 
     /** True while a widget tap is opening a recent project; `MainActivity` holds its UI back until then. */
@@ -127,6 +135,10 @@ class CandlepunchApplication : Application() {
 
             is OpenResult.Damaged -> {
                 getString(R.string.widget_open_failed, entry.name, result.message)
+            }
+
+            is OpenResult.StillUnsaved -> {
+                getString(R.string.widget_open_still_unsaved, result.name)
             }
         }
     }

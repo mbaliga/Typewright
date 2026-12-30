@@ -141,6 +141,10 @@ class ProjectImporter(
                     is CreateResult.NotWritable -> {
                         return@replacingCurrent Attempt.Failed("That folder isn't writable: ${result.message}")
                     }
+
+                    is CreateResult.StillUnsaved -> {
+                        return@replacingCurrent Attempt.Failed(stillUnsaved(result.name))
+                    }
                 }
             }
             Attempt.Failed("There are already too many folders named “${spec.name}” there.")
@@ -197,6 +201,7 @@ class ProjectImporter(
                 is OpenResult.NewerFormat -> Attempt.Done(prepared.session)
                 is OpenResult.NotAProject -> Attempt.Failed("The folder was prepared but did not open as a project.")
                 is OpenResult.Damaged -> Attempt.Failed("The project could not be opened: ${prepared.message}")
+                is OpenResult.StillUnsaved -> Attempt.Failed(stillUnsaved(prepared.name))
             }
         }
     }
@@ -218,7 +223,10 @@ class ProjectImporter(
     private suspend fun replacingCurrent(attempt: suspend (previous: ProjectSession?) -> Attempt): ImportOutcome {
         val previous = workspace.current.value
         val previousLocation = previous?.store?.location
-        workspace.closeCurrent()
+        if (previous != null && !workspace.closeCurrent()) {
+            val name = previous.state.value.meta.manifest.name
+            return ImportOutcome.Failed(stillUnsaved(name), restoredPrevious = true)
+        }
         val outcome =
             try {
                 attempt(previous)
@@ -237,13 +245,15 @@ class ProjectImporter(
     /** Closes whatever is open, forgets a half-made project, and opens [previousLocation] again; true when that project is open. */
     private suspend fun restore(previousLocation: ProjectLocation?): Boolean {
         val halfMade = workspace.current.value
-        workspace.closeCurrent()
+        workspace.closeAsItIs()
         if (halfMade != null && halfMade.store.location != previousLocation) runCatching { workspace.forget(halfMade.store.location) }
         if (previousLocation == null) return false
         val reopened = runCatching { workspace.open(previousLocation) }.getOrNull()
         return reopened is OpenResult.Opened || reopened is OpenResult.NewerFormat
     }
 }
+
+private fun stillUnsaved(name: String) = "$name has changes that could not be saved, so it stays open."
 
 private const val MAX_NAME_ATTEMPTS = 99
 

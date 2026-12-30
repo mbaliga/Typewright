@@ -139,6 +139,12 @@ class MainActivity : ComponentActivity() {
         handleWidgetTap(intent)
     }
 
+    /** The autosave waits for a pause in the drawing; leaving the app does not wait for it (docs/PROJECT_MODEL.md §8.2). */
+    override fun onStop() {
+        app.saveNow()
+        super.onStop()
+    }
+
     override fun onDestroy() {
         // A pick in flight belongs to this activity; end it rather than leave it waiting for a screen that is gone.
         folderPicker.release()

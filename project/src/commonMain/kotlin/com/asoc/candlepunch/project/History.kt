@@ -86,6 +86,12 @@ internal class HistoryStack(
         after: FontState,
     ) = push(label, before, after, coalesceKey = null)
 
+    /** Forgets every entry. */
+    fun clear() {
+        undoStack.clear()
+        redoStack.clear()
+    }
+
     /** [after] of the entry undo restores (the new current [FontState]), or null if there is nothing to undo. */
     fun undo(): FontState? {
         val entry = undoStack.removeLastOrNull() ?: return null

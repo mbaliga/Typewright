@@ -227,6 +227,10 @@ private suspend fun createUntitledProjectIn(
             is CreateResult.NotWritable -> {
                 return "New project…: ${result.message}"
             }
+
+            is CreateResult.StillUnsaved -> {
+                return "New project…: ${stillUnsavedWords(result.name)}"
+            }
         }
     }
     return "New project…: too many existing \"Untitled\" projects."
@@ -296,6 +300,10 @@ suspend fun openPickedProject(
         is OpenResult.Damaged -> {
             "Open project…: ${result.message}"
         }
+
+        is OpenResult.StillUnsaved -> {
+            "Open project…: ${stillUnsavedWords(result.name)}"
+        }
     }
 }
 
@@ -308,9 +316,21 @@ suspend fun saveProjectNow(workspace: ProjectWorkspace): String {
 
 /** "Close project": closes the open project, if any. Returns the command palette's own result-line text. */
 suspend fun closeCurrentProject(workspace: ProjectWorkspace): String {
-    val hadOne = workspace.current.value != null
-    workspace.closeCurrent()
-    return if (hadOne) "Close project: closed." else "Close project: no project is open."
+    val open = workspace.current.value ?: return "Close project: no project is open."
+    val name = open.state.value.meta.manifest.name
+    return if (workspace.closeCurrent()) "Close project: closed." else "Close project: ${stillUnsavedWords(name)}"
+}
+
+/** Why the open project was not left: its last changes could not be saved, and the person chose to stay with them. */
+internal fun stillUnsavedWords(name: String): String = "$name has changes that could not be saved, so it stays open."
+
+/** [session]'s own files as a zip ([ProjectSession.buildSnapshot], [ProjectZip.write], uncompressed), handed to [exporter]. */
+internal suspend fun exportProjectZip(
+    session: ProjectSession,
+    exporter: FileExporter,
+): ExportOutcome {
+    val bytes = ProjectZip.write(session.buildSnapshot(includeBuild = false), root = "", deflate = null)
+    return exporter.export("${session.state.value.meta.manifest.name}.zip", "application/zip", bytes)
 }
 
 /**
@@ -322,9 +342,7 @@ suspend fun downloadProjectZip(
     exporter: FileExporter,
 ): String {
     val session = workspace.current.value ?: return "Download project (.zip): no project is open."
-    val name = session.state.value.meta.manifest.name
-    val bytes = ProjectZip.write(session.buildSnapshot(includeBuild = false), root = "", deflate = null)
-    return when (val outcome = exporter.export("$name.zip", "application/zip", bytes)) {
+    return when (val outcome = exportProjectZip(session, exporter)) {
         is ExportOutcome.Saved -> "Download project (.zip): saved ${outcome.where}."
         is ExportOutcome.Handed -> outcome.sentence
         ExportOutcome.Cancelled -> "Download project (.zip): cancelled."

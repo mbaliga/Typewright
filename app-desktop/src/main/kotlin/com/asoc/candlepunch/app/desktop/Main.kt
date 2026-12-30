@@ -98,12 +98,9 @@ fun main() {
     application {
         Window(
             onCloseRequest = {
-                // A debounced autosave may not have run yet (docs/PROJECT_MODEL.md §8); flush
-                // before exiting rather than risk losing the last edit. runBlocking is deliberate:
-                // this *is* the app's own exit path, so a brief, bounded wait for the last write
-                // is the honest trade, not a stall anyone downstream will see.
-                runBlocking { workspace.flush() }
-                exitApplication()
+                // A debounced autosave may not have run yet (docs/PROJECT_MODEL.md §8), so the last edit is
+                // written first. When it cannot be written the window stays, and asks what to do about it.
+                workspaceScope.launch { if (workspace.readyToLeave()) exitApplication() }
             },
             title = APP_TITLE,
         ) {

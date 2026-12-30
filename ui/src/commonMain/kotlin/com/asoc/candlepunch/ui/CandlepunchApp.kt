@@ -57,9 +57,11 @@ import com.asoc.candlepunch.ui.learn.LearnScreen
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.LocalZipTransferSupported
 import com.asoc.candlepunch.ui.project.ProjectResumeEffect
+import com.asoc.candlepunch.ui.project.SaveTroublePanel
 import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.project.rememberProjectStationStatus
 import com.asoc.candlepunch.ui.project.rememberProjectWorkspace
+import com.asoc.candlepunch.ui.project.rememberSaveTrouble
 import com.asoc.candlepunch.ui.settings.AboutScreen
 import com.asoc.candlepunch.ui.settings.SettingsScreen
 import com.asoc.candlepunch.ui.settings.ThemeEditorScreen
@@ -144,6 +146,7 @@ fun CandlepunchApp(
     LaunchedEffect(texture.dark) { onDarkGround(texture.dark) }
     val density = LocalDensity.current
     val session = workspace.current.collectAsState().value
+    val trouble = rememberSaveTrouble(workspace)
     val lettersToSet = session != null && hasLetters(session)
     val nav =
         SectionNav(
@@ -156,7 +159,8 @@ fun CandlepunchApp(
             wordsShown = navState.wordsShown,
             toggleWords = if (lettersToSet && !navState.showProjects) navState::toggleWords else null,
             menu =
-                listOf(
+                listOfNotNull(
+                    if (trouble.isPutAway) PageMenuItem("Not saved", "What to do about it", trouble::bringBack) else null,
                     PageMenuItem("Projects", "Open another, or start one", navState::openProjects),
                     PageMenuItem("Learn", "Lineages, anatomy, a scrapbook", navState::openLearn),
                     PageMenuItem("Workbook", "Twelve tasks to a finished font", navState::openWorkbook),
@@ -348,8 +352,9 @@ fun CandlepunchApp(
                     }
                 }
             }
-            // Last, so the import's audit covers whichever screen the person started it from.
+            // Late, so the import's audit covers whichever screen the person started it from.
             fontImport?.let { FontImportHost(controller = it, texture = texture, modifier = Modifier.fillMaxSize()) }
+            SaveTroublePanel(trouble, texture)
         }
     }
 }

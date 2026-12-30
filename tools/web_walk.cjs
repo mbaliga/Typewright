@@ -183,12 +183,26 @@ async function walkThrough(walk) {
   // A point fewer in the bold's n, and the two no longer match: Draw shows the regular behind it, and Weights says which letter and why.
   // On a phone on its side the menu is longer than the page, and this does not scroll it.
   if (walk.name === 'sideways') return
+  // The browser refuses every write from here, as it does when it has no room left.
+  await walk.page.evaluate(() => {
+    window.realPut = IDBObjectStore.prototype.put
+    IDBObjectStore.prototype.put = () => { throw new DOMException('the browser has no room left', 'QuotaExceededError') }
+  })
   await walk.step('one-weight-tidied', async () => {
     await walk.press('Draw')
     if (!(await walk.find(SAYS.Draw, 30000))) throw new Error('Draw did not come up')
     await walk.press('Menu')
     await walk.press(/^Tidy with live count/)
     await walk.press('Apply', 30000)
+  })
+  await walk.step('save-failed', async () => {
+    if (!(await walk.find(/^Not saved yet$/, 15000))) throw new Error('nothing says that the save failed')
+  })
+  await walk.step('saved-after-all', async () => {
+    await walk.page.evaluate(() => { IDBObjectStore.prototype.put = window.realPut })
+    await walk.press('Try again')
+    await walk.settled()
+    if (await walk.find(/^Not saved yet$/, 0)) throw new Error('saving again did not work')
   })
   await walk.step('weights-apart', async () => {
     await walk.press('Font')

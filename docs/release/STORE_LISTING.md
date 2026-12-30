@@ -37,7 +37,7 @@ current version code has no release notes, or when the icon is the wrong size.
 Alternatives for the short description: "Draw letters on paper, photograph them, build a font." · "A font studio that
 teaches while you draw."
 
-Not on Android in this version, and not to be listed: GitHub push, interpolation between masters, hosted builds.
+Not on Android in this version, and not to be listed: GitHub push, hosted builds.
 
 ## Keywords and search terms
 

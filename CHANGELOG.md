@@ -10,6 +10,18 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ## [Unreleased]
 
+### Fixed
+
+- **A save that failed half way no longer blocks every later one.** The app took its own half-written files for somebody else's change
+  and stopped saving. It now goes on where it stopped, tries again by itself, and says on screen what is wrong, with ways out: try again,
+  keep mine, load the other version, save a copy. Closing the window or opening another project asks first when something is not saved.
+- An edit made while a save was running is saved too, a drag that is let go of leaves no trace in the files, and pictures in the project
+  survive a full rewrite.
+- **On Android, leaving the app saves at once.** It used to wait for the autosave's pause of up to ten seconds.
+- **The privacy policy says what the browser version keeps** (projects stay in the browser after the tab is closed) and how to remove it.
+  A project kept by a browser can now be deleted there; taking it off the list used to leave it behind.
+- The store text no longer says that Google Fonts' checks need the Linux version.
+
 ### Added
 
 - **A font can have several weights.** The Font place has a Weights view: every drawn weight with the same word in it, a slider that shows

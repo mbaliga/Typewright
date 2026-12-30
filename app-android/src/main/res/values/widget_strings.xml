@@ -134,6 +134,7 @@
     <string name="widget_open_missing">%1$s\'s folder was moved or deleted.</string>
     <string name="widget_open_no_access">Candlepunch needs access to %1$s\'s folder again. On Android, granting it needs a keyboard for now.</string>
     <string name="widget_open_failed">Couldn\'t open %1$s. %2$s</string>
+    <string name="widget_open_still_unsaved">%1$s has changes that could not be saved, so it stays open.</string>
     <string name="widget_open_not_a_project">%1$s isn\'t a Candlepunch project any more.</string>
 
     <!-- Picker previews only (§9.3): the mockups' Hyle Deco sample, never shown on a home screen. -->

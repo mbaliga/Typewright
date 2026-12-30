@@ -180,6 +180,15 @@ interface StorageProvider {
         parent: ProjectLocation,
         name: String,
     ): ProjectLocation
+
+    /**
+     * Whether the project at [location] is kept by this storage itself and can be reached in no other way, as in a browser. Taking it off the list
+     * would then leave it behind unseen, so it is offered for [remove] instead.
+     */
+    fun keepsItself(location: ProjectLocation): Boolean = false
+
+    /** Deletes the project at [location] for good, where [keepsItself] says it can; false when nothing was deleted. */
+    suspend fun remove(location: ProjectLocation): Boolean = false
 }
 
 /** The result of [StorageProvider.storeFor]. */

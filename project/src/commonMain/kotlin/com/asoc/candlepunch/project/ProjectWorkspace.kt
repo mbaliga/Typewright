@@ -62,6 +62,12 @@ class ProjectWorkspace(
 
     private val recentsMutex = Mutex()
 
+    /**
+     * Asked before a project is left whose last changes cannot be saved: true lets them go. The app sets it to a question on screen. With nobody
+     * to ask, the project stays open.
+     */
+    var mayLeaveUnsaved: suspend (ProjectSession) -> Boolean = { false }
+
     /** Opens the project remembered as last opened, or null if there is none or it fails to look up. */
     suspend fun reopenLast(): OpenResult? {
         val list = loadRecents()
@@ -77,6 +83,7 @@ class ProjectWorkspace(
      */
     suspend fun open(location: ProjectLocation): OpenResult {
         currentFlow.value?.takeIf { it.store.location == location }?.let { return OpenResult.Opened(it) }
+        if (!readyToLeave()) return OpenResult.StillUnsaved(currentName())
         val store =
             when (val lookup = storage.storeFor(location)) {
                 is StoreLookup.Available -> lookup.store
@@ -106,6 +113,7 @@ class ProjectWorkspace(
         location: ProjectLocation,
         prepare: suspend (ProjectStore) -> Unit,
     ): OpenResult {
+        if (!readyToLeave()) return OpenResult.StillUnsaved(currentName())
         when (val lookup = storage.storeFor(location)) {
             is StoreLookup.Available -> {
                 prepare(lookup.store)
@@ -127,6 +135,7 @@ class ProjectWorkspace(
         parent: ProjectLocation,
         spec: NewProjectSpec,
     ): CreateResult {
+        if (!readyToLeave()) return CreateResult.StillUnsaved(currentName())
         val childLocation = storage.createChild(parent, spec.name)
         val store =
             when (val lookup = storage.storeFor(childLocation)) {
@@ -146,6 +155,7 @@ class ProjectWorkspace(
         files: Map<String, ByteArray>,
         name: String,
     ): OpenResult {
+        if (!readyToLeave()) return OpenResult.StillUnsaved(currentName())
         val store = InMemoryProjectStore(name, files)
         val result = ProjectSession.open(store, env())
         sessionOf(result)?.let { replaceCurrent(it) }
@@ -157,11 +167,29 @@ class ProjectWorkspace(
         currentFlow.value?.flush()
     }
 
-    /** Closes the current session (flushing first) and clears [current]. */
-    suspend fun closeCurrent() {
-        val session = currentFlow.value ?: return
+    /**
+     * Saves the open project and answers whether it can be left: yes when nothing in it is unsaved, and otherwise what [mayLeaveUnsaved] says.
+     * Every way out of a project passes here first, the window's close button included.
+     */
+    suspend fun readyToLeave(): Boolean {
+        val session = currentFlow.value ?: return true
+        // Twice, because an edit can land while the first save runs.
+        repeat(2) { if (session.hasUnsavedWork) session.flush() }
+        return !session.hasUnsavedWork || mayLeaveUnsaved(session)
+    }
+
+    /** Closes the current session (saving first) and clears [current]; false, with nothing closed, when [readyToLeave] says no. */
+    suspend fun closeCurrent(): Boolean {
+        val session = currentFlow.value ?: return true
+        if (!readyToLeave()) return false
         rememberEdited(session)
-        session.close()
+        closeAsItIs()
+        return true
+    }
+
+    /** Closes the open project without asking about anything unsaved, for a project that was only half made. */
+    internal suspend fun closeAsItIs() {
+        currentFlow.value?.close()
         currentFlow.value = null
     }
 
@@ -183,6 +211,18 @@ class ProjectWorkspace(
         updateRecents { list -> withoutLocation(list, location) }
     }
 
+    /** Whether the project at [location] lives only in the app's own storage, so that the list offers to delete it ([StorageProvider.keepsItself]). */
+    fun keepsItself(location: ProjectLocation): Boolean = storage.keepsItself(location)
+
+    /** Deletes the project at [location] for good and takes it off the list; one that is open is closed first. False when it could not be deleted. */
+    suspend fun delete(location: ProjectLocation): Boolean {
+        if (!storage.keepsItself(location)) return false
+        if (currentFlow.value?.store?.location == location) closeAsItIs()
+        if (!storage.remove(location)) return false
+        forget(location)
+        return true
+    }
+
     // ---- internals -------------------------------------------------------------------------------
 
     /** Makes [session] the current one, then saves and closes the one it replaces, so its last edits reach the disk and its write lease is free. */
@@ -193,6 +233,15 @@ class ProjectWorkspace(
         if (recentsFlow.value.any { it.location == previous.store.location }) rememberEdited(previous)
         previous.close()
     }
+
+    private fun currentName(): String =
+        currentFlow.value
+            ?.state
+            ?.value
+            ?.meta
+            ?.manifest
+            ?.name
+            .orEmpty()
 
     private fun sessionOf(result: OpenResult): ProjectSession? =
         when (result) {

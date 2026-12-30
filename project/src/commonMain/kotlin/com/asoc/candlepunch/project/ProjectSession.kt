@@ -12,8 +12,11 @@ import com.asoc.candlepunch.project.capture.CaptureManifest
 import com.asoc.candlepunch.project.capture.CaptureManifestCodec
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifestCodec
+import kotlin.concurrent.Volatile
+import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -25,7 +28,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
-import kotlin.time.Instant
 
 /**
  * Owns one open project (docs/PROJECT_MODEL.md §1, §4): holds its state, routes every font edit
@@ -79,13 +81,35 @@ class ProjectSession private constructor(
 
     private val saveMutex = Mutex()
     private var caches = initialCaches
+
+    /** The bytes of every picture the project holds, by path. They are no part of [state], and a save has to find those added since the last one. */
+    @Volatile
+    private var images = initialCaches.images
     private var lastWritten = initialLastWritten
+
+    /** Files whose last write or delete failed, so what they hold now is not known. They are this session's own to write again. */
+    private var uncertain = emptySet<String>()
+
+    /** The font the store holds, by identity: what the last finished save wrote. */
+    @Volatile
+    private var savedFont = initialState.font
+
+    @Volatile
     private var dirty = false
+
+    /** Counts every change that has to be saved, so that a save can tell whether one was made while it ran. */
+    @Volatile
+    private var changes = 0L
+    private var failures = 0
     private var firstDirtyAt: Instant? = null
     private var debounceJob: Job? = null
     private var capJob: Job? = null
+    private var retryJob: Job? = null
     private var openGesture: GestureImpl? = null
     private var closed = false
+
+    /** Whether something in [state] is not in the store yet. Always false for a session that cannot write. */
+    val hasUnsavedWork: Boolean get() = readOnly == null && (dirty || stateFlow.value.font !== savedFont)
 
     /** Applies [command] to the open project, committing any open [Gesture] first. */
     fun execute(command: FontCommand): EditResult {
@@ -156,8 +180,9 @@ class ProjectSession private constructor(
             }
 
             is MetaOutcome.Applied -> {
+                val inUse = outcome.meta.picturePaths()
+                images = (images + listOfNotNull(outcome.newImage)).filterKeys { it in inUse }
                 stateFlow.value = before.copy(meta = outcome.meta)
-                if (outcome.newImage != null) caches = caches.copy(images = caches.images + outcome.newImage)
                 markDirty(immediate = false)
                 EditResult.Applied(outcome.label, emptySet())
             }
@@ -195,9 +220,10 @@ class ProjectSession private constructor(
     /** [ref]'s lock, or null if it has never been approved. */
     fun lockOf(ref: GlyphRef): GlyphLock? = stateFlow.value.font.locks[ref]
 
-    /** Writes any pending changes now, awaiting completion. */
+    /** Writes any pending changes now, awaiting completion, with a drag that is still going on as far as it has got. */
     suspend fun flush(): SaveStatus {
         cancelScheduledSaves()
+        if (hasUnsavedWork) dirty = true
         return performSave()
     }
 
@@ -205,18 +231,18 @@ class ProjectSession private constructor(
     suspend fun rewriteAll(): SaveStatus {
         cancelScheduledSaves()
         caches = EncodeCaches.EMPTY
+        changes++
         dirty = true
         return performSave()
     }
 
-    /** Resolves a [SaveStatus.Conflict]: [keepMine] overwrites the externally changed files; otherwise the project is reloaded from disk, discarding in-memory changes. */
-    suspend fun resolveConflict(keepMine: Boolean) {
+    /**
+     * Resolves a [SaveStatus.Conflict]: [keepMine] overwrites the externally changed files; otherwise the project is read from the store again,
+     * without the changes made here since the last save. A store that does not hold a readable project is left alone, and the conflict stands.
+     */
+    suspend fun resolveConflict(keepMine: Boolean): SaveStatus {
         check(!closed) { "This ProjectSession is closed" }
-        if (keepMine) {
-            performSave(skipConflictCheck = true)
-        } else {
-            reloadFromDisk()
-        }
+        return if (keepMine) performSave(skipConflictCheck = true) else reloadFromStore()
     }
 
     /**
@@ -224,7 +250,7 @@ class ProjectSession private constructor(
      * several weights is built from ([FontWeights.designspaceOf]).
      */
     suspend fun buildSnapshot(includeBuild: Boolean): ProjectFiles {
-        val encoded = ProjectEncoder.encode(stateFlow.value, caches)
+        val encoded = ProjectEncoder.encode(stateFlow.value, caches.copy(images = images))
         val files = encoded.files.toMutableMap()
         FontWeights.designspaceOf(stateFlow.value.font, stateFlow.value.meta.manifest.name)?.let { (path, text) ->
             files[path] = text.encodeToByteArray()
@@ -238,7 +264,10 @@ class ProjectSession private constructor(
         return InMemoryProjectFiles(store.displayName, files)
     }
 
-    /** Flushes, releases the write lease and stops autosave. Safe to call more than once. */
+    /**
+     * Flushes, releases the write lease and stops autosave. Safe to call more than once. What could not be saved is gone after this:
+     * [ProjectWorkspace] asks about it first.
+     */
     suspend fun close() {
         if (closed) return
         openGesture?.let { cancelGesture(it) }
@@ -301,11 +330,14 @@ class ProjectSession private constructor(
         if (openGesture === gesture) openGesture = null
         stateFlow.value = stateFlow.value.copy(font = gesture.startFont)
         economyFlow.value = economyCache.recompute(gesture.startFont)
+        // A save that ran during the drag has written it, and the store must not keep what was let go of.
+        if (!dirty && savedFont !== gesture.startFont) markDirty(immediate = false)
     }
 
     // ---- Autosave --------------------------------------------------------------------------------
 
     private fun markDirty(immediate: Boolean) {
+        changes++
         dirty = true
         val since = firstDirtyAt ?: env.now().also { firstDirtyAt = it }
         if (readOnly != null) {
@@ -335,109 +367,172 @@ class ProjectSession private constructor(
         debounceJob = null
         capJob?.cancel()
         capJob = null
+        retryJob?.cancel()
+        retryJob = null
     }
 
     // ---- Save pipeline (docs/PROJECT_MODEL.md §8.3) ------------------------------------------
 
-    /** What the I/O phase of [performSave] found, decided entirely inside [SessionEnvironment.io]. */
+    /** What [writeOut] did. */
     private sealed interface SaveIo {
-        data class Written(
-            val files: Map<String, ByteArray>,
-        ) : SaveIo
+        data object Written : SaveIo
 
         data class Conflict(
             val paths: List<String>,
         ) : SaveIo
 
         data class Failed(
+            val path: String,
             val message: String,
         ) : SaveIo
     }
 
+    /**
+     * Saves [state], if anything in it is unsaved. Once begun a save runs to its end: a further edit cancels the timer that started it, and stopping
+     * half way would leave the store with some files of one version and some of another.
+     */
     private suspend fun performSave(skipConflictCheck: Boolean = false): SaveStatus =
-        saveMutex.withLock {
-            if (closed && !dirty) return@withLock saveStatusFlow.value
-            if (!dirty) return@withLock saveStatusFlow.value
-            if (readOnly != null) {
-                saveStatusFlow.value = SaveStatus.ReadOnly(readOnly)
-                return@withLock saveStatusFlow.value
+        withContext(NonCancellable) {
+            saveMutex.withLock {
+                if (dirty) save(skipConflictCheck) else saveStatusFlow.value
             }
-            saveStatusFlow.value = SaveStatus.Saving
-            val snapshot = stateFlow.value
-            // Encoding is a pure function of an immutable snapshot (docs/PROJECT_MODEL.md §4 "Threading"); it runs inline,
-            // on whatever dispatcher this save itself is running on (env.scope for a scheduled autosave, the caller's for
-            // flush()), so a virtual-time test dispatcher governs it too. Only I/O is pinned to env.io, below.
-            val encoded = ProjectEncoder.encode(snapshot, caches)
-            val target = encoded.files
-
-            val ioResult =
-                withContext(env.io) {
-                    if (!skipConflictCheck) {
-                        val conflicts = mutableListOf<String>()
-                        for (path in (target.keys + lastWritten.keys)) {
-                            val previous = lastWritten[path] ?: continue
-                            if (target[path]?.contentEquals(previous) == true) continue
-                            val onDisk = store.read(path)
-                            if (onDisk == null || !onDisk.contentEquals(previous)) conflicts += path
-                        }
-                        if (conflicts.isNotEmpty()) return@withContext SaveIo.Conflict(conflicts.sorted())
-                    }
-                    try {
-                        var written = lastWritten
-                        for (path in SavePhases.order(target.keys)) {
-                            val bytes = target.getValue(path)
-                            if (written[path]?.contentEquals(bytes) == true) continue
-                            store.writeAtomic(path, bytes)
-                            written = written + (path to bytes)
-                        }
-                        for (path in written.keys - target.keys) {
-                            store.delete(path)
-                            written = written - path
-                        }
-                        SaveIo.Written(written)
-                    } catch (failure: Throwable) {
-                        SaveIo.Failed(failure.message ?: "save failed")
-                    }
-                }
-            when (ioResult) {
-                is SaveIo.Conflict -> {
-                    saveStatusFlow.value = SaveStatus.Conflict(ioResult.paths)
-                    return@withLock saveStatusFlow.value
-                }
-
-                is SaveIo.Failed -> {
-                    saveStatusFlow.value = SaveStatus.Failed(ProjectManifestCodec.PATH, ioResult.message)
-                    return@withLock saveStatusFlow.value
-                }
-
-                is SaveIo.Written -> {
-                    lastWritten = ioResult.files
-                }
-            }
-
-            caches = encoded.caches
-            dirty = false
-            firstDirtyAt = null
-            cancelScheduledSaves()
-            val status: SaveStatus =
-                if (store.durability == Durability.TAB_ONLY) SaveStatus.TabOnly(unexportedChanges = false) else SaveStatus.Saved(env.now())
-            saveStatusFlow.value = status
-            status
         }
 
-    private suspend fun reloadFromDisk() {
-        val loaded = loadProject(store, env)
-        val opened = loaded as? LoadOutcome.Opened ?: return
-        cancelScheduledSaves()
-        stateFlow.value = opened.state
-        caches = opened.caches
-        lastWritten = opened.lastWritten
-        dirty = false
-        firstDirtyAt = null
-        economyFlow.value = economyCache.recompute(opened.state.font)
-        historyFlow.value = HistoryState.EMPTY
-        saveStatusFlow.value = if (store.durability == Durability.TAB_ONLY) SaveStatus.TabOnly(false) else SaveStatus.Clean
+    private suspend fun save(skipConflictCheck: Boolean): SaveStatus {
+        if (readOnly != null) return SaveStatus.ReadOnly(readOnly).also { saveStatusFlow.value = it }
+        saveStatusFlow.value = SaveStatus.Saving
+        // Read before the state, so an edit that lands between the two is saved again rather than missed.
+        val changesSaved = changes
+        val snapshot = stateFlow.value
+        // Encoding is a pure function of an immutable snapshot (docs/PROJECT_MODEL.md §4 "Threading"); it runs inline,
+        // on whatever dispatcher this save itself is running on (env.scope for a scheduled autosave, the caller's for
+        // flush()), so a virtual-time test dispatcher governs it too. Only I/O is pinned to env.io, below.
+        val encoded =
+            try {
+                ProjectEncoder.encode(snapshot, caches.copy(images = images))
+            } catch (failure: Exception) {
+                return failed(ProjectManifestCodec.PATH, failure.message ?: "the project could not be written out")
+            }
+        return when (val outcome = withContext(env.io) { writeOut(encoded.files, skipConflictCheck) }) {
+            is SaveIo.Conflict -> SaveStatus.Conflict(outcome.paths).also { saveStatusFlow.value = it }
+            is SaveIo.Failed -> failed(outcome.path, outcome.message)
+            is SaveIo.Written -> saved(snapshot, encoded.caches, changesSaved)
+        }
     }
+
+    /**
+     * Brings the store from [lastWritten] to [target], one file at a time in phase order. [lastWritten] follows every single write, so a failure
+     * half way leaves the next save with the right idea of what the store holds, and it goes on from there.
+     */
+    private suspend fun writeOut(
+        target: Map<String, ByteArray>,
+        skipConflictCheck: Boolean,
+    ): SaveIo {
+        var path = ProjectManifestCodec.PATH
+        try {
+            if (!skipConflictCheck) {
+                val conflicts = mutableListOf<String>()
+                for (candidate in target.keys + lastWritten.keys) {
+                    path = candidate
+                    val previous = lastWritten[candidate] ?: continue
+                    val wanted = target[candidate]
+                    if (candidate in uncertain || wanted.sameAs(previous)) continue
+                    val stored = store.read(candidate)
+                    if (!stored.sameAs(previous) && !stored.sameAs(wanted)) conflicts += candidate
+                }
+                if (conflicts.isNotEmpty()) return SaveIo.Conflict(conflicts.sorted())
+            }
+            for (candidate in SavePhases.order(target.keys)) {
+                path = candidate
+                val bytes = target.getValue(candidate)
+                if (candidate !in uncertain && bytes.sameAs(lastWritten[candidate])) continue
+                uncertain = uncertain + candidate
+                store.writeAtomic(candidate, bytes)
+                lastWritten = lastWritten + (candidate to bytes)
+                uncertain = uncertain - candidate
+            }
+            for (candidate in (lastWritten.keys + uncertain) - target.keys) {
+                path = candidate
+                uncertain = uncertain + candidate
+                store.delete(candidate)
+                lastWritten = lastWritten - candidate
+                uncertain = uncertain - candidate
+            }
+            return SaveIo.Written
+        } catch (failure: Throwable) {
+            return SaveIo.Failed(path, failure.message ?: "the file could not be written")
+        }
+    }
+
+    /** The end of a save that wrote everything: clean, unless the project changed while it ran. */
+    private fun saved(
+        snapshot: ProjectState,
+        written: EncodeCaches,
+        changesSaved: Long,
+    ): SaveStatus {
+        caches = written
+        savedFont = snapshot.font
+        failures = 0
+        dirty = false
+        cancelScheduledSaves()
+        if (changes != changesSaved) {
+            dirty = true
+            val since = env.now()
+            firstDirtyAt = since
+            if (env.autosave.enabled) debounceJob = scheduleSave(env.autosave.debounceMillis)
+            return SaveStatus.Pending(since).also { saveStatusFlow.value = it }
+        }
+        firstDirtyAt = null
+        val status =
+            if (store.durability == Durability.TAB_ONLY) SaveStatus.TabOnly(unexportedChanges = false) else SaveStatus.Saved(env.now())
+        return status.also { saveStatusFlow.value = it }
+    }
+
+    /** The end of a save that did not work: the project stays dirty, and is tried again in a while. */
+    private fun failed(
+        path: String,
+        message: String,
+    ): SaveStatus {
+        val wait = env.autosave.retryMillis.getOrNull(failures++)
+        if (env.autosave.enabled && wait != null && !closed) {
+            retryJob?.cancel()
+            retryJob = scheduleSave(wait)
+        }
+        return SaveStatus.Failed(path, message).also { saveStatusFlow.value = it }
+    }
+
+    private suspend fun reloadFromStore(): SaveStatus =
+        saveMutex.withLock {
+            val opened =
+                try {
+                    withContext(env.io) { loadProject(store, env) } as? LoadOutcome.Opened
+                } catch (failure: Exception) {
+                    null
+                } ?: return@withLock saveStatusFlow.value
+            openGesture?.active = false
+            openGesture = null
+            cancelScheduledSaves()
+            stateFlow.value = opened.state
+            caches = opened.caches
+            images = opened.caches.images
+            lastWritten = opened.lastWritten
+            uncertain = emptySet()
+            savedFont = opened.state.font
+            failures = 0
+            dirty = false
+            firstDirtyAt = null
+            economyFlow.value = economyCache.recompute(opened.state.font)
+            historyStack.clear()
+            historyFlow.value = HistoryState.EMPTY
+            val status: SaveStatus = if (store.durability == Durability.TAB_ONLY) SaveStatus.TabOnly(false) else SaveStatus.Clean
+            status.also { saveStatusFlow.value = it }
+        }
+
+    /** The same bytes, or both absent. */
+    private fun ByteArray?.sameAs(other: ByteArray?): Boolean = if (this == null || other == null) this === other else contentEquals(other)
+
+    private fun ProjectMeta.picturePaths(): Set<String> =
+        scrapbook.pins.mapNotNullTo(HashSet()) { it.imagePath }.apply { captures.records.mapTo(this) { it.imagePath } }
 
     // ---- Meta changes ---------------------------------------------------------------------------
 

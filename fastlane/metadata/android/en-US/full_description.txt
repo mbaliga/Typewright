@@ -9,7 +9,7 @@ WHAT IS IN THIS VERSION
 • Draw: pen, knife, curve tools, boolean, stroke, anchors and metric lines, with a live count of the points in each letter compared with how published fonts are built.
 • Space: sidebearings, kerning and kerning groups.
 • Build: a TrueType font file, made on your phone, and a repository folder for Google Fonts with everything it needs.
-• Check: fourteen checks of your font's sources, shown with the numbers behind them. Where a check is our own rule of thumb, it says so.
+• Check: Google Fonts' own checks on the finished font, run on your phone, and fourteen checks of its sources, shown with the numbers behind them. Where a check is our own rule of thumb, it says so.
 • Learn: how letterforms are built, with real fonts.
 • Open a font you already have (TTF or OTF) and work on it.
 • Six home-screen widgets for your progress, saves, recent projects and the Workbook. They never show a project's name.
@@ -19,7 +19,6 @@ EARLY AND PREVIEW PARTS
 
 • The Workbook (a course of drawing tasks) is Early: lessons are still being written.
 • Devanagari, kana and Arabic Naskh are Preview.
-• Google Fonts' own profile check on the finished font needs the Linux desktop version. On Android, Ship builds the font and writes the repository folder with it, and says that this one check did not run.
 
 PRIVATE BY DESIGN
 

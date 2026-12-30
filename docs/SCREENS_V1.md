@@ -81,6 +81,18 @@ places and the views share one ring, so the navbar takes half the height.
   are, so they are in the header and never in the navbar.
 - System back does what ‹ does, or Close while there is something to lose.
 
+### 2.2a When work is not saved
+
+An ink block under the header, on whichever page is open, and never a dialog in the way of drawing. It says which file and
+why, in two sentences, and offers the ways out as words:
+
+- **a save failed:** Try again · Save a copy · Later. The app also tries by itself after 5 s, 30 s and 2 min.
+- **another app changed the files:** Keep mine · Load the other · Save a copy · Later. Nothing is written until one is chosen.
+- **leaving with work that cannot be saved** (another project, closing it, the window's close button): the page is covered, and Try
+  again (or Keep mine) · Save a copy · Leave without saving · Stay have to be answered first.
+
+Later puts it away, and "Not saved" at the head of the page's menu brings it back. It goes by itself when a save works.
+
 ### 2.3 The font in words
 
 The left button sets the font in **words** from wherever you are: Words · With the open letter · Alphabet ·
@@ -250,7 +262,8 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
   the sample (Hyle Deco)*); missing folder ("moved or deleted, Locate…"); no storage
   permission yet on Android (asks through SAF, in one line).
 - **Actions:** tap to open; long-press a row for a glass list (Reveal · Duplicate · Remove
-  from list · Delete from disk, which is destructive and confirms).
+  from list · Delete from disk, which is destructive and confirms). A project the browser itself keeps
+  offers "Delete from this browser" instead, after a question, because off the list nothing could reach it.
 - **Data:** the recent-projects list in the app config; each project's `candlepunch.json`.
 - **Done when:** a project opens on the section and glyph where it was left (J5).
 

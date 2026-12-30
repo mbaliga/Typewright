@@ -584,7 +584,10 @@ It never reverts the change, and never silently relocks it (§14 D10).
    - (c) Compare with `lastWritten`.
    - (d) Write the changed files in phase order: **leaf** files (`locks/**`, scrapbook and lessons JSON, `.glif`), then UFO **index** files (`contents.plist`, `layercontents.plist`, `fontinfo.plist`, `groups/kerning.plist`, `features.fea`, `lib.plist`, `metainfo.plist`), then **`candlepunch.json`**.
    - (e) Delete what `lastWritten` has and the target doesn't.
-   - (f) Update `lastWritten`.
+   - (f) `lastWritten` follows every single write and delete, not the save as a whole. A save that fails half way has then a true record of
+     what the store holds, and the next one goes on from there; the file whose write failed is the session's own to write again.
+   - (g) A save that has begun is never cancelled. An edit made while it runs leaves the state dirty and is saved next.
+   - (h) A failed save is tried again after 5 s, 30 s and 2 min, and at the next change or flush.
 
    The order matters: a crash between any two writes leaves every reference pointing at a file that exists, as either the old or the new version.
 4. **Which change rewrites what.** This falls out of the byte diff:
@@ -609,7 +612,9 @@ It never reverts the change, and never silently relocks it (§14 D10).
    - keeps the state dirty;
    - reports `SaveStatus.Conflict(paths)`.
 
-   `resolveConflict(keepMine)` either overwrites or reopens. That protects the user's edits in other tools, which are the user's drawing.
+   A file that already holds what is about to be written is no conflict. `resolveConflict(keepMine)` either overwrites or reads the project
+   again with a fresh history; if what is on disk cannot be read, the conflict stands and nothing is lost.
+   `ProjectWorkspace.readyToLeave()` stands before every way out of a project, and asks when something could not be saved. That protects the user's edits in other tools, which are the user's drawing.
 8. **Never leaving `*.tmp` behind:**
    - every `writeAtomic` deletes its temp file in a `finally` on failure;
    - `recover()` runs on every open;

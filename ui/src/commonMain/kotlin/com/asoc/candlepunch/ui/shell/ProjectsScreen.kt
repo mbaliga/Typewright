@@ -44,14 +44,15 @@ import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.PlatformProjectFolderPicker
 import com.asoc.candlepunch.ui.project.createUntitledProject
 import com.asoc.candlepunch.ui.project.openPickedProject
+import com.asoc.candlepunch.ui.project.stillUnsavedWords
 import com.asoc.candlepunch.ui.settings.APP_VERSION
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.accent
 import com.asoc.candlepunch.ui.tokens.toColor
-import kotlinx.coroutines.launch
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
+import kotlinx.coroutines.launch
 
 /** How long ago [then] was, in the mono line's own words: "just now", "5 min ago", "2 h ago", "3 d ago". */
 fun agoText(
@@ -72,7 +73,7 @@ fun locationText(location: ProjectLocation): String =
     when (location) {
         is ProjectLocation.FileSystem -> location.path
         is ProjectLocation.SafTree -> "a folder you chose on this device"
-        is ProjectLocation.BrowserHandle -> "a folder you chose in this browser"
+        is ProjectLocation.BrowserHandle -> if (location.key.startsWith("browser:")) "kept in this browser" else "a folder you chose"
         is ProjectLocation.InMemory -> "held in memory only"
     }
 
@@ -126,6 +127,7 @@ fun ProjectsScreen(
     var all by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
     var removing by remember { mutableStateOf<ProjectLocation?>(null) }
+    var deleting by remember { mutableStateOf<RecentProject?>(null) }
     // Under "Open a font": the way back to a project this list does not hold, where the platform has a folder picker.
     val openFolder: (() -> Unit)? =
         if (workspace == null || PlatformImportSupport.chooseProjectFolder == null) {
@@ -179,6 +181,7 @@ fun ProjectsScreen(
                     if (workspace != null) ProjectChoices(texture, fontImport, openFolder, onStartFromDrawings = ::create)
                 }
                 for (project in shown) {
+                    val keptHere = workspace?.keepsItself(project.location) == true
                     ProjectRow(
                         project = project,
                         now = now,
@@ -188,7 +191,6 @@ fun ProjectsScreen(
                             val ws = workspace
                             if (ws != null) {
                                 scope.launch {
-                                    ws.closeCurrent()
                                     message =
                                         when (val result = ws.open(project.location)) {
                                             is OpenResult.Opened, is OpenResult.NewerFormat -> {
@@ -203,20 +205,44 @@ fun ProjectsScreen(
                                             is OpenResult.Damaged -> {
                                                 "Could not open it: ${result.message}"
                                             }
+
+                                            is OpenResult.StillUnsaved -> {
+                                                stillUnsavedWords(result.name)
+                                            }
                                         }
                                 }
                             }
                         },
                         onLongPress = { removing = if (removing == project.location) null else project.location },
                         onRemove = {
-                            workspace?.let { ws -> scope.launch { ws.forget(project.location) } }
+                            if (keptHere) {
+                                deleting = project
+                            } else {
+                                workspace?.let { ws -> scope.launch { ws.forget(project.location) } }
+                            }
                             removing = null
                         },
+                        keptHere = keptHere,
                     )
                 }
             }
         }
         if (own != null) FontImportHost(controller = own, texture = texture)
+        deleting?.let { project ->
+            ConfirmBlock(
+                texture = texture,
+                message = "Delete ${project.name} from this browser? Its letters and photographs go with it, and it can't be brought back.",
+                confirmLabel = "Delete",
+                cancelLabel = "Keep it",
+                onConfirm = {
+                    deleting = null
+                    workspace?.let { ws ->
+                        scope.launch { message = if (ws.delete(project.location)) null else "${project.name} could not be deleted." }
+                    }
+                },
+                onCancel = { deleting = null },
+            )
+        }
     }
 }
 
@@ -350,7 +376,10 @@ private fun Choice(
     }
 }
 
-/** One project: its name, a mono line from what S01 caches about it, and its folder, muted. A long press offers Remove from list. */
+/**
+ * One project: its name, a mono line from what S01 caches about it, and its folder, muted. A long press offers Remove from list, or, for a project
+ * the browser itself keeps ([keptHere]), to delete it.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProjectRow(
@@ -361,11 +390,16 @@ fun ProjectRow(
     onOpen: () -> Unit,
     onLongPress: () -> Unit,
     onRemove: () -> Unit,
+    keptHere: Boolean = false,
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
     Column(
-        modifier = Modifier.fillMaxWidth().combinedClickable(onClick = onOpen, onLongClick = onLongPress).padding(vertical = 4.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .combinedClickable(onLongClickLabel = if (keptHere) "Delete" else "Remove", onClick = onOpen, onLongClick = onLongPress)
+                .padding(vertical = 4.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
         BasicText(text = project.name, style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
@@ -373,7 +407,7 @@ fun ProjectRow(
         BasicText(text = locationText(project.location), style = bodyStyle(muted, sizeSp = 11.0))
         if (showRemove) {
             BasicText(
-                text = "Remove from list ›",
+                text = if (keptHere) "Delete from this browser ›" else "Remove from list ›",
                 style = bodyStyle(texture.accent.toColor(), weight = FontWeight.SemiBold),
                 modifier = Modifier.combinedClickable(onClick = onRemove).padding(vertical = 6.dp),
             )

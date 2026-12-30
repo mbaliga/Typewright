@@ -24,16 +24,15 @@ _(Play badge only once the listing exists. The web preview is labelled Preview.)
 
 ## How it works
 
-Print a sheet. Draw. Photograph. Trace and accept each letter. Draw to fix. Space and kern. Check. On the Linux
-desktop version, build the TTF and write the Google Fonts repository folder.
+Print a sheet. Draw. Photograph. Trace and accept each letter. Draw to fix. Space and kern. Check. Build the font file
+and the Google Fonts repository folder.
 
 ## What is early
 
 - The **Workbook** (a drawing course) is Early: lessons are still being written.
 - **Devanagari, kana and Arabic Naskh** are Preview.
-- The **web version** is a Preview: it cannot compile a font or run Google Fonts' own checks. It exports your
-  project and the repository folder as a zip, and the desktop app builds it.
-- On **Android** you can build the font file on the phone; Google Fonts' own profile check needs the Linux desktop version.
+- The **web version** is a Preview. It builds the font and runs Google Fonts' own checks in the page, and keeps your projects
+  in that browser.
 
 ## Not yet
 
