@@ -5,21 +5,26 @@ owner's Orrery Home. Their look, sizes, states and copy are specified in
 `docs/SCREENS_V1.md` §9, which was written first and is the source for law 6; this page is the
 implementation map and the owner's checklist. Android only (minSdk 31), in `app-android`.
 
-Nothing here has run on a phone. The container has no device or emulator, so every line about
-rendering, resizing, taps, TalkBack and redraw timing below is what the code is written to do,
-not something seen (CLAUDE.md law 4). The owner-verify list at the end is what still needs a
-phone.
+Nothing here has run on a phone. The widgets have been photographed on an Android 15 emulator, at
+six sizes, in light, dark and 150% text, with made-up content (`widget-bench` in
+Shared-Libraries-asoc). Taps, TalkBack, resizing by hand and redraw timing below are what the code
+is written to do, not something seen (CLAUDE.md law 4). The owner-verify list at the end is what
+still needs a phone.
+
+This page is newer than `docs/SCREENS_V1.md` §9 in four places, all of them about text that was cut:
+small has three shapes, Lineages' caption gets the lines its frame has room for, large Shortcuts is
+one pad to a row, and the starts below grow with the phone's text size.
 
 ## The six widgets
 
 | | Widget | Template | Small | Medium adds | Large adds | Tap |
 |---|---|---|---|---|---|---|
-| W1 | Approved | `progress` | `52 / 338` APPROVED and a bar | title "Your font", ◐ Unlocked for editing row (when any), as-of line | ✓ Approved · ◐ Unlocked for editing · ◌ Not yet approved rows | Candlepunch where you left it |
+| W1 | Approved | `progress` | `52 / 338` APPROVED and a bar (at two cells the label is above the count) | title "Your font", ◐ Unlocked for editing row (when any), as-of line | ✓ Approved · ◐ Unlocked for editing · ◌ Not yet approved rows | Candlepunch where you left it |
 | W2 | Saved | `stat` | mark + word (✓ Saved, ◐ Saving, ● Save failed, ● Save conflict, ○ Read-only, ◌ Not confirmed) | title "Your font", then "saved 4 Nov, 14:02" or the as-of line, last | one sentence on what the state means, above that line | Candlepunch where you left it |
 | W3 | Recent projects | `list` | label RECENT + the most recent row's title | three 48 dp rows ("338 glyphs" over "OPENED …", OPEN ink block on the open one) | five rows, "N more in Candlepunch" | a row opens that project; elsewhere Candlepunch |
-| W4 | Workbook | `progress` | TASK 4 OF 12 + title | WORKBOOK · EARLY, "Task 4 · …", twelve-square strip (✓ ■ ◌), "3 of 12 done", as-of line | gate sentence, check counts one per line with marks, SCAFFOLD | the Workbook |
-| W5 | Lineages | `card` | era name + date | LINEAGES · n OF 10, caption (2 lines) | caption (5 lines), tags, "Made with …", SCAFFOLD | Learn |
-| W6 | Shortcuts | `pads` | one pad, RESUME | RESUME · WORKBOOK · LEARN | a line under each pad: YOUR FONT or CANDLEPUNCH, current task, today's era | each pad its place |
+| W4 | Workbook | `progress` | TASK 4 OF 12 (TASK 4/12 at two cells) + title | WORKBOOK · EARLY, "Task 4 · …", twelve-square strip (✓ ■ ◌), "3 of 12 done", as-of line | gate sentence, check counts one per line with marks, SCAFFOLD | the Workbook |
+| W5 | Lineages | `card` | era name + date (under the name at two cells) | LINEAGES · n OF 10, caption (2 to 7 lines, as the height allows) | caption (5 lines), tags, "Made with …", SCAFFOLD | Learn |
+| W6 | Shortcuts | `pads` | one pad, RESUME | RESUME · WORKBOOK · LEARN | one pad to a row, each with a line beside it: Your font or Candlepunch, current task, today's era | each pad its place |
 
 Sizes are the space Android 12+ really gives a widget, not the legacy `70n − 30` minimums: on a
 typical portrait phone a 2×1 is about 130 × 102 dp, a 4×1 about 276 × 102, a 4×2 about
@@ -29,19 +34,27 @@ typical portrait phone a 2×1 is about 130 × 102 dp, a 4×1 about 276 × 102, a
 
 | Widget | Medium from | Large from | So, in portrait |
 |---|---|---|---|
-| W1 Approved | 180 × 135 dp | 180 × 250 dp | 2×1, 2×2, 4×1 small · 3×2, 4×2 medium · 4×3 up large |
+| W1 Approved | 180 × 150 dp | 180 × 250 dp | 2×1, 2×2, 4×1 small · 3×2, 4×2 medium · 4×3 up large |
 | W2 Saved | 180 × 110 dp | 180 × 250 dp | the same |
 | W3 Recent projects | 180 × 185 dp | 180 × 305 dp | the same |
 | W4 Workbook | 180 × 150 dp | 180 × 310 dp | the same |
 | W5 Lineages | 180 × 110 dp | 180 × 275 dp | the same |
-| W6 Shortcuts | 270 × 48 dp | 270 × 110 dp | 2×1, 3×1 one pad · 4×1 three pads · 4×2 up three pads with lines |
+| W6 Shortcuts | 270 × 48 dp | 270 × 175 dp | 2×1, 3×1 one pad · 4×1 three pads · 4×2 up three pads with lines |
 
-The provider hands the launcher all three as a size-to-layout map
-(`RemoteViews(Map<SizeF, RemoteViews>)`), so resizing never wakes the app. Defaults: W1 and W2
-2×1, W3–W5 4×2, W6 4×1; every one resizes down to 2×1 and up freely. At a larger font scale a
-layout can still be taller than its frame; W1, W2 and W4 keep their content in a region that
-takes what the as-of line leaves and clips at its bottom, so the as-of line is the last thing to
-go.
+Small comes in three shapes (`SmallShape`): **narrow** at two cells (a label over a line of up to three
+short lines), **row** from 180 dp wide and at least 70 dp tall (a label over one line), and **strip**
+below that height, a landscape row (one line, no padding above or below: "52 of 338 approved",
+"Recent · 338 glyphs", "Task 4 · Control characters").
+
+The provider hands the launcher all of these as one size-to-layout map
+(`RemoteViews(Map<SizeF, RemoteViews>)`, built by `WidgetSizes.layouts`), so resizing never wakes the
+app. Defaults: W1 and W2 2×1, W3–W5 4×2, W6 4×1; every one resizes down to 2×1 and up freely.
+
+**Large text.** Two things keep words whole. Titles, labels, counts and pads shrink to the width they
+get (`autoSizeText`, in `widget_styles.xml`) before they would end in an ellipsis; sentences wrap. And
+the starts above grow with the font scale, so at 150% a 4×3 whose large layout no longer fits shows
+medium. A change of text size shows at a widget's next redraw. A sentence can still end in an
+ellipsis: Lineages' caption at 4×2 and 150%.
 
 ## Where the data comes from
 
@@ -146,10 +159,10 @@ everything is square; the outer corner is the launcher's own.
   `CandlepunchWidgets.kt` (the Android side).
 - `CandlepunchApplication.kt` (scope, publisher, opening a tapped project) and `MainActivity.kt`
   (landing a tap).
-- `res/layout/widget_*.xml` (six widgets, six picker previews, one loading frame),
+- `res/layout/widget_*.xml` (six widgets, Shortcuts' large layout, six picker previews, one loading frame),
   `res/xml/widget_info_*.xml`, `res/drawable/widget_*.xml`, `res/values*/widget_*.xml`, and the
   six receivers in `AndroidManifest.xml`.
-- Tests: `app-android/src/test/kotlin/com/asoc/candlepunch/app/android/widget/` (51 tests) and two
+- Tests: `app-android/src/test/kotlin/com/asoc/candlepunch/app/android/widget/` (58 tests) and two
   new cases in `project/src/commonTest/.../ProjectWorkspaceTest.kt`.
 
 ## Known gaps
@@ -158,13 +171,9 @@ everything is square; the outer corner is the launcher's own.
   redraw. After Candlepunch is swiped away with nothing waiting to save, nothing redraws W3, so
   OPEN stays until the next redraw (Candlepunch reopens that project when it next starts). With a
   save waiting, the save check clears it.
-- **W1's count at 2×1 on a narrow grid.** `52 / 338` in mono 22 sp is about 106 dp; a 2×1 on a
-  five-column portrait grid gives about 102 dp inside the padding, so a count of eight
-  characters or more can end in an ellipsis there. Wider grids and 3×1 have room. Not fixed: the
-  spec sets the size, and the owner should see it first.
-- **At font scale above 1** a layout can be taller than the size it was chosen for; its content
-  is cut at the bottom of its region (W1, W2, W4 keep the as-of line), not reflowed.
 - **No mockup boards** for W1–W6 (`docs/OPEN_QUESTIONS.md` item 239); §9 is text only.
+- **WORKBOOK in the three-pad row** can't grow with the phone's text size: a pad at 4×1 has room for it at
+  its usual size and no more.
 - The picker's fallback `previewImage` is a plain vector, not the app's mark.
 
 ## Owner-verify (needs the phone)
@@ -172,8 +181,7 @@ everything is square; the outer corner is the launcher's own.
 1. Each widget appears in the launcher's picker with its name, description and preview, in
    Pixel Launcher, One UI, Nova and Orrery Home.
 2. Each widget at 2×1, 2×2, 3×1, 4×1, 3×2, 4×2, 4×3 and 5×4 shows the layout the size table says,
-   with nothing clipped at font scale 1.0, in English and an RTL language; at 1.3 and 2.0 the
-   as-of line stays and only content is cut. Check the real sizes on each launcher: the
+   with nothing clipped at font scale 1.0, 1.3 and 2.0, in English and an RTL language. Check the real sizes on each launcher: the
    breakpoints assume Android's sizing table, and a denser grid can give a 4×3 less than 305 dp.
 3. W6 in a landscape one-row cell keeps 48 dp pads; WORKBOOK fits its pad at 4×1.
 4. Paper by day, Black by night, switching with the system dark theme; no colour other than the

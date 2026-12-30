@@ -4,6 +4,7 @@ package com.asoc.candlepunch.app.android.widget
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -102,5 +103,66 @@ class WidgetSizesTest {
                 assertTrue(smaller != larger, "$kind: two sizes start at $smaller")
             }
         }
+    }
+
+    @Test
+    fun aSmallLayoutTakesTheShapeOfItsFrame() {
+        for (kind in projectWidgets) {
+            assertEquals(SmallShape.NARROW, WidgetSizes.layoutFor(kind, 130f, 102f).shape, "$kind at 2×1")
+            assertEquals(SmallShape.NARROW, WidgetSizes.layoutFor(kind, 130f, 220f).shape, "$kind at 2×2")
+            assertEquals(SmallShape.ROW, WidgetSizes.layoutFor(kind, 276f, 102f).shape, "$kind at 4×1")
+            assertEquals(SmallShape.STRIP, WidgetSizes.layoutFor(kind, 269f, 51f).shape, "$kind in one landscape row")
+            assertEquals(null, WidgetSizes.layoutFor(kind, 276f, 220f).shape, "$kind at 4×2")
+        }
+    }
+
+    @Test
+    fun everyLayoutHasItsOwnStart() {
+        // The launcher's map is keyed by size and takes at most sixteen entries.
+        for (kind in WidgetKind.entries) {
+            for (scale in listOf(0.85f, 1f, 1.3f, 1.5f, 2f)) {
+                val starts = WidgetSizes.layouts(kind, scale).map { it.start }
+                assertEquals(starts.size, starts.toSet().size, "$kind at $scale")
+                assertTrue(starts.size <= 16, "$kind at $scale")
+            }
+        }
+    }
+
+    @Test
+    fun atLargerTextALayoutThatNoLongerFitsGivesWayToASmallerOne() {
+        for (kind in WidgetKind.entries) {
+            for (scale in listOf(1f, 1.15f, 1.3f, 1.5f)) {
+                for (at in listOf(portrait(4, 2), portrait(4, 3))) {
+                    val picked = WidgetSizes.layoutFor(kind, at.width, at.height, scale)
+                    assertTrue(picked.size != WidgetSize.SMALL, "$kind is small at $at and $scale")
+                    val needed = WidgetSizes.contentHeight(kind, picked.size, scale)
+                    assertTrue(needed <= at.height, "$kind ${picked.size} needs $needed dp at $at and $scale")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun lineagesShowsItsWholeCaptionAtFourByTwo() {
+        val at = portrait(4, 2)
+        assertEquals(7, WidgetSizes.layoutFor(WidgetKind.LINEAGES, at.width, at.height).captionLines)
+        val low = landscape(4, 2)
+        assertEquals(2, WidgetSizes.layoutFor(WidgetKind.LINEAGES, low.width, low.height).captionLines)
+    }
+
+    @Test
+    fun approvedPutsItsLabelAboveACountTooLongToSitBeside() {
+        assertFalse(WidgetSizes.approvedLabelAbove("52 / 338".length, null, 1f))
+        assertTrue(WidgetSizes.approvedLabelAbove("52 / 338".length, SmallShape.NARROW, 1f))
+        assertTrue(WidgetSizes.approvedLabelAbove("1,204 / 2,676".length, null, 1f))
+        assertTrue(WidgetSizes.approvedLabelAbove("52 / 338".length, null, 1.5f))
+    }
+
+    @Test
+    fun aNarrowLineCountNeverBreaksAWord() {
+        assertEquals(1, WidgetSizes.narrowLines("Blackletter"))
+        assertEquals(2, WidgetSizes.narrowLines("Not confirmed"))
+        assertEquals(3, WidgetSizes.narrowLines("No project open"))
+        assertEquals(3, WidgetSizes.narrowLines("Couldn't read the project's widget data"))
     }
 }

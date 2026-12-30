@@ -21,7 +21,16 @@
             android:layout_marginBottom="2dp"
             android:visibility="gone" />
 
+        <!-- The label sits above the count where the two don't fit side by side (two cells, large text, long counts). -->
+        <TextView
+            android:id="@+id/widget_label_above"
+            style="@style/CandlepunchWidget.Text.Label"
+            android:importantForAccessibility="no"
+            android:text="@string/widget_approved_label"
+            android:visibility="gone" />
+
         <LinearLayout
+            android:id="@+id/widget_count"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="true"

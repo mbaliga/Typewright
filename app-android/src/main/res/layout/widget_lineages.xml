@@ -34,6 +34,12 @@
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
+        <!-- Two cells have no room for the date beside the name. -->
+        <TextView
+            android:id="@+id/widget_era_below"
+            style="@style/CandlepunchWidget.Text.Label"
+            android:visibility="gone" />
+
         <TextView
             android:id="@+id/widget_caption"
             style="@style/CandlepunchWidget.Text.Body"

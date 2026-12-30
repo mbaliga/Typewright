@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+<!-- W6 Shortcuts, large (docs/widgets.md "The six widgets"): the same three pads, one to a row, each with its line beside it.
+     Under a pad a line had about 75 dp, too little for "characters" or "Neo-grotesque" in one piece. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@android:id/background"
+    style="@style/CandlepunchWidget.Root"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:paddingTop="8dp"
+    android:paddingBottom="8dp">
+
+    <LinearLayout
+        android:id="@+id/widget_pad_0"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="0dp"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_pad_0_label"
+            style="@style/CandlepunchWidget.Text.Block"
+            android:layout_width="@dimen/widget_pad_width"
+            android:gravity="center"
+            android:minHeight="@dimen/widget_touch_target"
+            android:paddingStart="@dimen/widget_pad_inset"
+            android:paddingEnd="@dimen/widget_pad_inset"
+            android:textAlignment="center" />
+
+        <TextView
+            android:id="@+id/widget_pad_0_sub"
+            style="@style/CandlepunchWidget.Text.Body"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:lineSpacingMultiplier="1.0" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_pad_1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_gap"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_pad_1_label"
+            style="@style/CandlepunchWidget.Text.Block"
+            android:layout_width="@dimen/widget_pad_width"
+            android:gravity="center"
+            android:minHeight="@dimen/widget_touch_target"
+            android:paddingStart="@dimen/widget_pad_inset"
+            android:paddingEnd="@dimen/widget_pad_inset"
+            android:textAlignment="center" />
+
+        <TextView
+            android:id="@+id/widget_pad_1_sub"
+            style="@style/CandlepunchWidget.Text.Body"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:lineSpacingMultiplier="1.0" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/widget_pad_2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/widget_gap"
+        android:baselineAligned="false"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <TextView
+            android:id="@+id/widget_pad_2_label"
+            style="@style/CandlepunchWidget.Text.Block"
+            android:layout_width="@dimen/widget_pad_width"
+            android:gravity="center"
+            android:minHeight="@dimen/widget_touch_target"
+            android:paddingStart="@dimen/widget_pad_inset"
+            android:paddingEnd="@dimen/widget_pad_inset"
+            android:textAlignment="center" />
+
+        <TextView
+            android:id="@+id/widget_pad_2_sub"
+            style="@style/CandlepunchWidget.Text.Body"
+            android:layout_width="0dp"
+            android:layout_marginStart="10dp"
+            android:layout_weight="1"
+            android:lineSpacingMultiplier="1.0" />
+    </LinearLayout>
+</LinearLayout>
