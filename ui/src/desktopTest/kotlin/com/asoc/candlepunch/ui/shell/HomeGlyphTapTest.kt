@@ -50,9 +50,9 @@ class HomeGlyphTapTest {
     fun tappingAGlyphOpensThatGlyphInDraw() {
         // The first row of the grid: .notdef, a space, A, B, C, D (see home-glyphs.png). Column 3 is A.
         val a = checkNotNull(font.glyphFor('A')).name
-        assertEquals(listOf(a), tap(x = 330f, y = 310f))
+        assertEquals(listOf(a), tap(x = 330f, y = 330f))
         // Column 1 is the first glyph of the font.
-        assertEquals(listOf(font.glyphs.first().name), tap(x = 92f, y = 310f))
+        assertEquals(listOf(font.glyphs.first().name), tap(x = 92f, y = 330f))
     }
 
     @Test

@@ -35,7 +35,7 @@ import com.asoc.candlepunch.ui.project.ProjectStyle
 import com.asoc.candlepunch.ui.project.StyleOrigin
 import com.asoc.candlepunch.ui.project.projectStyle
 import com.asoc.candlepunch.ui.project.rangeText
-import com.asoc.candlepunch.ui.shell.fingerHigh
+import com.asoc.candlepunch.ui.shell.linkHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -163,7 +163,7 @@ fun DrawEconomyStrip(
             BasicText(
                 text = "$looks to look at ›",
                 style = Typography.mono(sizeSp = 9.0).copy(color = fg, letterSpacing = 0.04.em),
-                modifier = Modifier.clickable(onClickLabel = "Show the next one") { controller.lookAtNext() }.fingerHigh(),
+                modifier = Modifier.clickable(onClickLabel = "Show the next one") { controller.lookAtNext() }.linkHigh(),
             )
         }
         when (strip) {

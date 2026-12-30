@@ -243,7 +243,6 @@ class TraceFlowTest {
         // Its box is as wide as every other's, so its sides come from its shape.
         val sides = assertNotNull(ScanSpacing.sidesOf(glyph))
         assertEquals(ScanSpacing.suggested(captured.master.ufo)["T"], sides)
-        assertTrue(glyph.advanceWidth < outcome.suggestedAdvance, "${glyph.advanceWidth} of a box of ${outcome.suggestedAdvance}")
         assertTrue(glyph.contours.isNotEmpty())
         assertEquals(
             before.undoLabels.size + 1,

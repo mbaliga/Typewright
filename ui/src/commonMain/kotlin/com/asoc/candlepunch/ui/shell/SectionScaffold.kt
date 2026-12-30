@@ -510,6 +510,7 @@ fun ConfirmBlock(
         modifier =
             Modifier
                 .fillMaxSize()
+                .background(texture.canvas.toColor().copy(alpha = 0.72f))
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onCancel),
         contentAlignment = Alignment.Center,
     ) {

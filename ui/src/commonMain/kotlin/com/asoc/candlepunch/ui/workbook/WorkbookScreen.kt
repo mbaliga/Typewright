@@ -66,6 +66,7 @@ import com.asoc.candlepunch.ui.shell.SIDE_DP
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
 import com.asoc.candlepunch.ui.shell.fingerHigh
+import com.asoc.candlepunch.ui.shell.linkHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.MeaningColors
@@ -639,7 +640,7 @@ private fun PickInTheBriefAction(
                     sizeSp = 10.5,
                     weight = FontWeight.SemiBold,
                 ).copy(color = MeaningColors.VIOLET.forTexture(texture).toColor()),
-        modifier = modifier.clickable(role = Role.Button) { openBrief(Door.REFERENCES, DeckSection.WORKBOOK) }.fingerHigh(),
+        modifier = modifier.clickable(role = Role.Button) { openBrief(Door.REFERENCES, DeckSection.WORKBOOK) }.linkHigh(),
     )
 }
 

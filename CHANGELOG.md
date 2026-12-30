@@ -26,7 +26,8 @@ only" are built and compile-checked and wait for the owner to try them.
 - **The projects page always shows how to open a font, a UFO or another project**, and how to save a copy. They went away with the first
   project.
 - **A screen reader and the Tab key no longer go through the drawing page while another page is open.**
-- Links, rows and chips are at least 44 high to press, and every row that can be removed shows a cross.
+- Links, rows and chips are larger, a finger that lands just beside one still presses it on every device, and every row that can be removed
+  shows a cross. A screen reader now reads the whole of Ship's checklist, with its links.
 - The store text says which font files open: TrueType `.ttf`, and UFO. It said OpenType too, which the app refuses.
 - A UFO whose default layer goes by another name than `public.default`, as some tools write it, opens.
 - **A save that failed half way no longer blocks every later one.** The app took its own half-written files for somebody else's change

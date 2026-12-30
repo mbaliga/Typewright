@@ -86,7 +86,7 @@ fun shipGate(
     val blockers = mutableListOf<ShipBlocker>()
     report.items.filter { it.severity == Severity.FAIL }.forEach {
         val route = (it.action?.route as? CheckRoute.OpenFontInfo)?.let { open -> ShipRoute.FontInfoAt(open.target) } ?: ShipRoute.Check
-        blockers += ShipBlocker(BlockerSource.LAYER_TWO, it.id, it.plain.title, firstSentence(it.summary), route)
+        blockers += ShipBlocker(BlockerSource.LAYER_TWO, it.id, it.plain.title, it.plain.advice ?: firstSentence(it.summary), route)
     }
     if (countLayerOne) blockers += layerOneBlockers(layerOne, embeddingStated)
     return ShipGate(blockers)

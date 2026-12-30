@@ -60,7 +60,7 @@ class ShipGateTest {
         assertEquals("Nothing can be built until Check has nothing to fix. 2 to go.", gate.blockedSentence())
         for (blocker in gate.blockers) {
             assertEquals(failing.item(blocker.id)?.plain?.title, blocker.title)
-            assertEquals(firstSentence(failing.item(blocker.id)!!.summary), blocker.sentence)
+            assertEquals(failing.item(blocker.id)?.plain?.advice, blocker.sentence, "in the words Check says it in")
             assertTrue(blocker.sentence.length <= 161, "a fail is one line: ${blocker.sentence}")
         }
     }

@@ -26,7 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
-import com.asoc.candlepunch.ui.shell.fingerHigh
+import com.asoc.candlepunch.ui.shell.linkHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.accent
@@ -58,7 +58,7 @@ internal fun LinkText(
     BasicText(
         text = "$label ›",
         style = sentence(texture.accent.toColor(), size = 13.0, weight = FontWeight.SemiBold),
-        modifier = modifier.semantics { role = Role.Button }.clickable(onClick = onClick).fingerHigh(),
+        modifier = modifier.semantics { role = Role.Button }.clickable(onClick = onClick).linkHigh(),
     )
 }
 

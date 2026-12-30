@@ -484,7 +484,7 @@ private fun InfoField(
                     Modifier
                         .semantics { role = Role.Button }
                         .clickable(onClick = onOpen)
-                        .heightIn(min = 36.dp)
+                        .heightIn(min = LINK_DP.dp)
                         .wrapContentHeight(Alignment.Top)
                         .padding(vertical = 2.dp),
             )

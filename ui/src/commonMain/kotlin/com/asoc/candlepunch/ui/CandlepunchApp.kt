@@ -29,6 +29,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import com.asoc.candlepunch.brief.Door
@@ -83,6 +84,7 @@ import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.ProjectsScreen
 import com.asoc.candlepunch.ui.shell.SectionNav
 import com.asoc.candlepunch.ui.shell.WordsScreen
+import com.asoc.candlepunch.ui.shell.aFingersReach
 import com.asoc.candlepunch.ui.shell.sectionFor
 import com.asoc.candlepunch.ui.ship.ShipScreen
 import com.asoc.candlepunch.ui.theme.AppearanceState
@@ -183,6 +185,7 @@ fun CandlepunchApp(
         LocalOpenNewProjectBrief provides navState::openNewProjectBrief,
         LocalSectionNav provides nav,
         LocalNameFirst provides nameFirst,
+        LocalViewConfiguration provides aFingersReach(),
         LocalDeckMotion provides motion,
         LocalFontImport provides fontImport,
         LocalOpenTemplates provides navState::openTemplates,

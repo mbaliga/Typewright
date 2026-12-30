@@ -619,7 +619,7 @@ private fun GlyphsView(
         ) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(bottom = 6.dp)) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         for (chip in GlyphFilter.entries) {
                             if (chip in verdictChips && economy == null) continue
                             if (chip == GlyphFilter.NOT_DRAWN && counts[chip] == 0) continue
@@ -635,7 +635,7 @@ private fun GlyphsView(
                                 modifier =
                                     Modifier
                                         .clickable { filter = chip }
-                                        .fingerHigh()
+                                        .linkHigh()
                                         .background(if (on) texture.ink.toColor() else texture.ink.toColor().copy(alpha = 0.12f))
                                         .padding(horizontal = 9.dp, vertical = 6.dp),
                             )

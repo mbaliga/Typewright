@@ -2,8 +2,10 @@
 
 package com.asoc.candlepunch.ui.ship
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -27,16 +29,21 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.compile.CompileLogLine
@@ -85,7 +92,8 @@ internal class ShipPageActions(
 )
 
 private val MARK_WIDTH = 14.dp
-private val BLOCKERS_MAX_HEIGHT = 120.dp
+private val BLOCKERS_MAX_HEIGHT = 132.dp
+private val FADE = 28.dp
 
 // ---- S16: the checklist -------------------------------------------------------------------------------
 
@@ -197,16 +205,13 @@ private fun ChecklistRow(
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
     Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .semantics(mergeDescendants = true) { contentDescription = "${item.mark.word}: ${item.title}" },
+        modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         BasicText(
             text = item.mark.shape,
             style = sentenceStyle(if (item.mark == ShipMark.TODO) muted else fg, size = 12.0),
-            modifier = Modifier.widthIn(min = MARK_WIDTH).alignByBaseline(),
+            modifier = Modifier.widthIn(min = MARK_WIDTH).alignByBaseline().semantics { contentDescription = item.mark.word },
         )
         Column(verticalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.weight(1f).alignByBaseline()) {
             BasicText(text = item.title, style = sentenceStyle(fg, size = 13.0))
@@ -215,20 +220,7 @@ private fun ChecklistRow(
             when {
                 detail != null && action != null -> {
                     // The board's own line: the detail, a dot and the link, in one run of text, as `METADATA needs one · Font info ›`.
-                    val accent = texture.accent.toColor()
-                    BasicText(
-                        text =
-                            buildAnnotatedString {
-                                append("$detail · ")
-                                withLink(
-                                    LinkAnnotation.Clickable(
-                                        tag = action.label,
-                                        styles = TextLinkStyles(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)),
-                                    ) { actions.onRoute(action.route) },
-                                ) { append("${action.label} ›") }
-                            },
-                        style = sentenceStyle(muted, size = 12.0),
-                    )
+                    LinkedLine(texture, "$detail · ", action.label) { actions.onRoute(action.route) }
                 }
 
                 detail != null -> {
@@ -308,13 +300,24 @@ private fun BlockerList(
     blockers: List<ShipBlocker>,
     actions: ShipPageActions,
 ) {
+    val scroll = rememberScrollState()
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 8.dp).heightIn(max = BLOCKERS_MAX_HEIGHT).verticalScroll(rememberScrollState()),
+        modifier = Modifier.padding(top = 4.dp).heightIn(max = BLOCKERS_MAX_HEIGHT).fadesWhereMoreFollows(scroll).verticalScroll(scroll),
     ) {
         for (blocker in blockers) BlockerRow(texture, blocker, actions)
     }
 }
+
+/** Fades the last lines of a list that goes on below, so a line cut by its edge reads as one and not as the end. */
+private fun Modifier.fadesWhereMoreFollows(scroll: ScrollState): Modifier =
+    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
+        drawContent()
+        if (scroll.canScrollForward) {
+            val from = size.height - FADE.toPx()
+            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = from, endY = size.height), blendMode = BlendMode.DstIn)
+        }
+    }
 
 @Composable
 private fun BlockerRow(
@@ -323,30 +326,35 @@ private fun BlockerRow(
     actions: ShipPageActions,
 ) {
     val fg = texture.fg.toColor()
-    val muted = texture.muted.toColor()
-    val accent = texture.accent.toColor()
     val link = if (blocker.route == ShipRoute.Check) "Open it in Check" else "Set it in Font info"
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         BasicText(
             text = "● ${blocker.title}".uppercase() + if (blocker.source == BlockerSource.LAYER_ONE) " · GOOGLE FONTS' CHECKS" else "",
             style = labelStyle(fg, size = 9.5, tracking = 0.08),
         )
-        // The sentence and its link in one run, as the board's own rows do.
-        BasicText(
-            text =
-                buildAnnotatedString {
-                    append("${blocker.sentence} ")
-                    withLink(
-                        LinkAnnotation.Clickable(
-                            tag = link,
-                            styles = TextLinkStyles(SpanStyle(color = accent, fontWeight = FontWeight.SemiBold)),
-                        ) { actions.onRoute(blocker.route) },
-                    ) { append("$link ›") }
-                },
-            style = sentenceStyle(muted, size = 12.0),
-        )
+        LinkedLine(texture, "${blocker.sentence} ", link) { actions.onRoute(blocker.route) }
     }
 }
+
+/**
+ * A sentence that ends in a link, in one run of text, as the board's own rows are. All of it is pressed, and a screen reader meets one button
+ * that says the whole line.
+ */
+@Composable
+private fun LinkedLine(
+    texture: CanvasTexture,
+    words: String,
+    link: String,
+    onClick: () -> Unit,
+) = BasicText(
+    text =
+        buildAnnotatedString {
+            append(words)
+            withStyle(SpanStyle(color = texture.accent.toColor(), fontWeight = FontWeight.SemiBold)) { append("$link ›") }
+        },
+    style = sentenceStyle(texture.muted.toColor(), size = 12.0),
+    modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
+)
 
 /** "Writes to": where the folder goes, the five lines of what it holds as the board draws them, and the link that chooses another place. */
 @Composable

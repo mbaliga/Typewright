@@ -9,12 +9,16 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalViewConfiguration
+import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -24,6 +28,27 @@ internal const val FINGER_DP = 44
 
 /** Makes a line of text that is pressed as high as a fingertip, with the text in the middle. It goes after `clickable`, so the whole height is pressed. */
 internal fun Modifier.fingerHigh(): Modifier = heightIn(min = FINGER_DP.dp).wrapContentHeight(Alignment.CenterVertically)
+
+/** How high a link among other lines is drawn. A finger reaches it from further off: see [aFingersReach]. */
+internal const val LINK_DP = 30
+
+/** Makes a link that stands among other lines high enough to press and no higher, so the lines keep together. It goes after `clickable`. */
+internal fun Modifier.linkHigh(): Modifier = heightIn(min = LINK_DP.dp).wrapContentHeight(Alignment.CenterVertically)
+
+/**
+ * Lets a touch that lands beside something smaller than a fingertip press it, on every platform; Android does so by itself. What is touched
+ * directly always comes first.
+ */
+@Composable
+internal fun aFingersReach(): ViewConfiguration {
+    val base = LocalViewConfiguration.current
+    return remember(base) {
+        object : ViewConfiguration by base {
+            override val minimumTouchTargetSize: DpSize
+                get() = base.minimumTouchTargetSize.let { DpSize(maxOf(it.width, FINGER_DP.dp), maxOf(it.height, FINGER_DP.dp)) }
+        }
+    }
+}
 
 /** The small cross at the end of a row that takes the row away; [label] says what it does, since the cross itself only hints at it. */
 @Composable

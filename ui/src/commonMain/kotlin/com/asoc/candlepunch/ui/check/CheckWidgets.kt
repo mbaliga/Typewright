@@ -28,7 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.qa.report.SeverityBar
-import com.asoc.candlepunch.ui.shell.fingerHigh
+import com.asoc.candlepunch.ui.shell.linkHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.accent
@@ -107,7 +107,7 @@ internal fun ActionLink(
             modifier
                 .semantics { role = Role.Button }
                 .clickable(onClick = onClick)
-                .fingerHigh(),
+                .linkHigh(),
     )
 }
 
