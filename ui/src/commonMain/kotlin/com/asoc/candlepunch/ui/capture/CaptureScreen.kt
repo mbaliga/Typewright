@@ -747,7 +747,13 @@ internal fun cellLabel(
 internal fun glyphMark(
     script: PrintScript,
     name: String,
-): String = TemplatePack.printGlyph(script, name)?.character?.takeIf { it.isNotBlank() } ?: name
+): String =
+    TemplatePack
+        .typedGlyph(script, name)
+        .codePoint
+        ?.takeIf { it <= Char.MAX_VALUE.code }
+        ?.let { Char(it).toString() }
+        ?.takeIf { it.isNotBlank() } ?: name
 
 @Composable
 private fun RelabelList(
@@ -822,7 +828,7 @@ private fun RelabelList(
                         KeyboardActions(
                             onDone = {
                                 if (typed.isNotBlank()) {
-                                    actions.relabel(recordId, cell.index, typed.trim())
+                                    actions.relabel(recordId, cell.index, TemplatePack.typedGlyph(script, typed).name)
                                     onDone()
                                 }
                             },
@@ -830,11 +836,17 @@ private fun RelabelList(
                     modifier = Modifier.weight(1f).background(ink.copy(alpha = 0.08f)).padding(horizontal = 8.dp, vertical = 8.dp),
                     decorationBox = { inner ->
                         Box {
-                            if (typed.isEmpty()) BasicText("OR TYPE ANY NAME", style = mono(muted, 9.0))
+                            if (typed.isEmpty()) BasicText("OR TYPE THE LETTER", style = mono(muted, 9.0))
                             inner()
                         }
                     },
                 )
+            }
+            if (typed.isNotBlank()) {
+                val meant = TemplatePack.typedGlyph(script, typed)
+                val said =
+                    if (meant.codePoint != null) "It will be called ${meant.name}." else "No key brings up a glyph called ${meant.name}; a font feature can."
+                BasicText(said, style = sentence(muted, 11.5))
             }
             if (cell.relabelled) {
                 BasicText(

@@ -2,6 +2,8 @@
 
 package com.asoc.candlepunch.ui.capture
 
+import com.asoc.candlepunch.core.font.glyphset.GlyphNames
+import com.asoc.candlepunch.core.font.glyphset.GlyphSetEntry
 import com.asoc.candlepunch.project.InMemoryProjectFiles
 import com.asoc.candlepunch.project.ProjectZip
 import com.asoc.candlepunch.scripts.sheets.GuideStyle
@@ -124,6 +126,19 @@ object TemplatePack {
         script: PrintScript,
         name: String,
     ): PrintGlyph? = PrintSheets.glyphs(script).firstOrNull { it.glyphName == name }
+
+    /**
+     * The glyph a person means by [typed]: one of [script]'s own where the character or the name is on its sheets, so that it is called what the
+     * sheet calls it, and otherwise what [GlyphNames] makes of it.
+     */
+    fun typedGlyph(
+        script: PrintScript,
+        typed: String,
+    ): GlyphSetEntry {
+        val text = typed.trim()
+        val own = PrintSheets.glyphs(script).firstOrNull { it.glyphName == text || it.character == text }
+        return own?.let { GlyphSetEntry(it.glyphName, it.codePoint ?: GlyphNames.codePointOf(it.glyphName)) } ?: GlyphNames.of(text)
+    }
 
     private val byFileName: Map<String, Pair<PrintScript, PrintGlyph>> by lazy {
         val out = LinkedHashMap<String, Pair<PrintScript, PrintGlyph>>()

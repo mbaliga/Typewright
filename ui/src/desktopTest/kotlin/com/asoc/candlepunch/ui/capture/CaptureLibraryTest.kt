@@ -214,6 +214,21 @@ class CaptureLibraryTest {
         }
 
     @Test
+    fun aLetterThePersonNamesCanBeTyped() =
+        timed {
+            val library = library(SampleProject.workspace())
+            library.add(listOf(PickedFile("a.png", sheetPicture())), CaptureSource.FILE)
+            val sheet = awaitSheet(library)
+            val cell = (sheet.state as SheetState.Ready).cells.first { it.hasInk }.index
+            val meant = TemplatePack.typedGlyph(PrintScript.LATIN, "é")
+            assertEquals("eacute", meant.name)
+            library.relabel(sheet.record.id, cell, meant.name)
+            library.items.first { library.sourceFor("eacute") != null }
+            assertEquals(0xE9, assertNotNull(library.sourceFor("eacute")).codePoint, "with no code point no key would bring it up")
+            assertEquals("ampersand", TemplatePack.typedGlyph(PrintScript.LATIN, "&").name, "what the sheet calls it")
+        }
+
+    @Test
     fun anSvgDrawnWithOnlyStrokesIsRefusedWithTheOutlineStrokeInstruction() =
         timed {
             val library = library(SampleProject.workspace())

@@ -677,7 +677,7 @@ class CaptureLibrary(
                             TraceSource.Raster(
                                 cell.glyphName,
                                 ready.sheet.identity.script,
-                                TemplatePack.printGlyph(ready.sheet.identity.script, cell.glyphName)?.codePoint,
+                                TemplatePack.typedGlyph(ready.sheet.identity.script, cell.glyphName).codePoint,
                                 "sheet ${ready.sheet.identity.index + 1} · cell ${cell.index + 1} of ${ready.cells.size}",
                                 raster,
                                 frame,
