@@ -43,6 +43,7 @@ import com.asoc.candlepunch.ui.shell.ConfirmBlock
 import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.theme.Theme
 import com.asoc.candlepunch.ui.theme.ThemeCodec
 import com.asoc.candlepunch.ui.theme.ThemeGuardrails
@@ -274,6 +275,6 @@ private fun Text12Link(
     BasicText(
         text = label,
         style = bodyStyle(if (enabled) texture.accent.toColor() else texture.muted.toColor(), weight = FontWeight.SemiBold),
-        modifier = Modifier.padding(start = 30.dp).let { if (enabled) it.clickable(onClick = onClick) else it }.padding(vertical = 4.dp),
+        modifier = Modifier.padding(start = 30.dp).let { if (enabled) it.clickable(onClick = onClick) else it }.fingerHigh(),
     )
 }

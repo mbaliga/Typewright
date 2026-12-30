@@ -16,6 +16,18 @@ only" are built and compile-checked and wait for the owner to try them.
   the UFO's other layers, its pictures and its data, which the app had said it would leave alone, and its list of layers named only one.
   They now stay as they are and stay listed, and a copy of the project takes them along. Phones and browsers work on a copy and were
   never affected.
+- **Letters from a sheet are spaced by their shapes.** They all came in as wide as their boxes, so a font made on paper looked like a
+  typewriter's until every letter was spaced by hand. A letter now gets its sides as it is accepted, and the earlier ones follow while nobody
+  has set them. Space can do the same for a whole font, and Check says when every letter still has one width.
+- **A new font has a name.** A project started as Untitled stayed Untitled in every menu it was installed into, and a second one took the
+  first one's place. Saving a font now asks for the name first, naming the project in New project names the font, and Check fails "Untitled".
+- **Photographing a sheet again no longer throws the earlier photograph away.** Both stay, and Capture asks which to use; a letter that is
+  only on the earlier one can still be traced. A sheet that is removed can be put back.
+- **The projects page always shows how to open a font, a UFO or another project**, and how to save a copy. They went away with the first
+  project.
+- **A screen reader and the Tab key no longer go through the drawing page while another page is open.**
+- Links, rows and chips are at least 44 high to press, and every row that can be removed shows a cross.
+- The store text says which font files open: TrueType `.ttf`, and UFO. It said OpenType too, which the app refuses.
 - A UFO whose default layer goes by another name than `public.default`, as some tools write it, opens.
 - **A save that failed half way no longer blocks every later one.** The app took its own half-written files for somebody else's change
   and stopped saving. It now goes on where it stopped, tries again by itself, and says on screen what is wrong, with ways out: try again,
@@ -100,7 +112,7 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Added
 
-- **Open a font you bring** (TTF, OTF or a UFO folder) and work on it as a project. Its outlines are locked as
+- **Open a font you bring** (a TrueType `.ttf` or a UFO folder) and work on it as a project. Its outlines are locked as
   approved until you unlock them (law 1).
 - **Projects as plain files**: a project is a directory of UFO 3 and JSON, with autosave and undo and redo. It is
   written to be opened in FontForge, Glyphs and RoboFont (the UFO is checked with fontTools' own ufoLib in CI).

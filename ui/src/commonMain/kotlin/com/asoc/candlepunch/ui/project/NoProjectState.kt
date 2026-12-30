@@ -10,12 +10,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.ui.shell.LocalOpenProjects
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.accent
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -58,7 +60,7 @@ fun NoProjectState(
                         fontWeight = FontWeight.SemiBold,
                         color = texture.accent.toColor(),
                     ),
-                modifier = Modifier.clickable(onClick = openProjects).padding(vertical = 6.dp),
+                modifier = Modifier.clickable(role = Role.Button, onClick = openProjects).fingerHigh(),
             )
         }
     }

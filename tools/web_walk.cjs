@@ -102,6 +102,13 @@ class Walk {
     await this.page.waitForTimeout(400)
   }
 
+  /** Fails when the drawing page, which stays alive behind every other page, is still read out or can still be reached from here. */
+  async withoutTheDrawing() {
+    await this.settled()
+    const behind = (await this.page.evaluate(spoken)).filter((s) => BEHIND.test(s.text))
+    if (behind.length) throw new Error(`a screen reader still meets the drawing page: ${behind.map((s) => s.text).join(', ')}`)
+  }
+
   /** Does [step], then pictures what came of it, whether it worked or not. */
   async step(label, step) {
     try {
@@ -118,6 +125,9 @@ class Walk {
 
 /** Every room, and what is pressed to get there from the one before it: a place, a view of it, or an entry of the menu. */
 const SECTIONS = { Capture: ['Capture'], Trace: ['Trace'], Draw: ['Draw'], Space: ['Space'], Check: ['Finish'], Ship: ['Ship'], Learn: ['Menu', /^Learn /], Workbook: ['Menu', /^Workbook /] }
+
+/** What only the drawing page says. */
+const BEHIND = /^(Drawing\. .*|ADVANCE|HANDLES)$/
 
 async function walkThrough(walk) {
   await walk.step('opened', async () => {
@@ -166,6 +176,7 @@ async function walkThrough(walk) {
       for (const press of presses) await walk.press(press, 30000)
       if (!(await walk.find(SAYS[section], 30000))) throw new Error(`${section} did not come up`)
     })
+    if (!['Draw', 'Space'].includes(section)) await walk.step(`${section.toLowerCase()}-alone`, () => walk.withoutTheDrawing())
     // The new weight's letters are nobody's yet, while the opened font's are approved: this is how Draw shows which of the two it is on.
     if (section === 'Draw') await walk.step('draws-the-open-weight', async () => {
       if (!(await walk.find(/not approved yet/, 15000))) throw new Error('Draw is not on the weight the header names')
@@ -208,6 +219,23 @@ async function walkThrough(walk) {
     await walk.press('Font')
     await walk.press('Weights')
     if (!(await walk.find(/^● 1 letter does not match Regular yet/, 30000))) throw new Error('the letter that no longer matches is not named')
+    await walk.withoutTheDrawing()
+  })
+  // With a project in the list there is still a way to open the next one, and to keep a copy of this one.
+  await walk.step('projects', async () => {
+    await walk.press('Menu')
+    await walk.press(/^Projects/)
+    for (const words of [/^Start from drawings/, /^Open a font/, /^Open a UFO/, /^Open a Candlepunch project/, /^Try the sample/, /^Save a copy of/]) {
+      if (!(await walk.find(words, 15000))) throw new Error(`nothing here says ${words}`)
+    }
+  })
+  await walk.step('project-kept', async () => {
+    await walk.press(/^Delete /)
+    if (!(await walk.find('Keep it', 15000))) throw new Error('the cross asked nothing')
+    await walk.picture('project-asked')
+    await walk.press('Keep it')
+    await walk.press(/^Hyle Deco/)
+    if (!(await walk.find(/^Weights$/, 30000))) throw new Error('the project did not open again')
   })
 }
 

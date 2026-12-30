@@ -27,10 +27,12 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -143,6 +145,30 @@ class AddFailure(
     val source: CaptureSource?,
 )
 
+/**
+ * A sheet that was there already and has been photographed again. Both photographs are kept until the person says otherwise: [letter]s on the
+ * [earlier] one can be better than what is on the [newer].
+ */
+class SheetAgain(
+    val newer: CaptureRecord,
+    val earlier: List<CaptureRecord>,
+    /** How many letters are only on the earlier photograph, because their boxes are empty on the newer one. */
+    val onlyEarlier: Int,
+) {
+    val title: String get() = "Sheet ${(newer.sheet ?: 0) + 1} was here already"
+
+    val sentence: String
+        get() {
+            val lost =
+                when (onlyEarlier) {
+                    0 -> ""
+                    1 -> " One letter is only on the earlier photograph."
+                    else -> " $onlyEarlier letters are only on the earlier photograph."
+                }
+            return "Both photographs are here now. Trace takes the newer drawing of each letter, and the earlier one where the newer box is empty.$lost"
+        }
+}
+
 /** A drawing Trace can start from. */
 sealed interface TraceSource {
     val glyphName: String
@@ -209,6 +235,21 @@ class CaptureLibrary(
     /** One line about what the last add did ("Sheet 3 replaced the earlier Sheet 3"), until the next. */
     val note: StateFlow<String?> = noteFlow.asStateFlow()
 
+    private val againFlow = MutableStateFlow<List<SheetAgain>>(emptyList())
+
+    /** The sheets that have just come in a second time, while nobody has said what to do with the earlier photographs; the page asks one by one. */
+    val again: StateFlow<List<SheetAgain>> = againFlow.asStateFlow()
+
+    private class Removed(
+        val record: CaptureRecord,
+        val bytes: ByteArray,
+    )
+
+    private val removedFlow = MutableStateFlow<List<Removed>>(emptyList())
+
+    /** Whether what was removed last can still be put back: until something else is added. */
+    val canPutBack: StateFlow<Boolean> = removedFlow.map { it.isNotEmpty() }.stateIn(scope, SharingStarted.Eagerly, false)
+
     private class Parsed(
         val sheet: CapturedSheet? = null,
         val thumbnail: InkOutline = InkOutline.EMPTY,
@@ -242,7 +283,7 @@ class CaptureLibrary(
     /**
      * Reads [files] and stores the ones that read. A sheet photograph or scan must be read as one of the printed sheets (four
      * corner marks and a code); an SVG must be named as one of the pack's templates. A sheet that is already held (the same
-     * script and number) is replaced by the new one, which is how a retake works. [lenient] skips the blur, light and angle
+     * script and number) stays beside the new one, and [again] asks what to do with it. [lenient] skips the blur, light and angle
      * limits, for the camera's manual override.
      */
     suspend fun add(
@@ -254,6 +295,8 @@ class CaptureLibrary(
         try {
             failureFlow.value = null
             noteFlow.value = null
+            againFlow.value = emptyList()
+            removedFlow.value = emptyList()
             val batch = if (files.count { isSvg(it) } > 1) nextBatchId() else null
             for (file in files) {
                 if (isSvg(file)) addSvg(file, batch ?: nextBatchId(), source) else addPicture(file, source, lenient)
@@ -313,12 +356,7 @@ class CaptureLibrary(
                     failureFlow.value = AddFailure(file.name, "The project could not keep this picture: ${describe(applied)}", source)
                     return
                 }
-                for (old in earlier) session.update(MetaChange.RemoveCapture(old.id))
-                if (earlier.isNotEmpty()) {
-                    noteFlow.value =
-                        "Sheet ${identity.index + 1} replaced the one you had." +
-                        if (record.relabels.isNotEmpty()) " The cells you renamed kept their names." else ""
-                }
+                if (earlier.isNotEmpty()) againFlow.update { it + SheetAgain(record, earlier, onlyOn(earlier, record)) }
             }
         }
     }
@@ -365,7 +403,62 @@ class CaptureLibrary(
             failureFlow.value = AddFailure(file.name, "The project could not keep this drawing: ${describe(applied)}", source)
             return
         }
-        for (old in sameGlyph) session.update(MetaChange.RemoveCapture(old.id))
+        if (sameGlyph.isNotEmpty()) {
+            takeOut(sameGlyph)
+            noteFlow.value = "${file.name} replaced the drawing you had."
+        }
+    }
+
+    /** How many letters [earlier] photographs hold that [newer] has nothing for. */
+    private fun onlyOn(
+        earlier: List<CaptureRecord>,
+        newer: CaptureRecord,
+    ): Int {
+        fun drawn(record: CaptureRecord): Set<String> =
+            parsedHeld.value[record.id]
+                ?.takeIf { it.sheet != null }
+                ?.let { cellViews(record, it) }
+                .orEmpty()
+                .filter { it.hasInk }
+                .map { it.glyphName }
+                .toSet()
+        return (earlier.flatMap(::drawn).toSet() - drawn(newer)).size
+    }
+
+    /** Leaves both photographs of [sheet] where they are. */
+    fun keepBoth(sheet: SheetAgain) {
+        againFlow.update { it - sheet }
+    }
+
+    /** Takes the earlier photograph of [sheet] out of the project; [putBack] returns it. */
+    fun useTheNewer(sheet: SheetAgain) {
+        againFlow.update { it - sheet }
+        takeOut(sheet.earlier)
+        noteFlow.value = "The earlier photograph of sheet ${(sheet.newer.sheet ?: 0) + 1} is out of the project."
+    }
+
+    /** Puts back what was removed last. */
+    fun putBack() {
+        val removed = removedFlow.value
+        removedFlow.value = emptyList()
+        noteFlow.value = null
+        for (one in removed) {
+            bytesHeld.update { it + (one.record.id to one.bytes) }
+            session.update(MetaChange.AddCapture(one.record, one.bytes))
+        }
+    }
+
+    /** Removes [records], keeping their pictures at hand for [putBack]. */
+    private fun takeOut(records: List<CaptureRecord>) {
+        // As the project has them now: a box can have been given another letter since they were listed.
+        val held =
+            session.state.value.meta.captures.records
+                .associateBy { it.id }
+        removedFlow.value = records.mapNotNull { r -> bytesHeld.value[r.id]?.let { Removed(held[r.id] ?: r, it) } }
+        for (record in records) {
+            session.update(MetaChange.RemoveCapture(record.id))
+            forget(record.id)
+        }
     }
 
     /** Says that a picker could not give a picture, in the same place a picture that would not read is reported. */
@@ -383,17 +476,16 @@ class CaptureLibrary(
 
     // ---- changing -------------------------------------------------------------------------------
 
-    /** Removes a sheet, or every drawing of an SVG batch, and their stored files. */
+    /** Removes a sheet, or every drawing of an SVG batch, and their stored files. [putBack] returns them. */
     fun remove(item: CaptureItem) {
-        val ids =
+        val (records, what) =
             when (item) {
-                is CaptureItem.Sheet -> listOf(item.record.id)
-                is CaptureItem.SvgBatch -> item.cells.map { it.record.id }
+                is CaptureItem.Sheet -> listOf(item.record) to ((item.state as? SheetState.Ready)?.title ?: item.record.name)
+                is CaptureItem.SvgBatch -> item.cells.map { it.record } to item.title
             }
-        for (id in ids) {
-            session.update(MetaChange.RemoveCapture(id))
-            forget(id)
-        }
+        againFlow.update { asked -> asked.filter { sheet -> records.none { it.id == sheet.newer.id || it in sheet.earlier } } }
+        takeOut(records)
+        noteFlow.value = "$what is out of the project."
     }
 
     /** Says that cell [cell] of the sheet [recordId] holds [glyph]. Naming the glyph the template already has clears the relabel. */
@@ -484,7 +576,9 @@ class CaptureLibrary(
         )
     }
 
-    private fun assemble(manifest: CaptureManifest): List<CaptureItem> {
+    /** What came in, oldest first: one that was put back is as old as it was, so a newer drawing still goes before it in Trace. */
+    private fun assemble(captures: CaptureManifest): List<CaptureItem> {
+        val manifest = CaptureManifest(captures.records.sortedBy { it.id.substringAfterLast('-').toIntOrNull() ?: 0 })
         // Each SVG batch is one row, placed where its first drawing was added.
         val batches = LinkedHashMap<String, MutableList<SvgCell>>()
         val order = ArrayList<Any>()

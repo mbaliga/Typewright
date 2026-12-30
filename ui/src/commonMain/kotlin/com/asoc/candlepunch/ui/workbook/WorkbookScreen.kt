@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -64,6 +65,7 @@ import com.asoc.candlepunch.ui.shell.LocalSectionNav
 import com.asoc.candlepunch.ui.shell.SIDE_DP
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.MeaningColors
@@ -267,7 +269,7 @@ private fun WorkbookNoProjectBody(
                         color = MeaningColors.VIOLET.forTexture(texture).toColor(),
                         fontWeight = FontWeight.SemiBold,
                     ),
-                modifier = Modifier.clickable(onClick = openProjects).padding(vertical = 6.dp),
+                modifier = Modifier.clickable(role = Role.Button, onClick = openProjects).fingerHigh(),
             )
         }
     }
@@ -637,7 +639,7 @@ private fun PickInTheBriefAction(
                     sizeSp = 10.5,
                     weight = FontWeight.SemiBold,
                 ).copy(color = MeaningColors.VIOLET.forTexture(texture).toColor()),
-        modifier = modifier.padding(top = 8.dp).clickable { openBrief(Door.REFERENCES, DeckSection.WORKBOOK) },
+        modifier = modifier.clickable(role = Role.Button) { openBrief(Door.REFERENCES, DeckSection.WORKBOOK) }.fingerHigh(),
     )
 }
 
@@ -847,7 +849,7 @@ private fun WorkbookReflectionSection(
             text = "Save to scrapbook",
             style = Typography.mono(sizeSp = 10.5, weight = FontWeight.SemiBold).copy(color = violet),
             modifier =
-                Modifier.padding(top = 8.dp).clickable(enabled = draft.isNotBlank()) {
+                Modifier.clickable(enabled = draft.isNotBlank(), role = Role.Button) {
                     val trimmed = draft.trim()
                     if (trimmed.isNotEmpty()) {
                         if (session != null) {
@@ -868,7 +870,7 @@ private fun WorkbookReflectionSection(
                         }
                         draft = ""
                     }
-                },
+                }.fingerHigh(),
         )
         if (savedCount > 0) {
             BasicText(

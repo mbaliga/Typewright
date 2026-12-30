@@ -8,6 +8,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -21,8 +22,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.project.OpenResult
@@ -30,6 +32,7 @@ import com.asoc.candlepunch.project.ProjectLocation
 import com.asoc.candlepunch.project.RecentProject
 import com.asoc.candlepunch.ui.brief.bodyStyle
 import com.asoc.candlepunch.ui.brief.monoStyle
+import com.asoc.candlepunch.ui.capture.LocalFileExporter
 import com.asoc.candlepunch.ui.deck.DeckLeft
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
@@ -44,10 +47,10 @@ import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.PlatformProjectFolderPicker
 import com.asoc.candlepunch.ui.project.createUntitledProject
 import com.asoc.candlepunch.ui.project.openPickedProject
+import com.asoc.candlepunch.ui.project.saveACopy
 import com.asoc.candlepunch.ui.project.stillUnsavedWords
 import com.asoc.candlepunch.ui.settings.APP_VERSION
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
-import com.asoc.candlepunch.ui.tokens.accent
 import com.asoc.candlepunch.ui.tokens.toColor
 import kotlinx.coroutines.launch
 import kotlin.time.Clock
@@ -89,21 +92,17 @@ fun summaryLine(
     ).joinToString(" · ")
 
 /**
- * Projects (S01): the app's root, the only screen without a section. Each recent project is a
- * row: its name, a mono line from what S01 caches about it, and its folder, muted. A tap opens it on
- * the section it was left on; a long press shows Remove from list. The deck's left circle is hidden
- * (there is nowhere above), the toggle arc holds Recent · All, the right circle is + (a new
- * project), and the section arc is dimmed and inert until a project is open.
+ * Projects (S01): the app's root, the only screen without a section. Each recent project is a row: its name, a mono line from what S01 caches
+ * about it, and its folder, muted. A tap opens it on the section it was left on; the cross at its end takes it off the list, or deletes it
+ * where the app itself keeps it, after a question. The deck's left circle is hidden (there is nowhere above), the toggle arc holds
+ * Recent · All, the right circle is + (a new project), and the section arc is dimmed and inert until a project is open.
  *
- * The empty state (SCREENS_V1 S01) offers three ink-text choices, and only there: Start from
- * drawings, Open a font and Try the sample. Once there are projects the list stands alone, and the
- * + and the command palette's "Open a font…" are the ways in. A UFO folder is opened from under
- * Open a font, where the platform offers it, and a line says why not where it does not; a project this list has lost
- * (a new phone, a reinstall) is opened by its folder from the same place. Open a font
- * and Try the sample run the import flow, whose audit (S03) draws over this screen: the app's own
- * import flow when the router provides one ([LocalFontImport]), else one this screen hosts itself.
+ * Under the list, and alone when it is empty, are the ways to start from something the person has: drawings, a font, a UFO, a project this
+ * list has lost (a new phone, a reinstall, a copy) and the sample, with a copy of the open project to save beside them. They are what a person
+ * looks for here, whether it is the first project or the tenth. Where a platform cannot open a UFO folder, a line says why. Opening a font and
+ * the sample run the import flow, whose audit (S03) draws over this screen: the app's own import flow when the router provides one
+ * ([LocalFontImport]), else one this screen hosts itself.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ProjectsScreen(
     texture: CanvasTexture,
@@ -124,10 +123,10 @@ fun ProjectsScreen(
     val shared = LocalFontImport.current
     val own = if (shared == null) rememberFontImportController { onOpened(DeckSection.HOME) } else null
     val fontImport = shared ?: own
+    val exporter = LocalFileExporter.current
     var all by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<String?>(null) }
-    var removing by remember { mutableStateOf<ProjectLocation?>(null) }
-    var deleting by remember { mutableStateOf<RecentProject?>(null) }
+    var removing by remember { mutableStateOf<RecentProject?>(null) }
     // Under "Open a font": the way back to a project this list does not hold, where the platform has a folder picker.
     val openFolder: (() -> Unit)? =
         if (workspace == null || PlatformImportSupport.chooseProjectFolder == null) {
@@ -178,7 +177,6 @@ fun ProjectsScreen(
                 if (message != null) BasicText(text = message.orEmpty(), style = monoStyle(muted))
                 if (shown.isEmpty()) {
                     BasicText(text = "No projects yet.", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
-                    if (workspace != null) ProjectChoices(texture, fontImport, openFolder, onStartFromDrawings = ::create)
                 }
                 for (project in shown) {
                     val keptHere = workspace?.keepsItself(project.location) == true
@@ -186,7 +184,6 @@ fun ProjectsScreen(
                         project = project,
                         now = now,
                         texture = texture,
-                        showRemove = removing == project.location,
                         onOpen = {
                             val ws = workspace
                             if (ws != null) {
@@ -213,34 +210,56 @@ fun ProjectsScreen(
                                 }
                             }
                         },
-                        onLongPress = { removing = if (removing == project.location) null else project.location },
-                        onRemove = {
-                            if (keptHere) {
-                                deleting = project
-                            } else {
-                                workspace?.let { ws -> scope.launch { ws.forget(project.location) } }
-                            }
-                            removing = null
-                        },
+                        onRemove = { removing = project },
                         keptHere = keptHere,
+                    )
+                }
+                if (workspace != null) {
+                    ProjectChoices(
+                        texture,
+                        fontImport,
+                        openFolder,
+                        onStartFromDrawings = ::create,
+                        withHints = shown.isEmpty(),
+                        copyOf =
+                            open
+                                ?.state
+                                ?.collectAsState()
+                                ?.value
+                                ?.meta
+                                ?.manifest
+                                ?.name,
+                        onSaveCopy = { open?.let { session -> scope.launch { message = saveACopy(session, exporter) } } },
                     )
                 }
             }
         }
         if (own != null) FontImportHost(controller = own, texture = texture)
-        deleting?.let { project ->
+        removing?.let { project ->
+            val keptHere = workspace?.keepsItself(project.location) == true
             ConfirmBlock(
                 texture = texture,
-                message = "Delete ${project.name} from this browser? Its letters and photographs go with it, and it can't be brought back.",
-                confirmLabel = "Delete",
+                message =
+                    if (keptHere) {
+                        "Delete ${project.name} from this browser? Its letters and photographs go with it, and it can't be brought back."
+                    } else {
+                        "Take ${project.name} off this list? Its files stay where they are, and you can open it again from there."
+                    },
+                confirmLabel = if (keptHere) "Delete" else "Take it off",
                 cancelLabel = "Keep it",
                 onConfirm = {
-                    deleting = null
+                    removing = null
                     workspace?.let { ws ->
-                        scope.launch { message = if (ws.delete(project.location)) null else "${project.name} could not be deleted." }
+                        scope.launch {
+                            if (keptHere) {
+                                message = if (ws.delete(project.location)) null else "${project.name} could not be deleted."
+                            } else {
+                                ws.forget(project.location)
+                            }
+                        }
                     }
                 },
-                onCancel = { deleting = null },
+                onCancel = { removing = null },
             )
         }
     }
@@ -248,7 +267,7 @@ fun ProjectsScreen(
 
 private const val RECENT_COUNT = 5
 
-/** The three ink-text choices S01's empty state offers, in the order it shows them. */
+/** The ways S01 offers to start from something the person has, in the order it shows them. */
 internal enum class StartChoice(
     val title: String,
 ) {
@@ -257,20 +276,9 @@ internal enum class StartChoice(
     SAMPLE("Try the sample (${BundledSampleFont.FAMILY_NAME})"),
 }
 
-/**
- * The choices S01 shows: none once there are projects ([hasProjects]), where the list stands alone; on the
- * empty state Start from drawings, and, where the import flow is available ([importAvailable]), Open a
- * font and Try the sample.
- */
-internal fun startChoices(
-    hasProjects: Boolean,
-    importAvailable: Boolean,
-): List<StartChoice> =
-    when {
-        hasProjects -> emptyList()
-        importAvailable -> StartChoice.entries
-        else -> listOf(StartChoice.DRAWINGS)
-    }
+/** The choices S01 shows: always Start from drawings, and, where the import flow is available ([importAvailable]), Open a font and the sample. */
+internal fun startChoices(importAvailable: Boolean): List<StartChoice> =
+    if (importAvailable) StartChoice.entries else listOf(StartChoice.DRAWINGS)
 
 /** What sits under Open a font about a UFO folder: a way to open one, or the reason there is none. */
 internal sealed interface UfoFolderOption {
@@ -289,8 +297,9 @@ internal fun ufoFolderOption(fontImport: FontImportController): UfoFolderOption 
     }
 
 /**
- * The ink-text choices that start a project from something the person has, on the empty state only
- * ([startChoices]): drawings, a font (with a UFO folder under it, or the reason there cannot be one) or the sample.
+ * The ink-text choices that start a project from something the person has ([startChoices]): drawings, a font (with a UFO under it, or the reason
+ * there cannot be one, and a project from somewhere else) or the sample; and, with [copyOf] open, a copy of it to keep. [withHints] says a line
+ * about each, for a person who sees them for the first time.
  */
 @Composable
 private fun ProjectChoices(
@@ -298,87 +307,89 @@ private fun ProjectChoices(
     fontImport: FontImportController?,
     onOpenProjectFolder: (() -> Unit)?,
     onStartFromDrawings: () -> Unit,
+    withHints: Boolean,
+    copyOf: String?,
+    onSaveCopy: () -> Unit,
 ) {
-    val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
-    Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        for (choice in startChoices(hasProjects = false, importAvailable = fontImport != null)) {
-            when (choice) {
+
+    @Composable
+    fun choice(
+        title: String,
+        hint: String,
+        onClick: () -> Unit,
+    ) = Choice(title, hint.takeIf { withHints }, texture, onClick)
+
+    Column {
+        for (start in startChoices(importAvailable = fontImport != null)) {
+            when (start) {
                 StartChoice.DRAWINGS -> {
-                    Choice(choice.title, "A new project; photograph the template sheets or draw on screen.", fg, muted, onStartFromDrawings)
+                    choice(start.title, "A new project; photograph the template sheets or draw on screen.", onStartFromDrawings)
                 }
 
                 StartChoice.FONT -> {
                     if (fontImport != null) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Choice(choice.title, "A .ttf file. Its licence is checked before anything is imported.", fg, muted) {
-                                fontImport.openFont(DeckSection.HOME)
-                            }
-                            when (val ufo = ufoFolderOption(fontImport)) {
-                                UfoFolderOption.Offered -> {
-                                    BasicText(
-                                        text = if (fontImport.ufoIsZipped) "or a UFO, as a .zip ›" else "or a UFO folder ›",
-                                        style = bodyStyle(fg, sizeSp = 12.5, weight = FontWeight.SemiBold),
-                                        modifier =
-                                            Modifier
-                                                .clickable {
-                                                    fontImport.openUfoFolder(
-                                                        DeckSection.HOME,
-                                                    )
-                                                }.padding(vertical = 2.dp),
-                                    )
+                        choice(start.title, "A .ttf file. Its licence is checked before anything is imported.") {
+                            fontImport.openFont(DeckSection.HOME)
+                        }
+                        when (val ufo = ufoFolderOption(fontImport)) {
+                            UfoFolderOption.Offered -> {
+                                val how = if (fontImport.ufoIsZipped) "Zipped, with everything in it." else "The folder itself, worked on where it is."
+                                choice(if (fontImport.ufoIsZipped) "Open a UFO, as a .zip" else "Open a UFO folder", how) {
+                                    fontImport.openUfoFolder(DeckSection.HOME)
                                 }
+                            }
 
-                                is UfoFolderOption.Unavailable -> {
+                            is UfoFolderOption.Unavailable -> {
+                                if (withHints) {
                                     BasicText(
                                         text = "A UFO folder can't be opened here: ${ufo.reason}",
                                         style = bodyStyle(muted, sizeSp = 11.0),
+                                        modifier = Modifier.padding(bottom = 8.dp),
                                     )
                                 }
                             }
-                            if (onOpenProjectFolder != null) {
-                                BasicText(
-                                    text = "or a Candlepunch project" + if (fontImport.ufoIsZipped) ", as a .zip ›" else "'s folder ›",
-                                    style = bodyStyle(fg, sizeSp = 12.5, weight = FontWeight.SemiBold),
-                                    modifier = Modifier.clickable(onClick = onOpenProjectFolder).padding(vertical = 2.dp),
-                                )
-                            }
+                        }
+                        if (onOpenProjectFolder != null) {
+                            val zipped = if (fontImport.ufoIsZipped) ", as a .zip" else ""
+                            choice("Open a Candlepunch project$zipped", "One that isn't on this list, or a copy you saved.", onOpenProjectFolder)
                         }
                     }
                 }
 
                 StartChoice.SAMPLE -> {
                     if (fontImport != null) {
-                        Choice(choice.title, "The font this app ships with, opened as a project of your own.", fg, muted) {
+                        choice(start.title, "The font this app ships with, opened as a project of your own.") {
                             fontImport.trySample(DeckSection.HOME)
                         }
                     }
                 }
             }
         }
+        if (copyOf != null) choice("Save a copy of $copyOf", "The whole project in one .zip.", onSaveCopy)
     }
 }
 
 @Composable
 private fun Choice(
     title: String,
-    hint: String,
-    fg: Color,
-    muted: Color,
+    hint: String?,
+    texture: CanvasTexture,
     onClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 2.dp),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).fingerHigh().padding(vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        BasicText(text = "$title ›", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
-        BasicText(text = hint, style = bodyStyle(muted, sizeSp = 12.0))
+        val sizeSp = if (hint == null) 13.0 else 15.0
+        BasicText(text = "$title ›", style = bodyStyle(texture.fg.toColor(), sizeSp = sizeSp, weight = FontWeight.SemiBold))
+        if (hint != null) BasicText(text = hint, style = bodyStyle(texture.muted.toColor(), sizeSp = 12.0))
     }
 }
 
 /**
- * One project: its name, a mono line from what S01 caches about it, and its folder, muted. A long press offers Remove from list, or, for a project
- * the browser itself keeps ([keptHere]), to delete it.
+ * One project: its name, a mono line from what S01 caches about it, and its folder, muted. The cross at its end takes it off the list, or
+ * deletes a project the browser itself keeps ([keptHere]); a long press does the same.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -386,32 +397,27 @@ fun ProjectRow(
     project: RecentProject,
     now: Instant,
     texture: CanvasTexture,
-    showRemove: Boolean,
     onOpen: () -> Unit,
-    onLongPress: () -> Unit,
     onRemove: () -> Unit,
     keptHere: Boolean = false,
 ) {
     val fg = texture.fg.toColor()
     val muted = texture.muted.toColor()
-    Column(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .combinedClickable(onLongClickLabel = if (keptHere) "Delete" else "Remove", onClick = onOpen, onLongClick = onLongPress)
-                .padding(vertical = 4.dp),
-        verticalArrangement = Arrangement.spacedBy(3.dp),
-    ) {
-        BasicText(text = project.name, style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
-        BasicText(text = summaryLine(project, now), style = monoStyle(fg, sizeSp = 9.5))
-        BasicText(text = locationText(project.location), style = bodyStyle(muted, sizeSp = 11.0))
-        if (showRemove) {
-            BasicText(
-                text = if (keptHere) "Delete from this browser ›" else "Remove from list ›",
-                style = bodyStyle(texture.accent.toColor(), weight = FontWeight.SemiBold),
-                modifier = Modifier.combinedClickable(onClick = onRemove).padding(vertical = 6.dp),
-            )
+    val removeLabel = if (keptHere) "Delete ${project.name}" else "Take ${project.name} off the list"
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .combinedClickable(onLongClickLabel = removeLabel, onClick = onOpen, onLongClick = onRemove)
+                    .padding(vertical = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+        ) {
+            BasicText(text = project.name, style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
+            BasicText(text = summaryLine(project, now), style = monoStyle(fg, sizeSp = 9.5))
+            BasicText(text = locationText(project.location), style = bodyStyle(muted, sizeSp = 11.0))
         }
+        RemoveCross(removeLabel, texture, onRemove)
     }
 }
 

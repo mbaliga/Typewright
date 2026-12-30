@@ -258,12 +258,14 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
 - **Content:** a header "Candlepunch" with the mono app version. Each project is a row with a
   specimen strip ("Hamburgefonstiv") rendered **in its own font**, then its name, the mono
   line "338 glyphs · 38 outliers · edited 2 h ago", and its folder path muted.
-- **States:** empty (three ink-text choices: *Start from drawings* · *Open a font* · *Try
-  the sample (Hyle Deco)*); missing folder ("moved or deleted, Locate…"); no storage
+  Under the list, always, are the ways to start from something the person has, as ink text: *Start from
+  drawings* · *Open a font* · *Open a UFO* · *Open a Candlepunch project* · *Try the sample (Hyle
+  Deco)*, and *Save a copy* of the open project.
+- **States:** empty (the same choices, each with a line about it); missing folder ("moved or deleted, Locate…"); no storage
   permission yet on Android (asks through SAF, in one line).
-- **Actions:** tap to open; long-press a row for a glass list (Reveal · Duplicate · Remove
-  from list · Delete from disk, which is destructive and confirms). A project the browser itself keeps
-  offers "Delete from this browser" instead, after a question, because off the list nothing could reach it.
+- **Actions:** tap to open; the cross at a row's end (or a long press) takes it off the list, after a
+  question. A project the browser itself keeps is deleted instead, after a question that says so, because off
+  the list nothing could reach it.
 - **Data:** the recent-projects list in the app config; each project's `candlepunch.json`.
 - **Done when:** a project opens on the section and glyph where it was left (J5).
 
@@ -362,7 +364,8 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
   File; on desktop and web, File only, plus drag and drop).
 - **Content (Sheets):** one row per captured sheet (a thumbnail, "Sheet 1 · A–X", "2 need
   you · 22 read", and its source: photographed or a file). SVG drawings appear as one row per
-  batch. Swipe left to remove, which confirms.
+  batch. The cross at a row's end removes it, and *Put it back* returns it. A sheet that was here already stays
+  beside the new photograph, and a card asks: *Keep both* · *Use the newer one*.
 - **Content (Cells):** the 4-column cell grid (UI_SPEC's capture cells) with uncertain cells
   as ink blocks; tapping one opens a glass relabel list, sorted by how likely each glyph
   name is.

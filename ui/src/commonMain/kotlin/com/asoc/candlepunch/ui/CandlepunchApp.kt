@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,7 +27,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Density
 import com.asoc.candlepunch.brief.Door
 import com.asoc.candlepunch.project.ProjectSession
@@ -54,8 +57,11 @@ import com.asoc.candlepunch.ui.imports.FontImportHost
 import com.asoc.candlepunch.ui.imports.LocalFontImport
 import com.asoc.candlepunch.ui.imports.rememberFontImportController
 import com.asoc.candlepunch.ui.learn.LearnScreen
+import com.asoc.candlepunch.ui.project.LocalNameFirst
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.LocalZipTransferSupported
+import com.asoc.candlepunch.ui.project.NameFirst
+import com.asoc.candlepunch.ui.project.NameFirstPanel
 import com.asoc.candlepunch.ui.project.ProjectResumeEffect
 import com.asoc.candlepunch.ui.project.SaveTroublePanel
 import com.asoc.candlepunch.ui.project.rememberOpenProject
@@ -147,6 +153,7 @@ fun CandlepunchApp(
     val density = LocalDensity.current
     val session = workspace.current.collectAsState().value
     val trouble = rememberSaveTrouble(workspace)
+    val nameFirst = remember(session) { NameFirst() }
     val lettersToSet = session != null && hasLetters(session)
     val nav =
         SectionNav(
@@ -175,6 +182,7 @@ fun CandlepunchApp(
         LocalSystemBack provides systemBack,
         LocalOpenNewProjectBrief provides navState::openNewProjectBrief,
         LocalSectionNav provides nav,
+        LocalNameFirst provides nameFirst,
         LocalDeckMotion provides motion,
         LocalFontImport provides fontImport,
         LocalOpenTemplates provides navState::openTemplates,
@@ -200,8 +208,11 @@ fun CandlepunchApp(
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
         ) {
             val onSheet = navState.section == DeckSection.DRAW || navState.section == DeckSection.SPACE
+            val sheetShows =
+                onSheet && !navState.showProjects && !navState.wordsShown && !navState.showBrief && navState.overlay == null
             CandlepunchSheet(
-                modifier = Modifier.fillMaxSize(),
+                // Behind another page the sheet keeps its camera and its tool, and is nothing to a screen reader or to the Tab key.
+                modifier = Modifier.fillMaxSize().then(if (sheetShows) Modifier else Modifier.outOfReach()),
                 initialTexture = texture,
                 section = if (onSheet) navState.section else DeckSection.DRAW,
                 onSectionChanged = { if (onSheet && !navState.showBrief) navState.section = it },
@@ -354,10 +365,17 @@ fun CandlepunchApp(
             }
             // Late, so the import's audit covers whichever screen the person started it from.
             fontImport?.let { FontImportHost(controller = it, texture = texture, modifier = Modifier.fillMaxSize()) }
+            NameFirstPanel(nameFirst, texture)
             SaveTroublePanel(trouble, texture)
         }
     }
 }
+
+/** Takes what this covers out of the accessibility tree and out of the way of the keyboard's focus. */
+private fun Modifier.outOfReach(): Modifier =
+    clearAndSetSemantics {}
+        .focusProperties { onEnter = { cancelFocusChange() } }
+        .focusGroup()
 
 /** The states that sit under a section (SCREENS_V1 S21–S23). */
 enum class AppOverlay { SETTINGS, THEME_EDITOR, ABOUT }

@@ -61,7 +61,7 @@ class CheckReportTest {
         assertEquals(0, report.counts.fail)
         assertEquals(3, worse.counts.fail)
         assertEquals(12, worse.counts.pass)
-        assertEquals("3 fail · 0 warn · 11 pass", worse.counts.line())
+        assertEquals("3 fail · 0 warn · 12 pass", worse.counts.line())
     }
 
     @Test

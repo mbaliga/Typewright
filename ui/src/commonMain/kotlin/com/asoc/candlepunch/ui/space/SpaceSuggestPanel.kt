@@ -21,6 +21,8 @@ import com.asoc.candlepunch.core.font.spacing.KerningProposal
 import com.asoc.candlepunch.core.font.spacing.OpticalSpacing
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.project.KerningGroups
+import com.asoc.candlepunch.project.ScanSpacing
+import com.asoc.candlepunch.qa.report.oneWidthForAll
 import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.ProjectText
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
@@ -82,6 +84,16 @@ internal fun SpaceSuggestPanel(
             )
             return@Column
         }
+        val boxed = remember(font) { oneWidthForAll(font.ufo) != null }
+        val fresh = remember(font) { fromTheShapes(font) }
+        if (boxed) {
+            SpaceLabel("Not spaced yet", texture)
+            SpaceSentence(
+                "Every letter still has the width of its box. Give each one the room its shape needs first; the rest is measured from that.",
+                texture,
+            )
+            SpaceAction("Space the letters by their shapes", texture, enabled = editable && fresh.isNotEmpty()) { onBearings(fresh) }
+        }
         val now = font.ufo.kerningInfo
         val next = remember(found, now, keepSet) { found.kerning.appliedTo(now, keepSet) }
         val changed =
@@ -108,7 +120,22 @@ internal fun SpaceSuggestPanel(
         SpaceLabel("Side bearings", texture, modifier = Modifier.padding(top = 16.dp))
         SpaceSentence(bearingSentence(found.bearings), texture, muted = true)
         SpaceAction("Even the side bearings", texture, enabled = editable && found.bearings.isNotEmpty()) { onBearings(found.bearings) }
+        if (!boxed) {
+            SpaceAction("Start again from the shapes", texture, enabled = editable && fresh.isNotEmpty()) { onBearings(fresh) }
+            SpaceSentence("Gives every letter new sides from its drawing alone. Undo brings yours back.", texture, muted = true)
+        }
     }
+}
+
+/** The sides every letter would get from its shape alone ([ScanSpacing]), where they are not the ones it has. */
+internal fun fromTheShapes(font: ProjectFont): List<BearingSuggestion> {
+    val suggested = ScanSpacing.suggested(font.ufo)
+    return font.glyphs
+        .mapNotNull { glyph ->
+            val now = ScanSpacing.sidesOf(glyph) ?: return@mapNotNull null
+            val sides = suggested[glyph.name] ?: return@mapNotNull null
+            BearingSuggestion(glyph.name, now.left, now.right, sides.left, sides.right)
+        }.filter { it.changes }
 }
 
 /** What using the kerning would do, in numbers, with the pairs it moves most. */

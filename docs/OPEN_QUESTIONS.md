@@ -4157,3 +4157,18 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     term, the numbers and "our heuristic" are under Details, and where a plain line has to say it, it says "our own estimate" (law 5 is kept in
     meaning, and in its own words under Details and in Raw). A type designer may want the terms first: a setting could open every Details, as
     Raw does now. Owner: lead.
+263. **Letters from a sheet get their first spacing from their shapes, by a rule of our own** (law 5). Every box of a sheet is as wide as the
+    next, so a scan says nothing about spacing. Beside a straight stem the white is 0.04 of the em, 0.15 of the n's (or H's) inside and 0.33 of
+    a serif; every other side gets as much on average over its height, a hollow counting 1.5 times as deep as the stem's white at most, and
+    its furthest point keeps at least 0.2 of that white. The numbers were fitted in December 2026 to the lowercase and capitals of sixteen published
+    families in up to three weights, where the rule lands 0.013 of the em from the designer's side on average; no foundry's method is claimed.
+    It is for Latin only; other scripts keep the box's width. A letter somebody has spaced is left as it is, and Check says when every letter
+    still has one width. Owner: lead.
+264. **A sheet photographed again leaves both photographs in the project**, and Capture asks: keep both, or use the newer. Trace takes the
+    newer drawing of a letter, and the earlier one where the newer box is empty. Letters accepted from the earlier one are not touched.
+    Whatever is taken out can be put back until something else is added. Choosing letter by letter between two photographs would be better
+    than newest first, and is not built. Owner: lead.
+265. **A font with no name is asked for one when a file of it is saved**, not when the project starts: "Untitled" lets a person begin at once,
+    and the name matters when the file leaves. "Keep Untitled" goes on without one, and Check then fails the name. Owner: lead.
+266. **The projects page keeps its ways to start under the list of projects**, each a line without its explanation, with "Save a copy" of the
+    open project beside them. They used to go once there was one project, which left no way to open a second font. Owner: lead.

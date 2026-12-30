@@ -520,8 +520,8 @@ fun ConfirmBlock(
                     .widthIn(max = 340.dp)
                     .background(texture.ink.toColor())
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
-                    .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             BasicText(
                 text = message,
@@ -531,12 +531,12 @@ fun ConfirmBlock(
                 BasicText(
                     text = confirmLabel,
                     style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = onInk),
-                    modifier = Modifier.clickable(onClick = onConfirm).padding(vertical = 8.dp),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onConfirm).fingerHigh(),
                 )
                 BasicText(
                     text = cancelLabel,
                     style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, color = onInk.copy(alpha = 0.72f)),
-                    modifier = Modifier.clickable(onClick = onCancel).padding(vertical = 8.dp),
+                    modifier = Modifier.clickable(role = Role.Button, onClick = onCancel).fingerHigh(),
                 )
             }
         }

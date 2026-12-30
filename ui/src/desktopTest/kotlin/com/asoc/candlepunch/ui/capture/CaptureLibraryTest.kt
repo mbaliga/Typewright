@@ -134,30 +134,72 @@ class CaptureLibraryTest {
             assertTrue("could not be read as a picture" in assertNotNull(library.failure.value).sentence)
         }
 
+    /** Both sheets of [library] read, the earlier first. */
+    private suspend fun awaitTwo(library: CaptureLibrary): List<CaptureItem.Sheet> =
+        library.items
+            .first { items -> items.size == 2 && items.all { it is CaptureItem.Sheet && it.state is SheetState.Ready } }
+            .filterIsInstance<CaptureItem.Sheet>()
+
     @Test
-    fun takingASheetAgainReplacesTheEarlierOne() =
+    fun aSheetTakenAgainStaysBesideTheEarlierOneUntilThePersonSays() =
+        timed {
+            val library = library(SampleProject.workspace())
+            library.add(listOf(PickedFile("a.png", sheetPicture()), PickedFile("b.png", sheetPicture(degrees = -2.0))), CaptureSource.FILE)
+            assertEquals(listOf("a.png", "b.png"), awaitTwo(library).map { it.record.name })
+            val asked = library.again.value.single()
+            assertEquals("b.png", asked.newer.name)
+            assertEquals(listOf("a.png"), asked.earlier.map { it.name })
+            assertEquals(0, asked.onlyEarlier)
+
+            library.keepBoth(asked)
+            assertTrue(library.again.value.isEmpty(), "asked once")
+            assertEquals(2, awaitTwo(library).size)
+        }
+
+    @Test
+    fun theNewerPhotographCanTakeTheEarlierOnesPlaceAndTheEarlierOneCanComeBack() =
         timed {
             val workspace = SampleProject.workspace()
             val library = library(workspace)
-            library.add(listOf(PickedFile("a.png", sheetPicture()), PickedFile("b.png", sheetPicture(degrees = -2.0))), CaptureSource.FILE)
-            // The first sheet can be read before the second is looked at, so this waits for the second, which must end up alone.
-            library.items.first { items ->
-                val sheet = items.singleOrNull() as? CaptureItem.Sheet
-                sheet != null && sheet.record.name == "b.png" && sheet.state is SheetState.Ready
-            }
-            assertEquals(
-                1,
-                checkNotNull(workspace.current.value)
-                    .state.value.meta.captures.records.size,
-            )
-            assertTrue("replaced" in assertNotNull(library.note.value))
+            val earlier = sheetPicture()
+            library.add(listOf(PickedFile("a.png", earlier), PickedFile("b.png", sheetPicture(degrees = -2.0))), CaptureSource.FILE)
+            awaitTwo(library)
+            library.useTheNewer(library.again.value.single())
+            val left = library.items.first { it.size == 1 }.single() as CaptureItem.Sheet
+            assertEquals("b.png", left.record.name)
+            assertTrue("out of the project" in assertNotNull(library.note.value))
+
+            library.canPutBack.first { it }
+            library.putBack()
+            assertEquals(listOf("a.png", "b.png"), awaitTwo(library).map { it.record.name }, "the earlier one is as old as it was")
+            val session = checkNotNull(workspace.current.value)
+            session.flush()
+            assertContentEquals(earlier, session.store.read("captures/cap-1.png"), "with its picture")
+            library.canPutBack.first { !it }
+        }
+
+    @Test
+    fun aLetterThatIsOnlyOnTheEarlierPhotographIsNotLost() =
+        timed {
+            val library = library(SampleProject.workspace())
+            val files = listOf(PickedFile("a.png", sheetPicture()), PickedFile("b.png", sheetPicture(skip = setOf(0), degrees = -2.0)))
+            library.add(files, CaptureSource.FILE)
+            val (first, second) = awaitTwo(library).map { it.state as SheetState.Ready }
+            assertTrue(first.cells[0].hasInk)
+            assertTrue(!second.cells[0].hasInk)
+            val asked = library.again.value.single()
+            assertEquals(1, asked.onlyEarlier)
+            assertTrue("One letter is only on the earlier photograph." in asked.sentence, asked.sentence)
+            val onlyThere = assertIs<TraceSource.Raster>(library.sourceFor(first.cells[0].glyphName))
+            assertTrue(onlyThere.raster === first.cells[0].cell.raster, "Trace falls back to the earlier drawing")
+            val onBoth = assertIs<TraceSource.Raster>(library.sourceFor(second.cells[1].glyphName))
+            assertTrue(onBoth.raster === second.cells[1].cell.raster, "and takes the newer one where there is one")
         }
 
     @Test
     fun aRetakeKeepsTheNamesThePersonGaveItsCells() =
         timed {
-            val workspace = SampleProject.workspace()
-            val library = library(workspace)
+            val library = library(SampleProject.workspace())
             library.add(listOf(PickedFile("a.png", sheetPicture())), CaptureSource.FILE)
             val first = awaitSheet(library)
             val cell = (first.state as SheetState.Ready).cells.first { it.hasInk }.index
@@ -166,14 +208,9 @@ class CaptureLibraryTest {
                 ((items.singleOrNull() as? CaptureItem.Sheet)?.state as? SheetState.Ready)?.cells?.get(cell)?.glyphName == "Q"
             }
             library.add(listOf(PickedFile("b.png", sheetPicture(degrees = -2.0))), CaptureSource.FILE)
-            val again =
-                library.items
-                    .first { items ->
-                        val sheet = items.singleOrNull() as? CaptureItem.Sheet
-                        sheet != null && sheet.record.name == "b.png" && sheet.state is SheetState.Ready
-                    }.single() as CaptureItem.Sheet
+            val again = awaitTwo(library).last()
+            assertEquals("b.png", again.record.name)
             assertEquals("Q", (again.state as SheetState.Ready).cells[cell].glyphName, "the retake kept the name")
-            assertTrue("kept their names" in assertNotNull(library.note.value), library.note.value)
         }
 
     @Test
@@ -192,7 +229,7 @@ class CaptureLibraryTest {
         }
 
     @Test
-    fun removingASheetDeletesItsRecord() =
+    fun removingASheetDeletesItsRecordAndPuttingItBackReturnsIt() =
         timed {
             val workspace = SampleProject.workspace()
             val library = library(workspace)
@@ -204,6 +241,9 @@ class CaptureLibraryTest {
                     .isEmpty(),
             )
             library.items.first { it.isEmpty() }
+            library.canPutBack.first { it }
+            library.putBack()
+            assertEquals("a.png", awaitSheet(library).record.name)
         }
 
     @Test

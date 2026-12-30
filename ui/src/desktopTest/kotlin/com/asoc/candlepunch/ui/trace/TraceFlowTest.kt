@@ -13,6 +13,7 @@ import com.asoc.candlepunch.project.LockState
 import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.project.Refusal
 import com.asoc.candlepunch.project.RemoveGlyph
+import com.asoc.candlepunch.project.ScanSpacing
 import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.project.Unlock
 import com.asoc.candlepunch.scripts.sheets.PrintScript
@@ -239,7 +240,10 @@ class TraceFlowTest {
                 .ufo.glyphs
                 .first { it.name == "T" }
         assertEquals(listOf(0x54), glyph.unicodes)
-        assertEquals(outcome.suggestedAdvance, glyph.advanceWidth)
+        // Its box is as wide as every other's, so its sides come from its shape.
+        val sides = assertNotNull(ScanSpacing.sidesOf(glyph))
+        assertEquals(ScanSpacing.suggested(captured.master.ufo)["T"], sides)
+        assertTrue(glyph.advanceWidth < outcome.suggestedAdvance, "${glyph.advanceWidth} of a box of ${outcome.suggestedAdvance}")
         assertTrue(glyph.contours.isNotEmpty())
         assertEquals(
             before.undoLabels.size + 1,

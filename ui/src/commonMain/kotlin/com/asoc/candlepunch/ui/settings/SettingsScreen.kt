@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.ui.brief.Chip
@@ -21,6 +22,7 @@ import com.asoc.candlepunch.ui.brief.monoStyle
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.theme.AppSettings
 import com.asoc.candlepunch.ui.theme.AppearanceState
 import com.asoc.candlepunch.ui.theme.Theme
@@ -137,6 +139,6 @@ private fun Link(
     BasicText(
         text = label,
         style = bodyStyle(texture.accent.toColor(), weight = FontWeight.SemiBold),
-        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 6.dp, vertical = 6.dp),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).fingerHigh().padding(horizontal = 6.dp),
     )
 }

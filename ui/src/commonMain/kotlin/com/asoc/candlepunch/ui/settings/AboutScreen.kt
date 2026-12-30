@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -25,6 +26,7 @@ import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.accent
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -91,7 +93,7 @@ fun AboutScreen(
     ) = BasicText(
         text = "$text ›",
         style = bodyStyle(accent, weight = FontWeight.SemiBold),
-        modifier = Modifier.clickable { open(url) }.padding(vertical = 6.dp),
+        modifier = Modifier.clickable(role = Role.Button) { open(url) }.fingerHigh(),
     )
 
     SectionScaffold(

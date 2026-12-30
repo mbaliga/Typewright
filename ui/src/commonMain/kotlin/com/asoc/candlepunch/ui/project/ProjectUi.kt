@@ -333,6 +333,18 @@ internal suspend fun exportProjectZip(
     return exporter.export("${session.state.value.meta.manifest.name}.zip", "application/zip", bytes)
 }
 
+/** Saves a copy of [session]'s project wherever the platform puts files, and answers with the line that says what came of it. */
+internal suspend fun saveACopy(
+    session: ProjectSession,
+    exporter: FileExporter,
+): String =
+    when (val outcome = exportProjectZip(session, exporter)) {
+        is ExportOutcome.Saved -> "The copy is saved ${outcome.where}."
+        is ExportOutcome.Handed -> outcome.sentence
+        ExportOutcome.Cancelled -> "No copy was saved."
+        is ExportOutcome.Failed -> "No copy was saved. ${outcome.message}"
+    }
+
 /**
  * "Download project (.zip)": the open project's own files as a zip ([ProjectSession.buildSnapshot], [ProjectZip.write],
  * uncompressed), handed to [exporter], which in the browser is a download. Nothing is sent anywhere.

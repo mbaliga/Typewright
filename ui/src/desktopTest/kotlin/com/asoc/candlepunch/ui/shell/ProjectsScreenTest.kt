@@ -64,15 +64,14 @@ class ProjectsScreenTest {
         val rows =
             ScreenshotHarness.capture(name = "projects-rows", width = 720, height = 600, density = 2f) {
                 Column(Modifier.padding(18.dp)) {
-                    ProjectRow(project, now, CanvasTextures.PAPER, showRemove = false, onOpen = {}, onLongPress = {}, onRemove = {})
+                    ProjectRow(project, now, CanvasTextures.PAPER, onOpen = {}, onRemove = {})
                     ProjectRow(
                         project.copy(name = "Second"),
                         now,
                         CanvasTextures.PAPER,
-                        showRemove = true,
                         onOpen = {},
-                        onLongPress = {},
                         onRemove = {},
+                        keptHere = true,
                     )
                 }
             }

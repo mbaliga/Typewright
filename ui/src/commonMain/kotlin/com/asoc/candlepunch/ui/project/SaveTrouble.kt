@@ -15,7 +15,6 @@ import androidx.compose.runtime.setValue
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.project.SaveStatus
-import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter
 import com.asoc.candlepunch.ui.capture.LocalFileExporter
 import kotlinx.coroutines.CompletableDeferred
@@ -206,7 +205,7 @@ internal class SaveTrouble(
             SaveChoice.TRY_AGAIN -> scope.launch { open.flush() }
             SaveChoice.KEEP_MINE -> scope.launch { open.resolveConflict(keepMine = true) }
             SaveChoice.LOAD_THE_OTHER -> scope.launch { loadTheOther(open) }
-            SaveChoice.SAVE_A_COPY -> scope.launch { saveACopy(open) }
+            SaveChoice.SAVE_A_COPY -> scope.launch { copy(open) }
             SaveChoice.LATER -> putAway = true
             SaveChoice.LEAVE -> leaving?.complete(true)
             SaveChoice.STAY -> leaving?.complete(false)
@@ -219,14 +218,8 @@ internal class SaveTrouble(
         }
     }
 
-    private suspend fun saveACopy(open: ProjectSession) {
-        said =
-            when (val outcome = exportProjectZip(open, exporter())) {
-                is ExportOutcome.Saved -> "The copy is saved ${outcome.where}."
-                is ExportOutcome.Handed -> outcome.sentence
-                ExportOutcome.Cancelled -> "No copy was saved."
-                is ExportOutcome.Failed -> "No copy was saved. ${outcome.message}"
-            }
+    private suspend fun copy(open: ProjectSession) {
+        said = saveACopy(open, exporter())
     }
 }
 

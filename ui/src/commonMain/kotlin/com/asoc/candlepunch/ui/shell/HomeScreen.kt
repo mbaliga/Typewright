@@ -477,7 +477,7 @@ private fun WhereThingsStand(
     Column {
         for ((section, words) in standing(economy, nav?.statusOf ?: { null })) {
             Row(
-                modifier = Modifier.fillMaxWidth().clickable { nav?.goTo?.invoke(section) }.padding(vertical = 6.dp),
+                modifier = Modifier.fillMaxWidth().clickable { nav?.goTo?.invoke(section) }.fingerHigh(),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 BasicText(
@@ -634,8 +634,9 @@ private fun GlyphsView(
                                     ),
                                 modifier =
                                     Modifier
-                                        .background(if (on) texture.ink.toColor() else texture.ink.toColor().copy(alpha = 0.12f))
                                         .clickable { filter = chip }
+                                        .fingerHigh()
+                                        .background(if (on) texture.ink.toColor() else texture.ink.toColor().copy(alpha = 0.12f))
                                         .padding(horizontal = 9.dp, vertical = 6.dp),
                             )
                         }

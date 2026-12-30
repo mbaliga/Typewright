@@ -125,7 +125,7 @@ internal fun ReportPage(
             for (group in report.groups) {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     BasicText(text = group.group.title.uppercase(), style = labelStyle(muted))
-                    Column(verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (item in group.items) key(item.id) { CheckItemView(texture, item, raw, actions.onRoute) }
                     }
                 }
@@ -210,7 +210,7 @@ private fun CheckItemView(
             plain.advice?.let { BasicText(text = it, style = sentenceStyle(if (judged) fg else muted)) }
             if (judged) {
                 val letters = item.letters ?: 0
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                     if (letters > 0) {
                         BasicText(
                             text = "${letters.withThousands()} ${if (letters == 1) "letter" else "letters"}",

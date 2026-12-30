@@ -43,6 +43,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -112,6 +113,7 @@ import com.asoc.candlepunch.ui.shell.PageHeader
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.deckClearance
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.MeaningColors
@@ -585,7 +587,7 @@ private fun ActionLink(
     BasicText(
         text = label,
         style = bodyStyle(texture.muted.toColor(), weight = FontWeight.SemiBold),
-        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 7.dp),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).fingerHigh().padding(horizontal = 12.dp),
     )
 }
 

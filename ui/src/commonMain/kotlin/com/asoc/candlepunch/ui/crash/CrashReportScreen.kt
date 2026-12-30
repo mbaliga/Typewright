@@ -21,6 +21,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 
@@ -68,6 +69,6 @@ private fun Action(
     BasicText(
         label,
         style = TextStyle(color = color, fontSize = 15.sp, fontWeight = FontWeight.SemiBold),
-        modifier = Modifier.clickable(onClick = onClick).padding(vertical = 8.dp),
+        modifier = Modifier.clickable(onClick = onClick).fingerHigh(),
     )
 }

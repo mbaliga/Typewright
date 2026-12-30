@@ -46,6 +46,7 @@ import com.asoc.candlepunch.ui.check.sentenceStyle
 import com.asoc.candlepunch.ui.deck.DeckLeft
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
+import com.asoc.candlepunch.ui.project.LocalNameFirst
 import com.asoc.candlepunch.ui.project.NoProjectState
 import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.project.ProjectFont
@@ -105,6 +106,7 @@ fun ShipScreen(
     val clipboard = LocalClipboardManager.current
     val nav = LocalSectionNav.current
     val exporter = LocalFileExporter.current
+    val nameFirst = LocalNameFirst.current
 
     val layerTwo by produceState<CheckReport?>(null, subject?.version) {
         value = null
@@ -198,8 +200,9 @@ fun ShipScreen(
         }
     }
 
-    fun saveTrial() {
-        val s = subject ?: return
+    fun buildTrial() {
+        val open = project?.session ?: return
+        val s = shipSubjectOf(OpenProject(open, open.state.value)) ?: return
         if (page.trialBuilding) return
         page.trialBuilding = true
         page.trialSaid = null
@@ -210,6 +213,11 @@ fun ShipScreen(
                 page.trialBuilding = false
             }
         }
+    }
+
+    fun saveTrial() {
+        val open = project?.session ?: return
+        if (nameFirst == null) buildTrial() else nameFirst.before(open, ::buildTrial)
     }
 
     fun choose(thenShip: Boolean) {

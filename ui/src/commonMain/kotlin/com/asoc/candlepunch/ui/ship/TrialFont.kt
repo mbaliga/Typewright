@@ -17,9 +17,13 @@ import com.asoc.candlepunch.compile.CompileRequest
 import com.asoc.candlepunch.compile.CompileResult
 import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.compile.platformCompileBackend
+import com.asoc.candlepunch.project.ProjectSession
+import com.asoc.candlepunch.qa.report.oneWidthForAll
 import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter
 import com.asoc.candlepunch.ui.capture.LocalFileExporter
+import com.asoc.candlepunch.ui.project.LocalNameFirst
+import com.asoc.candlepunch.ui.project.NameFirst
 import com.asoc.candlepunch.ui.project.OpenProject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -43,7 +47,8 @@ internal suspend fun saveTrialFont(
         } ?: return "The compiler finished but wrote no font file."
     val name = built.fileName.ifBlank { subject.check.binaryName }
     val whole = if (subject.weights == null) "" else " It has every weight."
-    val inside = subject.oneWeightBecause?.let { " $it" } ?: whole
+    val unspaced = if (oneWidthForAll(subject.check.inputs.project) == null) "" else NOT_SPACED
+    val inside = (subject.oneWeightBecause?.let { " $it" } ?: whole) + unspaced
     return when (val outcome = exporter.export(name, FONT_MIME, built.bytes)) {
         is ExportOutcome.Saved -> "Saved ${outcome.where}.$inside"
         is ExportOutcome.Handed -> outcome.sentence + inside
@@ -55,10 +60,11 @@ internal suspend fun saveTrialFont(
 /** Saving a font to try, from any page that offers it: whether this device can build one, what is happening, and what came of the last one. */
 @Stable
 class TrialFont internal constructor(
-    private val project: OpenProject?,
+    private val session: ProjectSession?,
     private val backend: CompileBackend,
     private val exporter: FileExporter,
     private val scope: CoroutineScope,
+    private val nameFirst: NameFirst?,
 ) {
     var available: Boolean by mutableStateOf(false)
         internal set
@@ -69,9 +75,21 @@ class TrialFont internal constructor(
     var said: String? by mutableStateOf(null)
         private set
 
+    /** Forgets what was said, once the font it was said of has changed. */
+    internal fun forget() {
+        said = null
+    }
+
+    /** Saves the font as it stands, after asking for its name if it has none yet. */
     fun save() {
+        val open = session ?: return
+        if (nameFirst == null) build(open) else nameFirst.before(open) { build(open) }
+    }
+
+    private fun build(open: ProjectSession) {
         if (building) return
-        val subject = project?.let { shipSubjectOf(it) } ?: return
+        // Read now and not when the page was drawn: the name may have been given a moment ago.
+        val subject = shipSubjectOf(OpenProject(open, open.state.value, open.openMaster.value)) ?: return
         building = true
         said = null
         scope.launch {
@@ -89,10 +107,14 @@ fun rememberTrialFont(project: OpenProject?): TrialFont {
     val backend = remember { platformCompileBackend() }
     val exporter = LocalFileExporter.current
     val scope = rememberCoroutineScope()
-    val trial =
-        remember(project?.session, project?.state?.font, project?.master?.id, exporter) { TrialFont(project, backend, exporter, scope) }
+    val nameFirst = LocalNameFirst.current
+    val trial = remember(project?.session, exporter, nameFirst) { TrialFont(project?.session, backend, exporter, scope, nameFirst) }
+    LaunchedEffect(trial, project?.state?.font, project?.master?.id) { trial.forget() }
     LaunchedEffect(trial) { trial.available = project != null && backend.availability() is BackendAvailability.Available }
     return trial
 }
+
+/** Said with a font whose letters all have one width: it is what the person will see first when they type with it. */
+private const val NOT_SPACED = " Every letter in it takes the same room; Space, under Suggest, gives each the room its shape needs."
 
 private const val FONT_MIME = "font/ttf"

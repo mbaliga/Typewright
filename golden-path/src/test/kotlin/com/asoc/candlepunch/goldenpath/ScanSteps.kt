@@ -270,6 +270,7 @@ internal object ScanSteps {
             }
             session.close()
             val reopened = (ProjectSession.open(store, ProjectFixtures.env(this)) as OpenResult.Opened).session
+            assertTrue(reopened.openReport.externalEdits.isEmpty(), "spacing the letters is not somebody else's edit")
             val ufo =
                 reopened.state.value.font.masters
                     .single()

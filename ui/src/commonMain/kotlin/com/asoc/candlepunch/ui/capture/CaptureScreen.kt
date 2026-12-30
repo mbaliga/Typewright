@@ -41,8 +41,10 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -60,8 +62,10 @@ import com.asoc.candlepunch.ui.shell.ConfirmBlock
 import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
+import com.asoc.candlepunch.ui.shell.RemoveCross
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.shell.TwoPanes
+import com.asoc.candlepunch.ui.shell.fingerHigh
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -101,6 +105,9 @@ class CaptureActions(
     val relabel: (recordId: String, cell: Int, glyph: String) -> Unit = { _, _, _ -> },
     val dismissFailure: () -> Unit = {},
     val openTemplates: () -> Unit = {},
+    val keepBoth: (SheetAgain) -> Unit = {},
+    val useTheNewer: (SheetAgain) -> Unit = {},
+    val putBack: () -> Unit = {},
 )
 
 /**
@@ -163,6 +170,15 @@ fun CaptureScreen(
             .orEmpty()
     val failure = library?.failure?.collectAsState()?.value
     val note = library?.note?.collectAsState()?.value
+    val again =
+        library
+            ?.again
+            ?.collectAsState()
+            ?.value
+            ?.firstOrNull()
+    // The question is on the list, where both photographs are.
+    LaunchedEffect(again) { if (again != null) page.view = CaptureView.SHEETS }
+    val canPutBack = library?.canPutBack?.collectAsState()?.value ?: false
     val busy = (library?.busyState?.collectAsState()?.value ?: 0) > 0
 
     fun pick(source: CaptureSource) {
@@ -198,8 +214,13 @@ fun CaptureScreen(
                 relabel = { id, cell, glyph -> library?.relabel(id, cell, glyph) },
                 dismissFailure = { library?.dismissFailure() },
                 openTemplates = { templates = true },
+                keepBoth = { library?.keepBoth(it) },
+                useTheNewer = { library?.useTheNewer(it) },
+                putBack = { library?.putBack() },
             ),
         modifier = modifier,
+        again = again,
+        canPutBack = canPutBack,
     )
 }
 
@@ -218,6 +239,8 @@ fun CaptureFrame(
     page: CapturePageState,
     actions: CaptureActions,
     modifier: Modifier = Modifier,
+    again: SheetAgain? = null,
+    canPutBack: Boolean = false,
 ) {
     val sheets = items.filterIsInstance<CaptureItem.Sheet>()
     val ready = sheets.filter { it.state is SheetState.Ready }
@@ -277,7 +300,9 @@ fun CaptureFrame(
                 texture,
                 items,
                 failure,
+                again,
                 note,
+                canPutBack,
                 busy,
                 total,
                 have,
@@ -336,7 +361,9 @@ private fun SheetsView(
     texture: CanvasTexture,
     items: List<CaptureItem>,
     failure: AddFailure?,
+    again: SheetAgain?,
     note: String?,
+    canPutBack: Boolean,
     busy: Boolean,
     total: Int,
     have: Int,
@@ -354,7 +381,13 @@ private fun SheetsView(
         main = {
             failure?.let { FailureCard(texture, it, actions) }
             if (busy) BasicText("Reading the picture…", style = sentence(muted))
-            note?.let { BasicText(it, style = sentence(muted)) }
+            again?.let { AgainCard(texture, it, actions) }
+            note?.let {
+                Column {
+                    BasicText(it, style = sentence(muted), modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    if (canPutBack) LinkText("Put it back", texture, actions.putBack)
+                }
+            }
             for (item in items) {
                 when (item) {
                     is CaptureItem.Sheet -> SheetRow(texture, item, page)
@@ -418,21 +451,55 @@ private fun FailureCard(
                 BasicText(
                     text = if (source == CaptureSource.CAMERA) "Retake" else "Choose again",
                     style = sentence(onInk, 12.5, FontWeight.SemiBold),
-                    modifier = Modifier.clickable { actions.pick(source) }.padding(vertical = 8.dp),
+                    modifier = Modifier.clickable(role = Role.Button) { actions.pick(source) }.fingerHigh(),
                 )
             }
             BasicText(
                 text = "Dismiss",
                 style = sentence(onInk.copy(alpha = 0.72f), 12.5),
-                modifier = Modifier.clickable { actions.dismissFailure() }.padding(vertical = 8.dp),
+                modifier = Modifier.clickable(role = Role.Button) { actions.dismissFailure() }.fingerHigh(),
+            )
+        }
+    }
+}
+
+/** Asks what to do with the earlier photograph of a sheet that has come in again. Until there is an answer both stay. */
+@Composable
+private fun AgainCard(
+    texture: CanvasTexture,
+    sheet: SheetAgain,
+    actions: CaptureActions,
+) {
+    val onInk = texture.canvas.toColor()
+    Column(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .background(texture.ink.toColor())
+                .padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 2.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        BasicText(sheet.title, style = sentence(onInk, 15.0, FontWeight.SemiBold), modifier = Modifier.semantics { heading() })
+        BasicText(sheet.sentence, style = sentence(onInk, 13.0))
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            BasicText(
+                text = "Keep both",
+                style = sentence(onInk, 13.0, FontWeight.Bold),
+                modifier = Modifier.clickable(role = Role.Button) { actions.keepBoth(sheet) }.fingerHigh(),
+            )
+            BasicText(
+                text = "Remove the earlier one",
+                style = sentence(onInk, 13.0, FontWeight.Medium),
+                modifier = Modifier.clickable(role = Role.Button) { actions.useTheNewer(sheet) }.fingerHigh(),
             )
         }
     }
 }
 
 /**
- * A row that can be swiped left to remove: it follows the finger, and past [SWIPE_REMOVE_DP] it asks to be removed, which the
- * page confirms. The same removal is offered to a screen reader as a custom action, and a tap opens the row.
+ * A row with a cross at its end that asks to be removed, which the page confirms; swiping it left asks the same, as a shortcut: it follows the
+ * finger up to [SWIPE_REMOVE_DP]. A tap on the rest opens the row.
  */
 @Composable
 private fun SwipeRow(
@@ -447,19 +514,7 @@ private fun SwipeRow(
     var drag by remember { mutableStateOf(0f) }
     val latestRemove by rememberUpdatedState(onRemove)
     val threshold = with(density) { SWIPE_REMOVE_DP.dp.toPx() }
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .semantics {
-                customActions =
-                    listOf(
-                        CustomAccessibilityAction(removeLabel) {
-                            latestRemove()
-                            true
-                        },
-                    )
-            },
-    ) {
+    Box(Modifier.fillMaxWidth()) {
         BasicText(
             "REMOVE",
             style = mono(texture.muted.toColor(), 9.5),
@@ -483,8 +538,10 @@ private fun SwipeRow(
                             onDragCancel = { drag = 0f },
                         ) { _, dx -> drag = (drag + dx).coerceAtMost(0f) }
                     }.let { if (onOpen != null) it.clickable(onClick = onOpen) else it },
-            horizontalArrangement = Arrangement.spacedBy(16.dp),
-        ) { content() }
+        ) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(16.dp)) { content() }
+            RemoveCross(removeLabel, texture, onRemove)
+        }
     }
 }
 
@@ -788,7 +845,7 @@ private fun RelabelList(
                             .clickable {
                                 actions.relabel(recordId, cell.index, cell.templateName)
                                 onDone()
-                            }.padding(vertical = 4.dp),
+                            }.fingerHigh(),
                 )
             }
         }
