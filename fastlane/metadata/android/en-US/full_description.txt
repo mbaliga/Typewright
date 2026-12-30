@@ -11,7 +11,7 @@ WHAT IS IN THIS VERSION
 • Build: a TrueType font file, made on your phone, and a repository folder for Google Fonts with everything it needs.
 • Check: Google Fonts' own checks on the finished font, run on your phone, and fourteen checks of its sources, shown with the numbers behind them. Where a check is our own rule of thumb, it says so.
 • Learn: how letterforms are built, with real fonts.
-• Open a font you already have (TTF or OTF) and work on it.
+• Open a font you already have (a TrueType .ttf file, or a UFO in a .zip) and work on it.
 • Six home-screen widgets for your progress, saves, recent projects and the Workbook. They never show a project's name.
 • Your project is a folder of plain UFO and JSON files, the format FontForge, Glyphs and RoboFont read.
 

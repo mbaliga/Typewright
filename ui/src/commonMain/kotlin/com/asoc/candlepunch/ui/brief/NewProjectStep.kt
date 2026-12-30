@@ -29,6 +29,7 @@ import com.asoc.candlepunch.project.ContrastModel
 import com.asoc.candlepunch.project.MetaChange
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.Use
+import com.asoc.candlepunch.project.rename
 import com.asoc.candlepunch.scripts.WritingScript
 import com.asoc.candlepunch.scripts.arabic.ArabicGlyphInventory
 import com.asoc.candlepunch.scripts.devanagari.DevanagariGlyphInventory
@@ -305,8 +306,8 @@ internal fun ScriptChoice.chipLabel(inProject: Boolean): String =
  * The board's fields that are not the Brief's own answers: the project's name, its scripts and a
  * line about it. Name and the line are held while they are typed and written when the field loses
  * focus or [commit] runs; scripts are written at once. With no [session] they stay in memory and
- * nothing is written. The name is the project's name in `candlepunch.json`: the folder keeps the name
- * it was made with.
+ * nothing is written. The name is the project's name in `candlepunch.json` and the font's family name ([rename]):
+ * the folder keeps the name it was made with.
  */
 internal class NewProjectDraft(
     private val session: ProjectSession?,
@@ -344,7 +345,7 @@ internal class NewProjectDraft(
     fun commitName() {
         val live = session ?: return
         val trimmed = name.trim()
-        if (trimmed.isNotEmpty() && trimmed != manifest?.name) live.update(MetaChange.Rename(trimmed))
+        if (trimmed.isNotEmpty() && trimmed != manifest?.name) live.rename(trimmed)
     }
 
     /** Writes the line about the project into its brief, if it has changed. */

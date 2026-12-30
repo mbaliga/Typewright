@@ -262,7 +262,11 @@ class ProjectSession private constructor(
         val files = encoded.files.toMutableMap()
         if (withKeptFiles) {
             for (path in store.list()) {
-                if (path in files || ProjectLayout.isFormatPath(path) || state.font.masters.none { path.startsWith("${it.path}/") }) continue
+                if (path in files || ProjectLayout.isFormatPath(path) ||
+                    state.font.masters.none { path.startsWith("${it.path}/") }
+                ) {
+                    continue
+                }
                 store.read(path)?.let { files[path] = it }
             }
         }

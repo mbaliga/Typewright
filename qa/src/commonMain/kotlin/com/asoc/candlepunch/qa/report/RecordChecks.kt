@@ -221,7 +221,11 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
     val problems = mutableListOf<Pair<Severity, String>>()
     val raw = mutableListOf("family name: ${info.familyName ?: "not set"}", "style name: ${info.styleName ?: "not set"}")
 
-    if (family.isEmpty()) problems += Severity.FAIL to "The font has no family name."
+    if (family.isEmpty()) {
+        problems += Severity.FAIL to "The font has no family name."
+    } else if (FontName.isStandIn(family)) {
+        problems += Severity.FAIL to "\"$family\" only stands in for a name. The font needs one of its own before it goes anywhere."
+    }
     if (style.isEmpty()) problems += Severity.FAIL to "The font has no style name."
     if (family.isNotEmpty() && style.isNotEmpty() && family.length + style.length + 1 > MAX_FAMILY_AND_STYLE) {
         problems += Severity.FAIL to

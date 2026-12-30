@@ -294,7 +294,9 @@ class UfoProjectTest {
             "layercontents.plist" to
                 writePlist(
                     PlistValue.PArray(
-                        layers.map { (name, directory) -> PlistValue.PArray(listOf(PlistValue.PString(name), PlistValue.PString(directory))) },
+                        layers.map { (name, directory) ->
+                            PlistValue.PArray(listOf(PlistValue.PString(name), PlistValue.PString(directory)))
+                        },
                     ),
                 ),
         )
