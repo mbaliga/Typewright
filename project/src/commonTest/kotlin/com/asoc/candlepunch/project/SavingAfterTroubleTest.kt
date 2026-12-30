@@ -290,7 +290,12 @@ class SavingAfterTroubleTest {
                 workspace.recents.value
                     .single()
                     .location
-            val elsewhere = checkNotNull(storage.stores.values.single().acquireWriteLease())
+            val elsewhere =
+                checkNotNull(
+                    storage.stores.values
+                        .single()
+                        .acquireWriteLease(),
+                )
             assertEquals(ProjectWorkspace.Deletion.OPEN_ELSEWHERE, workspace.delete(location))
             assertEquals(1, storage.stores.size)
             assertEquals(1, workspace.recents.value.size)

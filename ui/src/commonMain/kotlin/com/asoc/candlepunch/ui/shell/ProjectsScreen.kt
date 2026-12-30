@@ -254,13 +254,17 @@ fun ProjectsScreen(
                             if (keptHere) {
                                 message =
                                     when (ws.delete(project.location)) {
-                                        ProjectWorkspace.Deletion.DONE -> null
+                                        ProjectWorkspace.Deletion.DONE -> {
+                                            null
+                                        }
 
                                         ProjectWorkspace.Deletion.OPEN_ELSEWHERE -> {
                                             "${project.name} is open in another window. Close it there first."
                                         }
 
-                                        ProjectWorkspace.Deletion.FAILED -> "${project.name} could not be deleted."
+                                        ProjectWorkspace.Deletion.FAILED -> {
+                                            "${project.name} could not be deleted."
+                                        }
                                     }
                             } else {
                                 ws.forget(project.location)

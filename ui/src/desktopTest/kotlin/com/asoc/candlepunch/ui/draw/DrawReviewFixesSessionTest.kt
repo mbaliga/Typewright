@@ -139,7 +139,17 @@ class DrawReviewFixesSessionTest {
         assertNull(host.went, "the letter on screen shows it")
         assertNull(controller.notice)
 
-        val elsewhere = session.state.value.font.masters.single().let { m -> GlyphRef(m.id, m.ufo.glyphs.first { it.name != "I" }.name) }
+        val elsewhere =
+            session.state.value.font.masters
+                .single()
+                .let { m ->
+                    GlyphRef(
+                        m.id,
+                        m.ufo.glyphs
+                            .first { it.name != "I" }
+                            .name,
+                    )
+                }
         session.execute(SetAdvance(elsewhere, 777))
         controller.onKey(DrawKeyAction.Undo, frame())
         assertEquals(elsewhere to "Undone: Set advance in ${elsewhere.glyph}.", host.went)
@@ -148,7 +158,9 @@ class DrawReviewFixesSessionTest {
 
         // What changed no letter is only said.
         host.went = null
-        val master = session.state.value.font.masters.single()
+        val master =
+            session.state.value.font.masters
+                .single()
         session.execute(UpdateFontInfo(master.id, master.ufo.fontInfo.copy(copyright = "Copyright 2026 X")))
         controller.onKey(DrawKeyAction.Undo, frame())
         assertNull(host.went)

@@ -299,7 +299,11 @@ files:
         val plan = ShipFixtures.plan(info)
         assertFalse("OFL.txt" in plan.files)
         assertEquals("the project's licence is not the SIL Open Font License", plan.omissions.single { it.path == "OFL.txt" }.reason)
-        val metadata = plan.files.entries.single { it.key.endsWith("METADATA.pb") }.value.decodeToString()
+        val metadata =
+            plan.files.entries
+                .single { it.key.endsWith("METADATA.pb") }
+                .value
+                .decodeToString()
         assertFalse("license:" in metadata, metadata)
         assertFalse("Open Font License" in requestText(ShipFixtures.inputs(info), "Fixture-Regular"), "nor does the request say it")
     }
