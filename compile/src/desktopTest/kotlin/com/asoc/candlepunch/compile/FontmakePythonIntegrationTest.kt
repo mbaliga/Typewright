@@ -208,12 +208,9 @@ class FontmakePythonIntegrationTest {
             "an unhinted font has gasp and the smart-dropout prep: ${after.tableTags}",
         )
         val said = fixed.log.map { it.message }.filter { it.startsWith("Google Fonts fix-up") }
-        assertTrue(
-            said.any {
-                "fsType" in it
-            } && said.any { "USE_TYPO_METRICS" in it } && said.any { "gasp" in it } && said.any { "prep" in it },
-            said.toString(),
-        )
+        assertTrue(listOf("fsType", "gasp", "prep").all { fix -> said.any { fix in it } }, said.toString())
+        assertTrue(before.os2!!.fsSelection and (1 shl 7) != 0, "the opened font sets USE_TYPO_METRICS itself, and the project kept it")
+        assertTrue(said.none { "USE_TYPO_METRICS" in it }, "so there was nothing to put right: $said")
         // Nothing else about the font moved: the same glyphs, advances and units per em.
         assertEquals(before.numGlyphs, after.numGlyphs)
         assertEquals(before.head.unitsPerEm, after.head.unitsPerEm)
