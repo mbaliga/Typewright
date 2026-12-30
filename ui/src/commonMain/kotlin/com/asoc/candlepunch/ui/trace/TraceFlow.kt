@@ -127,6 +127,19 @@ object TraceFlow {
         return commands.singleOrNull() ?: Batch(accept.label, commands)
     }
 
+    /**
+     * Whether [glyph] holds a drawing that was not approved: one somebody is working on by hand. A trace replaces it only when it is asked to,
+     * and is not led to it as one that is still to do.
+     */
+    fun isWorkedOn(
+        state: ProjectState,
+        master: String,
+        glyph: String,
+    ): Boolean {
+        val there = state.font.glyph(GlyphRef(master, glyph)) ?: return false
+        return !isLocked(state, master, glyph) && (there.contours.isNotEmpty() || there.components.isNotEmpty())
+    }
+
     /** Whether [glyph] is locked in [state]'s master [master]. */
     fun isLocked(
         state: ProjectState,
@@ -136,29 +149,29 @@ object TraceFlow {
 
     /**
      * The glyph to trace after [current]: the next captured drawing, in capture order and wrapping round, whose glyph is not
-     * locked. Null when every captured glyph is locked (or none is captured).
+     * [done]. Null when every captured glyph is (or none is captured).
      */
     fun nextUntraced(
         sources: List<TraceSource>,
         current: String?,
-        locked: (String) -> Boolean,
+        done: (String) -> Boolean,
     ): String? {
         val names = sources.map { it.glyphName }.distinct()
         if (names.isEmpty()) return null
         val start = names.indexOf(current).let { if (it < 0) 0 else it + 1 }
-        return (names.drop(start) + names.take(start)).firstOrNull { it != current && !locked(it) }
+        return (names.drop(start) + names.take(start)).firstOrNull { it != current && !done(it) }
     }
 
-    /** The glyph Trace opens on: [current] if a drawing exists for it, otherwise the first captured glyph that is not locked, otherwise the first. */
+    /** The glyph Trace opens on: [current] if a drawing exists for it, otherwise the first captured glyph that is not [done], otherwise the first. */
     fun opening(
         sources: List<TraceSource>,
         current: String?,
-        locked: (String) -> Boolean,
+        done: (String) -> Boolean,
     ): String? {
         val names = sources.map { it.glyphName }.distinct()
         return when {
             current != null && current in names -> current
-            else -> names.firstOrNull { !locked(it) } ?: names.firstOrNull()
+            else -> names.firstOrNull { !done(it) } ?: names.firstOrNull()
         }
     }
 }

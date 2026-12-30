@@ -1564,22 +1564,50 @@ class DrawController(
     // ---- the tool in hand --------------------------------------------------------------------------
 
     /**
-     * The tool changed (a key, the rail, the puck's list or its radial): whatever the old tool had open is put down, so a
-     * path left by the pen, the armed knife, a measure or a half-dragged shape never carries into the next tool.
+     * The tool changed (a key, the rail, the puck's list or its radial): whatever the old tool had open is put down, so that the armed knife,
+     * a measure or a half-dragged shape never carries into the next tool. A path the pen or the stroke tool had begun is put by, and is there
+     * again when that tool is.
      */
     fun toolChanged(tool: Tool) {
         if (tool == activeTool) return
         activeTool = tool
-        cancelPen()
+        val kept = layAside()
         knife = null
         measureState = MeasureState()
         endPrimitiveDrag()
         dismissProposal()
-        strokePath = PenPath()
         pickedContours = emptyList()
         anchorName = null
         metricKind = null
         if (fixtureDrag != null) endFixtureDrag(committed = false)
+        takeUpAgain()
+        if (kept != null && !penInProgress() && !centrelineInProgress()) say("The $kept you began is kept for when you take that tool again.")
+    }
+
+    /** Puts a path that is not finished by, for this glyph and its tool, and answers what it was; a change of tool or of letter never drops one. */
+    internal fun layAside(): String? {
+        val glyph = editor.ref.glyph
+        val what =
+            when {
+                !penPath.isEmpty -> "path"
+                !strokePath.isEmpty -> "stroke"
+                else -> null
+            }
+        if (!penPath.isEmpty) habit.begunPaths[glyph] = penPath
+        if (!strokePath.isEmpty) habit.begunStrokes[glyph] = strokePath
+        cancelPen()
+        strokePath = PenPath()
+        return what
+    }
+
+    /** Takes up the path that was begun with the tool now in hand, if one was put by. */
+    private fun takeUpAgain() {
+        val glyph = editor.ref.glyph
+        when (activeTool) {
+            Tool.PEN -> habit.begunPaths.remove(glyph)?.let { penPath = it }
+            Tool.STROKE -> habit.begunStrokes.remove(glyph)?.let { strokePath = it }
+            else -> Unit
+        }
     }
 
     /** The line the header speaks while a mode is open (the pen, the knife, the measure), or null when none is. */
@@ -1843,11 +1871,6 @@ class DrawController(
         // The open letter is the one to stay on when it changed too; one that an undo took out of the font can't be gone to.
         val there = if (editor.ref in step.letters) null else step.letters.firstOrNull { font.glyph(it) != null }
         if (there == null) say(said) else host.goTo(there, said)
-    }
-
-    /** Puts [text] on the glass, as an edit's own note is. */
-    fun say(text: String) {
-        notice = toast(text)
     }
 
     // ---- the inspector's fields ----------------------------------------------------------------

@@ -118,6 +118,8 @@ data class OpenReport(
     val recovery: RecoveryReport,
     val externalEdits: List<GlyphRef>,
     val migratedFrom: Int?,
+    /** The files beside the font (the list of photographs, the scrapbook, the lessons) that could not be read; each is kept with `.damaged` behind its name. */
+    val unreadable: List<String> = emptyList(),
 )
 
 /** The result of [ProjectSession.simulate]: what running [result] would change, for a disabled-row reason or a consequence estimator (INTERACTION_V1 §5). */

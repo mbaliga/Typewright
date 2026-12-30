@@ -52,6 +52,7 @@ import com.asoc.candlepunch.ui.tokens.toColor
 internal fun SpaceGroupsPanel(
     kerning: UfoKerning,
     master: String,
+    others: Map<String, UfoKerning>,
     glyphNames: Set<String>,
     selectedGlyph: String?,
     texture: CanvasTexture,
@@ -193,17 +194,17 @@ internal fun SpaceGroupsPanel(
                                         modifier = Modifier.weight(1f),
                                         onSubmit = {
                                             if (editable &&
-                                                onEdit(KerningGroupEdits.rename(master, kerning, name, renameText)).went
+                                                onEdit(KerningGroupEdits.rename(master, kerning, name, renameText, others)).went
                                             ) {
                                                 open = null
                                             }
                                         },
                                     )
                                     SpaceAction("Rename", texture, enabled = editable && renameText.isNotBlank()) {
-                                        if (onEdit(KerningGroupEdits.rename(master, kerning, name, renameText)).went) open = null
+                                        if (onEdit(KerningGroupEdits.rename(master, kerning, name, renameText, others)).went) open = null
                                     }
                                 }
-                                val named = KerningGroupEdits.entriesNaming(kerning, name)
+                                val named = (others.values + kerning).sumOf { KerningGroupEdits.entriesNaming(it, name) }
                                 SpaceAction(
                                     text =
                                         if (named ==
@@ -216,7 +217,7 @@ internal fun SpaceGroupsPanel(
                                     texture = texture,
                                     enabled = editable,
                                 ) {
-                                    if (onEdit(KerningGroupEdits.delete(master, kerning, name)).went) open = null
+                                    if (onEdit(KerningGroupEdits.delete(master, kerning, name, others)).went) open = null
                                 }
                             }
                         }

@@ -588,6 +588,10 @@ internal fun DonePage(
                 )
             }
         }
+        if (result.kept.isNotEmpty()) {
+            BasicText(text = "LEFT AS YOU WROTE IT", style = labelStyle(muted, size = 9.0), modifier = Modifier.padding(top = 4.dp))
+            for (path in result.kept) BasicText(text = ShipText.keptLine(path), style = sentenceStyle(fg, size = 12.0))
+        }
         when {
             result.checkLine != null -> {
                 BasicText(

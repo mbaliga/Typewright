@@ -154,7 +154,7 @@ object ShipText {
                     ""
                 }
             "This folder already holds ${replacedWords(list)}. Building replaces ${drawings}those files with the new ones. " +
-                "Everything else in the folder is left alone."
+                "What you wrote yourself there, such as the description, and everything else in the folder is left alone."
         }
 
     /** After a build: what the write replaced, one line per folder or file. */
@@ -171,6 +171,18 @@ object ShipText {
         } else {
             "${item.path} replaced"
         }
+
+    /** After a build: a file that was left as the person wrote it. */
+    fun keptLine(path: String): String =
+        if (path == "LICENSE.txt") {
+            "$path is as you wrote it. See that it says what Font info says."
+        } else {
+            "$path is as you wrote it. Delete it there to get a new draft."
+        }
+
+    /** Before the first build into a place that holds a copy, however it was chosen. */
+    const val HOLDS_A_COPY: String =
+        "Nothing is written yet: this folder holds a copy already. What a build replaces is named here. Press build again to go on."
 
     private fun replacedWords(list: List<TreeReplacement>): String =
         list.joinToString(", ") { if (it.directory) "${it.path}/" else it.path }

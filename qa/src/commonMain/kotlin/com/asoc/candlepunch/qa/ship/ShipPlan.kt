@@ -208,6 +208,12 @@ class ShipPlan(
     }
 }
 
+/**
+ * The files of the folder that begin as a draft and are the person's to write: a build never puts its draft over what they have made of it. The
+ * rest is worked out from the project each time, so that a corrected copyright line or a new version reaches every file that holds it.
+ */
+val YOURS_TO_WRITE: Set<String> = setOf("DESCRIPTION.en_us.html", "AUTHORS.txt", "LICENSE.txt")
+
 /** The path of the request text in the folder. */
 const val REQUEST_TEXT_PATH: String = "documentation/GOOGLE_FONTS_REQUEST.md"
 

@@ -73,6 +73,14 @@ class FolderTreeWriter(
             }
         }
 
+    override suspend fun read(path: String): ByteArray? {
+        ProjectPath.validate(path)
+        return withContext(Dispatchers.IO) {
+            val file = target.toAbsolutePath().normalize().resolve(path)
+            if (Files.isRegularFile(file)) Files.readAllBytes(file) else null
+        }
+    }
+
     override suspend fun placeOf(
         location: ProjectLocation,
         path: String,

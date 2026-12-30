@@ -29,6 +29,10 @@ class PenHabit(
     var start: PenEnd by mutableStateOf(PenEnd.SQUARE)
     var end: PenEnd by mutableStateOf(PenEnd.SQUARE)
 
+    /** The paths that were begun and not closed, by glyph: another tool or another letter was wanted in between. */
+    internal val begunPaths = HashMap<String, PenPath>()
+    internal val begunStrokes = HashMap<String, PenPath>()
+
     /** True while [width] is still the stem that was measured. */
     val isMeasured: Boolean get() = stem != null && width == stem
 

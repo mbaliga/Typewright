@@ -15,6 +15,7 @@ import com.asoc.candlepunch.project.capture.CaptureManifest
 import com.asoc.candlepunch.project.capture.CaptureManifestCodec
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifestCodec
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -800,8 +801,28 @@ class ProjectSession private constructor(
             env: SessionEnvironment,
         ): OpenResult {
             val recovery = runCatching { store.recover() }.getOrElse { RecoveryReport.NONE }
-            val lease = store.acquireWriteLease()
-            return when (val loaded = loadProject(store, env, recovery)) {
+            var shut = false
+            val lease =
+                try {
+                    store.acquireWriteLease()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // A folder that cannot be written to (a disc, somebody else's share) can still be looked at.
+                    shut = true
+                    null
+                }
+            val loaded =
+                try {
+                    loadProject(store, env, recovery)
+                } catch (e: CancellationException) {
+                    lease?.release()
+                    throw e
+                } catch (e: Exception) {
+                    // One unreadable project must not take the app down with it, least of all the one it opens by itself at the start.
+                    LoadOutcome.Damaged(store.displayName, "a file in it could not be read (${e.message ?: e::class.simpleName}).")
+                }
+            return when (loaded) {
                 is LoadOutcome.NotAProject -> {
                     lease?.release()
                     OpenResult.NotAProject(loaded.ufoPaths)
@@ -828,7 +849,16 @@ class ProjectSession private constructor(
                 }
 
                 is LoadOutcome.Opened -> {
-                    val readOnlyReason = if (lease == null) "This project is open elsewhere; changes here won't be saved." else null
+                    val readOnlyReason =
+                        when {
+                            lease != null -> null
+                            shut -> "This folder can't be written to, so the project is open to look at. Save a copy to change it."
+                            else -> "This project is open elsewhere; changes here won't be saved."
+                        }
+                    // Before anything is saved: what could not be read stays beside the file that takes its place.
+                    if (lease != null) {
+                        for ((path, bytes) in loaded.unreadable) runCatching { store.writeAtomic(path + UNREADABLE_SUFFIX, bytes) }
+                    }
                     val session =
                         ProjectSession(
                             store,
@@ -837,7 +867,7 @@ class ProjectSession private constructor(
                             loaded.caches,
                             loaded.lastWritten,
                             readOnlyReason,
-                            OpenReport(recovery, loaded.externalEdits, loaded.migratedFrom),
+                            OpenReport(recovery, loaded.externalEdits, loaded.migratedFrom, loaded.unreadable.keys.toList()),
                             lease,
                         )
                     OpenResult.Opened(session)
@@ -862,6 +892,9 @@ private fun ufoDirectoryName(
 
 // ---- Loading ------------------------------------------------------------------------------------
 
+/** What a damaged list beside the font is kept as when the app starts a new one. */
+private const val UNREADABLE_SUFFIX = ".damaged"
+
 private sealed interface LoadOutcome {
     data class Opened(
         val state: ProjectState,
@@ -869,6 +902,8 @@ private sealed interface LoadOutcome {
         val lastWritten: Map<String, ByteArray>,
         val externalEdits: List<GlyphRef>,
         val migratedFrom: Int?,
+        /** The lists beside the font (photographs, scrapbook, lessons) that could not be read, as they were found. */
+        val unreadable: Map<String, ByteArray> = emptyMap(),
     ) : LoadOutcome
 
     data class NewerFormat(
@@ -1026,8 +1061,25 @@ private suspend fun loadProject(
         }
     }
 
+    // The font is in none of these. One that is damaged starts empty, and is kept as it was found.
+    val unreadable = LinkedHashMap<String, ByteArray>()
+
+    fun <T> beside(
+        path: String,
+        bytes: ByteArray?,
+        decode: (String) -> T,
+    ): T? =
+        bytes?.let {
+            try {
+                decode(it.decodeToString())
+            } catch (_: Exception) {
+                unreadable[path] = it
+                null
+            }
+        }
+
     val scrapbookBytes = store.read(ScrapbookManifest.PATH)
-    val scrapbook = scrapbookBytes?.let { ScrapbookManifestCodec.decode(it.decodeToString()) } ?: ScrapbookManifest()
+    val scrapbook = beside(ScrapbookManifest.PATH, scrapbookBytes, ScrapbookManifestCodec::decode) ?: ScrapbookManifest()
     if (scrapbookBytes != null) lastWritten[ScrapbookManifest.PATH] = scrapbookBytes
     val images = mutableMapOf<String, ByteArray>()
     for (pin in scrapbook.pins) {
@@ -1038,7 +1090,7 @@ private suspend fun loadProject(
     }
 
     val captureBytes = store.read(CaptureManifest.PATH)
-    val captures = captureBytes?.let { CaptureManifestCodec.decode(it.decodeToString()) } ?: CaptureManifest()
+    val captures = beside(CaptureManifest.PATH, captureBytes, CaptureManifestCodec::decode) ?: CaptureManifest()
     if (captureBytes != null) lastWritten[CaptureManifest.PATH] = captureBytes
     for (record in captures.records) {
         val bytes = store.read(record.imagePath) ?: continue
@@ -1051,7 +1103,7 @@ private suspend fun loadProject(
         val path = WorkbookLessonsCodec.path(workbookKey)
         val bytes = store.read(path) ?: continue
         lastWritten[path] = bytes
-        lessons[workbookKey] = WorkbookLessonsCodec.decode(bytes.decodeToString())
+        beside(path, bytes, WorkbookLessonsCodec::decode)?.let { lessons[workbookKey] = it }
     }
 
     store.read(ProjectEncoder.BUILD_GITIGNORE_PATH)?.let { lastWritten[ProjectEncoder.BUILD_GITIGNORE_PATH] = it }
@@ -1059,5 +1111,5 @@ private suspend fun loadProject(
     val meta = ProjectMeta(decoded.manifest, scrapbook, lessons, decoded.unknownKeys, captures)
     val state = ProjectState(FontState(masters, locks), meta)
     val caches = EncodeCaches(glyphFiles, fileNameHints, lockStemHints, images, layerContents)
-    return LoadOutcome.Opened(state, caches, lastWritten, externalEdits, migratedFrom = null)
+    return LoadOutcome.Opened(state, caches, lastWritten, externalEdits, migratedFrom = null, unreadable)
 }

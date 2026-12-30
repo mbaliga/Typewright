@@ -120,7 +120,7 @@ class KerningGroupEditsTest {
 
     @Test
     fun renameMovesTheGroupAndEveryPairThatNamesItOnEitherSide() {
-        val after = applied(KerningGroupEdits.rename(master, kerning, round2, "bowl"))
+        val after = applied(KerningGroupEdits.rename(master, kerning, round2, "bowl", others = emptyMap()))
         val renamed = "public.kern2.bowl"
         assertEquals(listOf("o", "c"), after.groups[renamed])
         assertNull(after.groups[round2])
@@ -136,22 +136,22 @@ class KerningGroupEditsTest {
 
     @Test
     fun renameAFirstSideGroupRewritesTheRowKey() {
-        val after = applied(KerningGroupEdits.rename(master, kerning, o, "caps"))
+        val after = applied(KerningGroupEdits.rename(master, kerning, o, "caps", others = emptyMap()))
         assertEquals(mapOf(round2 to -20.0, "V" to -10.0), after.kerning["public.kern1.caps"])
         assertNull(after.kerning[o])
     }
 
     @Test
     fun renameRefusesATakenNameAndAcceptsTheSameName() {
-        assertIs<GroupEdit.Refused>(KerningGroupEdits.rename(master, kerning, o, "H"))
-        assertIs<GroupEdit.Unchanged>(KerningGroupEdits.rename(master, kerning, o, "O"))
-        assertIs<GroupEdit.Refused>(KerningGroupEdits.rename(master, kerning, "public.kern1.none", "x"))
-        assertIs<GroupEdit.Refused>(KerningGroupEdits.rename(master, kerning, o, ""))
+        assertIs<GroupEdit.Refused>(KerningGroupEdits.rename(master, kerning, o, "H", others = emptyMap()))
+        assertIs<GroupEdit.Unchanged>(KerningGroupEdits.rename(master, kerning, o, "O", others = emptyMap()))
+        assertIs<GroupEdit.Refused>(KerningGroupEdits.rename(master, kerning, "public.kern1.none", "x", others = emptyMap()))
+        assertIs<GroupEdit.Refused>(KerningGroupEdits.rename(master, kerning, o, "", others = emptyMap()))
     }
 
     @Test
     fun deleteRemovesTheGroupAndTheEntriesThatNameIt() {
-        val edit = KerningGroupEdits.delete(master, kerning, round2)
+        val edit = KerningGroupEdits.delete(master, kerning, round2, others = emptyMap())
         val after = applied(edit)
         assertNull(after.groups[round2])
         assertEquals(mapOf(o to mapOf("V" to -10.0), "T" to mapOf("o" to -60.0)), after.kerning)
@@ -163,9 +163,9 @@ class KerningGroupEditsTest {
 
     @Test
     fun deletingAGroupNothingNamesSaysNothingExtra() {
-        val edit = KerningGroupEdits.delete(master, kerning, h)
+        val edit = KerningGroupEdits.delete(master, kerning, h, others = emptyMap())
         assertNull(assertIs<GroupEdit.Run>(edit).note)
         assertEquals(kerning.kerning, applied(edit).kerning)
-        assertIs<GroupEdit.Refused>(KerningGroupEdits.delete(master, kerning, "public.kern1.none"))
+        assertIs<GroupEdit.Refused>(KerningGroupEdits.delete(master, kerning, "public.kern1.none", others = emptyMap()))
     }
 }

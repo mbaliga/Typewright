@@ -67,6 +67,9 @@ class ShipPageState(
 
     /** Where the folder goes, once the person has chosen. */
     var target by mutableStateOf(target)
+
+    /** The place whose copy the person has been told about; building there again needs no second word. */
+    internal var toldOf: ShipTarget? = null
     var showOutput by mutableStateOf(showOutput)
 
     /** Whether the finished page shows the request text. */

@@ -126,12 +126,16 @@ object KerningGroupEdits {
         )
     }
 
-    /** Renames the group [group] to [newName] (without its prefix; the side stays), and the kerning entries that name it. */
+    /**
+     * Renames the group [group] to [newName] (without its prefix; the side stays), and the kerning entries that name it, in every weight: the
+     * weights share their groups and each has its own values. [others] is the kerning of the weights beside [master], by their ids.
+     */
     fun rename(
         master: String,
         kerning: UfoKerning,
         group: String,
         newName: String,
+        others: Map<String, UfoKerning>,
     ): GroupEdit {
         val members = kerning.groups[group] ?: return GroupEdit.Refused("There is no group called ${KerningGroups.displayName(group)}.")
         val clean =
@@ -144,7 +148,7 @@ object KerningGroupEdits {
         val commands = mutableListOf<FontCommand>()
         commands += SetGroup(master, group, null)
         commands += SetGroup(master, full, members)
-        commands += renameEntries(master, kerning, group, full)
+        for ((weight, pairs) in others + (master to kerning)) commands += renameEntries(weight, pairs, group, full)
         return GroupEdit.Run(Batch("Rename group", commands))
     }
 
@@ -187,24 +191,28 @@ object KerningGroupEdits {
         return GroupEdit.Run(Batch("Remove from group", listOf(SetGroup(master, group, members - glyph))))
     }
 
-    /** Deletes [group] and every kerning entry that names it; the note says how many entries went. */
+    /** Deletes [group] and every kerning entry that names it, in every weight ([others] as in [rename]); the note says how many entries went. */
     fun delete(
         master: String,
         kerning: UfoKerning,
         group: String,
+        others: Map<String, UfoKerning>,
     ): GroupEdit {
         if (group !in kerning.groups) return GroupEdit.Refused("There is no group called ${KerningGroups.displayName(group)}.")
         val commands = mutableListOf<FontCommand>(SetGroup(master, group, null))
         var entries = 0
-        for ((first, seconds) in kerning.kerning) {
-            for (second in seconds.keys) {
-                if (first == group || second == group) {
-                    commands += SetKerning(master, first, second, null)
-                    entries++
+        for ((weight, pairs) in others + (master to kerning)) {
+            for ((first, seconds) in pairs.kerning) {
+                for (second in seconds.keys) {
+                    if (first == group || second == group) {
+                        commands += SetKerning(weight, first, second, null)
+                        entries++
+                    }
                 }
             }
         }
-        val note = if (entries == 0) null else "Also removed $entries kerning ${if (entries == 1) "pair" else "pairs"} that named it."
+        val where = if (others.isEmpty()) "" else ", counted in every weight"
+        val note = if (entries == 0) null else "Also removed $entries kerning ${if (entries == 1) "pair" else "pairs"} that named it$where."
         return GroupEdit.Run(Batch("Delete group", commands), note)
     }
 

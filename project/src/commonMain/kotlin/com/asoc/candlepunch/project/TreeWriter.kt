@@ -36,6 +36,9 @@ interface TreeWriter {
         ownedDirectories: Collection<String> = emptyList(),
     ): List<TreeReplacement> = emptyList()
 
+    /** What the file at [path] in the place holds now, or null when there is none, or for a place that has no old copy (a zip). */
+    suspend fun read(path: String): ByteArray? = null
+
     /**
      * Where [path] of the project at [location] lies in this place, as a path of the tree, or null when it is not in it: a person can write
      * the repository around the very UFO the project is, and that one must not be written over by a copy of itself.
@@ -196,6 +199,8 @@ class StoreTreeWriter(
         } catch (e: Exception) {
             emptyList()
         }
+
+    override suspend fun read(path: String): ByteArray? = store.read(path)
 
     /** Puts every file back as it was: the old bytes where there were some, otherwise gone. */
     private suspend fun restore(before: Map<String, ByteArray?>) {

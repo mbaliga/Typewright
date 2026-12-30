@@ -38,6 +38,7 @@ import com.asoc.candlepunch.qa.ship.ShipItem
 import com.asoc.candlepunch.qa.ship.ShipMark
 import com.asoc.candlepunch.qa.ship.ShipMode
 import com.asoc.candlepunch.qa.ship.ShipRoute
+import com.asoc.candlepunch.qa.ship.YOURS_TO_WRITE
 import com.asoc.candlepunch.ui.capture.LocalFileExporter
 import com.asoc.candlepunch.ui.check.CheckMemory
 import com.asoc.candlepunch.ui.check.appLayerOneChecker
@@ -140,18 +141,15 @@ fun ShipScreen(
             )
     }
     val run by runner.state.collectAsState()
+
+    /** What [target] already holds of what this build would write; the UFO's folder is replaced whole, and what the person wrote is not touched. */
+    suspend fun replacedIn(target: ShipTarget): List<TreeReplacement> {
+        val s = subject ?: return emptyList()
+        val plan = previewPlan(s, page.mode, page.chosenCategory ?: s.categoryReading, platform.compiles, page.branch, page.dateAdded)
+        return target.writer.replacements(plan.paths - YOURS_TO_WRITE, plan.ownedDirectories)
+    }
     val replacements by produceState(emptyList<TreeReplacement>(), page.target, subject?.version, page.mode, page.branch, page.dateAdded) {
-        val target = page.target
-        val s = subject
-        value =
-            if (target == null || s == null) {
-                emptyList()
-            } else {
-                // What the chosen place already holds of what this build would write; the UFO's folder is replaced whole.
-                val plan =
-                    previewPlan(s, page.mode, page.chosenCategory ?: s.categoryReading, platform.compiles, page.branch, page.dateAdded)
-                target.writer.replacements(plan.paths, plan.ownedDirectories)
-            }
+        value = page.target?.let { replacedIn(it) }.orEmpty()
     }
     DisposableEffect(runner) { onDispose { runner.cancel() } }
 
@@ -184,6 +182,13 @@ fun ShipScreen(
         page.target = target
         page.message = null
         scope.launch {
+            // A place that holds a copy is written over only once the person has seen what goes.
+            if (page.toldOf !== target && replacedIn(target).isNotEmpty()) {
+                page.toldOf = target
+                page.message = ShipText.HOLDS_A_COPY
+                return@launch
+            }
+            page.toldOf = target
             val request =
                 ShipRequest(
                     s,
@@ -233,6 +238,8 @@ fun ShipScreen(
             if (chosen is ShipChoice.Chosen) {
                 page.message = null
                 page.target = chosen.target
+                // On its own, choosing shows what the place holds, and the press on build that follows has seen it.
+                if (!thenShip) page.toldOf = chosen.target
                 ShipTargetMemory.shared.remember(s.title, chosen.target.label)
                 if (thenShip) start(chosen.target)
             } else if (chosen is ShipChoice.Failed) {

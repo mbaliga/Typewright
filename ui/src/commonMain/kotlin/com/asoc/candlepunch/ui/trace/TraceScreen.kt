@@ -93,6 +93,9 @@ class TracePageState(
 
     /** The last thing Accept said, in a line. */
     var message by mutableStateOf<String?>(null)
+
+    /** Whether Accept waits for a word: the glyph holds a drawing somebody made by hand, and the trace would take its place. */
+    var asksToReplace by mutableStateOf(false)
 }
 
 /**
@@ -122,7 +125,9 @@ fun TraceScreen(
     val sources =
         remember(every, master?.id, font?.masters?.size) { CaptureLibrary.sourcesOf(CaptureLibrary.ofWeight(every, master, font)) }
     val locked: (String) -> Boolean = { name -> master != null && project != null && TraceFlow.isLocked(project.state, master.id, name) }
-    val name = TraceFlow.opening(sources, glyphNav?.current, locked)
+    val done: (String) -> Boolean =
+        { name -> master != null && project != null && (locked(name) || TraceFlow.isWorkedOn(project.state, master.id, name)) }
+    val name = TraceFlow.opening(sources, glyphNav?.current, done)
     val source = sources.lastOrNull { it.glyphName == name }
     // Keyed on what the drawing is, not on the object: the library hands out new objects whenever any capture finishes reading.
     val carried = remember { arrayOfNulls<String>(1) }
@@ -181,6 +186,7 @@ fun TraceScreen(
                 handEdit = { name?.let { glyphNav?.open?.invoke(it) } },
                 unlock = { unlock(project, master?.id, name, page) },
                 accept = { acceptTrace(project, source, outcome, params, sources, glyphNav, page, carried) },
+                replace = { acceptTrace(project, source, outcome, params, sources, glyphNav, page, carried, replace = true) },
             ),
         modifier = modifier,
         metricLabels = metricLabels,
@@ -202,7 +208,8 @@ private fun unlock(
 /**
  * Accept for the glyph in hand. The outcome must have been made from exactly [source] and [params]: while a run is in flight the
  * outcome on screen belongs to the previous glyph or settings, and writing it would put the wrong outline into a glyph and lock it.
- * [carried] holds the confirmation across the move to the next glyph, whose page is a new one.
+ * [carried] holds the confirmation across the move to the next glyph, whose page is a new one. A glyph that holds a drawing by hand is asked
+ * about first ([TracePageState.asksToReplace]) and replaced only with [replace].
  */
 internal fun acceptTrace(
     project: OpenProject?,
@@ -213,6 +220,7 @@ internal fun acceptTrace(
     glyphNav: com.asoc.candlepunch.ui.shell.GlyphNav?,
     page: TracePageState,
     carried: Array<String?> = arrayOfNulls(1),
+    replace: Boolean = false,
 ) {
     val master = project?.master
     if (project == null || master == null || source == null || outcome == null || !outcome.inkFound) return
@@ -220,10 +228,17 @@ internal fun acceptTrace(
         page.message = "This is still tracing ${source.glyphName} with the settings you just chose. Accept again when it has finished."
         return
     }
+    if (!replace && TraceFlow.isWorkedOn(project.session.state.value, master.id, source.glyphName)) {
+        page.asksToReplace = true
+        return
+    }
+    page.asksToReplace = false
     when (val result = project.session.execute(TraceFlow.acceptCommand(project.session.state.value.font, master, source, outcome))) {
         is EditResult.Applied -> {
             val state = project.session.state.value
-            val next = TraceFlow.nextUntraced(sources, source.glyphName) { TraceFlow.isLocked(state, master.id, it) }
+            val next = TraceFlow.nextUntraced(sources, source.glyphName) {
+                    TraceFlow.isLocked(state, master.id, it) || TraceFlow.isWorkedOn(state, master.id, it)
+                }
             if (next != null) {
                 val line = "${source.glyphName} accepted and locked. On to $next."
                 page.message = line
@@ -253,6 +268,8 @@ class TraceActions(
     val handEdit: () -> Unit = {},
     val unlock: () -> Unit = {},
     val accept: () -> Unit = {},
+    /** Accept once more, after the person said that the trace may take the place of their own drawing. */
+    val replace: () -> Unit = {},
 )
 
 /** The page drawn from its inputs with no coroutines of its own: what [TraceScreen] shows and what a screenshot test draws. */
@@ -437,6 +454,18 @@ private fun TraceBody(
             Inspector(texture, outcome, stage, page)
         }
         page.message?.let { BasicText(it, style = sentence(fg, 12.5, FontWeight.SemiBold)) }
+        if (page.asksToReplace) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                BasicText(
+                    "You have a ${source.glyphName} drawn already, and it is not approved. Put this trace in its place?",
+                    style = sentence(fg, 12.5, FontWeight.SemiBold),
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    LinkText("Keep mine", texture, { page.asksToReplace = false })
+                    LinkText("Replace it", texture, actions.replace)
+                }
+            }
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
             if (locked) LinkText("Unlock to re-trace", texture, actions.unlock)
             LinkText("Hand edit", texture, actions.handEdit)
@@ -495,7 +524,7 @@ private fun Inspector(
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         for (spec in specs) {
             Row(
-                modifier = Modifier.fillMaxWidth().height(34.dp),
+                modifier = Modifier.fillMaxWidth().height(44.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
@@ -528,7 +557,7 @@ private fun Stepper(
     Box(
         modifier =
             Modifier
-                .size(34.dp)
+                .size(44.dp)
                 .clickable(enabled = enabled, onClick = onClick)
                 .semantics {
                     role = Role.Button

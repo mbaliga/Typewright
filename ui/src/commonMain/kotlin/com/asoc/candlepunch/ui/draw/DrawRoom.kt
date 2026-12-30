@@ -217,7 +217,12 @@ fun rememberDrawRoom(
             val editor = if (session != null && name != null) DrawEditor.forGlyph(session, name) else null
             if (session != null && editor != null) DrawController(session, editor, host, habit) else null
         }
-    DisposableEffect(controller) { onDispose { controller?.end() } }
+    DisposableEffect(controller) {
+        onDispose {
+            controller?.end()
+            controller?.layAside()
+        }
+    }
     LaunchedEffect(controller, arriving.value) {
         val (ref, said) = arriving.value ?: return@LaunchedEffect
         if (controller?.editor?.ref != ref) return@LaunchedEffect

@@ -28,6 +28,7 @@ import com.asoc.candlepunch.qa.ship.ShipGate
 import com.asoc.candlepunch.qa.ship.ShipInputs
 import com.asoc.candlepunch.qa.ship.ShipMode
 import com.asoc.candlepunch.qa.ship.ShipPlan
+import com.asoc.candlepunch.qa.ship.YOURS_TO_WRITE
 import com.asoc.candlepunch.qa.ship.binaryGate
 import com.asoc.candlepunch.qa.ship.buildShipPlan
 import com.asoc.candlepunch.qa.ship.shipFontPath
@@ -110,6 +111,8 @@ data class ShipResult(
     val steps: List<ShipStepStatus>,
     /** What the write replaced in a place that already held it, folder by folder and file by file; empty for a new place and for a zip. */
     val replaced: List<TreeReplacement> = emptyList(),
+    /** The files the place already held that are the person's to write ([YOURS_TO_WRITE]) and say something else than the draft: left as they are. */
+    val kept: List<String> = emptyList(),
     /**
      * Whether the person closed the build while the folder was being written. The writer finishes a move it has begun, so the folder was
      * written whole; the page says so and does not say it was left as it was.
@@ -510,10 +513,11 @@ class ShipController(
                     )
                 }
             val own = ownUfosIn(plan, request)
+            val kept = writtenByHand(plan, request.target.writer)
             val report =
                 try {
                     request.target.writer.write(
-                        plan.files.filterKeys { path -> own.none { path.startsWith("$it/") } },
+                        plan.files.filterKeys { path -> path !in kept && own.none { path.startsWith("$it/") } },
                         plan.ownedDirectories - own,
                     )
                 } catch (e: TreeWriteException) {
@@ -537,6 +541,7 @@ class ShipController(
                     totalMillis = startedAt.elapsedNow().inWholeMilliseconds,
                     steps = steps.toList(),
                     replaced = report.replacements,
+                    kept = kept,
                     closedDuringWrite = (mutable.value as? ShipRunState.Building)?.cancelling == true,
                     compiler = compiledWith,
                 )
@@ -582,6 +587,17 @@ private suspend fun ownUfosIn(
     val paths = request.subject.weights?.ufoPaths ?: listOf(request.subject.masterPath)
     return paths.mapNotNull { request.target.writer.placeOf(location, it.trim('/')) }.filter { it in plan.ownedDirectories }.toSet()
 }
+
+/** The files of [plan] that are the person's to write and that they have written: the place holds them with other words than the draft's. */
+private suspend fun writtenByHand(
+    plan: ShipPlan,
+    writer: TreeWriter,
+): List<String> =
+    YOURS_TO_WRITE.filter { path ->
+        val draft = plan.files[path]
+        val there = if (draft == null) null else writer.read(path)
+        there != null && !there.contentEquals(draft)
+    }
 
 /** `Fontbakery 0.12.10: 0 fail · 12 warn · 147 pass`: the tally of the check on the binary as one line. */
 internal fun layerOneLine(report: LayerOneReport): String {

@@ -426,6 +426,12 @@ private fun SpaceContent(
                             SpaceGroupsPanel(
                                 kerning = font.ufo.kerningInfo,
                                 master = master.id,
+                                others =
+                                    remember(project.state.font.masters, master.id) {
+                                        project.state.font.masters
+                                            .filter { it.id != master.id }
+                                            .associate { it.id to it.ufo.kerningInfo }
+                                    },
                                 glyphNames = remember(glyphNames) { glyphNames.toSet() },
                                 selectedGlyph = glyphName,
                                 texture = texture,
