@@ -11,11 +11,16 @@ the screens are `ShipScreen.kt` and `ShipPages.kt`, and writing a whole tree at 
 ## The block rule
 
 Ship is **blocked while Check has any fail**. Check's fails are the fifteen layer-two checks' fails on the open project, and, once the
-font has been compiled, Google Fonts' own profile's fails on the compiled binary (layer one). `shipGate` is the whole rule, and a warn, a
+font has been compiled, Google Fonts' own profile's fails on the compiled binary (layer one). Every weight that goes into the font file is
+checked, and a fail in one of several is named with its weight. `shipGate` is the whole rule, and a warn, a
 note or a check that could not measure never blocks. A layer one that did not run (a phone, a browser, no Python) contributes nothing,
 and the page says that it did not run instead of calling it a pass. **No report at all blocks** ("Check has not run yet"): a report that
 does not exist is not a clean one, and the controller refuses to build without one. Google Fonts' profile (layer one) is counted only in
 Google Fonts mode; under Own licence the font is not going to Google Fonts and that profile does not stop it.
+
+Under **Own licence** only the names and the licence stop the build: a file without them is one nobody can install beside another font, or
+may pass on. Whatever else Check finds is shown as things to judge ("Check found 2 things for you to judge"), with the way to Check, and
+does not stop it. Those are rules for Google Fonts and estimates of our own, and a designer can disagree with them.
 
 - The primary circle on Ready is dimmed to 35% while blocked. Tapping it says why in a line ("Ship is blocked while Check has fails:
   <titles>. Fix them in Check."), and the ink block under the checklist says "Build is blocked while Check has fails. N to go." The Check
@@ -54,7 +59,7 @@ expect them. The names inside the files (`METADATA.pb`, the copyright line, the 
 | `sources/<Family>-<Style>.ufo/` | The project's UFO, byte for byte as the session wrote it (read from the same consistent snapshot the compiler reads). |
 | `documentation/GOOGLE_FONTS_REQUEST.md` | The text to paste into a new issue on the Google Fonts repository: the family, the facts above, what the build found (the tally of the check on the binary) and what is still unmet. |
 
-In a browser there is no compiler (nor in an Android app built without its library), so the font, `METADATA.pb` and `upstream.yaml` (which describe the font file) are
+Where there is no compiler (an app built without its library), the font, `METADATA.pb` and `upstream.yaml` (which describe the font file) are
 left out, each with its reason, and the page says why in one line.
 
 **Own licence mode** (the second toggle) drops everything that is only for Google Fonts. It writes the font, the sources and the licence
@@ -117,7 +122,7 @@ the `PATH`, and the log says "not hinted".
 | Desktop | **↑ Build** | A folder, chosen with the project folder's own picker (`DesktopFolderPicker`: `zenity`, then `kdialog`, then a Swing chooser with the system look; owner-verified only). The last choice is remembered for the session. |
 | Android | **↑ Build** | A folder the person grants through the system's document tree. `MainActivity` connects `AndroidShipSupport.chooseFolder` to `AndroidShipFolderChooser`, which uses the same `AndroidFolderPicker` and `AndroidStorageProvider` as the project folder and writes through `StoreTreeWriter` into the chosen folder itself. Compile-verified (`:app-android:compileDebugKotlin`, `:ui:compileAndroidMain`), and the part that decides the target and the write through a store run in unit tests with an in-memory store; the system picker, the persisted grant and the document-tree writes are **owner-verified only** (no phone here). The font is built by fontc inside the app and is in the folder; the page names the compiler, and says that Google Fonts' own profile on the compiled font needs the desktop app. |
 | iPhone, iPad | **↑ Build** | `Candlepunch Ship/<name>` in the app's own folder, which the Files app shows under On My iPhone or iPad (`IosShipFolder`). The font is built by fontc inside the app, as on Android. The writes are **owner-verified only**. |
-| Web | **↓ Download** | A zip the browser downloads (`hyle-deco-gf.zip` for Hyle Deco), with the page's line "Builds need the desktop or Android app for now. This exports your UFO and the rest of the folder as a zip; the font is not in it." Browser behaviour is owner-verified only. |
+| Web | **↓ Download** | A zip the browser downloads (`hyle-deco-gf.zip` for Hyle Deco), with the font in it: Google's compiler and its checks run in the page. Browser behaviour is owner-verified only. |
 
 ## Acceptance against Google Fonts' own profile
 

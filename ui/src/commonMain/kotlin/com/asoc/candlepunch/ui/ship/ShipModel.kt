@@ -122,7 +122,7 @@ class ShipSheet(
         shipGate(
             report,
             report?.layerOne,
-            countLayerOne = mode == ShipMode.GOOGLE_FONTS,
+            forGoogleFonts = mode == ShipMode.GOOGLE_FONTS,
             embeddingStated = subject.facts.embeddingStated,
         )
 

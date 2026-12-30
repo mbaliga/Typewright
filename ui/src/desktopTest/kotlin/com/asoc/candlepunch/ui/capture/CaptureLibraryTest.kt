@@ -134,6 +134,24 @@ class CaptureLibraryTest {
             assertTrue("could not be read as a picture" in assertNotNull(library.failure.value).sentence)
         }
 
+    @Test
+    fun everyFileOfABatchThatWouldNotReadIsNamedAndNotOnlyTheLast() =
+        timed {
+            val library = library(SampleProject.workspace())
+            val blank = SyntheticSheets.png(GrayscaleRaster.filled(900, 1200))
+            val files =
+                listOf(
+                    PickedFile("first.png", blank),
+                    PickedFile("notes.png", "not a picture".encodeToByteArray()),
+                    PickedFile("second.png", blank),
+                )
+            library.add(files, CaptureSource.GALLERY)
+            val failure = assertNotNull(library.failure.value)
+            assertEquals("3 of 3 files", failure.name)
+            assertTrue("first.png, second.png: " in failure.sentence, failure.sentence)
+            assertTrue("“notes.png” could not be read" in failure.sentence, failure.sentence)
+        }
+
     /** Both sheets of [library] read, the earlier first. */
     private suspend fun awaitTwo(library: CaptureLibrary): List<CaptureItem.Sheet> =
         library.items

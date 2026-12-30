@@ -14,8 +14,8 @@ accept the letters, draw, space, check, compile, and write a Google Fonts reposi
 | | Android 12+ | Desktop: Linux, Mac, Windows | iPhone, iPad, Ubuntu Touch | Web |
 |---|---|---|---|---|
 | Capture, Trace, Draw, Space, Check, Learn, Workbook | yes | yes | yes, experimental | yes, Preview |
-| Build the TTF; Google Fonts' own checks | builds it (fontc, in the app); the checks need a computer | yes: fontmake with your own Python, fontc in the app without it; the checks need Python | iPhone and iPad as Android; Ubuntu Touch as Linux | no |
-| Ship: write the repository folder | yes | yes | yes | as a zip, without the font |
+| Build the TTF; Google Fonts' own checks | yes, both in the app | yes: with your own Python's fontmake and Fontbakery, or in the app without them | iPhone and iPad as Android; Ubuntu Touch as Linux | yes, both in the page |
+| Ship: write the repository folder | yes | yes | yes | yes, as a zip |
 
 The Workbook's lessons are still being written, and Devanagari, kana and Arabic Naskh are Preview. Android also has
 six home-screen widgets (`docs/widgets.md`). The build environment has no phone, tablet or display, so everything
@@ -114,7 +114,7 @@ Notes:
 | `learn/scenes/` | `:learn:scenes` | JVM, Wasm | lesson scene format and model |
 | `campaign/` | `:campaign` | JVM, Wasm | the workbook engine |
 | `scripts/` | `:scripts` | JVM, Wasm | per-script metrics, inventories, features; `scripts/templates/` holds the capture sheets |
-| `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake via system Python (desktop) and fontc over JNI (Android, and a desktop with no Python) are real; the hosted-endpoint backend (web) is not deployed, and the web says so (`compile/README.md`) |
+| `compile/` | `:compile` | Android, desktop JVM, Wasm | `CompileBackend`: fontmake via system Python (desktop) and fontc over JNI (Android, and a desktop with no Python) are real, and the web runs the same fontc as WebAssembly in the page (`compile/README.md`); no hosted endpoint is used |
 | `shape-preview/` | `:shape-preview` | Android, desktop JVM, Wasm | `Shaper`: TextRunShaper on Android, Skiko on the desktop, the browser's `FontFace` on the web |
 | `ui/` | `:ui` | Android, desktop JVM, Wasm | Compose UI; `CandlepunchApp()`; the screenshot harness |
 | `app-android/` | `:app-android` | Android | application shell |

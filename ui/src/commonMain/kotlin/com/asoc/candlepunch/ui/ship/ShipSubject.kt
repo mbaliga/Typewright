@@ -14,6 +14,8 @@ import com.asoc.candlepunch.qa.corpus.StyleAtlas
 import com.asoc.candlepunch.qa.report.CheckInputs
 import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.ReviewOrder
+import com.asoc.candlepunch.qa.report.WeightReport
+import com.asoc.candlepunch.qa.report.buildCheckReport
 import com.asoc.candlepunch.qa.report.familyNamesCompared
 import com.asoc.candlepunch.qa.ship.GfCategory
 import com.asoc.candlepunch.qa.ship.ShipBrief
@@ -51,6 +53,9 @@ class ShipSubject(
     val weights: SubjectWeights? = null,
     /** Why a font of several weights is still built from one, in a sentence, or null. */
     val oneWeightBecause: String? = null,
+    /** What Check reads of every other weight that goes into the same font file, by its name (measured when asked for), and [weightName], this one's. */
+    val otherWeights: () -> List<Pair<String, CheckInputs>> = { emptyList() },
+    val weightName: String? = null,
     /** Where the project is, for a person who writes the repository around it. */
     val location: ProjectLocation? = null,
     /** The project's files with everything its UFOs hold that no build needs: other layers, pictures and data. Saved before they are read. */
@@ -143,6 +148,14 @@ fun shipSubjectOf(
             unmatched?.let {
                 "Only ${master.styleName} is in it: ${it.other.styleName} does not match ${it.reference.styleName} in every letter yet."
             },
+        otherWeights = {
+            // Weights that don't match go out one by one, so only this one is in the file.
+            val others = if (unmatched == null) project.state.font.masters.filter { it.id != master.id } else emptyList()
+            others.mapNotNull { other ->
+                checkSubjectOf(OpenProject(project.session, project.state, other.id), corpus, atlas)?.let { other.styleName to it.inputs }
+            }
+        },
+        weightName = master.styleName,
         location = project.session.store.location,
         whole = {
             project.session.flush()
@@ -150,6 +163,13 @@ fun shipSubjectOf(
         },
     )
 }
+
+/** What Candlepunch's own checks say of the font as it will go out: this weight, and with it every other one in the same file. */
+fun shipReportOf(subject: ShipSubject): CheckReport =
+    buildCheckReport(subject.check.inputs).copy(
+        weight = subject.weightName,
+        otherWeights = subject.otherWeights().map { (weight, inputs) -> WeightReport(weight, buildCheckReport(inputs)) },
+    )
 
 /**
  * The shape the deck's Ship label carries: ● while Check has fails (the same mark Check's label gets), ✓ once this exact drawing has been

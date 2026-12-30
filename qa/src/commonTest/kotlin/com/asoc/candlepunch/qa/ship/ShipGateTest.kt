@@ -15,6 +15,7 @@ import com.asoc.candlepunch.qa.report.FontInfoTarget
 import com.asoc.candlepunch.qa.report.ReportFixtures
 import com.asoc.candlepunch.qa.report.ReviewOrder
 import com.asoc.candlepunch.qa.report.Severity
+import com.asoc.candlepunch.qa.report.WeightReport
 import com.asoc.candlepunch.qa.report.plain
 import com.asoc.candlepunch.qa.unavailableReport
 import kotlin.test.Test
@@ -151,9 +152,34 @@ class ShipGateTest {
     fun layerOneIsLeftOutOfTheGateForARepositoryThatIsNotGoingToGoogleFonts() {
         val binaryFails = layerOne(CheckStatus.FAIL)
         assertEquals(1, shipGate(clean, binaryFails).failCount)
-        assertFalse(shipGate(clean, binaryFails, countLayerOne = false).blocked)
+        assertFalse(shipGate(clean, binaryFails, forGoogleFonts = false).blocked)
         // Layer two still blocks in that mode.
-        assertEquals(failing.counts.fail, shipGate(failing, binaryFails, countLayerOne = false).failCount)
+        assertEquals(failing.counts.fail, shipGate(failing, binaryFails, forGoogleFonts = false).failCount)
+    }
+
+    private fun fail(id: String) =
+        CheckItem(id, CheckGroup.OUTLINES, id, null, Severity.FAIL, "It fails.", null, null, Basis.MEASURED, "", "")
+
+    @Test
+    fun underTheirOwnLicenceOnlyWhatNobodyCouldUseStopsTheBuild() {
+        val report = CheckReport(listOf(fail(ReviewOrder.ANCHORS), fail(ReviewOrder.NODE_ECONOMY), fail(ReviewOrder.LICENCE)), null, null)
+        assertEquals(3, shipGate(report).failCount, "Google Fonts takes none of them")
+        val own = shipGate(report, forGoogleFonts = false)
+        assertEquals(listOf(ReviewOrder.LICENCE), own.blockers.map { it.id })
+        assertEquals(listOf(ReviewOrder.ANCHORS, ReviewOrder.NODE_ECONOMY), own.toJudge.map { it.id })
+        val judged = shipGate(report.copy(items = report.items.dropLast(1)), forGoogleFonts = false)
+        assertFalse(judged.blocked)
+        assertEquals("Check found 2 things for you to judge", judged.title(), "and nothing is hidden")
+    }
+
+    @Test
+    fun aFailInAnyWeightOfTheFontFileStopsItAndSaysWhichWeight() {
+        val bold = CheckReport(listOf(fail(ReviewOrder.ANCHORS), fail(ReviewOrder.EXTREMA)), null, null)
+        val regular = CheckReport(listOf(fail(ReviewOrder.ANCHORS)), null, null, weight = "Regular")
+        val gate = shipGate(regular.copy(otherWeights = listOf(WeightReport("Bold", bold))))
+        assertEquals(listOf(ReviewOrder.ANCHORS, ReviewOrder.EXTREMA), gate.blockers.map { it.id })
+        assertTrue(gate.blockers[0].title.endsWith(" · Regular, Bold") && gate.blockers[1].title.endsWith(" · Bold"), gate.blockers.toString())
+        assertFalse("Regular" in shipGate(regular).blockers.single().title, "a font of one weight is not told its weight")
     }
 
     @Test

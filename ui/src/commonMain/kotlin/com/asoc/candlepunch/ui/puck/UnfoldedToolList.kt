@@ -3,7 +3,6 @@
 package com.asoc.candlepunch.ui.puck
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,11 +10,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.ui.toIntOffset
@@ -132,7 +133,7 @@ internal fun GlassList(
                             .height(ROW_HEIGHT_DP.dp)
                             .width(rowWidthDp.dp)
                             .background(if (row.current) ink else canvas)
-                            .clickable { onSelect(index) }
+                            .selectable(selected = row.current, role = Role.RadioButton) { onSelect(index) }
                             .padding(horizontal = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

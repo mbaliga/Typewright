@@ -191,6 +191,9 @@ data class CheckReport(
     val economy: NodeEconomyReport?,
     val style: CheckStyle?,
     val layerOne: LayerOneReport? = null,
+    /** The weight this is of, in a font of several, and what was found in each of the others that goes into the same font file. */
+    val weight: String? = null,
+    val otherWeights: List<WeightReport> = emptyList(),
 ) {
     val counts: CheckCounts
         get() =
@@ -214,6 +217,12 @@ data class CheckReport(
     /** The item with [id], or null. */
     fun item(id: String): CheckItem? = items.firstOrNull { it.id == id }
 }
+
+/** What Check found in one [weight] of a font of several. */
+data class WeightReport(
+    val weight: String,
+    val report: CheckReport,
+)
 
 /**
  * The style class a project's letters are judged against, as the report needs it: its atlas [key], its

@@ -258,7 +258,7 @@ class ShipController(
             shipGate(
                 request.report,
                 request.layerOne,
-                countLayerOne = request.mode == ShipMode.GOOGLE_FONTS,
+                forGoogleFonts = request.mode == ShipMode.GOOGLE_FONTS,
                 embeddingStated = request.subject.facts.embeddingStated,
             )
         if (gate.blocked) return ShipStart.Blocked(gate)

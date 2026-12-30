@@ -26,7 +26,6 @@ import com.asoc.candlepunch.compile.CompileLocation
 import com.asoc.candlepunch.compile.platformCompileBackend
 import com.asoc.candlepunch.project.TreeReplacement
 import com.asoc.candlepunch.qa.report.CheckReport
-import com.asoc.candlepunch.qa.report.buildCheckReport
 import com.asoc.candlepunch.qa.ship.GfCategory
 import com.asoc.candlepunch.qa.ship.OWN_OFL
 import com.asoc.candlepunch.qa.ship.OWN_PROPRIETARY
@@ -111,7 +110,7 @@ fun ShipScreen(
     val layerTwo by produceState<CheckReport?>(null, subject?.version) {
         value = null
         val s = subject
-        if (s != null && s.check.hasGlyphs) value = withContext(Dispatchers.Default) { buildCheckReport(s.check.inputs) }
+        if (s != null && s.check.hasGlyphs) value = withContext(Dispatchers.Default) { shipReportOf(s) }
     }
     val fromCheck = subject?.let { CheckMemory.shared.resultFor(it.version)?.report }
     val report = layerTwo?.withLayerOne(fromCheck)

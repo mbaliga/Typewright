@@ -4145,8 +4145,8 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     bold to redraw from, plainly marked as one, stays possible. Owner: lead.
 258. **A weight from a file has to be of the same font**: the same family name or the same copyright line, on the same em. Somebody else's
     letters under this font's name would be wrong whatever their licence allows. Owner: lead.
-259. **Check's own report is of one weight at a time**, the one the header names, and Ship is held back by the report of the weight the font
-    opens on; Google's checks on the finished file cover every weight. Ship could wait for every weight's report. Owner: lead.
+259. **Check's own report is of one weight at a time**, the one the header names. Since 30 December 2026 Ship, and the marks on the navbar, go by
+    every weight's report, and Ship names the weight a fail is in. One page for all the weights together is not built. Owner: lead.
 260. **Two weights that do not match in every letter are not one font file.** A font to try is then the open weight alone, Ship's folder the
     weight the font opens on, and both say so and which weight does not match. Owner: lead.
 261. **How wide a space starts is a rule of our own** (law 5): 0.42 of the font's n, else of its o, else 0.33 of its H, else a quarter of the em.
@@ -4172,3 +4172,13 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     and the name matters when the file leaves. "Keep Untitled" goes on without one, and Check then fails the name. Owner: lead.
 266. **The projects page keeps its ways to start under the list of projects**, each a line without its explanation, with "Save a copy" of the
     open project beside them. They used to go once there was one project, which left no way to open a second font. Owner: lead.
+267. **Under Own licence only the names and the licence stop a build.** The brief's section 12 blocks Ship while Check has any fail. That stands for
+    Google Fonts. For a font under its designer's own licence it let our estimates (points, evenness, where the outlines came from) and
+    Google's metric rules stop a finished font for good, with no way round. They are now things to judge, shown and counted, and only a font
+    with no name of its own or no licence is stopped. Owner: lead.
+268. **A project says that its letters came out of a compiled font** (`"compiled": true` in the brief). Turning its curves into cubics made them
+    look drawn, and a weight copied from it looked like the designer's own. The mark is written at the import and nothing removes it, not even
+    redrawing every letter: a way to say "these are redrawn now" could follow. Owner: lead.
+269. **Of a font file's positioning, Candlepunch reads kerning, marks on letters and the above and below marks of Indic scripts**, in every script
+    and with the pairs a script's own lookups change. Marks on marks, cursive joins and contextual positioning are left where they were and the
+    audit at import names them. Owner: lead.

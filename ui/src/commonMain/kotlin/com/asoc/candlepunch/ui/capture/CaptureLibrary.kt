@@ -143,7 +143,32 @@ class AddFailure(
     val name: String,
     val sentence: String,
     val source: CaptureSource?,
-)
+) {
+    companion object {
+        /** One notice for all the [failures] of one go at adding [asked] files: each file by name with its reason, the same reason said once. */
+        fun ofAll(
+            failures: List<AddFailure>,
+            asked: Int,
+        ): AddFailure? =
+            when (failures.size) {
+                0 -> {
+                    null
+                }
+
+                1 -> {
+                    failures.single()
+                }
+
+                else -> {
+                    val reasons =
+                        failures.groupBy { it.sentence }.map { (sentence, same) ->
+                            if (same.size == 1 && same.single().name in sentence) sentence else "${same.joinToString(", ") { it.name }}: $sentence"
+                        }
+                    AddFailure("${failures.size} of $asked files", reasons.joinToString("\n\n"), failures.last().source)
+                }
+            }
+    }
+}
 
 /**
  * A sheet that was there already and has been photographed again. Both photographs are kept until the person says otherwise: [letter]s on the
@@ -299,8 +324,12 @@ class CaptureLibrary(
             againFlow.value = emptyList()
             removedFlow.value = emptyList()
             val batch = if (files.count { isSvg(it) } > 1) nextBatchId() else null
+            val failures = mutableListOf<AddFailure>()
             for (file in files) {
+                failureFlow.value = null
                 if (isSvg(file)) addSvg(file, batch ?: nextBatchId(), source) else addPicture(file, source, lenient)
+                failureFlow.value?.let { failures += it }
+                failureFlow.value = AddFailure.ofAll(failures, files.size)
             }
         } finally {
             busyFlow.value -= 1

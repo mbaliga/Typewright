@@ -10,8 +10,8 @@ import kotlin.js.Promise
 
 /**
  * The IndexedDB database [name] with its one object store [store], open and kept on the page so that hundreds of writes do not each
- * open it. The first time, everything the app had kept in the database [former] while it was called Typewright is copied into it;
- * [former] itself is left as it was. If the copy fails nothing of the new database is kept, so the next try starts over.
+ * open it. The first time, everything the app had kept in the database [former] while it was called Typewright is copied into it,
+ * and once the copy is safely there [former] is deleted, so a project deleted later is not still in the browser under the old name. If the copy fails nothing of the new database is kept, so the next try starts over.
  */
 internal fun openDatabase(
     name: String,
@@ -58,7 +58,7 @@ internal fun openDatabase(
                     return new Promise(function (resolve, reject) {
                         var copying = database.transaction(store, 'readwrite');
                         found.forEach(function (one) { copying.objectStore(store).put(one[1], one[0]); });
-                        copying.oncomplete = function () { resolve(database); };
+                        copying.oncomplete = function () { indexedDB.deleteDatabase(former); resolve(database); };
                         copying.onabort = copying.onerror = function () { reject(copying.error); };
                     });
                 }).catch(function (error) {

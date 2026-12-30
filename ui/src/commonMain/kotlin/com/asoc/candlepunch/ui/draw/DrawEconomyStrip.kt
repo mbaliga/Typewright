@@ -14,10 +14,14 @@ import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import com.asoc.candlepunch.core.geometry.Glyph
@@ -57,6 +61,8 @@ sealed interface EconomyStrip {
         val verdict: NodeEconomyVerdict,
         val line: String,
         val classLine: String,
+        /** [classLine] for a small phone, in a few words. */
+        val shortLine: String,
     ) : EconomyStrip
 
     /** There is nothing to judge, and [line] says why. */
@@ -94,6 +100,7 @@ sealed interface EconomyStrip {
                 verdict = verdict,
                 line = word,
                 classLine = "Most of ${box.n} ${style.name} fonts have ${rangeText(box.q1, box.q3)}$origin",
+                shortLine = "Usual: ${rangeText(box.q1, box.q3)}" + if (style.isHeuristic) " (style: our own estimate)" else "",
             )
         }
 
@@ -153,8 +160,15 @@ fun DrawEconomyStrip(
     val strip = remember(glyph, style) { EconomyStrip.of(glyph, style, ProjectDataPacks.corpus) }
     val muted = texture.muted.toColor()
     val fg = texture.fg.toColor()
+    var narrow by remember { mutableStateOf(false) }
+    val density = LocalDensity.current
     Row(
-        modifier = modifier.fillMaxWidth().height(ECONOMY_STRIP_DP.dp).padding(horizontal = 14.dp),
+        modifier =
+            modifier
+                .fillMaxWidth()
+                .onSizeChanged { narrow = it.width < with(density) { STRIP_ROOMY_DP.dp.roundToPx() } }
+                .height(ECONOMY_STRIP_DP.dp)
+                .padding(horizontal = 14.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -170,13 +184,16 @@ fun DrawEconomyStrip(
             is EconomyStrip.Judged -> {
                 Column(modifier = Modifier.weight(1f)) {
                     BasicText(text = strip.line, style = Typography.mono(sizeSp = 9.0).copy(color = fg, letterSpacing = 0.04.em))
-                    BasicText(text = strip.classLine, style = Typography.mono(sizeSp = 8.0).copy(color = muted, letterSpacing = 0.02.em))
+                    BasicText(
+                        text = if (narrow) strip.shortLine else strip.classLine,
+                        style = Typography.mono(sizeSp = 8.0).copy(color = muted, letterSpacing = 0.02.em),
+                    )
                 }
                 BoxPlot(
                     spec = strip.spec,
                     glyph = glyph.name,
                     texture = texture,
-                    modifier = Modifier.width(STRIP_PLOT_DP.dp),
+                    modifier = Modifier.width((if (narrow) STRIP_SMALL_PLOT_DP else STRIP_PLOT_DP).dp),
                     height = ECONOMY_STRIP_DP.dp,
                     boxHeight = 8.dp,
                 )
@@ -190,3 +207,7 @@ fun DrawEconomyStrip(
 }
 
 private const val STRIP_PLOT_DP = 150
+private const val STRIP_SMALL_PLOT_DP = 96
+
+/** From this width the strip has room for its whole sentence beside the plot. */
+private const val STRIP_ROOMY_DP = 480

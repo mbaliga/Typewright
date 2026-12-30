@@ -30,6 +30,14 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -114,6 +122,16 @@ class PuckUiState(
         selectedPrimitiveKind = kind
         activeConstruction = null
         selectTool(Tool.PRIMITIVES)
+    }
+
+    /** Whether a list hangs from the puck: the tools, or the Primitives tool's shapes. */
+    val listOpen: Boolean get() = toolListUnfolded || primitivesMenuStage != PrimitivesMenuStage.CLOSED
+
+    /** [selectTool], with whatever list was open put away. */
+    fun chooseTool(tool: Tool) {
+        selectTool(tool)
+        toolListUnfolded = false
+        primitivesMenuStage = PrimitivesMenuStage.CLOSED
     }
 
     /** Makes [tool] the current tool (a tool key, the desktop rail); does nothing if this puck does not offer it. */
@@ -255,6 +273,23 @@ fun Puck(
                         state = state,
                         onOutputs = ::handleOutputs,
                     )
+                }.clearAndSetSemantics {
+                    // The gestures above are for a hand on the glass. A screen reader or a switch gets a button that opens the list of tools.
+                    role = Role.Button
+                    contentDescription = "Tool: ${state.currentTool.label}"
+                    stateDescription = if (state.listOpen) "List of tools open" else "Press for the other tools"
+                    onClick(label = if (state.listOpen) "Close the list" else "Choose a tool") {
+                        handleOutputs(listOf(PuckOutputEvent.ToolListToggled))
+                        true
+                    }
+                    // Primitives opens its shapes instead of the list, so every tool is also an action of the button itself.
+                    customActions =
+                        state.tools.filter { it != state.currentTool }.map { tool ->
+                            CustomAccessibilityAction(tool.label) {
+                                state.chooseTool(tool)
+                                true
+                            }
+                        }
                 }.scale(scale),
         contentAlignment = Alignment.Center,
     ) {

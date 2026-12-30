@@ -6,7 +6,9 @@ import com.asoc.candlepunch.qa.CheckStatus
 import com.asoc.candlepunch.qa.LayerOneReport
 import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.CheckRoute
+import com.asoc.candlepunch.qa.report.ReviewOrder
 import com.asoc.candlepunch.qa.report.Severity
+import com.asoc.candlepunch.qa.report.WeightReport
 import com.asoc.candlepunch.qa.report.plain
 
 /** Which of the two layers of Check a [ShipBlocker] comes from. */
@@ -38,11 +40,16 @@ data class ShipBlocker(
  * that could not measure never stops it; a layer one that did not run (a phone, a browser, no Python) contributes nothing, because there is
  * nothing to count, and the screen says so rather than calling it a pass. **Ship also stops while Check has not run at all** ([checkRun]):
  * a report that does not exist is not a clean one.
+ *
+ * A font that goes out under the person's own licence is stopped only by what makes a file nobody can use or may pass on: no name of its own,
+ * no licence. The rest of what Check found is [toJudge]: rules of Google's and estimates of ours, which a designer can disagree with.
  */
 class ShipGate(
     val blockers: List<ShipBlocker>,
     /** False when there was no report to read: Check has not looked at the project yet. */
     val checkRun: Boolean = true,
+    /** Fails that do not stop this build, for the person to judge. */
+    val toJudge: List<ShipBlocker> = emptyList(),
 ) {
     /** Whether the build is stopped. */
     val blocked: Boolean get() = !checkRun || blockers.isNotEmpty()
@@ -54,6 +61,8 @@ class ShipGate(
     fun title(): String =
         when {
             !checkRun -> "Check has not run yet"
+            failCount == 0 && toJudge.size == 1 -> "Check found 1 thing for you to judge"
+            failCount == 0 && toJudge.isNotEmpty() -> "Check found ${toJudge.size} things for you to judge"
             failCount == 0 -> "Check has nothing to fix"
             failCount == 1 -> "Check has 1 thing to fix"
             else -> "Check has $failCount things to fix"
@@ -73,24 +82,36 @@ class ShipGate(
 
 /**
  * The gate for [report] (layer two, with [layerOne]'s fails when a layer-one report is given or attached to the report). A null [report]
- * blocks: Check has not run. Layer one's fails are counted only when [countLayerOne] is true; a repository under the person's own licence is
- * not going to Google Fonts, so it is not stopped by that profile.
+ * blocks: Check has not run. Every weight that goes into the font file counts, a fail that several have once, with their names. With
+ * [forGoogleFonts] false, for a repository under the person's own licence, layer one's fails are not counted, since that profile is for fonts
+ * that go to Google Fonts, and of layer two's only [ALWAYS_NEEDED] stop the build.
  */
 fun shipGate(
     report: CheckReport?,
     layerOne: LayerOneReport? = report?.layerOne,
-    countLayerOne: Boolean = true,
+    forGoogleFonts: Boolean = true,
     embeddingStated: Boolean = false,
 ): ShipGate {
     if (report == null) return ShipGate(emptyList(), checkRun = false)
-    val blockers = mutableListOf<ShipBlocker>()
-    report.items.filter { it.severity == Severity.FAIL }.forEach {
-        val route = (it.action?.route as? CheckRoute.OpenFontInfo)?.let { open -> ShipRoute.FontInfoAt(open.target) } ?: ShipRoute.Check
-        blockers += ShipBlocker(BlockerSource.LAYER_TWO, it.id, it.plain.title, it.plain.advice ?: firstSentence(it.summary), route)
-    }
-    if (countLayerOne) blockers += layerOneBlockers(layerOne, embeddingStated)
-    return ShipGate(blockers)
+    val fails =
+        (listOf(WeightReport(report.weight.orEmpty(), report)) + report.otherWeights)
+            .flatMap { (weight, found) -> found.items.filter { it.severity == Severity.FAIL }.map { weight to it } }
+            .groupBy { (_, item) -> item.id }
+            .values
+            .map { same ->
+                val item = same.first().second
+                val route =
+                    (item.action?.route as? CheckRoute.OpenFontInfo)?.let { open -> ShipRoute.FontInfoAt(open.target) } ?: ShipRoute.Check
+                val where = if (report.otherWeights.isEmpty()) "" else same.joinToString(", ", prefix = " · ") { it.first }
+                ShipBlocker(BlockerSource.LAYER_TWO, item.id, item.plain.title + where, item.plain.advice ?: firstSentence(item.summary), route)
+            }
+    if (forGoogleFonts) return ShipGate(fails + layerOneBlockers(layerOne, embeddingStated))
+    val (stops, judged) = fails.partition { it.id in ALWAYS_NEEDED }
+    return ShipGate(stops, toJudge = judged)
 }
+
+/** The checks no font file goes out without passing, wherever it goes: a name of its own, and a licence that says what others may do. */
+private val ALWAYS_NEEDED = setOf(ReviewOrder.NAMES, ReviewOrder.LICENCE)
 
 /**
  * The gate for a compiled binary alone: the fails of Google Fonts' own profile on it, and nothing of layer two. [embeddingStated] is whether

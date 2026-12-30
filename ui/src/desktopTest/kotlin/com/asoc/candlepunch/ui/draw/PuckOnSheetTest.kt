@@ -3,6 +3,11 @@
 package com.asoc.candlepunch.ui.draw
 
 import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Constraints
 import com.asoc.candlepunch.core.geometry.Contour
 import com.asoc.candlepunch.core.geometry.ContourPoint
@@ -91,6 +96,39 @@ class PuckOnSheetTest {
             press(body, type = PointerType.Touch)
             release(body, type = PointerType.Touch)
             assertEquals(false, puck.toolListUnfolded)
+        }
+
+    /** Every node a screen reader meets on the sheet. */
+    private fun DrawSheetRig.nodes(): List<SemanticsNode> {
+        fun under(node: SemanticsNode): List<SemanticsNode> = listOf(node) + node.children.flatMap { under(it) }
+        return scene.semanticsOwners.flatMap { under(it.rootSemanticsNode) }
+    }
+
+    private fun DrawSheetRig.puckNode(): SemanticsNode =
+        nodes().single {
+            it.config
+                .getOrNull(SemanticsProperties.ContentDescription)
+                .orEmpty()
+                .any { words -> words.startsWith("Tool: ") }
+        }
+
+    @Test
+    fun aScreenReaderFindsThePuckAsAButtonThatOpensTheListAndNamesEveryTool() =
+        withSlab {
+            val button = puckNode()
+            assertEquals(Role.Button, button.config[SemanticsProperties.Role])
+            assertEquals(listOf("Tool: Select"), button.config[SemanticsProperties.ContentDescription])
+            assertTrue(checkNotNull(button.config[SemanticsActions.OnClick].action).invoke())
+            frames(100L)
+            assertTrue(puck.toolListUnfolded, "pressing it does what a tap does")
+            assertEquals(puck.tools.size, nodes().count { it.config.getOrNull(SemanticsProperties.Role) == Role.RadioButton })
+
+            val pen = puckNode().config[SemanticsActions.CustomActions].single { it.label == "Pen" }
+            assertTrue(pen.action())
+            frames(100L)
+            assertEquals(Tool.PEN, puck.currentTool)
+            assertEquals(false, puck.toolListUnfolded, "and the list goes away")
+            assertEquals(listOf("Tool: Pen"), puckNode().config[SemanticsProperties.ContentDescription])
         }
 
     @Test

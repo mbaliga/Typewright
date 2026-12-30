@@ -12,6 +12,20 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **Exporting into the folder that holds the font's own sources keeps them whole.** Ship wrote its copy of the UFO over the one that was
+  there, and the layers, pictures and data that Candlepunch does not read went with it. They now stay, and the exported UFO carries them.
+- **A crash report holds no text from the project.** It could quote the message of the fault, which can name a file or a letter. It now holds
+  the place in the code, the version and the device's system.
+- **Opening an existing font loses less.** A zipped UFO brings its other layers, pictures and data. Kerning is read for every script in a font
+  file, not only the first, and a second weight brings its own. What is not read is named before the import. A font file stays marked as one
+  after its curves are turned, and so does a weight copied from it.
+- **A letter named by hand on a sheet can be typed.** It had a name and no character. Capture now asks for the letter itself.
+- **Ship checks every weight** that goes into the font file, and says which weight a fault is in. It looked only at the first.
+- **A font under your own licence is no longer stopped by rules it does not have to follow.** Only a missing name or licence stops it; the
+  rest is shown for you to judge.
+- **A screen reader can reach the drawing tools on a phone.** The round tool button is now a button to it, with every tool as an action.
+- When several photographs could not be read, all of them are named, not only the last. The note about points fits on a small phone.
+  Deleting a project in the browser leaves no copy under the app's former name.
 - **Working on a UFO in its own folder leaves everything in it that Candlepunch does not read.** The first save on a computer deleted
   the UFO's other layers, its pictures and its data, which the app had said it would leave alone, and its list of layers named only one.
   They now stay as they are and stay listed, and a copy of the project takes them along. Phones and browsers work on a copy and were

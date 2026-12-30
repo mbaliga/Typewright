@@ -218,10 +218,24 @@ private fun ownLicenceChecklist(s: ShipSituation): List<ShipItem> =
     )
 
 private fun checkLine(s: ShipSituation): ShipItem =
-    if (s.gate.blocked) {
-        ShipItem(ShipItemId.CHECK, ShipMark.FAIL, s.gate.title(), null, ShipAction("Fix them in Check", ShipRoute.Check))
-    } else {
-        ShipItem(ShipItemId.CHECK, ShipMark.DONE, s.gate.title(), s.checkTally)
+    when {
+        s.gate.blocked -> {
+            ShipItem(ShipItemId.CHECK, ShipMark.FAIL, s.gate.title(), null, ShipAction("Fix them in Check", ShipRoute.Check))
+        }
+
+        s.gate.toJudge.isNotEmpty() -> {
+            ShipItem(
+                ShipItemId.CHECK,
+                ShipMark.WARN,
+                s.gate.title(),
+                "Under your own licence they don't stop the build",
+                ShipAction("See them in Check", ShipRoute.Check),
+            )
+        }
+
+        else -> {
+            ShipItem(ShipItemId.CHECK, ShipMark.DONE, s.gate.title(), s.checkTally)
+        }
     }
 
 private fun namesLine(s: ShipSituation): ShipItem {

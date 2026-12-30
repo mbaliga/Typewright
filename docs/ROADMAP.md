@@ -26,10 +26,23 @@ A box is ticked when the change is in and its checks pass.
 - [x] A screen reader meets only the page that is open.
 - [x] Links are tall enough for a finger, and nothing that deletes is hidden behind a gesture.
 
+## From the third review, 30 December 2026
+
+- [x] Exporting into the folder that holds the font's own sources keeps everything in it.
+- [x] A crash report holds the place of the fault and no text from the project.
+- [x] A zipped UFO comes in with its other layers, pictures and data.
+- [x] Kerning is read for every script in a font file, and for a second weight, and what is not read is named.
+- [x] A letter named by hand on a sheet can be typed.
+- [x] A compiled font stays marked as one after its curves are turned.
+- [x] Every weight is checked before a build.
+- [x] A font under its designer's own licence is stopped only by a missing name or licence.
+- [x] The drawing tools can be reached with a screen reader.
+- [x] Every photograph of a batch that could not be read is named.
+
 ## After that
 
 - Choosing between two photographs of a sheet letter by letter.
 
 - Opening a zip that holds a font's weights all at once.
-- Check over every weight of a font together.
+- One page of Check for every weight of a font together.
 - Accepting every clean letter of a sheet at once, with the doubtful ones held back.

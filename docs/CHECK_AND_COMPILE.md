@@ -112,7 +112,7 @@ result is tested against a direct `fontbakery` run on the same file: the FAIL, W
 |---|---|
 | Desktop, tool found | "Layer one: Fontbakery 0.12.10 on this computer · layer two here" (the page's subtitle) |
 | Desktop, no tool | "Layer one is not available on this computer", and the body says why, naming the pip command |
-| Android and web | "Layer one needs the desktop app · layer two here". Fontbakery and Fontspector run on a computer, not on this device or in a browser. |
+| Phones, tablets and the web | Fontspector, with Google Fonts' profile, inside the app or the page. An app built without its library says that layer one did not run. |
 
 With no tool at all, `check()` still returns one SKIP outcome that names the pip command, so a caller never has to
 special-case "no report"; a skip is never a pass.
@@ -197,9 +197,8 @@ and pip install 19 s, the golden path 39 s, `:compile:pythonIntegrationTest` 16 
   compiler fits its own quadratic curves, and fontmake's overlap step also drops points that lie along a straight side. Hyle Deco has many
   of those: 68,303 points and 126 KB from fontc, 27,431 points and 77 KB from fontmake. For Poppins fontc's file is the smaller, 198 KB to
   206 KB.
-- **What still needs a computer.** Google Fonts' own profile (layer one): Fontbakery is Python, and Fontspector is a separate Rust program
-  that is not built into the app. So on a phone Check's layer two and the build run, Ship writes the folder with the font in it, and the
-  page says that the check on the compiled font needs the desktop app. The Google Fonts fix-ups themselves do run on the phone.
+- **Nothing needs a computer any more.** Fontspector, with Google Fonts' profile, is linked into the phone, tablet and desktop apps beside
+  fontc, and runs as WebAssembly in the browser. The checks that would ask a server are skipped everywhere.
 - **Fontspector.** The binary could not be built or run in the development environment, so the Fontspector path is tested
   only against a fake `fontspector` script and its JSON shape is unverified. Fontbakery is what ran for real. If
   Fontspector's profile differs from Fontbakery's on the same file, the two layers would disagree by tool.
