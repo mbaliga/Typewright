@@ -31,7 +31,10 @@ class FontNameTest {
         return assertIs<CreateResult.Created>(ProjectSession.create(InMemoryProjectStore("p"), spec, Fixtures.env(backgroundScope))).session
     }
 
-    private val ProjectSession.family get() = state.value.font.masters.single().ufo.fontInfo.familyName
+    private val ProjectSession.family get() =
+        state.value.font.masters
+            .single()
+            .ufo.fontInfo.familyName
     private val ProjectSession.name get() = state.value.meta.manifest.name
 
     @Test

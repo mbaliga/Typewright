@@ -849,28 +849,29 @@ private fun WorkbookReflectionSection(
             text = "Save to scrapbook",
             style = Typography.mono(sizeSp = 10.5, weight = FontWeight.SemiBold).copy(color = violet),
             modifier =
-                Modifier.clickable(enabled = draft.isNotBlank(), role = Role.Button) {
-                    val trimmed = draft.trim()
-                    if (trimmed.isNotEmpty()) {
-                        if (session != null) {
-                            session.update(MetaChange.AddReflection(WORKBOOK_SCRIPT_KEY, task.index, trimmed))
-                        } else {
-                            val id = "workbook-reflection-${task.index}-$nextSeq"
-                            savedNotes =
-                                savedNotes +
-                                ScrapbookPin(
-                                    id = id,
-                                    kind = ScrapbookPinKind.NOTE,
-                                    captionTitle = "Reflection · Task ${task.index}",
-                                    captionSource = "note",
-                                    noteText = trimmed,
-                                    rotationDegrees = stablePinRotationDegrees(id),
-                                )
-                            nextSeq += 1
+                Modifier
+                    .clickable(enabled = draft.isNotBlank(), role = Role.Button) {
+                        val trimmed = draft.trim()
+                        if (trimmed.isNotEmpty()) {
+                            if (session != null) {
+                                session.update(MetaChange.AddReflection(WORKBOOK_SCRIPT_KEY, task.index, trimmed))
+                            } else {
+                                val id = "workbook-reflection-${task.index}-$nextSeq"
+                                savedNotes =
+                                    savedNotes +
+                                    ScrapbookPin(
+                                        id = id,
+                                        kind = ScrapbookPinKind.NOTE,
+                                        captionTitle = "Reflection · Task ${task.index}",
+                                        captionSource = "note",
+                                        noteText = trimmed,
+                                        rotationDegrees = stablePinRotationDegrees(id),
+                                    )
+                                nextSeq += 1
+                            }
+                            draft = ""
                         }
-                        draft = ""
-                    }
-                }.fingerHigh(),
+                    }.fingerHigh(),
         )
         if (savedCount > 0) {
             BasicText(

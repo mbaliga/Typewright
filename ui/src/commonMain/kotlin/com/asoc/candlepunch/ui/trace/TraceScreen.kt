@@ -227,7 +227,8 @@ internal fun acceptTrace(
                 carried[0] = line
                 glyphNav?.select?.invoke(next)
             } else {
-                page.message = "${source.glyphName} accepted and locked. Every captured glyph is traced. The letters are spaced by their shapes; Space is where you tune them."
+                page.message =
+                    "${source.glyphName} accepted and locked. Every captured glyph is traced. The letters are spaced by their shapes; Space is where you tune them."
             }
         }
 

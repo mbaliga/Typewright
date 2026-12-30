@@ -24,7 +24,10 @@ class FirstSpacingTest {
     ): Glyph {
         val drawn = contours.flatMap { it.points }.map { it.point.x }
         val dx = 350 - (drawn.min() + drawn.max()) / 2
-        val moved = contours.map { contour -> contour.copy(points = contour.points.map { it.copy(point = Point(it.point.x + dx, it.point.y)) }) }
+        val moved =
+            contours.map { contour ->
+                contour.copy(points = contour.points.map { it.copy(point = Point(it.point.x + dx, it.point.y)) })
+            }
         return Glyph(char.toString(), 700, moved, unicodes = listOf(char.code))
     }
 
@@ -35,8 +38,18 @@ class FirstSpacingTest {
         boxed(
             'H',
             shape(
-                0 to 0, 90 to 0, 90 to 310, 410 to 310, 410 to 0, 500 to 0,
-                500 to 700, 410 to 700, 410 to 390, 90 to 390, 90 to 700, 0 to 700,
+                0 to 0,
+                90 to 0,
+                90 to 310,
+                410 to 310,
+                410 to 0,
+                500 to 0,
+                500 to 700,
+                410 to 700,
+                410 to 390,
+                90 to 390,
+                90 to 700,
+                0 to 700,
             ),
         )
     private val t = boxed('T', shape(200 to 0, 290 to 0, 290 to 620, 490 to 620, 490 to 700, 0 to 700, 0 to 620, 200 to 620))

@@ -33,7 +33,18 @@ class ScanSpacingTest {
     private val m =
         boxed(
             'm',
-            0 to 0, 80 to 0, 80 to 420, 240 to 420, 240 to 0, 320 to 0, 320 to 420, 480 to 420, 480 to 0, 560 to 0, 560 to 500, 0 to 500,
+            0 to 0,
+            80 to 0,
+            80 to 420,
+            240 to 420,
+            240 to 0,
+            320 to 0,
+            320 to 420,
+            480 to 420,
+            480 to 0,
+            560 to 0,
+            560 to 500,
+            0 to 500,
         )
 
     private var font: FontState = Fixtures.fontState(Fixtures.master(ufo = UfoProject(UfoFontInfo(unitsPerEm = 1000), emptyList())))

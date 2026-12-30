@@ -53,7 +53,11 @@ class FirstSpacing(
     fun sides(name: String): LetterSides? {
         val glyph = byName[name]?.takeIf { it.contours.isNotEmpty() } ?: return null
         val drawn = glyph.outlineBounds() ?: return null
-        val code = glyph.unicodes.firstOrNull()?.takeIf { it <= 0xFFFF }?.toChar()
+        val code =
+            glyph.unicodes
+                .firstOrNull()
+                ?.takeIf { it <= 0xFFFF }
+                ?.toChar()
         val big = code != null && (code.isUpperCase() || code.isDigit())
         val zone =
             when {
@@ -87,7 +91,13 @@ class FirstSpacing(
         y: Double,
     ): List<Double> {
         val edges = ArrayList<Double>()
-        eachLine(glyph) { ax, ay, bx, by -> if (ay != by && y >= min(ay, by) && y < max(ay, by)) edges += ax + (bx - ax) * (y - ay) / (by - ay) }
+        eachLine(glyph) { ax, ay, bx, by ->
+            if (ay != by && y >= min(ay, by) &&
+                y < max(ay, by)
+            ) {
+                edges += ax + (bx - ax) * (y - ay) / (by - ay)
+            }
+        }
         return edges.sorted()
     }
 

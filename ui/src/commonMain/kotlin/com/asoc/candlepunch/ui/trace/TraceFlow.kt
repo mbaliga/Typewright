@@ -109,7 +109,12 @@ object TraceFlow {
         val fresh = existing == null || existing.contours.isEmpty()
         val added = Glyph(source.glyphName, outcome.suggestedAdvance, emptyList(), unicodes = listOfNotNull(source.codePoint))
         val boxed =
-            (existing ?: added).let { it.copy(contours = outcome.contours, advanceWidth = if (fresh) outcome.suggestedAdvance else it.advanceWidth) }
+            (existing ?: added).let {
+                it.copy(
+                    contours = outcome.contours,
+                    advanceWidth = if (fresh) outcome.suggestedAdvance else it.advanceWidth,
+                )
+            }
         val placed = if (source.script == PrintScript.LATIN) ScanSpacing.place(master.ufo, boxed) else ScanSpacing.Placed(boxed)
         val drawn = placed.letter
         val locked = SpaceGlyph.of(master.ufo)?.let { font.locks[GlyphRef(master.id, it.name)]?.state == LockState.LOCKED } ?: false

@@ -20,7 +20,10 @@ class FirstSpacingRealFontsTest {
     ): Glyph {
         val drawn = glyph.contours.flatMap { it.points }.map { it.point.x }
         val dx = (em - drawn.min() - drawn.max()) / 2
-        val moved = glyph.contours.map { contour -> contour.copy(points = contour.points.map { it.copy(point = Point(it.point.x + dx, it.point.y)) }) }
+        val moved =
+            glyph.contours.map { contour ->
+                contour.copy(points = contour.points.map { it.copy(point = Point(it.point.x + dx, it.point.y)) })
+            }
         return glyph.copy(contours = moved, advanceWidth = em)
     }
 
@@ -46,5 +49,6 @@ class FirstSpacingRealFontsTest {
         assertTrue(offs.average() < 0.018, "${offs.average()} of the em off, on average")
     }
 
-    private fun repoRoot(): File = generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "data/learn-faces").isDirectory }
+    private fun repoRoot(): File =
+        generateSequence(File("").absoluteFile) { it.parentFile }.first { File(it, "data/learn-faces").isDirectory }
 }

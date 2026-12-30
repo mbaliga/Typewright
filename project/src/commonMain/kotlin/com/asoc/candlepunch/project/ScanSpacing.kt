@@ -18,7 +18,11 @@ object ScanSpacing {
     fun suggested(ufo: UfoProject): Map<String, LetterSides> {
         val info = ufo.fontInfo
         val spacing = FirstSpacing(ufo.glyphs, info.unitsPerEm?.takeIf { it > 0 } ?: DEFAULT_EM, info.xHeight, info.capHeight)
-        return ufo.glyphs.filter { it.components.isEmpty() }.mapNotNull { glyph -> spacing.sides(glyph.name)?.let { glyph.name to it } }.toMap()
+        return ufo.glyphs
+            .filter { it.components.isEmpty() }
+            .mapNotNull { glyph ->
+                spacing.sides(glyph.name)?.let { glyph.name to it }
+            }.toMap()
     }
 
     /** [glyph] moved and widened so that it has [sides]. */
@@ -55,8 +59,10 @@ object ScanSpacing {
         val sides = after[letter.name] ?: return Placed(letter)
         val following =
             ufo.glyphs
-                .filter { it.name != letter.name && before[it.name] != null && sidesOf(it) == before[it.name] && after[it.name] != before[it.name] }
-                .mapNotNull { glyph -> after[glyph.name]?.let { withSides(glyph, it) } }
+                .filter {
+                    it.name != letter.name && before[it.name] != null && sidesOf(it) == before[it.name] &&
+                        after[it.name] != before[it.name]
+                }.mapNotNull { glyph -> after[glyph.name]?.let { withSides(glyph, it) } }
         return Placed(withSides(letter, sides), following)
     }
 
