@@ -12,6 +12,23 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **A kerning group is renamed and deleted in every weight.** Its pairs were changed in the open weight only, so the others lost theirs.
+- **Trace asks before it takes the place of your own drawing.** Accepting a trace replaced a letter you had changed by hand and not yet
+  approved. It now shows yours dashed over the trace and asks which to keep, and goes on to letters that nobody has worked on.
+- **What you wrote stays when you build again.** The description, the authors and a licence of your own were written over with a new draft.
+  They are kept and named, and the first build into a folder that holds a copy says what it replaces before it writes.
+- **Your own font opens, whatever its licence tells others.** A font under a closed licence was refused, and one that reserves its name had to
+  be renamed, also by the person who made it. The import now asks whose it is. A font begun in Candlepunch may reserve its own name too, and
+  only Google Fonts' folder minds.
+- **Letters from a sheet fit a font on 2048 units**, or any other number. They came in at 1000 and were half as tall as the rest.
+- **A letter can be deleted and renamed**, from the menu in Draw: in every weight, with its kerning, and undone in one step. Letters built from
+  it keep their shape.
+- **A letter with nothing drawn is found.** Check names every character that would show a gap, and no build goes out with one.
+- **One damaged file no longer shuts the project.** A list of photographs, a scrapbook or lesson answers that cannot be read start empty, with
+  the damaged file kept beside them. A folder that cannot be written to opens to look at.
+- **A path you began is still there** when you come back to the pen or to the letter.
+- "Put back" returns every drawing a batch replaced. A project opened while another window had it can be opened again once that window lets go.
+  On a phone the drawing hints no longer speak of keys. A font under the Apache licence goes out with the whole licence.
 - **Google Fonts' folder never calls a font open that is not.** Its metadata and its request named the Open Font License whatever the font
   itself stated. The folder now waits until the font is under that licence, which one press on Ship can choose, and the text is written from
   what the font says.

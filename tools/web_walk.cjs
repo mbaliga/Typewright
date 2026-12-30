@@ -181,6 +181,17 @@ async function walkThrough(walk) {
     if (section === 'Draw') await walk.step('draws-the-open-weight', async () => {
       if (!(await walk.find(/not approved yet/, 15000))) throw new Error('Draw is not on the weight the header names')
     })
+    if (section === 'Draw' && ['desktop', 'phone'].includes(walk.name)) {
+      await walk.step('draw-menu', () => walk.press('Menu'))
+      // The menu is longer than a phone and this does not scroll it.
+      if (walk.name === 'desktop') await walk.step('rename-letter', async () => {
+        await walk.press('Rename letter…')
+        if (!(await walk.find(/^What should .* be called\?$/, 15000))) throw new Error('nothing asks for the new name')
+        await walk.picture('rename-letter-asked')
+        await walk.press('Not now')
+      })
+      else await walk.pressAt(24, 330)
+    }
     if (section === 'Draw') await walk.step('words-from-draw', async () => {
       await walk.press('See it in words')
       if (!(await walk.find(/^With /, 30000))) throw new Error('the words did not start on the letter in hand')

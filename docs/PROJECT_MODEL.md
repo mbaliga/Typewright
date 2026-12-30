@@ -106,6 +106,7 @@ Hyle Deco/                              the project directory; name as typed, wi
   "brief": {                                // S02 step 2: Workbook Task 1 done up front
     "source": "font",                       // "paper" | "font" | "blank" (S02 step 1; picks the section a new project opens on)
     "compiled": true,                       // only where it began as a compiled .ttf and not as a UFO; left out otherwise
+    "own": true,                            // only where the person said that an opened font is theirs; left out otherwise
     "intent": { "model": "sans", "use": "display" },   // "serif"|"sans" · "text"|"display"; each null until chosen
     "style_class": {
       "declared": "sans-geometric",         // qa:corpus class key from S02's chips; replaces DEFAULT_TASK4_STYLE_KEY (P12, triage gap 8)

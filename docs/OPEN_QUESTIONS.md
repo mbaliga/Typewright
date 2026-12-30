@@ -4202,3 +4202,19 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     letter, as a list to step through, would let a person take back one letter's changes and leave the others. Not built. Owner: lead.
 278. **The height some fonts give a letter for vertical setting is not read** and goes when the letter is redrawn; the import says so. It
     matters for Chinese, Japanese and Korean fonts, which Candlepunch does not draw yet. Owner: lead.
+279. **Whose font it is, is the person's word.** A licence binds everyone but whoever gives it, and nothing in a file can tell the two apart, so
+    the import asks, and only where the answer changes something: a licence that forbids changes, or a reserved name. The answer is kept in
+    the project (`"own": true` in the brief). It is asked of nobody else and sent nowhere. Owner: lead.
+280. **A font that began in Candlepunch may reserve its own name.** The Names check stopped it, reading the reservation as another's. Google
+    Fonts still takes no reserved name, and its folder says so. Owner: lead.
+281. **A letter with nothing drawn stops every build**, also under the designer's own licence: an empty glyph for a character keeps every other
+    font from stepping in. Spaces, joiners and private-use characters are left out of it. The list of what is meant to be empty is ours,
+    after Unicode's own. Owner: lead.
+282. **Deleting an approved letter takes an unlock first**, as every other change to it does, in whichever weight it is approved. A whole font
+    that was opened comes in approved, so its letters are unlocked one at a time. Owner: lead.
+283. **A renamed letter is not renamed in the font's features.** The app says that they still hold the old name, and does not write into text
+    the person wrote. Owner: lead.
+284. **Sheets are drawn on an em of 1000** and a trace is brought to the font's own when it is accepted; the steps before it, and their
+    numbers, stay in the sheet's units. A letter's height line reads in the font's. Owner: lead.
+285. **Which files of a repository are the person's**: the description, the authors and an own licence's text, once they say something else than
+    the draft. The rest (the metadata, the request, the font and its sources) is written again by each build. Owner: lead.

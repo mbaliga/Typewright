@@ -59,6 +59,17 @@ A box is ticked when the change is in and its checks pass.
 - [x] A letter traced again keeps the white around it, and a project open in another window is not deleted.
 - [x] No label is smaller than 10 sp.
 
+## From the sixth review, 30 December 2026
+
+- [ ] Renaming or deleting a kerning group keeps, or clears, its kerning in every weight.
+- [ ] Trace asks before a trace takes the place of a letter you drew yourself.
+- [ ] Building again leaves the description, authors and licence files you wrote.
+- [ ] The owner of a font can open it, and keep its name, whatever its licence says to others.
+- [ ] Letters from a sheet come in at the right size in a font of any units per em.
+- [ ] A letter can be deleted and renamed, and one with nothing drawn does not go out.
+- [ ] A damaged list beside the font no longer keeps the project, or the app, from opening.
+- [ ] A path that was begun is still there after a change of tool or of letter.
+
 ## After that
 
 - Undo for one letter at a time, from a list.

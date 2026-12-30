@@ -16,7 +16,7 @@ binary would judge the compiler, not the drawing). The same inputs give an equal
 
 | Group | Check | Basis |
 |---|---|---|
-| Outlines | Node economy; curves are polygons; overshoot; alignment miss; extrema off the curve; collinear segments; jaggy turns; short segments; semi-vertical; anchors | node economy is **measured** against `qa/corpus` (shown as a box, a count and the fence; the fence's `0.25 x Q3` floor is **our own estimate** and says so); the small outline checks use Fontbakery's published thresholds or are marked **our own estimate** |
+| Outlines | Letters with nothing drawn; node economy; curves are polygons; overshoot; alignment miss; extrema off the curve; collinear segments; jaggy turns; short segments; semi-vertical; anchors | node economy is **measured** against `qa/corpus` (shown as a box, a count and the fence; the fence's `0.25 x Q3` floor is **our own estimate** and says so); the small outline checks use Fontbakery's published thresholds or are marked **our own estimate** |
 | Metrics | Vertical metrics | Google Fonts' vertical-metrics rules, **published** |
 | Provenance | Source is a fossil | **our own estimate** (see below) |
 | Names | Family and style names | **published** (Google Fonts name rules; the Reserved Font Names come from the same parser the importer uses) |
