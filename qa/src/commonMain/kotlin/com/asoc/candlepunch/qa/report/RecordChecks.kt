@@ -299,7 +299,7 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
             "The 32-character limit and the naming habits to avoid are in Google Fonts' requirements. Uniqueness is checked against the " +
                 "family names in qa/corpus, not against every font in the world.",
         raw = raw.joinToString("\n"),
-        googleOnly = problems.filter { it.first == Severity.FAIL }.let { fails -> fails.isNotEmpty() && fails.all { it.second in googles } },
+        googleOnly = googles.isNotEmpty() && problems.none { it.first == Severity.FAIL && it.second !in googles },
     )
 }
 

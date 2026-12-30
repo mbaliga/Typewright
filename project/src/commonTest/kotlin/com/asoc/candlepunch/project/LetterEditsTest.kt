@@ -15,7 +15,12 @@ class LetterEditsTest {
     private val kerning =
         UfoKerning(
             groups = mapOf("public.kern1.A" to listOf("A", "B"), "public.kern2.C" to listOf("C")),
-            kerning = mapOf("A" to mapOf("C" to -30.0), "B" to mapOf("A" to -10.0, "public.kern2.C" to -20.0), "public.kern1.A" to mapOf("A" to 5.0)),
+            kerning =
+                mapOf(
+                    "A" to mapOf("C" to -30.0),
+                    "B" to mapOf("A" to -10.0, "public.kern2.C" to -20.0),
+                    "public.kern1.A" to mapOf("A" to 5.0),
+                ),
         )
     private val regular =
         Fixtures.master().let { master ->

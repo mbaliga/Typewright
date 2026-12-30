@@ -456,7 +456,8 @@ class CaptureLibrary(
             takeOut(sameGlyph)
             removedFlow.value = before + removedFlow.value
             val replaced = removedFlow.value.size
-            noteFlow.value = if (replaced == 1) "${file.name} replaced the drawing you had." else "$replaced drawings you had were replaced."
+            noteFlow.value =
+                if (replaced == 1) "${file.name} replaced the drawing you had." else "$replaced drawings you had were replaced."
         }
     }
 

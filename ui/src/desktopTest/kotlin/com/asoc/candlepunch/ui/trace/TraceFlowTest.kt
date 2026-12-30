@@ -495,6 +495,7 @@ class TraceFlowTest {
         assertTrue(kotlin.math.abs(top - traced * 2.048) <= 2.0, "$traced on the sheet is $top in the font")
         if (traced == 688) assertEquals(1409, top, "a point on the cap line is on it exactly")
         val wide = drawn.contours.flatMap { it.points }.maxOf { it.point.x }
-        assertTrue(checkNotNull(drawn.advanceWidth) > wide && wide > 700, "the width is in the font's units too: ${drawn.advanceWidth} for $wide")
+        val advance = checkNotNull(drawn.advanceWidth)
+        assertTrue(advance > wide && wide > 700, "the width is in the font's units too: $advance for $wide")
     }
 }

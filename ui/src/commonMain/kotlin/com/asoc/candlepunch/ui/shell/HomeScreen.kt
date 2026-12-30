@@ -239,7 +239,8 @@ internal fun startedEmpty(paths: List<String>): String? {
             }.distinct()
     val named = if (lists.size == 1) lists.single() else lists.dropLast(1).joinToString(", ") + " and " + lists.last()
     val them = if (lists.size == 1) "it starts empty" else "they start empty"
-    return "${named.replaceFirstChar { it.uppercase() }} could not be read, so $them. The font is whole, and the damaged files are kept in the project's folder."
+    return named.replaceFirstChar { it.uppercase() } +
+        " could not be read, so $them. The font is whole, and the damaged files are kept in the project's folder."
 }
 
 /** The views of the Font place: the four on the navbar's upper band, and the character set, which lies under the glyphs. */

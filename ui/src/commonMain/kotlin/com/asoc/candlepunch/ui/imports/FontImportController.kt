@@ -312,7 +312,8 @@ class FontImportController(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    if (isActive) mutableState.value = current.copy(error = "That could not be read again: ${e.message ?: e::class.simpleName}.")
+                    val why = e.message ?: e::class.simpleName
+                    if (isActive) mutableState.value = current.copy(error = "That could not be read again: $why.")
                 }
             }
     }

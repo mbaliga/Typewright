@@ -1589,7 +1589,9 @@ class DrawController(
         metricKind = null
         if (fixtureDrag != null) endFixtureDrag(committed = false)
         takeUpAgain()
-        if (kept != null && !penInProgress() && !centrelineInProgress()) say("The $kept you began is kept for when you take that tool again.")
+        if (kept != null && !penInProgress() && !centrelineInProgress()) {
+            say("The $kept you began is kept for when you take that tool again.")
+        }
     }
 
     /** Puts a path that is not finished by, for this glyph and its tool, and answers what it was; a change of tool or of letter never drops one. */
@@ -1628,7 +1630,12 @@ class DrawController(
 
                 !penPath.isEmpty -> {
                     val n = penPath.anchors.size
-                    val how = if (byFinger) "tap the first point to close · undo takes one back" else "click the first point or press Enter to close · Esc drops it"
+                    val how =
+                        if (byFinger) {
+                            "tap the first point to close · undo takes one back"
+                        } else {
+                            "click the first point or press Enter to close · Esc drops it"
+                        }
                     "Pen · $n point${if (n == 1) "" else "s"} · $how"
                 }
 
@@ -1638,7 +1645,8 @@ class DrawController(
 
                 activeTool == Tool.STROKE -> {
                     if (centreline.isEmpty()) {
-                        "Stroke · tap for a corner, drag for a curve, then ${if (byFinger) "tap Stroke" else "press Enter"} · or select a contour"
+                        val then = if (byFinger) "tap Stroke" else "press Enter"
+                        "Stroke · tap for a corner, drag for a curve, then $then · or select a contour"
                     } else {
                         val how =
                             if (byFinger) {

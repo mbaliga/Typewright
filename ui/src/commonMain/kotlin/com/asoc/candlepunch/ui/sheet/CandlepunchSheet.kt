@@ -349,7 +349,8 @@ fun CandlepunchSheet(
                     },
                 ).onKeyEvent { event ->
                     // Esc closes what the glass has open before it does anything to the drawing.
-                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && (pageMenuOpen || shortcutsOpen || controller?.renaming == true)) {
+                    val open = pageMenuOpen || shortcutsOpen || controller?.renaming == true
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && open) {
                         closeAll()
                         true
                     } else {

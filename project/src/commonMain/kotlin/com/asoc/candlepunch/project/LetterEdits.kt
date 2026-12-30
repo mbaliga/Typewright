@@ -115,8 +115,13 @@ object LetterEdits {
                 ?.kerningInfo
                 ?.features
                 .orEmpty()
-        val named = Regex("""(?<![\w.])${Regex.escape(letter.glyph)}(?![\w.])""").containsMatchIn(rules)
-        val left = if (named && name != letter.glyph) " The font's features still say ${letter.glyph}: change it there too, in Space." else ""
+        val stillNamed = Regex("""(?<![\w.])${Regex.escape(letter.glyph)}(?![\w.])""").containsMatchIn(rules)
+        val left =
+            if (stillNamed && name != letter.glyph) {
+                " The font's features still say ${letter.glyph}: change it there too, in Space."
+            } else {
+                ""
+            }
         return LetterEdit.Run(commands.singleOrNull() ?: Batch("Rename glyph", commands), to, "${letter.glyph} is $name now.$gets$left")
     }
 

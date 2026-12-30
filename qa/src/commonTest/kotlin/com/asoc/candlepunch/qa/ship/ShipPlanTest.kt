@@ -565,12 +565,15 @@ files:
 
     @Test
     fun anApacheFontGetsTheWholeLicenceAndNotOnlyItsName() {
-        val apache = ShipFixtures.completeInfo.copy(openTypeNameLicense = "Licensed under the Apache License, Version 2.0", openTypeNameLicenseURL = null)
-        val whole = ShipFixtures.plan(apache, mode = ShipMode.OWN_LICENCE).text("LICENSE.txt")
+        fun licenceFor(stated: String): String {
+            val info = ShipFixtures.completeInfo.copy(openTypeNameLicense = stated, openTypeNameLicenseURL = null)
+            return ShipFixtures.plan(info, mode = ShipMode.OWN_LICENCE).text("LICENSE.txt")
+        }
+        val whole = licenceFor("Licensed under the Apache License, Version 2.0")
         assertTrue(whole.startsWith(ShipFixtures.COPYRIGHT), whole.take(200))
         assertTrue("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION" in whole)
         assertTrue("limitations under the License." in whole)
-        val older = ShipFixtures.plan(apache.copy(openTypeNameLicense = "Apache License, Version 1.1"), mode = ShipMode.OWN_LICENCE).text("LICENSE.txt")
+        val older = licenceFor("Apache License, Version 1.1")
         assertFalse("TERMS AND CONDITIONS" in older, "another version's words are not swapped for these")
     }
 }

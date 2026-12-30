@@ -459,7 +459,8 @@ class SpaceEditorTest {
         assertEquals(mapOf("public.kern1.round" to mapOf("H" to -4.0, "public.kern2.stems" to -30.0)), session.kerning().kerning)
         session.undo()
         assertEquals(kerning, session.kerning(), "undo puts the groups and the pairs back as they were")
-        assertIs<SpaceOutcome.Refused>(editor.applyGroupEdit(KerningGroupEdits.rename(master, kerning, "public.kern2.straight", "round", others = emptyMap())))
+        val taken = KerningGroupEdits.rename(master, kerning, "public.kern2.straight", "round", others = emptyMap())
+        assertIs<SpaceOutcome.Refused>(editor.applyGroupEdit(taken))
         assertIs<SpaceOutcome.Unchanged>(editor.applyGroupEdit(KerningGroupEdits.addMember(master, kerning, "public.kern1.round", "o")))
     }
 

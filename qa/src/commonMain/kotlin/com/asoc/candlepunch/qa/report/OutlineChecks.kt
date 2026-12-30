@@ -92,8 +92,8 @@ internal fun blankItem(inputs: CheckInputs): CheckItem {
             }
 
             else -> {
-                "Nothing is drawn in ${nameList(blank)}, so a reader who types ${if (blank.size == 1) "it" else "one of them"} sees a gap " +
-                    "and no other font can step in."
+                val typed = if (blank.size == 1) "it" else "one of them"
+                "Nothing is drawn in ${nameList(blank)}, so a reader who types $typed sees a gap and no other font can step in."
             }
         }
     return CheckItem(
