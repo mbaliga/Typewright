@@ -157,9 +157,20 @@ class ShipScreenshotTest {
         assertTrue(fails.size >= 3, "the real Hyle Deco report must have fails for this page to mean anything: ${realReport.counts.line()}")
         assertTrue(page.has("Check has ${fails.size} things to fix"))
         for (fail in fails) assertTrue(page.has(fail.plain.title.uppercase()), "${fail.title} is a fail and must be listed")
-        assertTrue(page.has("The folder waits until Check has nothing to fix. ${fails.size} to go."))
+        // Hyle Deco is a traced font: what stops it is what we make of its curves, and that is said with the way past it.
+        assertTrue(page.has("The folder waits for you: these are our own estimate, not a rule of Google's."))
+        assertTrue(page.has("Build it anyway"))
         assertTrue(page.has("Fix them in Check"))
         assertTrue(page.has("Open it in Check") || page.has("Set it in Font info"), "each fail links to where it is put right")
+    }
+
+    @Test
+    fun onceLookedAtTheFindsStayOnThePageAndNoLongerStopIt() {
+        val page = shot("ship-judged-phone", report = realReport, page = ShipPageState(target = target, judged = subject.version))
+        val fails = realReport.items.count { it.severity == Severity.FAIL }
+        assertTrue(page.has("Check found $fails things for you to judge"))
+        assertTrue(page.has("You looked, and build anyway"))
+        assertFalse(page.has("The folder waits"))
     }
 
     @Test

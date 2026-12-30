@@ -523,14 +523,26 @@ internal fun standing(
             },
         DeckSection.TRACE to
             when {
-                economy == null -> "nothing to go by yet"
+                economy == null -> {
+                    "nothing to go by yet"
+                }
+
                 // A font that was opened has no drawing to trace: its letters are tidied in Draw.
                 statusOf(DeckSection.CAPTURE).let { it == null || it == StationStatus.NOT_STARTED } && economy.outliers > 0 -> {
                     if (economy.outliers == 1) "1 letter with too many points" else "${economy.outliers} letters with too many points"
                 }
-                economy.outliers == 1 -> "1 letter to trace again"
-                economy.outliers > 0 -> "${economy.outliers} letters to trace again"
-                else -> "no letter needs tracing again"
+
+                economy.outliers == 1 -> {
+                    "1 letter to trace again"
+                }
+
+                economy.outliers > 0 -> {
+                    "${economy.outliers} letters to trace again"
+                }
+
+                else -> {
+                    "no letter needs tracing again"
+                }
             },
         DeckSection.CHECK to
             when (statusOf(DeckSection.CHECK)) {

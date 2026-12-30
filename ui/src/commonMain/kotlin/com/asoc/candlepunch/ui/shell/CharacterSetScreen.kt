@@ -178,7 +178,12 @@ internal fun DrawingCurvesLine(
 ) {
     val masters = project.state.font.masters
     val drawings = masters.map { it.ufo.glyphs }
-    val trueType = remember(drawings) { drawings.any { all -> all.any { glyph -> glyph.contours.any { it.format == CurveFormat.QUADRATIC } } } }
+    val trueType =
+        remember(drawings) {
+            drawings.any { all ->
+                all.any { glyph -> glyph.contours.any { it.format == CurveFormat.QUADRATIC } }
+            }
+        }
     if (!trueType) return
     var refused by remember(drawings) { mutableStateOf<String?>(null) }
     Column(
@@ -194,7 +199,7 @@ internal fun DrawingCurvesLine(
         Words(
             texture,
             refused ?: "It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme" +
-                    if (masters.size > 1) ", in every weight alike." else ".",
+                if (masters.size > 1) ", in every weight alike." else ".",
             quiet = true,
         )
     }

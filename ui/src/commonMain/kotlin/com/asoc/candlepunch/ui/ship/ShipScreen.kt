@@ -376,7 +376,17 @@ internal fun ShipFrame(
     }
     val sheet =
         if (subject != null && subject.check.hasGlyphs && report != null) {
-            ShipSheet(subject, page.mode, report, page.chosenCategory, platform, page.branch, page.dateAdded, replacements, page.judged == subject.version)
+            ShipSheet(
+                subject,
+                page.mode,
+                report,
+                page.chosenCategory,
+                platform,
+                page.branch,
+                page.dateAdded,
+                replacements,
+                page.judged == subject.version,
+            )
         } else {
             null
         }

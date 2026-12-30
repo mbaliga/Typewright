@@ -107,7 +107,8 @@ class FontcBackendTest {
     @Test
     fun aBuildReturnsTheFontUnderTheProjectsNameAndSaysWhatMadeIt() {
         val fontc = FakeFontc()
-        val result = assertIs<CompileResult.Success>(build(fontc, options = CompileOptions(googleFontsFixes = false, freeEmbedding = false)))
+        val result =
+            assertIs<CompileResult.Success>(build(fontc, options = CompileOptions(googleFontsFixes = false, freeEmbedding = false)))
         val binary = result.binaries.single()
         assertEquals("Fixture-Regular.ttf", binary.fileName)
         assertContentEquals(tinyFont(), binary.bytes, "with no fix-ups the font is fontc's, byte for byte")

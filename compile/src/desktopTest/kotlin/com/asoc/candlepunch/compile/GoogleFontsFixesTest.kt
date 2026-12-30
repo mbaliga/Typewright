@@ -130,7 +130,12 @@ class GoogleFontsFixesTest {
     @Test
     fun theOptionTurnsThemOff() {
         val python = fake(says)
-        val result = runBlocking { python.backend().compile(request.copy(options = CompileOptions(googleFontsFixes = false, freeEmbedding = false))) }
+        val result =
+            runBlocking {
+                python.backend().compile(
+                    request.copy(options = CompileOptions(googleFontsFixes = false, freeEmbedding = false)),
+                )
+            }
         assertIs<CompileResult.Success>(result)
         assertFalse(python.fixesArgsFile.exists(), "the fix-up script must not run when the option is off")
         assertTrue(result.log.none { it.message.contains("Google Fonts fix-up") })

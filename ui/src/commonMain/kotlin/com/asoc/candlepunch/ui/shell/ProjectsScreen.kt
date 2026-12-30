@@ -353,7 +353,11 @@ private fun ProjectChoices(
                         }
                         if (onOpenProjectFolder != null) {
                             val zipped = if (fontImport.ufoIsZipped) ", as a .zip" else ""
-                            choice("Open a Candlepunch project$zipped", "One that isn't on this list, or a copy you saved.", onOpenProjectFolder)
+                            choice(
+                                "Open a Candlepunch project$zipped",
+                                "One that isn't on this list, or a copy you saved.",
+                                onOpenProjectFolder,
+                            )
                         }
                     }
                 }
@@ -379,7 +383,12 @@ private fun Choice(
     onClick: () -> Unit,
 ) {
     Column(
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).fingerHigh().padding(vertical = 5.dp),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClick = onClick)
+                .fingerHigh()
+                .padding(vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         val sizeSp = if (hint == null) 13.0 else 15.0

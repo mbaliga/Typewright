@@ -410,7 +410,12 @@ internal object FontCommandEngine {
         val drawn = HashMap<GlyphRef, Glyph>()
         val names = font.masters.flatMapTo(LinkedHashSet()) { master -> master.ufo.glyphs.map { it.name } }
         for (name in names) {
-            val weights = font.masters.mapNotNull { master -> master.ufo.glyphs.find { it.name == name }?.let { master.id to it } }
+            val weights =
+                font.masters.mapNotNull { master ->
+                    master.ufo.glyphs
+                        .find { it.name == name }
+                        ?.let { master.id to it }
+                }
             // A built glyph is put together again from its parts once they are all redrawn (followParts).
             val trueType =
                 weights.filter { (_, glyph) -> glyph.components.isEmpty() && glyph.contours.any { it.format == CurveFormat.QUADRATIC } }

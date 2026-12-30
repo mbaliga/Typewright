@@ -107,7 +107,16 @@ class DrawingCurvesTest {
         val weights = listOf(round(250.0, 260.0, 0.0), round(301.0, 268.0, 6.0), round(180.0, 330.0, 11.0))
         val turned = weights.toDrawingCurvesTogether()
         assertEquals(1, turned.map { shape -> shape.format to shape.points.map { it.onCurve } }.distinct().size, "point for point")
-        assertEquals(weights.first().toDrawingCurves().points.size, listOf(weights.first()).toDrawingCurvesTogether().single().points.size)
+        assertEquals(
+            weights
+                .first()
+                .toDrawingCurves()
+                .points.size,
+            listOf(weights.first())
+                .toDrawingCurvesTogether()
+                .single()
+                .points.size,
+        )
         val alone = weights.map { it.toDrawingCurves().points.size }
         assertTrue(alone.distinct().size > 1, "each alone comes out with its own points ($alone), or this test shows nothing")
     }

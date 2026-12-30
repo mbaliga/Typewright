@@ -61,8 +61,8 @@ internal fun spacingItem(inputs: CheckInputs): CheckItem {
         action = CheckAction("Space the letters", CheckRoute.OpenSpace).takeIf { width != null },
         basis = Basis.HEURISTIC,
         basisNote =
-            "Our own rule: a warning when four in five letters have one width and the narrowest is drawn under three fifths as wide as the " +
-                "widest. A font marked as monospaced is left alone. It does not judge whether the spacing is good.",
+            "Our own rule: a warning when four in five letters have one width and the narrowest is drawn under three fifths as wide as " +
+                "the widest. A font marked as monospaced is left alone. It does not judge whether the spacing is good.",
         raw = letters.joinToString("\n") { "${it.name}: ${it.advanceWidth}" },
     )
 }

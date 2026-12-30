@@ -76,7 +76,8 @@ class ShipGate(
     fun blockedSentence(): String =
         when {
             !checkRun -> "The folder waits until Check has run."
-            canBeJudged -> "The folder waits for you: ${if (failCount == 1) "this is" else "these are"} our own estimate, not a rule of Google's."
+            canBeJudged && failCount == 1 -> "The folder waits for you: this is our own estimate, not a rule of Google's."
+            canBeJudged -> "The folder waits for you: these are our own estimate, not a rule of Google's."
             else -> "The folder waits until Check has nothing to fix. $failCount to go."
         }
 

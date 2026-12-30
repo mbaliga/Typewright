@@ -90,16 +90,34 @@ class ComponentsTest {
             store.writeAtomic(path, mixed.encodeToByteArray())
 
             val session = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
-            val ref = GlyphRef(session.state.value.font.masters.first().id, "Eacute")
-            val asRead = checkNotNull(session.state.value.font.glyph(ref)).contours
+            val ref =
+                GlyphRef(
+                    session.state.value.font.masters
+                        .first()
+                        .id,
+                    "Eacute",
+                )
+            val asRead =
+                checkNotNull(
+                    session.state.value.font
+                        .glyph(ref),
+                ).contours
             assertEquals(3, asRead.size)
             val snapshot = session.buildSnapshot(includeBuild = false)
-            assertFalse("<component" in checkNotNull(snapshot.readBytes(path)).decodeToString(), "what the compiler reads is what is on the screen")
+            assertFalse(
+                "<component" in checkNotNull(snapshot.readBytes(path)).decodeToString(),
+                "what the compiler reads is what is on the screen",
+            )
             assertIs<EditResult.Applied>(session.execute(RemoveGlyph(GlyphRef(ref.master, "E"))))
             session.flush()
             session.close()
             val again = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope)), "it still opens").session
-            assertEquals(asRead, again.state.value.font.glyph(ref)?.contours)
+            assertEquals(
+                asRead,
+                again.state.value.font
+                    .glyph(ref)
+                    ?.contours,
+            )
         }
 
     @Test

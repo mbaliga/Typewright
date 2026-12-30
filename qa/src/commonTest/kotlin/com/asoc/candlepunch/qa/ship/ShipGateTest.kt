@@ -185,7 +185,14 @@ class ShipGateTest {
 
         val nameless = shipGate(rough.copy(items = rough.items + fail(ReviewOrder.NAMES)))
         assertFalse(nameless.canBeJudged, "a name is not an estimate")
-        assertEquals(listOf(ReviewOrder.NAMES), shipGate(rough.copy(items = rough.items + fail(ReviewOrder.NAMES)), judged = true).blockers.map { it.id })
+        assertEquals(
+            listOf(
+                ReviewOrder.NAMES,
+            ),
+            shipGate(rough.copy(items = rough.items + fail(ReviewOrder.NAMES)), judged = true).blockers.map {
+                it.id
+            },
+        )
         assertFalse(shipGate(rough, layerOne(CheckStatus.FAIL)).canBeJudged, "nor is what Google's own checks say")
     }
 

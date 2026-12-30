@@ -340,7 +340,15 @@ private fun ufoNotes(
         val mixed = glifs.count(::mixesDrawingAndParts)
         if (mixed > 0) {
             add(
-                (if (mixed == 1) "1 glyph mixes a drawing of its own with parts of other glyphs. It is" else "$mixed glyphs mix a drawing of their own with parts of other glyphs. They are") +
+                (
+                    if (mixed ==
+                        1
+                    ) {
+                        "1 glyph mixes a drawing of its own with parts of other glyphs. It is"
+                    } else {
+                        "$mixed glyphs mix a drawing of their own with parts of other glyphs. They are"
+                    }
+                ) +
                     " opened and saved as drawings, with the same outline, and no longer follow those parts.",
             )
         }

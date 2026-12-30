@@ -142,7 +142,11 @@ class SystemPythonFontmakeBackend internal constructor(
             val house = request.options.googleFontsFixes
             val free = request.options.freeEmbedding
             if (exit.code == 0 && !exit.timedOut && outFile.isFile && (house || free)) {
-                val told = listOfNotNull(GoogleFontsFixes.EMBEDDING_ONLY.takeUnless { house }, GoogleFontsFixes.LEAVE_EMBEDDING.takeUnless { free })
+                val told =
+                    listOfNotNull(
+                        GoogleFontsFixes.EMBEDDING_ONLY.takeUnless { house },
+                        GoogleFontsFixes.LEAVE_EMBEDDING.takeUnless { free },
+                    )
                 applyGoogleFontsFixes(python, outFile, GoogleFontsFixes.statedBy(prepared.files) + told, log)
             }
             val binaries = collectBinaries(outFile, projectBinaryName(ufoPath))

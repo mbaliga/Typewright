@@ -3,8 +3,8 @@
 package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.keptLayerContents
-import com.asoc.candlepunch.core.font.ufo.parseGlif
 import com.asoc.candlepunch.core.font.ufo.mixesDrawingAndParts
+import com.asoc.candlepunch.core.font.ufo.parseGlif
 import com.asoc.candlepunch.core.font.ufo.readDefaultLayerDirectory
 import com.asoc.candlepunch.core.font.ufo.readGlyphFileNames
 import com.asoc.candlepunch.core.font.ufo.readUfoProject

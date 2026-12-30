@@ -50,7 +50,11 @@ internal suspend fun saveTrialFont(
     val unspaced = if (oneWidthForAll(subject.check.inputs.project) == null) "" else NOT_SPACED
     val copies =
         subject.undrawn().joinToString("") {
-            if (it.all) " ${it.weight} is not drawn yet and looks like ${it.of}." else " In ${it.weight}, ${it.letters} letters are still ${it.of}'s."
+            if (it.all) {
+                " ${it.weight} is not drawn yet and looks like ${it.of}."
+            } else {
+                " In ${it.weight}, ${it.letters} letters are still ${it.of}'s."
+            }
         }
     val inside = (subject.oneWeightBecause?.let { " $it" } ?: whole) + copies + unspaced
     return when (val outcome = exporter.export(name, FONT_MIME, built.bytes)) {
