@@ -14,7 +14,11 @@ internal object ProofWords {
     /** What [font] can be proofed with, or null while it spells fewer than two of the words. */
     fun sentence(font: ProjectFont): String? {
         if (font.draws(PANGRAM)) return PANGRAM
-        return WORDS.filter { font.draws(it) }.take(MOST).takeIf { it.size > 1 }?.joinToString(" ")
+        return WORDS
+            .filter { font.draws(it) }
+            .take(MOST)
+            .takeIf { it.size > 1 }
+            ?.joinToString(" ")
     }
 
     private fun ProjectFont.draws(text: String): Boolean = text.all { it == ' ' || glyphFor(it)?.contours?.isNotEmpty() == true }

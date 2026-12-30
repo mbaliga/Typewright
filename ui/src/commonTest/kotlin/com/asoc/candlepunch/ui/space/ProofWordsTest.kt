@@ -23,7 +23,11 @@ class ProofWordsTest {
 
     @Test
     fun aFontWithEveryLetterIsProofedWithThePangram() {
-        val letters = ProofWords.PANGRAM.filter { it != ' ' }.toSet().joinToString("")
+        val letters =
+            ProofWords.PANGRAM
+                .filter { it != ' ' }
+                .toSet()
+                .joinToString("")
         assertEquals(ProofWords.PANGRAM, ProofWords.sentence(fontOf(letters)))
     }
 }

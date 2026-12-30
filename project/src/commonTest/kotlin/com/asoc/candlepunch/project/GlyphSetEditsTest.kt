@@ -118,7 +118,9 @@ class GlyphSetEditsTest {
         val font = font(e.copy(name = "n", unicodes = listOf('n'.code)))
         val spaced = font.after(GlyphSetEdits.start(font.master, GlyphSetEntry("space", 0x20)))
         val both = spaced.after(GlyphSetEdits.start(spaced.master, GlyphSetEntry("uni00A0", 0xA0)))
-        val widths = both.master.ufo.glyphs.associate { it.name to it.advanceWidth }
+        val widths =
+            both.master.ufo.glyphs
+                .associate { it.name to it.advanceWidth }
         assertEquals(mapOf("n" to 500, "space" to 210, "uni00A0" to 210), widths)
     }
 
