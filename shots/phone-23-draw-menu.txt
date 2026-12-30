@@ -1,0 +1,58 @@
+1717,535 164x52 [] SPACE
+3340,535 167x52 [] LEARN
+293,-50000 87x12 [] ASCENDER 984
+283,-50000 96x12 [] CAP HEIGHT 700
+299,127 81x12 [] X-HEIGHT 500
+312,487 68x12 [] BASELINE 0
+281,-50000 98x12 [] DESCENDER -292
+0,0 393x760 [] Drawing. n · 44 points
+14,12 77x17 [] n · 44 points
+14,31 186x13 [] U+006E · not approved yet · Hyle Deco
+290,4 60x44 [button] Weight: Bold. Press for Regular
+349,4 44x44 [button] Menu
+14,62 67x30 [button] 10 to look at ›
+93,65 92x14 [] ● Too many points
+93,78 137x12 [] Usual: 16.5–22 · our estimate
+283,62 96x30 [] n: 44 against a box of 16.25 to 21.75, whiskers 12 to 50
+18,270 68x68 [button] Tool: Select
+18,558 55x12 [] ADVANCE
+18,570 32x18 [] 469
+102,558 29x12 [] LEFT
+102,570 22x18 [] 46
+175,558 36x12 [] RIGHT
+175,570 22x18 [] 51
+248,558 44x12 [] POINTS
+248,570 22x18 [] 44
+321,558 55x12 [] HANDLES
+321,570 11x18 [] 0
+133,48 250x33 [button] Command… CTRL OR ⌘ K
+133,83 250x33 [button] Go to glyph… CTRL G
+133,118 250x33 [button] Previous glyph PGUP
+133,153 250x33 [button] Next glyph PGDN
+133,188 250x33 [button] Undo CTRL Z
+133,223 250x47 [button] Redo CTRL ⇧ Z NOTHING TO REDO
+133,272 250x33 [button] Lock as approved CTRL L
+133,307 250x47 [button] Add extremes CTRL ⇧ E ALREADY HAS ITS EXTREMES.
+133,355 250x33 [button] Tidy with live count CTRL ⇧ Y
+133,390 250x33 [button] Reverse direction CTRL ALT R
+133,425 250x33 [button] Correct path direction CTRL ⇧ R
+133,460 250x33 [button] Fit glyph CTRL 0
+133,495 250x33 [button] Layers
+133,530 250x33 [button] Hide construction
+133,565 250x33 [button] Hide Regular behind
+133,600 250x33 [button] Rename letter…
+133,635 250x36 [button] ● Clear glyph
+133,673 250x48 [button] ● Delete letter IT IS APPROVED IN REGULAR. UNLOCK IT FIRST.
+0,0 0x0 [button] Projects
+0,0 0x0 [button] Learn
+0,0 0x0 [button] Workbook
+0,0 0x0 [button] Settings
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 137x46 [button] Outline
+209,625 112x46 [button] Fill
+11,634 50x50 [button] Close
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

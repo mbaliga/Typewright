@@ -1,0 +1,34 @@
+18,12 120x17 [] Hyle Deco in words
+18,31 121x13 [] The letters as they stand
+368,4 44x44 [button] Menu
+18,56 214x14 [] Nothing has changed since you opened it.
+18,83 15x12 [] 64
+18,97 376x364 [] nnn ono nn again even jinx minimum noon unusual window
+18,474 15x12 [] 36
+18,488 376x125 [] nnn ono nn again even jinx minimum noon unusual window
+18,627 15x12 [] 24
+18,640 376x63 [] nnn ono nn again even jinx minimum noon unusual window
+18,717 15x12 [] 18
+18,731 376x48 [] nnn ono nn again even jinx minimum noon unusual window
+0,0 0x0 [] 14
+0,0 0x0 [] nnn ono nn again even jinx minimum noon unusual window
+0,0 0x0 [] 11
+0,0 0x0 [] nnn ono nn again even jinx minimum noon unusual window
+0,0 0x0 [] 36
+0,0 0x0 [] nnn ono nn again even jinx minimum noon unusual window
+0,0 0x0 [] 18
+0,0 0x0 [] nnn ono nn again even jinx minimum noon unusual window
+0,0 0x0 [] 14
+0,0 0x0 [] nnn ono nn again even jinx minimum noon unusual window
+14,704 78x65 [button] Font
+90,695 78x65 [button] Capture
+168,691 78x65 [button] Draw
+245,695 78x65 [button] Space
+321,704 78x65 [button] Finish
+75,641 61x48 [button] Words
+135,637 60x48 [button] With n
+195,637 76x48 [button] Alphabet
+271,641 67x48 [button] Figures
+11,648 52x52 [button] See it in words
+349,648 52x52 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

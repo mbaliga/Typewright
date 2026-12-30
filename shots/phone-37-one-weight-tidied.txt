@@ -1,0 +1,42 @@
+1717,535 164x52 [] SPACE
+3340,535 167x52 [] LEARN
+293,-50000 87x12 [] ASCENDER 984
+283,-50000 96x12 [] CAP HEIGHT 700
+299,127 81x12 [] X-HEIGHT 500
+312,487 68x12 [] BASELINE 0
+281,-50000 98x12 [] DESCENDER -292
+0,0 393x760 [] Drawing. n · 31 points · 24 handles
+14,12 155x17 [] n · 31 points · 24 handles
+14,31 186x13 [] U+006E · not approved yet · Hyle Deco
+290,4 60x44 [button] Weight: Bold. Press for Regular
+349,4 44x44 [button] Menu
+14,62 61x30 [button] 2 to look at ›
+87,65 92x14 [] ● Too many points
+87,78 137x12 [] Usual: 16.5–22 · our estimate
+283,62 96x30 [] n: 31 against a box of 16.25 to 21.75, whiskers 12 to 50
+18,270 68x68 [button] Tool: Select
+18,558 55x12 [] ADVANCE
+18,570 32x18 [] 469
+102,558 29x12 [] LEFT
+102,570 22x18 [] 46
+175,558 36x12 [] RIGHT
+175,570 22x18 [] 51
+248,558 44x12 [] POINTS
+248,570 22x18 [] 31
+321,558 55x12 [] HANDLES
+321,570 22x18 [] 24
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 137x46 [button] Outline
+209,625 112x46 [button] Fill
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Approve the glyph
+26,66 91x18 [heading] Not saved yet
+26,90 341x52 [] The letter n could not be saved: the browser has no room left. Your last changes are in the app but not in the project's files yet.
+26,148 53x44 [button] Try again
+99,148 69x44 [button] Save a copy
+188,148 30x44 [button] Later
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

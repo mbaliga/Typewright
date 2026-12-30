@@ -1,0 +1,22 @@
+0,4 44x44 [button] Back
+44,12 84x16 [] Character set
+44,30 223x13 [] What Google Fonts asks for, against your font
+1396,4 44x44 [button] Menu
+18,55 83x40 [button] Latin Core
+107,55 82x40 [button] Latin Plus
+195,55 93x40 [button] Vietnamese
+18,105 620x15 [] What Google Fonts asks of every Latin font: the languages of Europe and the Americas, and the usual signs.
+18,130 163x40 [] 321 of 324
+18,192 1404x15 [] 1 built. Undo takes them out again in one step.
+18,233 54x15 [] 3 to draw
+18,252 390x15 [] The ones that let most others be built come first. Tap one to draw it.
+18,273 59x66 [button] Draw periodcentered.loclCAT
+83,273 59x66 [button] Draw periodcentered.loclCAT.case
+148,273 58x66 [button] Draw caroncomb.alt
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+501,762 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

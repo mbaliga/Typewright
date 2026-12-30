@@ -1,0 +1,37 @@
+2258,688 164x52 [] SPACE
+4391,688 167x52 [] LEARN
+407,-50000 87x12 [] ASCENDER 984
+397,-50000 96x12 [] CAP HEIGHT 700
+413,156 81x12 [] X-HEIGHT 500
+426,624 68x12 [] BASELINE 0
+395,-50000 98x12 [] DESCENDER -292
+0,0 507x940 [] Drawing. n · 44 points
+14,12 77x17 [] n · 44 points
+14,31 186x13 [] U+006E · not approved yet · Hyle Deco
+404,4 60x44 [button] Weight: Bold. Press for Regular
+463,4 44x44 [button] Menu
+14,62 67x30 [button] 10 to look at ›
+93,62 92x14 [] ● Too many points
+93,76 238x17 [] Most of 30 Humanist sans fonts have 16.5–22 · the style is our own estimate
+343,62 150x30 [] n: 44 against a box of 16.25 to 21.75, whiskers 12 to 50
+18,342 68x68 [button] Tool: Select
+18,725 55x12 [] ADVANCE
+18,736 32x18 [] 469
+131,725 29x12 [] LEFT
+131,736 22x18 [] 46
+232,725 36x12 [] RIGHT
+232,736 22x18 [] 51
+334,725 44x12 [] POINTS
+334,736 22x18 [] 44
+435,725 55x12 [] HANDLES
+435,736 11x18 [] 0
+33,861 89x68 [button] Font
+121,850 89x68 [button] Capture
+210,846 89x68 [button] Draw
+298,850 89x68 [button] Space
+386,861 89x68 [button] Finish
+100,791 166x51 [button] Outline
+266,792 141x51 [button] Fill
+35,803 55x55 [button] See it in words
+418,803 55x55 [button] Approve the glyph
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

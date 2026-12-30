@@ -1,0 +1,80 @@
+2607,694 164x52 [] SPACE
+4741,694 167x52 [] LEARN
+1019,-100000 87x12 [] ASCENDER 984
+1010,-100000 96x12 [] CAP HEIGHT 700
+1025,162 81x12 [] X-HEIGHT 500
+1038,630 68x12 [] BASELINE 0
+1008,-100000 98x12 [] DESCENDER -292
+458,708 46x12 [] LEFT 46
+818,708 54x12 [] RIGHT 51
+0,0 1440x900 [] Drawing. n · 44 points
+18,17 87x12 [] CANDLEPUNCH
+121,15 82x16 [] Hyle Deco · n
+219,17 188x12 [] 44 points · U+006E · not approved yet
+1149,17 155x12 [] Command… Ctrl K · shortcuts ?
+1320,1 60x44 [button] Weight: Bold. Press for Regular
+1396,1 44x44 [button] Menu
+12,60 38x12 [] TOOLS
+0,76 210x30 [button] Select V
+0,106 210x30 [button] Pen P
+0,136 210x30 [button] Primitives S
+0,166 210x30 [button] Boolean B
+0,196 210x30 [button] Stroke K
+0,226 210x30 [button] Measure M
+0,256 210x30 [button] Anchors A
+0,286 210x30 [button] Metrics T
+0,316 210x30 [button] LAYERS · show
+12,354 155x15 [] Master
+167,355 31x12 [] editing
+12,384 131x15 [] Sketch
+143,385 55x12 [] none loaded
+12,414 131x15 [] Background
+143,415 55x12 [] none loaded
+12,854 164x28 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 38x12 [] GLYPH
+1150,78 55x12 [] ADVANCE
+1150,90 32x18 [] 469
+1223,78 29x12 [] LEFT
+1223,90 22x18 [] 46
+1285,78 36x12 [] RIGHT
+1285,90 22x18 [] 51
+1150,128 44x12 [] POINTS
+1150,140 22x18 [] 44
+1212,128 55x12 [] HANDLES
+1212,140 11x18 [] 0
+1150,174 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+224,46 67x30 [button] 10 to look at ›
+303,48 92x14 [] ● Too many points
+303,62 357x12 [] Most of 30 Humanist sans fonts have 16.5–22 · the style is our own estimate
+956,46 150x30 [] n: 44 against a box of 16.25 to 21.75, whiskers 12 to 50
+1180,48 250x33 [button] Command… CTRL OR ⌘ K
+1180,83 250x33 [button] Go to glyph… CTRL G
+1180,118 250x33 [button] Previous glyph PGUP
+1180,153 250x33 [button] Next glyph PGDN
+1180,188 250x33 [button] Undo CTRL Z
+1180,223 250x47 [button] Redo CTRL ⇧ Z NOTHING TO REDO
+1180,272 250x33 [button] Lock as approved CTRL L
+1180,307 250x47 [button] Add extremes CTRL ⇧ E ALREADY HAS ITS EXTREMES.
+1180,356 250x33 [button] Tidy with live count CTRL ⇧ Y
+1180,391 250x33 [button] Reverse direction CTRL ALT R
+1180,426 250x33 [button] Correct path direction CTRL ⇧ R
+1180,461 250x33 [button] Fit glyph CTRL 0
+1180,496 250x33 [button] Layers
+1180,531 250x33 [button] Hide construction
+1180,566 250x33 [button] Hide Regular behind
+1180,601 250x33 [button] Rename letter…
+1180,636 250x36 [button] ● Clear glyph
+1180,674 250x62 [button] ● Delete letter IT IS APPROVED IN REGULAR. UNLOCK IT FIRST.
+1180,738 250x33 [button] Projects
+1180,773 250x33 [button] Learn
+1180,808 250x33 [button] Workbook
+1180,843 250x17 [button] Settings
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,750 166x51 [button] Outline
+732,751 141x51 [button] Fill
+501,762 55x55 [button] Close
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

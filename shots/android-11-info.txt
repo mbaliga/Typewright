@@ -1,0 +1,62 @@
+18,12 56x17 [] Font info
+18,31 268x13 [] Names, measures and licence · tap a value to change it
+309,4 60x44 [button] Weight: Bold. Press for Regular
+368,4 44x44 [button] Menu
+22,56 42x12 [] FAMILY
+22,70 68x30 [button] Hyle Deco
+215,56 37x12 [] STYLE
+215,70 30x30 [button] Bold
+22,114 51x12 [] VERSION
+22,129 38x30 [button] 1.024
+215,114 83x12 [] UNITS PER EM
+215,129 34x18 [] 1000
+22,173 231x14 [] Units per em is fixed when a project begins.
+22,209 112x12 [] VERTICAL METRICS
+22,230 62x12 [] ASCENDER
+22,242 32x18 [] 984
+105,230 24x12 [] CAP
+109,242 32x18 [] 700
+170,230 56x12 [] X-HEIGHT
+170,242 32x18 [] 500
+246,230 69x12 [] DESCENDER
+246,242 43x18 [] −292
+336,230 55x12 [] LINE GAP
+336,242 11x18 [] 0
+22,288 368x61 [] Hamburgefonstiv
+quartz judge vow
+22,359 246x14 [] Line spacing preview at 1.276 em (984 + 292).
+22,383 326x14 [] A number, or = and a name: =xheight, =capheight/2, =n.rsb+4.
+22,419 127x12 [] PEOPLE AND LICENCE
+22,441 93x12 [] DESIGNER · ID 9
+22,455 122x30 [button] ◐ Not set · add one
+22,495 126x12 [] DESIGNER URL · ID 12
+22,510 11x30 [button] —
+22,550 102x12 [] COPYRIGHT · ID 0
+22,564 368x38 [button] Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)
+22,612 82x12 [] LICENCE KIND
+22,627 36x28 [button] OFL
+61,627 60x28 [button] APACHE
+123,627 92x28 [button] PROPRIETARY
+218,627 52x28 [button] OTHER
+22,664 92x12 [] LICENCE · ID 13
+22,679 368x60 [button] This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org
+22,748 118x12 [] LICENCE URL · ID 14
+22,763 158x18 [button] https://openfontlicense.org
+0,0 0x0 [] VENDOR ID
+0,0 0x0 [button] ????
+0,0 0x0 [] Candlepunch writes only what you type here, or the standard lines of the licence you choose. It never fills in a name for you.
+0,0 0x0 [] NAME TABLE
+0,0 0x0 [] 1 Hyle Deco · 2 Bold
+0,0 0x0 [] 4 Hyle Deco Bold · 6 HyleDeco-Bold
+0,0 0x0 [] What the keys above say. This is a preview of the names a compiler would write, not a build.
+14,704 78x65 [button] Font
+90,695 78x65 [button] Capture
+168,691 78x65 [button] Draw
+245,695 78x65 [button] Space
+321,704 78x65 [button] Finish
+75,640 79x48 [button] Overview
+153,636 65x48 [button] Glyphs
+218,637 73x48 [button] Weights
+290,642 48x48 [button] Info
+11,648 52x52 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

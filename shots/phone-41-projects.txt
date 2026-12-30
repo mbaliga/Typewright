@@ -1,0 +1,20 @@
+18,12 82x17 [] Candlepunch
+18,31 83x13 [] Version 1.0.0-rc1
+349,4 44x44 [button] Menu
+18,56 313x58 [button] Hyle Deco 338 glyphs · ● 36 to tidy · edited 2 min ago kept in this browser
+331,63 44x44 [button] Delete Hyle Deco
+18,130 357x44 [button] Start from drawings ›
+18,174 357x44 [button] Open a font ›
+18,218 357x44 [button] Open a UFO, as a .zip ›
+18,262 357x44 [button] Open a Candlepunch project, as a .zip ›
+18,306 357x44 [button] Try the sample (Hyle Deco) ›
+18,350 357x44 [button] Save a copy of Hyle Deco ›
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 138x46 [button] Recent
+210,625 112x46 [button] All
+332,634 50x50 [button] New project
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

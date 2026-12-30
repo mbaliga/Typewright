@@ -1,0 +1,293 @@
+# campaign/src/commonMain/resources/campaign/workbook-latin.yaml
+#
+# The twelve-task Latin workbook (docs/CANDLEPUNCH_HANDOFF.md "M5. Campaign, the workbook", still waiting for the Domestika lessons, which
+# is what "scaffold" says; CANDLEPUNCH_BUILD_BRIEF.md 4.3, 9). Parsed by WorkbookYamlParser.kt into WorkbookTask.
+#
+# People read these words in the app, so they name no file of this repository. Where they come from: the tasks are M5's own numbered list,
+# the figures and quotations are in docs/RESEARCH_font_quality.md with their sources, and what is said of Hyle Deco is measured from the
+# bundled font by WorkbookMeasuredNumbersTest. Every "gate" names a real qa function, or says that there is none (WorkbookGates.kt runs them).
+- index: 1
+  title: "Choose your reference"
+  scaffold: true
+  why: >
+    Pick a font you admire and work out why it looks like itself. Serif or sans, for reading or for headlines, and what gives it
+    away: the angle of its thin parts, how much thick and thin differ, how its strokes end, how open its round letters are.
+
+    Everything after this is easier with one clear example in front of you than with a vague idea.
+  demonstration:
+    kind: scene
+    sceneId: "lineages.transitional"
+  task: >
+    Choose one font and say what makes it that font: its time, the tool that shaped it, and one or two things you can measure. The
+    Learn page shows how a few eras differ, with the tool that made each. Then keep a photo, a specimen or a note in the scrapbook.
+  gate:
+    summary: "yours to judge"
+    notImplementedReason: >
+      This one is yours to judge.
+  reflection: >
+    In your own words: what makes your example itself? Name its time, its tool, and one or two things you can measure.
+
+- index: 2
+  title: "Read it"
+  scaffold: true
+  why: >
+    Looking closely gives you words for what you see. The bowl, the counter inside it, the ear and loop of a two-storey g, the apex
+    of A, the tail of Q. Stress is where a curved stroke is thickest. Contrast is how far thick and thin differ.
+
+    Laid over two similar fonts, your example shows what is its own and what every font of its kind does.
+  demonstration:
+    kind: stats
+    label: "overlay probe, Hyle Deco vs. two neighbours"
+    stats:
+      - "Hyle Deco, Roboto and Libre Baskerville, laid over each other"
+      - "stem 44 -- bar 43 -- contrast 1.25, lined up at the height of the capitals"
+  task: >
+    Tap through your example with the anatomy lens. Then lay it over two similar fonts, lined up at the height of the capitals, and
+    compare the stem, the bar and the contrast. Write three sentences on what makes yours itself, using what you measured.
+  gate:
+    summary: "yours to judge"
+    notImplementedReason: >
+      Your three sentences are yours to judge.
+  reflection: >
+    Your three sentences, and the one measurement that made the biggest difference.
+
+- index: 3
+  title: "Set metrics"
+  scaffold: true
+  why: >
+    A few heights hold the whole font together: the capitals, the x, the tall letters and the tails. Set them first, with the width
+    of the stem.
+
+    Round letters look too small when they stop exactly where flat ones do, so they go a little past the line. This is called
+    overshoot. Usually it is 1 to 3 percent of the height, or 6 to 20 units in a font of 1000. A round letter with a flat top needs
+    none.
+  demonstration:
+    kind: stats
+    label: "Hyle Deco metrics"
+    stats:
+      - "baseline 0 -- x-height 500"
+      - "stem 44 units"
+      - "o: overshoot 0, because this font's o is flat at the top and the bottom"
+  task: >
+    Set the height of the capitals, the x, the tall letters and the tails, then the width of the stem. Give the round letters their
+    overshoot and look at a word. For o e c s O C S G, ask of each one: is its top a curve, or is it flat?
+  gate:
+    summary: "round letters go a little past the line"
+    qaFunction: "com.asoc.candlepunch.qa.checkOvershootPresence"
+    glyphs: [o, e, c, s, O, C, S, G]
+  reflection: >
+    How much overshoot did you give the round letters, and which ones needed none?
+
+- index: 4
+  title: "Control characters"
+  scaffold: true
+  why: >
+    Draw n, o, H and O before anything else. They settle the proportions, the weight, the contrast, and how round letters sit beside
+    straight ones. Teachers of type agree on this more than on any other order of work.
+
+    Keep the points few. A T drawn by hand has about 8. A T traced from a picture can have more than a thousand, and nobody can edit
+    that.
+  demonstration:
+    kind: stats
+    label: "noHO"
+    stats:
+      - "stem 44 -- counter 292"
+      - "overshoot 0 (flat tops)"
+      - "round : straight = 1 : 1"
+  task: >
+    Draw or trace n, o, H and O, and space n and o together. Then read nnonnonon. Does the middle letter feel centred?
+  controlString: "nnonnonon"
+  gate:
+    summary: "few enough points in n o H O"
+    qaFunction: "com.asoc.candlepunch.qa.checkNodeEconomy"
+    glyphs: [n, o, H, O]
+  reflection: >
+    How did you make round and straight look equally heavy, and why that way?
+
+- index: 5
+  title: "Derive the family"
+  scaffold: true
+  why: >
+    Most letters are already inside the four you have. b d p q come from o and the stem, h m u from n, E F L T from H, and C G Q
+    from O.
+
+    Going fast before the first four are right makes the whole font harder to fix later.
+  demonstration:
+    kind: stats
+    label: "what a derivation copies forward"
+    stats:
+      - "stem 44 (n's two stems; H's two measure 43 and 45) goes into h m u"
+      - "o's rounded rectangle goes into b d p q"
+  task: >
+    Copy the part you need, paste it in the new letter, and then change it by eye until it belongs there. Watch the points as you
+    go: one at every highest, lowest and widest place, none on a straight side, and no side that is almost level.
+  gate:
+    summary: "clean outlines"
+    qaFunction: "com.asoc.candlepunch.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
+    glyphs: [b, d, p, q, h, m, u, E, F, L, T, C, G, Q]
+  reflection: >
+    For one of these letters: what did you copy as it was, what did you change by eye, and why?
+
+- index: 6
+  title: "The hard letters"
+  scaffold: true
+  why: >
+    These letters have parts that n and o can't give you. e has an eye, a has a bowl on a stem, g has an ear and a loop or is a
+    simpler shape, and s is one curve that turns twice.
+
+    The diagonals v w x y k set angles of their own, and the numerals have proportions of their own.
+  demonstration:
+    kind: stats
+    label: "how many points good fonts use"
+    stats:
+      - "S: 12 to 28 points on the curve"
+      - "g: 17 to 35"
+      - "e: 11 to 21"
+      - "counted in 13 open fonts, from DejaVu Sans to Crimson Pro"
+  task: >
+    Draw a e g s, then v w x y k, then the numerals. For each one, note in a line why it didn't follow from n, o, H and O.
+  gate:
+    summary: "clean outlines"
+    qaFunction: "com.asoc.candlepunch.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
+    glyphs: [a, e, g, s, v, w, x, y, k, zero, one, two, three, four, five, six, seven, eight, nine]
+  reflection: >
+    Which one was hardest, and what did you change to make it work?
+
+- index: 7
+  title: "Spacing"
+  scaffold: true
+  why: >
+    The white between the letters matters as much as the letters. Get it right before you kern anything: a font that needs thousands
+    of pairs has a spacing problem.
+
+    Space n and o first, then H and O. Straight sides take the value of n or H, round sides the value of o or O, and diagonals the
+    least. A few, like a f g s t z and S, you set by eye.
+  demonstration:
+    kind: stats
+    label: "Hyle Deco 'n'"
+    stats:
+      - "LSB 46 -- RSB 51"
+      - "a common start: the sides of o are a third of its inner white, and those of n about one and a half times the sides of o"
+  task: >
+    Read nnonnonon and HHOHOHOH, three letters at a time. Does the middle one feel centred? Change the sides until it does, then
+    give the other letters the values of their group. The Space page can suggest values from your own n and H.
+  controlString: "nnonnonon"
+  gate:
+    summary: "yours to judge"
+    notImplementedReason: >
+      Your eye decides this one.
+  reflection: >
+    Read nnonnonon and HHOHOHOH again. What did you change?
+
+- index: 8
+  title: "Kerning"
+  scaffold: true
+  why: >
+    Kerning is for the few pairs that spacing can't fix, mostly letters with diagonals and overhangs: T V W Y A L f r, quotes and
+    punctuation. Two straight or two round letters rarely need any.
+
+    A study of 2,700 Google Fonts found that about 1,000 pairs cover everything that turns up at least once a page, in 24 languages.
+  demonstration:
+    kind: stats
+    label: "Hyle Deco kern preview"
+    stats:
+      - "To -- AV -- Ty"
+      - "about 1,000 pairs cover everything that turns up at least once a page"
+  task: >
+    Kern the pairs that still look wrong, and compare before with after. If your list runs far past a thousand pairs, go back to the
+    spacing.
+  gate:
+    summary: "yours to judge"
+    notImplementedReason: >
+      Your eye decides this one.
+  reflection: >
+    Which pair needed it most, by how much, and is that less than the sides of the letters?
+
+- index: 9
+  title: "Diacritics and anchors"
+  scaffold: true
+  why: >
+    Draw each accent once. Give the letter an anchor, a named point where the accent goes, and give the accent the matching one.
+    Candlepunch then builds every accented letter from the two, and moving an anchor moves them all.
+
+    Accents placed one by one can't follow a change, and reviewers at Google Fonts notice it at once.
+  demonstration:
+    kind: scene
+    sceneId: "craft.c1-baked-composites"
+  task: >
+    Draw each accent with a width of zero. Put an anchor called top on the letter and one called _top on the accent. Capitals look
+    better with flatter accents of their own. Then move an anchor and watch the accented letters follow.
+  gate:
+    summary: "an anchor on every letter, A to Z and a to z"
+    qaFunction: "com.asoc.candlepunch.qa.checkAnchorsPresent"
+  reflection: >
+    Which letters had no anchor yet, and what changed when you placed one?
+
+- index: 10
+  title: "Extend a script (optional)"
+  scaffold: true
+  why: >
+    Devanagari and kana can be drawn on the same idea, first letters first, but with their own lines and proportions. Devanagari has
+    a headline and a baseline and no x-height. Kana sit in a square.
+
+    No rule says how large they should be beside Latin. You choose.
+  demonstration:
+    kind: stats
+    label: "how these scripts are measured"
+    stats:
+      - "Devanagari has seven named heights, and only the headline and the baseline are fixed"
+      - "in one published font, kana sit in a 980-unit square beside a Latin of 1000"
+  task: >
+    If you like, draw the first letters of Devanagari or kana, with that script's own lines, and decide how large they look beside
+    your Latin.
+  gate:
+    summary: "yours to judge"
+    notImplementedReason: >
+      Your eye decides this one, and the task is optional.
+  reflection: >
+    Which letters did you draw first, and what did you have to decide that Latin never asked?
+
+- index: 11
+  title: "Test"
+  scaffold: true
+  why: >
+    The Check page runs Google Fonts' own checks on the finished font, and Candlepunch's on your drawing. They find what would break.
+    They can't tell you whether it is good.
+
+    For that you read. Set real paragraphs, large and small, dark on light and light on dark.
+  demonstration:
+    kind: stats
+    label: "Hyle Deco Regular -- Fontbakery googlefonts + Candlepunch"
+    stats:
+      - "4 fail -- 4 warn -- 141 pass, the first time Hyle Deco was checked"
+      - "'A green report means will not break, not is good. Your eye, on a rendered proof, is the final gate.'"
+  task: >
+    Read your own words on the Proof view of Home, at every size. Then run Check, and go through what it says one line at a time.
+  gate:
+    summary: "Google Fonts' own checks"
+    qaFunction: "com.asoc.candlepunch.qa.LayerOneChecker (platformLayerOneChecker)"
+  reflection: >
+    What did the checks find, and what did only your eye catch?
+
+- index: 12
+  title: "Ship"
+  scaffold: true
+  why: >
+    A font for Google Fonts is a folder with a set shape: the font, its sources, the licence, who made it, and a description. Small
+    mistakes in it are what most first submissions are sent back for.
+
+    The copyright line has one exact form, with the year, the family name and the address of the project.
+  demonstration:
+    kind: stats
+    label: "Hyle Deco repo scaffold"
+    stats:
+      - "Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/hyle-deco)"
+  task: >
+    Choose a name and fill in who made it. The Ship page writes the licence, the description, the details and the folder. It waits
+    while Check has fails. You then put the folder on GitHub yourself.
+  gate:
+    summary: "the licence, the description and the details"
+    qaFunction: "com.asoc.candlepunch.qa.ship (gfCopyrightLine, generateOflText, generateDescriptionHtml, generateMetadataPbText)"
+  reflection: >
+    What is the font called, and is that name free? Family and style together stay within 32 characters, without hyphens,
+    abbreviations or capitals in the middle of a word.

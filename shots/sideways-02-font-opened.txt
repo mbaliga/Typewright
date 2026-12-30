@@ -1,0 +1,44 @@
+18,12 82x17 [] Candlepunch
+18,31 83x13 [] Version 1.0.0-rc1
+808,4 44x44 [button] Menu
+18,56 105x18 [] No projects yet.
+18,89 816x44 [button] Start from drawings › A new project; photograph the template sheets or draw on screen.
+18,133 816x44 [button] Open a font › A .ttf file. Its licence is checked before anything is imported.
+18,177 816x44 [button] Open a UFO, as a .zip › Zipped, with everything in it.
+18,221 816x44 [button] Open a Candlepunch project, as a .zip › One that isn't on this list, or a copy you saved.
+18,265 816x44 [button] Try the sample (Hyle Deco) › The font this app ships with, opened as a project of your own.
+142,306 159x44 [button] Recent
+301,298 133x44 [button] All
+719,316 48x48 [button] New project
+38,116 219x12 [] BEFORE IMPORTING · LICENCE CHECK
+38,132 146x19 [] HyleDeco-Regular.ttf
+38,167 151x56 [] Hamburg
+38,239 129x12 [] LICENCE · NAME ID 13
+38,252 150x13 [] SIL Open Font License 1.1
+0,0 0x0 [] COPYRIGHT · NAME ID 0
+0,0 0x0 [] Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)
+0,0 0x0 [] RESERVED FONT NAME
+0,0 0x0 [] None declared
+0,0 0x0 [] DESIGNER · NAME ID 9
+0,0 0x0 [] ◐ Not set.
+0,0 0x0 [] CONTENTS
+0,0 0x0 [] 338 glyphs · 323 characters mapped (Latin 221)
+0,0 0x0 [] METRICS · HEAD, HHEA, OS/2
+0,0 0x0 [] 1000 units per em · ascender 984 · descender −292 · x-height 500 · cap height 700
+0,0 0x0 [] OUTLINES
+0,0 0x0 [] Quadratic (TrueType) curves, kept exactly as drawn
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] 62 glyphs that the file builds from other glyphs are imported as plain outlines.
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] Hinting instructions are not carried over; a compiler can rebuild them.
+0,0 0x0 [] NOT CARRIED OVER
+0,0 0x0 [] Ligatures, alternates and other features (GSUB) are not read yet, so the project starts with none.
+0,0 0x0 [] WHERE IT GOES
+0,0 0x0 [] This browser keeps the project on this device, and it is here when you come back. Nothing is uploaded. Download project (.zip), in the command palette, saves a copy as a file.
+38,283 597x29 [] Fine to modify. OFL lets you change and redistribute this font. Keep the copyright line; your changes join its Authors file.
+38,283 13x21 [] ✓
+61,283 95x12 [] FINE TO MODIFY
+61,298 574x15 [] OFL lets you change and redistribute this font. Keep the copyright line; your changes join its Authors file.
+238,316 48x48 [button] Close
+566,316 48x48 [button] Import
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

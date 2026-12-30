@@ -1,0 +1,23 @@
+18,12 82x17 [] Candlepunch
+18,31 83x13 [] Version 1.0.0-rc1
+776,4 44x44 [button] Menu
+18,56 740x58 [button] Hyle Deco 338 glyphs · ● 36 to tidy · edited 2 min ago kept in this browser
+758,63 44x44 [button] Delete Hyle Deco
+18,130 784x44 [button] Start from drawings ›
+18,174 784x44 [button] Open a font ›
+18,218 784x44 [button] Open a UFO, as a .zip ›
+18,262 784x44 [button] Open a Candlepunch project, as a .zip ›
+18,306 784x44 [button] Try the sample (Hyle Deco) ›
+18,350 784x44 [button] Save a copy of Hyle Deco ›
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,991 167x51 [button] Recent
+423,992 141x51 [button] All
+575,1003 55x55 [button] New project
+0,0 820x1140 [button] Delete Hyle Deco from this browser? Its letters and photographs go with it, and it can't be brought back.
+256,574 36x44 [button] Delete
+310,574 39x44 [button] Keep it
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

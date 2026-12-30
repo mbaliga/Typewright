@@ -1,0 +1,35 @@
+18,12 63x17 [] Hyle Deco
+18,31 168x13 [] Regular · 1.024 · Hyle Deco · saved
+349,4 44x44 [button] Menu
+18,56 348x69 [] Hamburgefonstiv
+18,143 357x23 [] Sphinx of black quartz, judge my vow.
+18,184 54x14 [] Latin · 221
+18,215 357x39 [button] Latin Core: 320 of 324 · 1 can be built now · 3 to draw ›
+18,272 357x63 [button] Turn its curves into ones to draw with › It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.
+18,353 130x15 [] ● 36 with too many points
+164,353 114x15 [] ◐ 9 with a few to spare
+18,374 107x15 [] ✓ 7 as they should be
+18,395 357x30 [] Compared with the same letters in 30 Humanist sans fonts. That style, and where too many begins, are our own estimate.
+18,438 86x15 [] Tidy these first
+18,459 50x68 [button] uni021A
+74,459 50x68 [button] uni0164
+130,459 50x70 [button] T
+186,459 50x70 [button] H
+242,459 50x68 [button] uni0126
+18,547 357x44 [button] Next in the Workbook: Choose your reference Done when you say it is ›
+18,608 357x44 [button] Capture nothing captured yet
+18,652 357x44 [button] Trace 36 letters with too many points
+18,696 357x44 [button] Check problems to put right
+18,758 189x2 [] 338 characters · 68,941 points · 0 curves
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,626 75x46 [button] Overview
+147,622 61x46 [button] Glyphs
+208,623 69x46 [button] Weights
+277,628 44x46 [button] Info
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,48 @@
+18,12 101x17 [] Ship · Hyle Deco
+18,31 215x13 [] A Google Fonts repository, exported as a zip
+349,4 44x44 [button] Menu
+11,56 88x44 [button] Google Fonts
+99,56 82x44 [button] Own licence
+18,108 101x30 [button] Save a font to try ›
+18,140 357x32 [] Only Regular is in it: Bold does not match Regular in every letter yet.
+18,187 14x17 [] fail
+44,188 142x15 [] Check has 3 things to fix
+44,205 106x30 [button] Fix them in Check ›
+44,241 321x14 [] ● SOME LETTERS HAVE FAR MORE POINTS THAN THEY NEED
+44,255 331x32 [button] Fewer points give a smoother letter that is easier to change. Trace them again, or tidy them in Draw. Open it in Check ›
+44,295 294x14 [] ● SOME CURVES ARE MADE OF SHORT STRAIGHT LINES
+44,310 331x50 [button] They look round when small and show their corners when large. Trace those letters again to get real curves. Open it in Check ›
+44,367 291x6 [] ● ACCENTS HAVE NOWHERE TO SIT ON SOME LETTERS
+0,0 0x0 [button] Mark once on each letter where its accent goes, and every accented letter builds itself. Open it in Check ›
+18,388 14x17 [] done
+44,389 205x15 [] No name clash among 242 families
+44,406 331x32 [] In our corpus; our own estimate · Hyle Deco · Regular · HyleDeco-Regular
+18,453 14x17 [] done
+44,454 178x15 [] OFL.txt with your copyright line
+44,471 247x14 [] Copyright 2026 The Hyle Deco Project Authors
+18,500 14x17 [] needs you
+44,501 108x15 [] Designer is not set
+44,518 323x14 [button] Google Fonts names the designer of every family · Font info ›
+18,547 14x17 [] when you build
+44,548 148x15 [] DESCRIPTION.en_us.html
+44,565 189x14 [] A draft from your brief, ready to edit
+18,594 14x17 [] when you build
+44,595 138x15 [] Compiled on this device
+44,612 280x14 [] fontc 2.0.1 runs here when you build · nothing is sent
+30,651 333x33 [] The folder waits for you: these are our own estimate, not a rule of Google's.
+18,700 244x30 [button] I looked, and it is meant so. Build it anyway ›
+18,749 71x12 [] WRITES TO ·
+95,749 219x12 [] A zip your browser downloads: hyle-deco-gf.zip
+0,0 0x0 [] fonts/ttf/HyleDeco-Regular.ttf sources/HyleDeco-Regular.ufo OFL.txt DESCRIPTION.en_us.html METADATA.pb
+0,0 0x0 [button] Details · 4 still need you ›
+0,0 0x0 [] Candlepunch does not send the folder to GitHub. You push it yourself.
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 130x46 [button] Check
+202,624 119x46 [button] Ship
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Export a zip
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
