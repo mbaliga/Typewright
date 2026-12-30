@@ -28,14 +28,15 @@ class CheckReportHyleDecoTest {
     private val corpus: NodeEconomyCorpus by lazy { NodeEconomyCorpus.load() }
     private val outlineGlyphs: Int get() = ufo.glyphs.count { it.contours.isNotEmpty() }
 
-    private val inputs: CheckInputs
-        get() =
-            CheckInputs(
-                project = ufo,
-                style = CheckStyle("sans-geometric", "geometric sans", heuristic = false),
-                corpus = corpus,
-                provenance = ImportProvenance(true, outlineGlyphs, outlineGlyphs, "HyleDeco-Regular.ttf"),
-            )
+    private val inputs: CheckInputs get() = inputs(ImportProvenance(true, outlineGlyphs, outlineGlyphs, "HyleDeco-Regular.ttf"))
+
+    private fun inputs(provenance: ImportProvenance?) =
+        CheckInputs(
+            project = ufo,
+            style = CheckStyle("sans-geometric", "geometric sans", heuristic = false),
+            corpus = corpus,
+            provenance = provenance,
+        )
 
     private val report: CheckReport by lazy { buildCheckReport(inputs) }
 
@@ -61,9 +62,12 @@ class CheckReportHyleDecoTest {
         assertEquals(Severity.FAIL, polygons.severity)
         assertEquals("0 off-curve points in $outlineGlyphs glyphs", polygons.detail)
         assertTrue(polygons.summary.endsWith("this font has none."), polygons.summary)
-        // The letters that most need curves come first in the refit list, and it is the corpus that says which they are.
+        // The letter that most needs curves comes first, and it is the corpus that says which that is. An opened font has nothing to trace
+        // again, so it is redrawn where it stands; one drawn here is traced.
         val route = polygons.action?.route
-        assertTrue(route is CheckRoute.OpenTrace && route.glyphs.take(3).all { it in setOf("S", "g", "s", "O", "Q", "a") }, "$route")
+        assertTrue(route is CheckRoute.OpenDraw && route.glyph in MOST_CURVED, "$route")
+        val traced = buildCheckReport(inputs(provenance = null)).item(ReviewOrder.CURVES_ARE_POLYGONS)?.action?.route
+        assertTrue(traced is CheckRoute.OpenTrace && traced.glyphs.take(3).all { it in MOST_CURVED }, "$traced")
     }
 
     @Test
@@ -81,13 +85,17 @@ class CheckReportHyleDecoTest {
     }
 
     @Test
-    fun theCountsOfThisBuildsReadingAreFourFailSixWarnFourPass() {
-        assertEquals(CheckCounts(fail = 4, warn = 6, pass = 4, notMeasured = 0), report.counts)
-        assertEquals("4 fail · 6 warn · 4 pass", report.counts.line())
+    fun theCountsOfThisBuildsReadingAreFourFailFiveWarnSevenPass() {
+        assertEquals(CheckCounts(fail = 4, warn = 5, pass = 7, notMeasured = 0), report.counts)
+        assertEquals("4 fail · 5 warn · 7 pass", report.counts.line())
     }
 
     @Test
     fun theReportIsTheSameEveryTimeItIsBuilt() {
         assertEquals(report, buildCheckReport(inputs))
+    }
+
+    private companion object {
+        val MOST_CURVED = setOf("S", "g", "s", "O", "Q", "a")
     }
 }
