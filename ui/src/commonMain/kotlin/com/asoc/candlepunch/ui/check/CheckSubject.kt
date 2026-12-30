@@ -64,6 +64,7 @@ fun checkSubjectOf(
                 corpus = corpus,
                 provenance = importProvenanceOf(master, state.font.locks, project.manifest.brief, state.font.masters),
                 otherMasters = otherMasterNames(state.font.masters, master),
+                ownsNames = project.manifest.brief.isTheirs,
             ),
         masterPath = master.path,
         snapshot = { project.session.buildSnapshot(includeBuild = false) },

@@ -631,4 +631,27 @@ class ProjectImporterTest {
             reportFor(ImportFormat.UFO, ufo, emptyList()),
             ufoFolder = "Fixture-Regular.ufo",
         )
+
+    @Test
+    fun theOwnersFontKeepsItsReservedNameAndTheProjectRemembersWhoseItIs() =
+        runTest {
+            val storage = SharedNameStorage()
+            val store = reservedNameStore()
+            storage.stores[store.location] = store
+            val prefix = "$reservedUfoFolder/"
+            val files = filesOf(store).filterKeys { it.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
+            val review = reviewUfoFolder(reservedUfoFolder, files, siblings = UfoSiblings("fonts", emptyList()), own = true)
+            val candidate = assertIs<ImportReview.Ready>(review).candidate
+            val before = fontInfoOnDisk(store)
+            val ws = workspace(backgroundScope, storage)
+
+            assertIs<ImportOutcome.Imported>(ProjectImporter(ws).adopt(candidate, store.location, "Mine"))
+            assertEquals(before, fontInfoOnDisk(store))
+            assertTrue(ws.current.value!!.state.value.meta.manifest.brief.own)
+
+            // It is in the project's file, so it holds the next time too.
+            ws.closeCurrent()
+            val again = assertIs<OpenResult.Opened>(ws.open(store.location)).session
+            assertTrue(again.state.value.meta.manifest.brief.isTheirs)
+        }
 }

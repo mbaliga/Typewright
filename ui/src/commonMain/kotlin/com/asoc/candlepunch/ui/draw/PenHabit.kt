@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.asoc.candlepunch.core.geometry.Glyph
+import com.asoc.candlepunch.core.geometry.PenPath
 import com.asoc.candlepunch.core.geometry.outlineBounds
 import com.asoc.candlepunch.core.geometry.pointAt
 import com.asoc.candlepunch.core.geometry.segments

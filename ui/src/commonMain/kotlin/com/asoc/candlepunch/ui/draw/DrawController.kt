@@ -26,8 +26,11 @@ import com.asoc.candlepunch.engine.construct.PenStyle
 import com.asoc.candlepunch.engine.construct.StrokeResult
 import com.asoc.candlepunch.engine.construct.strokePen
 import com.asoc.candlepunch.engine.construct.strokeWidthProblem
+import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.HistoryStep
+import com.asoc.candlepunch.project.LetterEdit
+import com.asoc.candlepunch.project.LetterEdits
 import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.ui.puck.PrimitiveDragPlan
@@ -1010,6 +1013,11 @@ class DrawController(
 
     // ---- the knife ---------------------------------------------------------------------------
 
+    /** Whether the last thing on the canvas was a finger: a phone has no Enter and no Esc, so it is told of the other ways. */
+    private val byFinger: Boolean get() = lastFrame?.pointer == PointerKind.TOUCH
+
+    private val knifeDown: String get() = if (byFinger) "Another tool puts it down" else "Esc puts it down"
+
     /** Arms the knife for taps; a node or a picked spot already selected is the first end of the cut. */
     override fun startKnife() {
         val places = editor.splitPlaces(selection)
@@ -1018,9 +1026,9 @@ class DrawController(
         closeOverlays()
         say(
             if (first == null) {
-                "Knife: tap where the cut starts, then where it ends. Esc puts the knife down."
+                "Knife: tap where the cut starts, then where it ends. $knifeDown."
             } else {
-                "Knife: tap where the cut ends. Tap the same place again to add a node only. Esc puts the knife down."
+                "Knife: tap where the cut ends. Tap the same place again to add a node only. $knifeDown."
             },
         )
     }
@@ -1615,12 +1623,13 @@ class DrawController(
         get() =
             when {
                 knife != null -> {
-                    "Knife · tap two places on the outline · Esc puts it down"
+                    "Knife · tap two places on the outline · ${knifeDown.replaceFirstChar { it.lowercase() }.replace("esc", "Esc")}"
                 }
 
                 !penPath.isEmpty -> {
                     val n = penPath.anchors.size
-                    "Pen · $n point${if (n == 1) "" else "s"} · click the first point or press Enter to close · Esc drops it"
+                    val how = if (byFinger) "tap the first point to close · undo takes one back" else "click the first point or press Enter to close · Esc drops it"
+                    "Pen · $n point${if (n == 1) "" else "s"} · $how"
                 }
 
                 activeTool == Tool.MEASURE -> {
@@ -1629,9 +1638,15 @@ class DrawController(
 
                 activeTool == Tool.STROKE -> {
                     if (centreline.isEmpty()) {
-                        "Stroke · tap for a corner, drag for a curve, then press Enter · or select a contour"
+                        "Stroke · tap for a corner, drag for a curve, then ${if (byFinger) "tap Stroke" else "press Enter"} · or select a contour"
                     } else {
-                        "Stroke · ${centreline.size} point${if (centreline.size == 1) "" else "s"} · Enter strokes it · the first point closes it · Esc drops it"
+                        val how =
+                            if (byFinger) {
+                                "tap Stroke to finish · the first point closes it"
+                            } else {
+                                "Enter strokes it · the first point closes it · Esc drops it"
+                            }
+                        "Stroke · ${centreline.size} point${if (centreline.size == 1) "" else "s"} · $how"
                     }
                 }
 
@@ -1872,6 +1887,47 @@ class DrawController(
         val there = if (editor.ref in step.letters) null else step.letters.firstOrNull { font.glyph(it) != null }
         if (there == null) say(said) else host.goTo(there, said)
     }
+
+    // ---- the letter itself ---------------------------------------------------------------------
+
+    /** Whether the page is asking what the letter is to be called. */
+    var renaming: Boolean by mutableStateOf(false)
+
+    /** Why the letter cannot be deleted as it stands, or null when it can. */
+    fun whyNotDeleted(): String? = (LetterEdits.delete(session.state.value.font, editor.ref) as? LetterEdit.Refused)?.reason
+
+    /** Takes the letter out of the font and goes on to the one after it. */
+    fun deleteLetter() {
+        end()
+        perform(LetterEdits.delete(session.state.value.font, editor.ref))?.let(::say)
+    }
+
+    /** Calls the letter what was [typed]; the reason why not, or null once it is done. */
+    fun renameLetter(typed: String): String? {
+        end()
+        return perform(LetterEdits.rename(session.state.value.font, editor.ref, typed)).also { if (it == null) renaming = false }
+    }
+
+    /** Runs [edit] and opens the letter it leaves, which says what happened; the reason when it was not done. */
+    private fun perform(edit: LetterEdit): String? =
+        when (edit) {
+            is LetterEdit.Refused -> {
+                edit.reason
+            }
+
+            is LetterEdit.Run -> {
+                when (val result = session.execute(edit.command)) {
+                    is EditResult.Refused -> {
+                        result.refusal.message
+                    }
+
+                    else -> {
+                        if (edit.then == editor.ref) say(edit.said) else host.goTo(edit.then, edit.said)
+                        null
+                    }
+                }
+            }
+        }
 
     // ---- the inspector's fields ----------------------------------------------------------------
 

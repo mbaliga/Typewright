@@ -78,7 +78,7 @@ internal class WeightsActions(
     fun addFromFile(ufoFolder: Boolean) {
         val opener = files ?: return
         scope.launch {
-            when (val read = opener.read(ufoFolder)) {
+            when (val read = opener.read(ufoFolder, own = session.state.value.meta.manifest.brief.isTheirs)) {
                 ReadFont.None -> {
                     Unit
                 }

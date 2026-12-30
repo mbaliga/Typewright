@@ -327,4 +327,14 @@ class ShipGateTest {
         assertFalse(cut.contains("wor…"), "cut at a word, not inside one")
         assertEquals("short", firstSentence("\n\n  short  \nsecond"))
     }
+
+    @Test
+    fun aLetterWithNothingDrawnStopsEveryBuild() {
+        val empty = ReportFixtures.glyph("A", unicodes = listOf(0x41))
+        val report = ReportFixtures.report(glyphs = ReportFixtures.cleanGlyphs + empty)
+        for (google in listOf(true, false)) {
+            val gate = shipGate(report, forGoogleFonts = google, judged = true)
+            assertEquals(listOf(ReviewOrder.BLANK), gate.blockers.map { it.id }, "for Google Fonts: $google")
+        }
+    }
 }

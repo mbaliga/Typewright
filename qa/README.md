@@ -38,13 +38,13 @@ The quality gate: Candlepunch's own checks (node economy, extrema, overshoot, an
 
 `com.asoc.candlepunch.qa.report` turns the layer-two checks into the report the Check screen shows.
 `buildCheckReport(CheckInputs)` is a pure function of a project's UFO and the node-economy corpus: it
-runs fifteen checks in five groups (Outlines, Metrics, Provenance, Names, Licence), gives each a
+runs sixteen checks in five groups (Outlines, Metrics, Provenance, Names, Licence), gives each a
 severity that is a shape and a word (● fail, ◐ warn, ✓ pass, ○ not measured), and sorts them in a
 documented order, the order a Google Fonts reviewer attacks a font in (`ReviewOrder`). The counts and the
 severity bar are derived from the items every time, never stored. `economyListing` gives the Economy view one
 line per glyph (a glyph with no box says so and is counted, not dropped) and `faceSpread` the faces behind each box. `NotMeasured.PARAGRAPHS` is the text of "What
 these checks do not measure". Layer one's results, when a tool ran, are attached with `withLayerOne`;
-they are the tool's own words and are never merged into the fifteen. How the thresholds are chosen and
+they are the tool's own words and are never merged into the sixteen. How the thresholds are chosen and
 what is a heuristic is in `docs/CHECK_AND_COMPILE.md`.
 
 `./gradlew :qa:jvmTest` needs no Python. `./gradlew :qa:pythonIntegrationTest` runs the real Fontbakery

@@ -4,6 +4,8 @@ package com.asoc.candlepunch.qa.report
 
 import com.asoc.candlepunch.core.geometry.Anchor
 import com.asoc.candlepunch.core.geometry.CurveFormat
+import com.asoc.candlepunch.core.geometry.Glyph
+import com.asoc.candlepunch.core.geometry.GlyphComponent
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.core.geometry.polygonContour
 import kotlin.test.Test
@@ -473,5 +475,40 @@ class OutlineChecksTest {
     fun theAccentedRangeCoversLatin1AndExtendedLettersButNotTheMathSigns() {
         assertTrue(isAccentedLetter(0xC1) && isAccentedLetter(0xE9) && isAccentedLetter(0x105) && isAccentedLetter(0x24F))
         assertTrue(!isAccentedLetter(0xD7) && !isAccentedLetter(0xF7) && !isAccentedLetter(0x41) && !isAccentedLetter(0x250))
+    }
+
+    // ---- letters with nothing drawn ----------------------------------------------------------------
+
+    private fun blank(
+        name: String,
+        code: Int?,
+    ) = ReportFixtures.glyph(name, unicodes = listOfNotNull(code))
+
+    private fun blankOf(vararg glyphs: Glyph) = blankItem(CheckInputs(ReportFixtures.project(ReportFixtures.cleanGlyphs + glyphs)))
+
+    @Test
+    fun aCharacterWithNothingDrawnIsAFailThatNamesItAndOpensIt() {
+        val item = blankOf(blank("A", 0x41), blank("eacute", 0xE9))
+        assertEquals(Severity.FAIL, item.severity)
+        assertEquals("2 of 4", item.detail)
+        assertTrue("A and eacute" in item.summary, item.summary)
+        assertEquals(CheckRoute.OpenDraw("A"), item.action?.route)
+        assertEquals(2, item.letters)
+    }
+
+    @Test
+    fun whatIsMeantToShowNothingAndWhatNobodyCanTypeIsFine() {
+        val fine =
+            arrayOf(
+                blank("space", 0x20),
+                blank("nbspace", 0xA0),
+                blank("zerowidthjoiner", 0x200D),
+                blank("uni3000", 0x3000),
+                blank("uniE001", 0xE001),
+                blank("A.alt", null),
+            )
+        assertEquals(Severity.PASS, blankOf(*fine).severity)
+        val built = blank("Aacute", 0xC1).copy(components = listOf(GlyphComponent("T")))
+        assertEquals(Severity.PASS, blankOf(built).severity, "a letter built from others shows them")
     }
 }

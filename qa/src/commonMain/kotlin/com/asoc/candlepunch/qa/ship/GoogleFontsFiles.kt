@@ -257,10 +257,15 @@ internal fun ownLicenceFile(inputs: ShipInputs): Pair<String, String>? {
         val copyright = facts.copyright ?: return null
         return "OFL.txt" to generateOflFromCopyright(copyright)
     }
-    val words = listOfNotNull(facts.licenceText, facts.licenceUrl).filter { it.isNotBlank() }
-    if (words.isEmpty()) return null
+    val stated = listOfNotNull(facts.licenceText, facts.licenceUrl).filter { it.isNotBlank() }
+    if (stated.isEmpty()) return null
+    val older = stated.any { OLDER_APACHE.containsMatchIn(it) }
+    val words = if (facts.licence == LicenceKind.APACHE && !older) listOf(APACHE_BODY) else stated
     return "LICENSE.txt" to (listOfNotNull(facts.copyright).plus(words).joinToString("\n\n", postfix = "\n"))
 }
+
+/** The two Apache licences before 2.0, whose words are not ours to swap for the newer one's. */
+private val OLDER_APACHE = Regex("""apache\s+licen[sc]e,?\s+(?:version|v\.?)?\s*1\.[01]|LICENSE-1\.[01]""", RegexOption.IGNORE_CASE)
 
 /** Why Own licence mode wrote no licence file. */
 internal fun ownLicenceOmission(facts: ShipFacts): String =

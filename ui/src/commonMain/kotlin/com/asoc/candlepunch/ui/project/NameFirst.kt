@@ -107,7 +107,6 @@ internal class NameFirst {
 internal val LocalNameFirst = staticCompositionLocalOf<NameFirst?> { null }
 
 /** The question [NameFirst] asks, over the page until it is answered. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun NameFirstPanel(
     nameFirst: NameFirst,
@@ -115,10 +114,43 @@ internal fun NameFirstPanel(
     modifier: Modifier = Modifier,
 ) {
     val question = nameFirst.question ?: return
+    WrittenAnswerPanel(
+        question,
+        texture,
+        title = "What is your font called?",
+        words = "Other apps list a font by its name, and this one is still called ${question.standIn}.",
+        field = "Font name",
+        confirm = "Save it under this name",
+        ready = { !FontName.isStandIn(it) },
+        onAnswer = nameFirst::answer,
+        others = listOf("Keep ${question.standIn}" to nameFirst::goOn, "Not now" to nameFirst::cancel),
+        modifier = modifier,
+    )
+}
+
+/**
+ * A question with one written answer, over the page until it is answered or put away. [asked] is what is asked about: another one starts with an
+ * empty field. [problem] is why the last answer would not do.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun WrittenAnswerPanel(
+    asked: Any,
+    texture: CanvasTexture,
+    title: String,
+    words: String,
+    field: String,
+    confirm: String,
+    ready: (String) -> Boolean,
+    onAnswer: (String) -> Unit,
+    others: List<Pair<String, () -> Unit>>,
+    modifier: Modifier = Modifier,
+    problem: String? = null,
+) {
     val onInk = texture.canvas.toColor()
-    var name by remember(question) { mutableStateOf("") }
+    var text by remember(asked) { mutableStateOf("") }
     val focus = remember { FocusRequester() }
-    LaunchedEffect(question) { runCatching { focus.requestFocus() } }
+    LaunchedEffect(asked) { runCatching { focus.requestFocus() } }
 
     fun style(
         size: Double,
@@ -129,12 +161,12 @@ internal fun NameFirstPanel(
     fun answer(
         label: String,
         weight: FontWeight,
-        ready: Boolean = true,
+        enabled: Boolean = true,
         onClick: () -> Unit,
     ) = BasicText(
         label,
-        style = style(13.0, weight).let { if (ready) it else it.copy(color = onInk.copy(alpha = 0.5f)) },
-        modifier = Modifier.clickable(enabled = ready, role = Role.Button, onClick = onClick).fingerHigh(),
+        style = style(13.0, weight).let { if (enabled) it else it.copy(color = onInk.copy(alpha = 0.5f)) },
+        modifier = Modifier.clickable(enabled = enabled, role = Role.Button, onClick = onClick).fingerHigh(),
     )
 
     Box(
@@ -155,29 +187,29 @@ internal fun NameFirstPanel(
                     .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            BasicText("What is your font called?", style = style(15.0, FontWeight.SemiBold), modifier = Modifier.semantics { heading() })
-            BasicText("Other apps list a font by its name, and this one is still called ${question.standIn}.", style = style(13.0))
+            BasicText(title, style = style(15.0, FontWeight.SemiBold), modifier = Modifier.semantics { heading() })
+            BasicText(words, style = style(13.0))
             BasicTextField(
-                value = name,
-                onValueChange = { name = it },
+                value = text,
+                onValueChange = { text = it },
                 textStyle = style(20.0, FontWeight.Medium),
                 singleLine = true,
                 cursorBrush = SolidColor(onInk),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
-                keyboardActions = KeyboardActions(onDone = { nameFirst.answer(name) }),
+                keyboardActions = KeyboardActions(onDone = { if (ready(text)) onAnswer(text) }),
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .padding(top = 8.dp)
                         .focusRequester(focus)
                         .ownsDeckKeys()
-                        .semantics { contentDescription = "Font name" },
+                        .semantics { contentDescription = field },
             )
             Box(Modifier.fillMaxWidth().height(1.dp).background(onInk.copy(alpha = 0.5f)))
+            problem?.let { BasicText(it, style = style(13.0, FontWeight.Medium), modifier = Modifier.padding(top = 4.dp)) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                answer("Save it under this name", FontWeight.Bold, ready = !FontName.isStandIn(name)) { nameFirst.answer(name) }
-                answer("Keep ${question.standIn}", FontWeight.Medium, onClick = nameFirst::goOn)
-                answer("Not now", FontWeight.Medium, onClick = nameFirst::cancel)
+                answer(confirm, FontWeight.Bold, enabled = ready(text)) { onAnswer(text) }
+                for ((label, run) in others) answer(label, FontWeight.Medium, onClick = run)
             }
         }
     }

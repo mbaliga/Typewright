@@ -1513,7 +1513,7 @@ class DrawEditor(
         private const val BOOLEAN_NEEDS_TWO =
             "A boolean needs two or more contours. Tap each contour with the Boolean tool, or sweep over them."
         private const val STROKE_NEEDS_A_LINE =
-            "Lay a centreline first: tap for a corner, drag for a curve, and press Enter. Or select a closed contour to turn into a ring."
+            "Lay a centreline first: tap for a corner, drag for a curve, then Stroke. Or select a closed contour to turn into a ring."
         private const val METRIC_EFFECT =
             "This changes every glyph's alignment: it is the font's line, not this glyph's, so snapping, align and the checks " +
                 "that read it all follow it. No outline moves."

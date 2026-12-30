@@ -451,8 +451,12 @@ class CaptureLibrary(
             return
         }
         if (sameGlyph.isNotEmpty()) {
+            // The files of one batch come in one after the other, and Put back is for all that the batch replaced.
+            val before = removedFlow.value
             takeOut(sameGlyph)
-            noteFlow.value = "${file.name} replaced the drawing you had."
+            removedFlow.value = before + removedFlow.value
+            val replaced = removedFlow.value.size
+            noteFlow.value = if (replaced == 1) "${file.name} replaced the drawing you had." else "$replaced drawings you had were replaced."
         }
     }
 

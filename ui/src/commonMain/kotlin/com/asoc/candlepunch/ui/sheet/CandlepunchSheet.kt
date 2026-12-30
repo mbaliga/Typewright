@@ -79,6 +79,7 @@ import com.asoc.candlepunch.ui.draw.InspectorColumn
 import com.asoc.candlepunch.ui.draw.PageMenuEntry
 import com.asoc.candlepunch.ui.draw.PointerKind
 import com.asoc.candlepunch.ui.draw.RadialState
+import com.asoc.candlepunch.ui.draw.RenameLetterPanel
 import com.asoc.candlepunch.ui.draw.ToolRail
 import com.asoc.candlepunch.ui.draw.drawKeys
 import com.asoc.candlepunch.ui.draw.drawPointerInput
@@ -250,7 +251,7 @@ fun CandlepunchSheet(
     val latestSection by rememberUpdatedState(section)
     // While another screen covers the sheet it keeps its state but takes no pointer or key: a tap meant for Home must not edit a glyph under it.
     val latestVisible by rememberUpdatedState(deckVisible)
-    val latestBlocked by rememberUpdatedState(paletteOpen || pageMenuOpen || shortcutsOpen)
+    val latestBlocked by rememberUpdatedState(paletteOpen || pageMenuOpen || shortcutsOpen || controller?.renaming == true)
     val latestRoom by rememberUpdatedState(drawRoom)
     val latestSpace by rememberUpdatedState(spaceHeld)
     val latestShift by rememberUpdatedState(shiftHeld)
@@ -289,13 +290,14 @@ fun CandlepunchSheet(
     // While a ring is being swept, the object's or the puck's, the deck goes to 30% (S12).
     val ringOpen = radial?.state is RadialState.Sweeping || puckState.gestureState is PuckGestureState.RadialOpen
     // A numeric field being typed into is an edit mode (S11): the deck's left circle is Close until it is committed or put away.
-    val closeable = lifted || paletteOpen || pageMenuOpen || shortcutsOpen || editingField
+    val closeable = lifted || paletteOpen || pageMenuOpen || shortcutsOpen || editingField || controller?.renaming == true
 
     fun closeAll() {
         paletteOpen = false
         pageMenuOpen = false
         shortcutsOpen = false
         if (editingField) cancelEditTick++
+        controller?.renaming = false
         controller?.closeOverlays()
     }
     // Space has its own way back. Draw goes up to the font, once nothing is open over the drawing.
@@ -347,7 +349,7 @@ fun CandlepunchSheet(
                     },
                 ).onKeyEvent { event ->
                     // Esc closes what the glass has open before it does anything to the drawing.
-                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && (pageMenuOpen || shortcutsOpen)) {
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && (pageMenuOpen || shortcutsOpen || controller?.renaming == true)) {
                         closeAll()
                         true
                     } else {
@@ -599,6 +601,7 @@ fun CandlepunchSheet(
                 onDismiss = { pageMenuOpen = false },
             )
         }
+        if (controller?.renaming == true) RenameLetterPanel(controller = controller, texture = texture)
         if (shortcutsOpen) DrawShortcutSheet(controller = controller, texture = texture, onClose = { shortcutsOpen = false })
 
         // Space draws its own deck (its seats and menu are Space's), so the sheet's is for Draw alone.

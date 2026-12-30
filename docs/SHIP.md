@@ -10,7 +10,7 @@ the screens are `ShipScreen.kt` and `ShipPages.kt`, and writing a whole tree at 
 
 ## The block rule
 
-Ship is **blocked while Check has any fail**. Check's fails are the fifteen layer-two checks' fails on the open project, and, once the
+Ship is **blocked while Check has any fail**. Check's fails are the sixteen layer-two checks' fails on the open project, and, once the
 font has been compiled, Google Fonts' own profile's fails on the compiled binary (layer one). Every weight that goes into the font file is
 checked, and a fail in one of several is named with its weight. `shipGate` is the whole rule, and a warn, a
 note or a check that could not measure never blocks. A layer one that did not run (a phone, a browser, no Python) contributes nothing,

@@ -64,6 +64,7 @@ fun ImportCandidate.toNewProjectSpec(
                 source = BriefSource.FONT,
                 styleClass = StyleClass(declared = declaredStyleClass, confirmed = null),
                 compiled = report.format == ImportFormat.FONT_FILE,
+                own = audit.isOwn,
             ),
         scripts = report.scriptCodes,
         masters = listOf(NewMaster(styleName = projectFolderName(font.fontInfo.styleName ?: "Regular"), ufo = font)),
@@ -343,7 +344,12 @@ internal suspend fun writeAdoption(
         ProjectManifest(
             name = projectName,
             created = stamp,
-            brief = Brief(source = BriefSource.FONT, styleClass = StyleClass(declared = declaredStyleClass, confirmed = null)),
+            brief =
+                Brief(
+                    source = BriefSource.FONT,
+                    styleClass = StyleClass(declared = declaredStyleClass, confirmed = null),
+                    own = candidate.audit.isOwn,
+                ),
             scripts = candidate.report.scriptCodes,
             workbook = emptyMap(),
             comparisonFonts = emptyList(),

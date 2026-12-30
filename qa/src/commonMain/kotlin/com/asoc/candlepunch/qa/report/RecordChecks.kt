@@ -220,7 +220,13 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
     val family = info.familyName?.trim().orEmpty()
     val style = info.styleName?.trim().orEmpty()
     val problems = mutableListOf<Pair<Severity, String>>()
-    var tooLong = false
+    // What only Google Fonts asks: a font under its own licence goes out with it.
+    val googles = HashSet<String>()
+
+    fun googleAsks(problem: String) {
+        problems += Severity.FAIL to problem
+        googles += problem
+    }
     val raw = mutableListOf("family name: ${info.familyName ?: "not set"}", "style name: ${info.styleName ?: "not set"}")
 
     if (family.isEmpty()) {
@@ -230,10 +236,10 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
     }
     if (style.isEmpty()) problems += Severity.FAIL to "The font has no style name."
     if (family.isNotEmpty() && style.isNotEmpty() && family.length + style.length + 1 > MAX_FAMILY_AND_STYLE) {
-        problems += Severity.FAIL to
+        googleAsks(
             "\"$family $style\" is ${family.length + style.length + 1} characters; Google Fonts allows " +
-            "$MAX_FAMILY_AND_STYLE for a family and its style together."
-        tooLong = true
+                "$MAX_FAMILY_AND_STYLE for a family and its style together.",
+        )
     }
     val oddities = familyNameOddities(family)
     if (oddities.isNotEmpty()) {
@@ -243,7 +249,15 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
     val reserved = reservedFontNames(info.copyright, info.openTypeNameLicense, info.trademark)
     val keeps = reserved.filter { family.contains(it, ignoreCase = true) }
     raw += "reserved font names declared: ${if (reserved.isEmpty()) "none" else reserved.joinToString(", ")}"
-    if (keeps.isNotEmpty()) {
+    if (inputs.ownsNames) {
+        // A name is reserved for whoever reserves it, so their own font may be called that. Google Fonts takes no reserved name from anyone.
+        if (reserved.isNotEmpty()) {
+            googleAsks(
+                "The licence reserves ${nameList(reserved.map { "\"$it\"" })}. That is yours to do, but Google Fonts takes no font that " +
+                    "reserves a name, so take it out of the copyright line before you send it there.",
+            )
+        }
+    } else if (keeps.isNotEmpty()) {
         problems += Severity.FAIL to
             "The family name \"$family\" still uses ${nameList(keeps.map { "\"$it\"" })}, which the licence reserves. " +
             "A modified version has to be renamed."
@@ -285,7 +299,7 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
             "The 32-character limit and the naming habits to avoid are in Google Fonts' requirements. Uniqueness is checked against the " +
                 "family names in qa/corpus, not against every font in the world.",
         raw = raw.joinToString("\n"),
-        googleOnly = tooLong && problems.count { it.first == Severity.FAIL } == 1,
+        googleOnly = problems.filter { it.first == Severity.FAIL }.let { fails -> fails.isNotEmpty() && fails.all { it.second in googles } },
     )
 }
 

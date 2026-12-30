@@ -3,6 +3,8 @@
 package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.geometry.count
+import com.asoc.candlepunch.project.capture.CaptureManifest
+import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.project.scrapbook.ScrapbookPin
 import com.asoc.candlepunch.project.scrapbook.ScrapbookPinKind
 import kotlinx.coroutines.test.advanceTimeBy
@@ -529,5 +531,53 @@ class ProjectSessionTest {
             assertNotNull(session.readOnly)
             val result = session.execute(SetAdvance(ref, 900))
             assertEquals(EditResult.Refused(Refusal.ReadOnly(session.readOnly!!)), result)
+        }
+
+    @Test
+    fun aDamagedListBesideTheFontStartsEmptyAndIsKept() =
+        runTest {
+            val store = InMemoryProjectStore("Fixture Project")
+            newSession(Fixtures.env(backgroundScope), store).close()
+            val broken = "{ not json".encodeToByteArray()
+            for (path in listOf(ScrapbookManifest.PATH, CaptureManifest.PATH)) store.writeAtomic(path, broken)
+            val session = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
+            assertEquals(setOf(ScrapbookManifest.PATH, CaptureManifest.PATH), session.openReport.unreadable.toSet())
+            assertEquals(listOf("A", "B", "C"), session.state.value.font.masters.single().ufo.glyphs.map { it.name })
+            session.execute(SetAdvance(ref, 640))
+            session.close()
+            for (path in listOf(ScrapbookManifest.PATH, CaptureManifest.PATH)) {
+                assertTrue(broken.contentEquals(store.read("$path.damaged")), "$path is kept as it was found")
+            }
+            val next = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
+            assertEquals(emptyList(), next.openReport.unreadable)
+            assertEquals(640, next.state.value.font.glyph(ref)!!.advanceWidth)
+        }
+
+    @Test
+    fun aFolderThatCannotBeWrittenToOpensToLookAt() =
+        runTest {
+            val store = InMemoryProjectStore("Fixture Project")
+            newSession(Fixtures.env(backgroundScope), store).close()
+            val shut =
+                object : ProjectStore by store {
+                    override suspend fun acquireWriteLease(): WriteLease? = throw IllegalStateException("permission denied")
+                }
+            val session = assertIs<OpenResult.Opened>(ProjectSession.open(shut, Fixtures.env(backgroundScope))).session
+            assertTrue("can't be written to" in session.readOnly!!, session.readOnly)
+        }
+
+    @Test
+    fun aFileThatCannotBeReadIsSaidAndNotThrown() =
+        runTest {
+            val store = InMemoryProjectStore("Fixture Project")
+            newSession(Fixtures.env(backgroundScope), store).close()
+            val torn =
+                object : ProjectStore by store {
+                    override suspend fun read(path: String): ByteArray? =
+                        if (path.endsWith(".glif")) throw IllegalStateException("input/output error") else store.read(path)
+                }
+            val said = assertIs<OpenResult.Damaged>(ProjectSession.open(torn, Fixtures.env(backgroundScope)))
+            assertTrue("input/output error" in said.message, said.message)
+            assertNotNull(store.acquireWriteLease(), "nothing keeps the project to itself after that")
         }
 }

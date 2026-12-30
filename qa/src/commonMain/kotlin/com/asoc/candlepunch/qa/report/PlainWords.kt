@@ -23,6 +23,11 @@ val CheckItem.plain: PlainWords
 
 private val TROUBLE: Map<String, PlainWords> =
     mapOf(
+        ReviewOrder.BLANK to
+            PlainWords(
+                "Some letters have nothing drawn in them",
+                "Anyone who types one sees a gap. Draw it, or delete it in Draw, and another font fills in.",
+            ),
         ReviewOrder.NODE_ECONOMY to
             PlainWords(
                 "Some letters have far more points than they need",
@@ -102,6 +107,7 @@ private val TROUBLE: Map<String, PlainWords> =
 
 private val FINE: Map<String, String> =
     mapOf(
+        ReviewOrder.BLANK to "Every letter has something drawn in it",
         ReviewOrder.NODE_ECONOMY to "The letters have about as many points as they need",
         ReviewOrder.CURVES_ARE_POLYGONS to "The curves are real curves",
         ReviewOrder.OVERSHOOT to "No round letter stops exactly on its line",

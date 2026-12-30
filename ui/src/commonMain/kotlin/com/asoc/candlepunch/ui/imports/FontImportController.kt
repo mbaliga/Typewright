@@ -64,6 +64,10 @@ sealed interface ImportState {
          * which leaves the `.ufo` they opened exactly as it is, instead of renaming it where it lies.
          */
         val asCopy: Boolean = false,
+        /** Whether the person said that the font is theirs, or theirs to change with leave. */
+        val owned: Boolean = false,
+        /** Audits the same file again with another answer to that; null where the file was not theirs to choose (the sample). */
+        val reread: ((own: Boolean) -> ImportReview)? = null,
     ) : ImportState {
         private val candidate: ImportCandidate? get() = (review as? ImportReview.Ready)?.candidate
 
@@ -72,6 +76,9 @@ sealed interface ImportState {
 
         /** Whether the choice between renaming the `.ufo` in place and importing a renamed copy is on offer: a UFO folder that reserves a name. */
         val offersCopy: Boolean get() = needsName && candidate?.ufoFolder != null
+
+        /** Whether to ask if the font is the person's own: where its licence refuses others, or asks them for a new name. */
+        val asksWhoseItIs: Boolean get() = reread != null && (owned || needsName || review is ImportReview.Refused)
 
         /** The name of the `.ufo` folder the choice is about, when [offersCopy]. */
         val ufoFolder: String? get() = candidate?.ufoFolder
@@ -83,9 +90,9 @@ sealed interface ImportState {
         val whyNot: String?
             get() =
                 when {
-                    review is ImportReview.Refused -> review.audit.verdictWords
+                    review is ImportReview.Refused -> "Its licence doesn't let others change it. If the font is yours, say so first."
                     review is ImportReview.Unreadable -> review.message
-                    needsName && newName.isBlank() -> "Give the font a new name first: it reserves a name of its own."
+                    needsName && newName.isBlank() -> "Give the font a new name first, or say that it is yours: it reserves its name."
                     needsName -> nameProblem
                     else -> null
                 }
@@ -176,16 +183,19 @@ class FontImportController(
 
     /**
      * Asks for a font file, or a UFO folder, and reads and audits it, for a page that puts it into the open project (another weight of the font).
-     * No project is made and [state] stays as it is.
+     * No project is made and [state] stays as it is. [own] is whether the open project's font is the person's own: then so is another weight of it.
      */
-    suspend fun read(ufoFolder: Boolean): ReadFont {
+    suspend fun read(
+        ufoFolder: Boolean,
+        own: Boolean = false,
+    ): ReadFont {
         if (mutableState.value != ImportState.Idle) return ReadFont.Failed("Another font is being opened. Finish or close that first.")
         return try {
             when (val picked = if (ufoFolder) picker.pickUfoFolder() else picker.pickFont()) {
                 PickResult.Cancelled -> ReadFont.None
                 is PickResult.Failed -> ReadFont.Failed(picked.message)
-                is PickResult.Font -> ReadFont.Read(withContext(reviewDispatcher) { reviewFontFile(picked.name, picked.bytes) })
-                is PickResult.Ufo -> ReadFont.Read(withContext(reviewDispatcher) { picked.folder.review() })
+                is PickResult.Font -> ReadFont.Read(withContext(reviewDispatcher) { reviewFontFile(picked.name, picked.bytes, own) })
+                is PickResult.Ufo -> ReadFont.Read(withContext(reviewDispatcher) { picked.folder.review(own) })
             }
         } catch (e: CancellationException) {
             throw e
@@ -226,12 +236,12 @@ class FontImportController(
 
                         is PickResult.Font -> {
                             mutableState.value = ImportState.Reading(from, picked.name)
-                            showAudit(from, withContext(reviewDispatcher) { reviewFontFile(picked.name, picked.bytes) }, sample = false)
+                            showAudit(from) { own -> reviewFontFile(picked.name, picked.bytes, own) }
                         }
 
                         is PickResult.Ufo -> {
                             mutableState.value = ImportState.Reading(from, picked.folder.name)
-                            showAudit(from, withContext(reviewDispatcher) { picked.folder.review() }, sample = false)
+                            showAudit(from) { own -> picked.folder.review(own) }
                         }
                     }
                 } catch (e: CancellationException) {
@@ -246,10 +256,19 @@ class FontImportController(
             }
     }
 
+    /** Shows what [read] finds, as a font of somebody else's until the person says that it is [owned]. */
+    private suspend fun showAudit(
+        from: DeckSection?,
+        owned: Boolean = false,
+        read: (own: Boolean) -> ImportReview,
+    ) = showAudit(from, withContext(reviewDispatcher) { read(owned) }, sample = false, owned, read)
+
     private suspend fun showAudit(
         from: DeckSection?,
         review: ImportReview,
         sample: Boolean,
+        owned: Boolean = false,
+        reread: ((own: Boolean) -> ImportReview)? = null,
     ) {
         val candidate = (review as? ImportReview.Ready)?.candidate
         // A UFO that is adopted in place needs no folder, but one that reserves a name may be imported as a copy instead.
@@ -263,7 +282,39 @@ class FontImportController(
             }
         val where = if (candidate != null) whereText(candidate, parent, projectNameFor(candidate, ""), asCopy = false) else ""
         mutableState.value =
-            ImportState.Auditing(from, review, sample, parent, newName = "", nameProblem = null, where = where, error = null)
+            ImportState.Auditing(
+                from,
+                review,
+                sample,
+                parent,
+                newName = "",
+                nameProblem = null,
+                where = where,
+                error = null,
+                owned = owned,
+                reread = reread,
+            )
+    }
+
+    /**
+     * The person's answer to whose font this is: with [owned] it is theirs, or theirs to change with leave from its owner, so its licence
+     * refuses nothing and its name can stay. The file is audited again with the answer.
+     */
+    fun setOwned(owned: Boolean) {
+        val current = mutableState.value as? ImportState.Auditing ?: return
+        val reread = current.reread ?: return
+        if (!current.asksWhoseItIs || current.owned == owned) return
+        mutableState.value = ImportState.Reading(current.from, current.review.fileName)
+        job =
+            scope.launch {
+                try {
+                    showAudit(current.from, owned, reread)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    if (isActive) mutableState.value = current.copy(error = "That could not be read again: ${e.message ?: e::class.simpleName}.")
+                }
+            }
     }
 
     /** Sets the new family name a font that reserves one must be imported under, checking it against the reserved names. */

@@ -142,7 +142,7 @@ class CheckMemory {
 }
 
 /**
- * Runs Check: layer two (Candlepunch's own fifteen checks over the project's UFO) and layer one (compile the
+ * Runs Check: layer two (Candlepunch's own sixteen checks over the project's UFO) and layer one (compile the
  * project with the platform's compiler, then run the googlefonts profile of Fontspector or Fontbakery on the
  * binary). It holds no Compose and no platform code: the compiler and the checker come in as interfaces, so
  * the same class runs on a computer, where both are real, and on a phone or in a browser, where they say they

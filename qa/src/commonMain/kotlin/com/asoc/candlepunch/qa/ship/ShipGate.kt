@@ -17,7 +17,7 @@ import com.asoc.candlepunch.qa.report.plain
 enum class BlockerSource(
     val label: String,
 ) {
-    /** Candlepunch's own fifteen checks over the project's UFO. */
+    /** Candlepunch's own sixteen checks over the project's UFO. */
     LAYER_TWO("Check"),
 
     /** Google Fonts' own profile, run by Fontbakery or Fontspector on a compiled binary. */
@@ -193,9 +193,9 @@ private fun undrawnBlocker(found: UndrawnWeight): ShipBlocker {
 
 /**
  * What no font file goes out without, wherever it goes: a name of its own, a licence that says what others may do, and in every weight it says
- * it has a drawing of that weight.
+ * it has a drawing of that weight, and something to see in every letter it answers to.
  */
-private val ALWAYS_NEEDED = setOf(ReviewOrder.NAMES, ReviewOrder.LICENCE, NOT_DRAWN)
+private val ALWAYS_NEEDED = setOf(ReviewOrder.BLANK, ReviewOrder.NAMES, ReviewOrder.LICENCE, NOT_DRAWN)
 
 /**
  * The gate for a compiled binary alone: the fails of Google Fonts' own profile on it, and nothing of layer two. [embeddingStated] is whether

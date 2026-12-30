@@ -279,10 +279,47 @@ class FontImportControllerTest {
             val refused = assertIs<ImportReview.Refused>(auditing.review)
             assertEquals(ImportVerdict.REFUSED, refused.audit.verdict)
             assertFalse(auditing.canImport)
-            assertEquals(refused.audit.verdictWords, auditing.whyNot)
+            assertEquals("Its licence doesn't let others change it. If the font is yours, say so first.", auditing.whyNot)
             h.controller.confirm()
             assertIs<ImportState.Auditing>(h.stateNow(), "Import stays off")
             assertNull(h.workspace.current.value)
+        }
+
+    @Test
+    fun aRefusedFontOpensOnceThePersonSaysItIsTheirs() =
+        runBlocking {
+            val h = Harness(picking(ImportFixtures.proprietaryPoppins(), "Proprietary.ttf"))
+            h.controller.openFont(DeckSection.HOME)
+            val refused = h.awaitState { it is ImportState.Auditing } as ImportState.Auditing
+            assertTrue(refused.asksWhoseItIs)
+            h.controller.setOwned(true)
+            val own = h.awaitState { it is ImportState.Auditing && it.owned } as ImportState.Auditing
+            assertEquals(ImportVerdict.YOURS, assertIs<ImportReview.Ready>(own.review).candidate.audit.verdict)
+            assertTrue(own.canImport && !own.needsName)
+            h.controller.setOwned(false)
+            val back = h.awaitState { it is ImportState.Auditing && !it.owned } as ImportState.Auditing
+            assertIs<ImportReview.Refused>(back.review, "taking it back refuses the font again")
+
+            h.controller.setOwned(true)
+            h.awaitState { it is ImportState.Auditing && it.owned }
+            h.controller.confirm()
+            h.awaitImported(1)
+            assertTrue(h.workspace.current.value!!.state.value.meta.manifest.brief.own)
+        }
+
+    @Test
+    fun theOwnerOfAReservedNameKeepsIt() =
+        runBlocking {
+            val h = Harness(picking(fontBytes("data/learn-faces/limelight/Limelight-Regular.ttf"), "Limelight-Regular.ttf"))
+            h.controller.openFont(DeckSection.HOME)
+            h.awaitState { it is ImportState.Auditing }
+            h.controller.setOwned(true)
+            val own = h.awaitState { it is ImportState.Auditing && it.owned } as ImportState.Auditing
+            assertFalse(own.needsName)
+            h.controller.confirm()
+            h.awaitImported(1)
+            val font = h.workspace.current.value!!.state.value.font
+            assertTrue("Limelight" in font.masters.single().ufo.fontInfo.familyName.orEmpty())
         }
 
     @Test
@@ -293,7 +330,7 @@ class FontImportControllerTest {
             val first = h.awaitState { it is ImportState.Auditing } as ImportState.Auditing
             assertTrue(first.needsName)
             assertFalse(first.canImport)
-            assertEquals("Give the font a new name first: it reserves a name of its own.", first.whyNot)
+            assertEquals("Give the font a new name first, or say that it is yours: it reserves its name.", first.whyNot)
             h.controller.confirm()
             assertIs<ImportState.Auditing>(h.stateNow(), "Import is off until there is a new name")
 

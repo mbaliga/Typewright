@@ -19,6 +19,8 @@ class CheckInputs(
     val corpus: NodeEconomyCorpus? = null,
     val provenance: ImportProvenance? = null,
     val otherMasters: List<MasterNames> = emptyList(),
+    /** Whether the names and the licence are the person's own, so that a name the licence reserves is reserved for them. */
+    val ownsNames: Boolean = false,
 )
 
 /**
@@ -27,11 +29,12 @@ class CheckInputs(
  * A Google Fonts reviewer opens the drawing first, so the groups run Outlines, Metrics, Provenance,
  * Names, Licence ([CheckGroup]'s own order). Inside a group what fails comes first, then what warns,
  * then what could not be measured, then what passes. Items of the same severity keep the order below,
- * which is the order a reviewer meets them in: the point count and the curves, then overshoot and
+ * which is the order a reviewer meets them in: letters with nothing drawn, the point count and the curves, then overshoot and
  * alignment, then extrema, then the four small outline heuristics, then anchors; the metrics; the source;
  * the names; the licence.
  */
 object ReviewOrder {
+    const val BLANK = "outlines/blank-letters"
     const val NODE_ECONOMY = "outlines/node-economy"
     const val CURVES_ARE_POLYGONS = "outlines/curves-are-polygons"
     const val OVERSHOOT = "outlines/overshoot"
@@ -51,6 +54,7 @@ object ReviewOrder {
     /** Every check's id, in the order a reviewer meets them. */
     val ALL: List<String> =
         listOf(
+            BLANK,
             NODE_ECONOMY,
             CURVES_ARE_POLYGONS,
             OVERSHOOT,
@@ -86,7 +90,7 @@ object ReviewOrder {
 }
 
 /**
- * Runs the fifteen layer-two checks over [inputs] and returns the report, sorted by [ReviewOrder], with
+ * Runs the sixteen layer-two checks over [inputs] and returns the report, sorted by [ReviewOrder], with
  * [layerOne] attached when it has run. It is a pure function of its arguments: the same project and the
  * same corpus give an equal report every time, and it measures the UFO, never a compiled binary (a
  * compiler changes point counts, so measuring the binary would judge the compiler, not the drawing).
@@ -103,6 +107,7 @@ fun buildCheckReport(
         }
     val items =
         listOf(
+            blankItem(inputs),
             nodeEconomyItem(inputs, economy),
             curvesArePolygonsItem(inputs),
             overshootItem(inputs),

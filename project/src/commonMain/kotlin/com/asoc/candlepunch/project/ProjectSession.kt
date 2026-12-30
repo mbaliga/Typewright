@@ -853,7 +853,7 @@ class ProjectSession private constructor(
                         when {
                             lease != null -> null
                             shut -> "This folder can't be written to, so the project is open to look at. Save a copy to change it."
-                            else -> "This project is open elsewhere; changes here won't be saved."
+                            else -> "This project is open elsewhere; changes here won't be saved. Close it there, then open it here again."
                         }
                     // Before anything is saved: what could not be read stays beside the file that takes its place.
                     if (lease != null) {

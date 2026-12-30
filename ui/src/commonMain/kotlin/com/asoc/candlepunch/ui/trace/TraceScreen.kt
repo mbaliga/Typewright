@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.engine.trace.TraceParameters
 import com.asoc.candlepunch.engine.trace.TraceStage
 import com.asoc.candlepunch.project.EditResult
@@ -54,6 +55,7 @@ import com.asoc.candlepunch.ui.check.BoxPlotSpec
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
+import com.asoc.candlepunch.ui.learn.flattenContours
 import com.asoc.candlepunch.ui.project.NoProjectState
 import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.project.ProjectDataPacks
@@ -191,6 +193,13 @@ fun TraceScreen(
         modifier = modifier,
         metricLabels = metricLabels,
         metricLines = metricLines,
+        present =
+            if (page.asksToReplace && name != null && master != null) {
+                val there = master.ufo.glyphs.firstOrNull { it.name == name }
+                TraceFlow.inSheetUnits(there?.flattenContours().orEmpty(), master.ufo.fontInfo)
+            } else {
+                emptyList()
+            },
     )
 }
 
@@ -290,6 +299,7 @@ fun TraceFrame(
     metricLabels: Map<Int, String> = emptyMap(),
     outcomeIsCurrent: Boolean = true,
     metricLines: List<Int> = emptyList(),
+    present: List<List<Vec2>> = emptyList(),
 ) {
     val stage = page.stage
     val count = if (outcome != null && stage != null) outcome.countAt(stage) else null
@@ -362,6 +372,7 @@ fun TraceFrame(
                     count?.onCurve,
                     metricLabels,
                     metricLines,
+                    present,
                     actions,
                 )
             }
@@ -418,6 +429,7 @@ private fun TraceBody(
     liveOnCurve: Int?,
     metricLabels: Map<Int, String>,
     metricLines: List<Int>,
+    present: List<List<Vec2>>,
     actions: TraceActions,
 ) {
     val muted = texture.muted.toColor()
@@ -457,7 +469,7 @@ private fun TraceBody(
         if (page.asksToReplace) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 BasicText(
-                    "You have a ${source.glyphName} drawn already, and it is not approved. Put this trace in its place?",
+                    "You have a ${source.glyphName} of your own, the dashed one, and it is not approved. Put this trace in its place?",
                     style = sentence(fg, 12.5, FontWeight.SemiBold),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
@@ -472,7 +484,7 @@ private fun TraceBody(
         }
     }
     val drawing: @Composable (Modifier) -> Unit = { room ->
-        TraceCanvas(texture, source, outcome, page.stage, page.raster, metricLabels, metricLines, room)
+        TraceCanvas(texture, source, outcome, page.stage, page.raster, metricLabels, metricLines, room, present)
     }
     val foot = LocalDeckClearance.current
     BoxWithConstraints(Modifier.fillMaxSize()) {

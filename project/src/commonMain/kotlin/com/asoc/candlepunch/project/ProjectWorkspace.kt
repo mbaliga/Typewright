@@ -81,10 +81,11 @@ class ProjectWorkspace(
     /**
      * Opens the project at [location]; on success it becomes [current], its recents entry is updated, and the project it
      * replaces is saved and closed. A project that is open already is answered as it is, undo history and all: opening it
-     * a second time would find its own write lease and come back read-only.
+     * a second time would find its own write lease and come back read-only. One that is open only to look at is opened again, since what kept
+     * it from being changed (another window, a disc that was not in) may be gone.
      */
     suspend fun open(location: ProjectLocation): OpenResult {
-        currentFlow.value?.takeIf { it.store.location == location }?.let { return OpenResult.Opened(it) }
+        currentFlow.value?.takeIf { it.store.location == location && it.readOnly == null }?.let { return OpenResult.Opened(it) }
         if (!readyToLeave()) return OpenResult.StillUnsaved(currentName())
         val store =
             when (val lookup = storage.storeFor(location)) {

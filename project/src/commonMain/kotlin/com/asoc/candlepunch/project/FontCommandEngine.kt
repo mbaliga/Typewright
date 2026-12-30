@@ -292,9 +292,27 @@ internal object FontCommandEngine {
                 .filter { m -> m.ufo.glyphs.any { it.name == ref.glyph } }
                 .map { GlyphRef(it.id, ref.glyph) }
                 .toSet()
-        val masters = font.masters.map { m -> m.copy(ufo = m.ufo.copy(glyphs = m.ufo.glyphs.filterNot { it.name == ref.glyph })) }
+        val masters =
+            font.masters.map { m ->
+                val glyphs = m.ufo.glyphs.filterNot { it.name == ref.glyph }
+                m.copy(ufo = m.ufo.copy(glyphs = glyphs, kerningInfo = withoutInKerning(m.ufo.kerningInfo, ref.glyph)))
+            }
         return RawOutcome.Applied(font.copy(masters = masters, locks = font.locks - refs), refs)
     }
+
+    /** [kerning] with nothing in it that names the glyph [gone]: neither a pair nor a member of a group. */
+    private fun withoutInKerning(
+        kerning: UfoKerning,
+        gone: String,
+    ): UfoKerning =
+        kerning.copy(
+            groups = kerning.groups.mapValues { (_, members) -> if (gone in members) members - gone else members },
+            kerning =
+                kerning.kerning
+                    .filterKeys { it != gone }
+                    .mapValues { (_, seconds) -> if (gone in seconds) seconds - gone else seconds }
+                    .filterValues { it.isNotEmpty() },
+        )
 
     private fun renameGlyph(
         font: FontState,

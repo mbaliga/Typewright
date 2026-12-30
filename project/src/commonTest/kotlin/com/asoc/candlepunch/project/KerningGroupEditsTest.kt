@@ -168,4 +168,36 @@ class KerningGroupEditsTest {
         assertEquals(kerning.kerning, applied(edit).kerning)
         assertIs<GroupEdit.Refused>(KerningGroupEdits.delete(master, kerning, "public.kern1.none", others = emptyMap()))
     }
+
+    /** A font of two weights with the same groups and values of their own, after [edit]. */
+    private fun inBothWeights(edit: GroupEdit): Pair<UfoKerning, UfoKerning> {
+        val run = assertIs<GroupEdit.Run>(edit)
+        val regular = Fixtures.master(ufo = Fixtures.ufoProject().copy(kerningInfo = kerning))
+        val bold = FontWeights.copyOf(Fixtures.fontState(regular), regular, 700, "Fixture-Bold.ufo")
+        val heavier = bold.copy(ufo = bold.ufo.copy(kerningInfo = boldKerning))
+        val font = Fixtures.fontState(regular).copy(masters = listOf(regular, heavier))
+        val (result, after) = FontCommandEngine.applyWithState(font, run.command, Fixtures.EPOCH)
+        assertIs<EditResult.Applied>(result)
+        return after.master("regular")!!.ufo.kerningInfo to after.master("bold")!!.ufo.kerningInfo
+    }
+
+    private val boldKerning = kerning.copy(kerning = mapOf(o to mapOf(round2 to -35.0), "V" to mapOf(round2 to -70.0)))
+
+    @Test
+    fun renamingAGroupKeepsItsKerningInEveryWeight() {
+        val (regular, bold) = inBothWeights(KerningGroupEdits.rename(master, kerning, round2, "bowl", mapOf("bold" to boldKerning)))
+        val renamed = "public.kern2.bowl"
+        assertEquals(-20.0, regular.kerning.getValue(o)[renamed])
+        assertEquals(mapOf(o to mapOf(renamed to -35.0), "V" to mapOf(renamed to -70.0)), bold.kerning)
+        assertEquals(listOf("o", "c"), bold.groups[renamed])
+    }
+
+    @Test
+    fun deletingAGroupTakesItsEntriesOutOfEveryWeightAndCountsThemAll() {
+        val edit = KerningGroupEdits.delete(master, kerning, round2, mapOf("bold" to boldKerning))
+        assertEquals("Also removed 4 kerning pairs that named it, counted in every weight.", assertIs<GroupEdit.Run>(edit).note)
+        val (regular, bold) = inBothWeights(edit)
+        assertTrue(regular.kerning.values.none { round2 in it.keys })
+        assertEquals(emptyMap(), bold.kerning.filterValues { it.isNotEmpty() })
+    }
 }

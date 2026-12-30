@@ -453,4 +453,51 @@ class TraceFlowTest {
                 .read("<svg viewBox='0 0 10 10'><path d='$d'/></svg>")
         return assertIs<com.asoc.candlepunch.ui.capture.SvgReading.Drawing>(reading).contours
     }
+
+    @Test
+    fun aLetterDrawnByHandIsAskedAboutBeforeATraceTakesItsPlace() {
+        val captured = captured()
+        val ref = GlyphRef(captured.master.id, "T")
+        assertIs<EditResult.Applied>(captured.session.execute(Unlock(ref)))
+        val t = captured.source("T")
+        val params = TraceParameters()
+        val outcome = TraceRunner.run(t, params)
+        val before = captured.session.state.value
+        val page = TracePageState()
+        acceptTrace(SampleProject.openProject(captured.workspace), t, outcome, params, listOf(t), null, page)
+        assertTrue(page.asksToReplace)
+        assertEquals(before, captured.session.state.value, "nothing is replaced until the person says so")
+        acceptTrace(SampleProject.openProject(captured.workspace), t, outcome, params, listOf(t), null, page, replace = true)
+        assertFalse(page.asksToReplace)
+        assertTrue(TraceFlow.isLocked(captured.session.state.value, captured.master.id, "T"))
+        assertEquals(outcome.contours, captured.font.glyph(ref)!!.contours)
+    }
+
+    @Test
+    fun aLetterComesInAtTheSizeOfAFontOnAnotherEm() {
+        val captured = captured()
+        val master = captured.master
+        val info = master.ufo.fontInfo.copy(unitsPerEm = 2048, xHeight = 1082, capHeight = 1409, ascender = 1409, descender = -431)
+        val fresh = master.copy(ufo = master.ufo.copy(fontInfo = info, glyphs = emptyList()))
+        val t = captured.source("T")
+        val lines = TraceFlow.metricLines(info, t.script)
+        assertTrue(688 in lines && 528 in lines, "the font's heights, in the units a sheet is traced in: $lines")
+        assertEquals("CAP HEIGHT 1409 / ASCENDER 1409", TraceFlow.metricLabels(info, t.script)[688], "and named by the font's own number")
+
+        val outcome = TraceRunner.run(t, TraceParameters(metricLines = lines))
+        val font = com.asoc.candlepunch.project.FontState(listOf(fresh), emptyMap())
+        val (result, after) =
+            com.asoc.candlepunch.project.FontCommandEngine.applyWithState(
+                font,
+                TraceFlow.acceptCommand(font, fresh, t, outcome),
+                kotlin.time.Instant.fromEpochSeconds(0),
+            )
+        assertIs<EditResult.Applied>(result)
+        val drawn = checkNotNull(after.glyph(GlyphRef(fresh.id, "T")))
+        val traced = outcome.contours.flatMap { it.points }.maxOf { it.point.y }
+        val top = drawn.contours.flatMap { it.points }.maxOf { it.point.y }
+        assertTrue(kotlin.math.abs(top - traced * 2.048) <= 2.0, "$traced on the sheet is $top in the font")
+        if (traced == 688) assertEquals(1409, top, "a point on the cap line is on it exactly")
+        assertTrue(drawn.advanceWidth > 1000, "the width is in the font's units too: ${drawn.advanceWidth}")
+    }
 }

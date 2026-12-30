@@ -83,12 +83,14 @@ sealed interface ImportReview {
 fun reviewFontFile(
     fileName: String,
     bytes: ByteArray,
+    /** Whether the person said that the font is theirs, or theirs to change with leave ([auditLicence]). */
+    own: Boolean = false,
 ): ImportReview {
     unreadableKind(fileName, bytes)?.let { return it }
     return try {
         // The audit comes first and reads only the name table, `OS/2` and the other small tables: a font whose
         // licence withholds modification is refused without a single outline having been decoded.
-        val audit = auditLicence(fileName, readSfntFontInfo(bytes), AuditSource.FONT_FILE)
+        val audit = auditLicence(fileName, readSfntFontInfo(bytes), AuditSource.FONT_FILE, own = own)
         if (!audit.canImport) return ImportReview.Refused(audit)
         val font = readSfntFont(bytes)
         val converted = font.toUfoProject()
@@ -116,10 +118,12 @@ fun reviewUfoFolder(
     licenceFiles: List<String> = emptyList(),
     /** Every file of a UFO that lies in no folder of its own (one unpacked from a zip), which can only be brought into a new project. */
     whole: Map<String, ByteArray>? = null,
+    /** As for [reviewFontFile]. */
+    own: Boolean = false,
 ): ImportReview =
     try {
         // As for a font file, the audit is made from the font info alone and a refused UFO's glyphs are never parsed.
-        val audit = auditLicence(folderName, readUfoFontInfo(files), AuditSource.UFO, licenceFiles)
+        val audit = auditLicence(folderName, readUfoFontInfo(files), AuditSource.UFO, licenceFiles, own)
         if (!audit.canImport) {
             ImportReview.Refused(audit)
         } else {

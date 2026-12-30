@@ -49,7 +49,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asoc.candlepunch.project.capture.CaptureManifest
 import com.asoc.candlepunch.project.imports.scriptCoverage
+import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.qa.corpus.NodeEconomyVerdict
 import com.asoc.candlepunch.ui.brief.LocalOpenBrief
 import com.asoc.candlepunch.ui.deck.DeckRight
@@ -223,6 +225,23 @@ fun HomeScreen(
     }
 }
 
+/** What to say of the lists beside the font ([paths]) that could not be read when the project was opened, or null when all could. */
+internal fun startedEmpty(paths: List<String>): String? {
+    if (paths.isEmpty()) return null
+    val lists =
+        paths
+            .map {
+                when (it) {
+                    CaptureManifest.PATH -> "the list of your photographs"
+                    ScrapbookManifest.PATH -> "your scrapbook"
+                    else -> "your Workbook answers"
+                }
+            }.distinct()
+    val named = if (lists.size == 1) lists.single() else lists.dropLast(1).joinToString(", ") + " and " + lists.last()
+    val them = if (lists.size == 1) "it starts empty" else "they start empty"
+    return "${named.replaceFirstChar { it.uppercase() }} could not be read, so $them. The font is whole, and the damaged files are kept in the project's folder."
+}
+
 /** The views of the Font place: the four on the navbar's upper band, and the character set, which lies under the glyphs. */
 enum class HomeView {
     SPECIMEN,
@@ -305,8 +324,9 @@ private fun SpecimenView(
     val coverage = remember(font) { scriptCoverage(font.glyphs.flatMapTo(HashSet()) { it.unicodes }) }
     val word = remember(font) { font.showWord(HERO_WORD) }
     val snapshot = remember(project.state) { loadWorkbookCampaignSnapshot(project) }
+    val unreadable = project.session.openReport.unreadable
     val facts: @Composable (Boolean) -> Unit = {
-        said?.let {
+        listOfNotNull(said, startedEmpty(unreadable)).forEach {
             BasicText(text = it, style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = fg))
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -3,7 +3,11 @@
 package com.asoc.candlepunch.ui.trace
 
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
+import com.asoc.candlepunch.core.geometry.Contour
 import com.asoc.candlepunch.core.geometry.Glyph
+import com.asoc.candlepunch.core.geometry.Point
+import com.asoc.candlepunch.core.geometry.Vec2
+import com.asoc.candlepunch.core.geometry.withSmoothKept
 import com.asoc.candlepunch.engine.trace.TraceParameters
 import com.asoc.candlepunch.project.AcceptTrace
 import com.asoc.candlepunch.project.AddGlyph
@@ -21,19 +25,60 @@ import com.asoc.candlepunch.scripts.sheets.PaperSize
 import com.asoc.candlepunch.scripts.sheets.PrintScript
 import com.asoc.candlepunch.scripts.sheets.SheetLayout
 import com.asoc.candlepunch.ui.capture.TraceSource
+import kotlin.math.roundToInt
 
 /** The decisions around Trace that are not drawing: which lines a point snaps to, what Accept sends the project, and which glyph comes next. */
 object TraceFlow {
+    /** How many units of the font one unit of a sheet is: every sheet is drawn on an em of 1000, and a font may be on 2048 or any other. */
+    fun unitsPerSheetUnit(info: UfoFontInfo): Double = (info.unitsPerEm?.takeIf { it > 0 } ?: SHEET_EM) / SHEET_EM.toDouble()
+
+    /** [y], a height of the font's, in the units of a sheet, which is what a drawing is traced in. */
+    private fun onSheet(
+        y: Int,
+        info: UfoFontInfo,
+    ): Int = (y / unitsPerSheetUnit(info)).roundToInt()
+
+    /** [contours], traced in the units of a sheet, in those of the font: a point on one of the font's own heights is on it exactly. */
+    internal fun inFontUnits(
+        contours: List<Contour>,
+        info: UfoFontInfo,
+    ): List<Contour> {
+        val scale = unitsPerSheetUnit(info)
+        if (scale == 1.0) return contours
+        val heights = ownHeights(info).associateBy { onSheet(it, info) }
+        return contours.map { contour ->
+            contour
+                .copy(
+                    points =
+                        contour.points.map {
+                            val y = heights[it.point.y] ?: (it.point.y * scale).roundToInt()
+                            it.copy(point = Point((it.point.x * scale).roundToInt(), y))
+                        },
+                ).withSmoothKept(contour)
+        }
+    }
+
+    /** [contours] of the font's in the units of a sheet, to be shown beside a trace. */
+    internal fun inSheetUnits(
+        contours: List<List<Vec2>>,
+        info: UfoFontInfo,
+    ): List<List<Vec2>> {
+        val scale = unitsPerSheetUnit(info)
+        return contours.map { line -> line.map { Vec2(it.x / scale, it.y / scale) } }
+    }
+
+    private fun ownHeights(info: UfoFontInfo): List<Int> = listOfNotNull(0, info.xHeight, info.capHeight, info.ascender, info.descender)
+
     /**
-     * The heights the Snap stage may move a point onto: the project's own baseline, x-height, cap height, ascender and descender
-     * where its font info sets them, and otherwise the guides the template was drawn against. A value the font does not set is
+     * The heights the Snap stage may move a point onto, in the units of a sheet: the project's own baseline, x-height, cap height, ascender
+     * and descender where its font info sets them, and otherwise the guides the template was drawn against. A value the font does not set is
      * never invented.
      */
     fun metricLines(
         info: UfoFontInfo,
         script: PrintScript,
     ): List<Int> {
-        val own = listOfNotNull(0, info.xHeight, info.capHeight, info.ascender, info.descender)
+        val own = ownHeights(info).map { onSheet(it, info) }
         val fromTemplate =
             SheetLayout
                 .of(PaperSize.A4, script)
@@ -60,7 +105,10 @@ object TraceFlow {
             )
         val labels = LinkedHashMap<Int, String>()
         if (info.xHeight != null || info.capHeight != null) {
-            for ((y, name) in own) labels[y] = (labels[y]?.let { "$it / " } ?: "") + "$name $y"
+            for ((y, name) in own) {
+                val at = onSheet(y, info)
+                labels[at] = (labels[at]?.let { "$it / " } ?: "") + "$name $y"
+            }
         } else {
             for (line in SheetLayout.of(PaperSize.A4, script).guides.lines) labels[line.y] = line.label
         }
@@ -107,12 +155,14 @@ object TraceFlow {
         val ref = GlyphRef(master.id, source.glyphName)
         val existing = master.ufo.glyphs.firstOrNull { it.name == source.glyphName }
         val fresh = existing == null || existing.contours.isEmpty()
-        val added = Glyph(source.glyphName, outcome.suggestedAdvance, emptyList(), unicodes = listOfNotNull(source.codePoint))
+        val info = master.ufo.fontInfo
+        val advance = (outcome.suggestedAdvance * unitsPerSheetUnit(info)).roundToInt()
+        val added = Glyph(source.glyphName, advance, emptyList(), unicodes = listOfNotNull(source.codePoint))
         val boxed =
             (existing ?: added).let {
                 it.copy(
-                    contours = outcome.contours,
-                    advanceWidth = if (fresh) outcome.suggestedAdvance else it.advanceWidth,
+                    contours = inFontUnits(outcome.contours, info),
+                    advanceWidth = if (fresh) advance else it.advanceWidth,
                 )
             }
         val placed = if (source.script == PrintScript.LATIN) ScanSpacing.place(master.ufo, boxed) else ScanSpacing.Placed(boxed)
@@ -174,4 +224,7 @@ object TraceFlow {
             else -> names.firstOrNull { !done(it) } ?: names.firstOrNull()
         }
     }
+
+    /** The em of the printed sheets and the drawing templates. */
+    private const val SHEET_EM = 1000
 }

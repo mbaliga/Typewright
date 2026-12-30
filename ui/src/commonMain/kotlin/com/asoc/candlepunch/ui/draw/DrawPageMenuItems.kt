@@ -7,7 +7,8 @@ package com.asoc.candlepunch.ui.draw
  * a person reaches for most from the same registry as the radial and the palette, Layers, and the
  * destructive row last, marked ●. A command that cannot run is still listed, with its reason in place of
  * its keys, and running it says the reason instead of doing nothing. Only commands that exist are listed:
- * the board's Undo history and Guides panel are not built. The Layers row is there only when [build] is
+ * the board's Undo history and Guides panel are not built. Renaming and deleting are of the letter itself, in every weight, so they are
+ * here and not among the commands on its outline. The Layers row is there only when [build] is
  * given somewhere to show the layers panel: the desktop frame's tool rail already has its own layers
  * section, and a row that did nothing there would be a lie.
  */
@@ -56,9 +57,11 @@ object DrawPageMenuItems {
         layers?.let { items += it }
         lines?.let { items += it }
         otherWeight?.let { items += PageMenuEntry(if (otherWeightShown) "Hide $it behind" else "Show $it behind", run = onOtherWeight) }
+        items += PageMenuEntry("Rename letter…") { controller.renaming = true }
         commands["clear"]?.let { command ->
             items += PageMenuEntry("● ${command.label}", reason = command.reason, run = runnerFor(controller, command))
         }
+        items += PageMenuEntry("● Delete letter", reason = controller.whyNotDeleted(), run = controller::deleteLetter)
         return items
     }
 

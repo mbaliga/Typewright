@@ -174,7 +174,15 @@ data class Brief(
     val ethos: Ethos? = null,
     /** True for a project that began as a font file somebody had compiled, and not as the sources of one. */
     val compiled: Boolean = false,
-)
+    /**
+     * True for a font that was opened and that the person said is theirs, or theirs to change with leave: its licence and the names it reserves
+     * bind others and not them.
+     */
+    val own: Boolean = false,
+) {
+    /** Whether the person speaks for the font's names and licence: they began it, or said that it is theirs. */
+    val isTheirs: Boolean get() = own || source != BriefSource.FONT
+}
 
 /**
  * The visual language the person is aiming for, as the Brief section records it: only what they

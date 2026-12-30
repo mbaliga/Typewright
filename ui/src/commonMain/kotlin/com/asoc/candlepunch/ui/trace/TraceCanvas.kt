@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -84,6 +85,8 @@ fun TraceCanvas(
     metricLabels: Map<Int, String>,
     metricLines: List<Int> = emptyList(),
     modifier: Modifier = Modifier,
+    /** The outline the letter has now, dashed over the trace while the person is asked which of the two to keep. */
+    present: List<List<Vec2>> = emptyList(),
 ) {
     val measurer = rememberTextMeasurer()
     val view = remember(source) { TraceView.viewBox(source) }
@@ -121,6 +124,10 @@ fun TraceCanvas(
         val onlyRaster = stage == TraceStage.CAPTURE
         if (raster != null && source is TraceSource.Raster && (showRaster || onlyRaster)) {
             drawRasterGhost(raster, source, ::at, ink.copy(alpha = if (onlyRaster) 0.85f else RASTER_GHOST_ALPHA))
+        }
+        if (present.isNotEmpty()) {
+            val dashes = PathEffect.dashPathEffect(floatArrayOf(6.dp.toPx(), 4.dp.toPx()))
+            drawPath(polylinePath(present, ::at), ink, style = Stroke(1.5.dp.toPx(), join = StrokeJoin.Round, pathEffect = dashes))
         }
         if (outcome == null || stage == null) return@Canvas
         val result = outcome.stage(stage)

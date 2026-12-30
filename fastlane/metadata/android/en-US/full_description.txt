@@ -9,9 +9,9 @@ WHAT IS IN THIS VERSION
 • Draw: pen, knife, curve tools, boolean, stroke, anchors and metric lines, with a live count of the points in each letter compared with how published fonts are built.
 • Space: sidebearings, kerning and kerning groups.
 • Build: a TrueType font file, made on your phone, and a repository folder for Google Fonts with everything it needs.
-• Check: Google Fonts' own checks on the finished font, run on your phone, and fifteen checks of its sources, shown with the numbers behind them. Where a check is our own rule of thumb, it says so.
+• Check: Google Fonts' own checks on the finished font, run on your phone, and sixteen checks of its sources, shown with the numbers behind them. Where a check is our own rule of thumb, it says so.
 • Learn: how letterforms are built, with real fonts.
-• Open a font you already have (a TrueType .ttf file, or a UFO in a .zip) and work on it.
+• Open a font you already have (a TrueType .ttf file, or a UFO in a .zip) and work on it, if its licence allows changes or it is yours.
 • Six home-screen widgets for your progress, saves, recent projects and the Workbook. They never show a project's name.
 • Your project is a folder of plain UFO and JSON files, the format FontForge, Glyphs and RoboFont read.
 

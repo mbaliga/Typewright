@@ -18,7 +18,7 @@ import com.asoc.candlepunch.qa.corpus.NodeEconomyPack
 import com.asoc.candlepunch.qa.corpus.Quartiles
 import com.asoc.candlepunch.qa.corpus.StyleClass
 
-/** Small, exact fixtures for the report's tests: a clean font that passes all fifteen checks, and the corpus it is judged by. */
+/** Small, exact fixtures for the report's tests: a clean font that passes all sixteen checks, and the corpus it is judged by. */
 internal object ReportFixtures {
     const val STYLE_KEY = "sans-geometric"
     val style = CheckStyle(STYLE_KEY, "geometric sans", heuristic = false)

@@ -821,4 +821,23 @@ class ShipControllerTest {
             assertTrue(written.keys.count { it.startsWith("sources/HyleDeco-Regular.ufo/") } > 300)
             assertEquals(listOf("repo"), parent.list()!!.toList())
         }
+
+    @Test
+    fun aSecondBuildLeavesTheFilesThePersonWroteAndSaysSo() =
+        runBlocking<Unit> {
+            val folder = File(Files.createTempDirectory("candlepunch-ship-").toFile(), "repo").apply { mkdir() }
+
+            suspend fun build(): ShipResult {
+                val c = controller()
+                c.ship(request(ShipTarget("repo", FolderTreeWriter(folder.toPath(), "repo"))))
+                return assertIs<ShipRunState.Done>(c.finished()).result
+            }
+            assertEquals(emptyList(), build().kept)
+            assertEquals(emptyList(), build().kept, "a draft nobody has touched is written again")
+            val description = File(folder, "DESCRIPTION.en_us.html")
+            description.writeText("<p>What I have to say about it.</p>")
+            val again = build()
+            assertEquals(listOf("DESCRIPTION.en_us.html"), again.kept)
+            assertEquals("<p>What I have to say about it.</p>", description.readText())
+        }
 }

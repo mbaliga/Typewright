@@ -562,4 +562,15 @@ files:
         val info = ShipFixtures.completeInfo.copy(other = listOf("openTypeOS2WeightClass" to PlistValue.PInteger(300)))
         assertTrue(ShipFixtures.plan(info).text("METADATA.pb").contains("  weight: 300\n"))
     }
+
+    @Test
+    fun anApacheFontGetsTheWholeLicenceAndNotOnlyItsName() {
+        val apache = ShipFixtures.completeInfo.copy(openTypeNameLicense = "Licensed under the Apache License, Version 2.0", openTypeNameLicenseURL = null)
+        val whole = ShipFixtures.plan(apache, mode = ShipMode.OWN_LICENCE).text("LICENSE.txt")
+        assertTrue(whole.startsWith(ShipFixtures.COPYRIGHT), whole.take(200))
+        assertTrue("TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION" in whole)
+        assertTrue("limitations under the License." in whole)
+        val older = ShipFixtures.plan(apache.copy(openTypeNameLicense = "Apache License, Version 1.1"), mode = ShipMode.OWN_LICENCE).text("LICENSE.txt")
+        assertFalse("TERMS AND CONDITIONS" in older, "another version's words are not swapped for these")
+    }
 }

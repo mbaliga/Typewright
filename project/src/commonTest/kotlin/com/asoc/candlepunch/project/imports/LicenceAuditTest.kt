@@ -239,4 +239,20 @@ class LicenceAuditTest {
         assertEquals(LicenceKind.OFL, kind)
         assertEquals("SIL Open Font License 1.1", name)
     }
+
+    @Test
+    fun theOwnersFontIsNotRefusedAndKeepsItsName() {
+        val closed = info("Proprietary. This font may not be modified.", copyright = "Copyright 2024 Me")
+        assertEquals(ImportVerdict.REFUSED, audit(closed).verdict)
+        val own = auditLicence("Mine.ttf", closed, AuditSource.FONT_FILE, own = true)
+        assertEquals(ImportVerdict.YOURS, own.verdict)
+        assertTrue(own.canImport && own.isOwn)
+        assertEquals(LicenceKind.PROPRIETARY, own.licence, "what the font states is still shown as it is")
+
+        val reserving = info(oflText, copyright = "Copyright 2024 Me, with Reserved Font Name \"Mine\".")
+        assertTrue(audit(reserving).mustRename)
+        val kept = auditLicence("Mine.ttf", reserving, AuditSource.FONT_FILE, own = true)
+        assertFalse(kept.mustRename)
+        assertEquals(listOf("Mine"), kept.reservedFontNames)
+    }
 }

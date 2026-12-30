@@ -46,6 +46,72 @@ private val ACCENTED_RANGES = listOf(0xC0..0xFF, 0x100..0x24F)
 
 private fun Glyph.hasInk(): Boolean = contours.isNotEmpty()
 
+// ---- letters with nothing drawn --------------------------------------------------------------
+
+/** The characters that are meant to show nothing: spaces, joiners, marks that steer the text, and the fillers of a few scripts. */
+private val SHOWS_NOTHING =
+    listOf(
+        0x00..0x20,
+        0x7F..0xA0,
+        0xAD..0xAD,
+        0x034F..0x034F,
+        0x061C..0x061C,
+        0x115F..0x1160,
+        0x1680..0x1680,
+        0x17B4..0x17B5,
+        0x180B..0x180F,
+        0x2000..0x200F,
+        0x2028..0x202F,
+        0x205F..0x206F,
+        0x2800..0x2800,
+        0x3000..0x3000,
+        0x3164..0x3164,
+        // Private use: what a character there shows is the font's own affair.
+        0xE000..0xF8FF,
+        0xFE00..0xFE0F,
+        0xFEFF..0xFEFF,
+        0xFFA0..0xFFA0,
+        0xFFF0..0xFFFB,
+        0x1D173..0x1D17A,
+        0xE0000..0x10FFFF,
+    )
+
+/** The glyphs of [glyphs] that a reader can type and would see nothing of. */
+internal fun blankLetters(glyphs: List<Glyph>): List<Glyph> =
+    glyphs.filter { glyph ->
+        glyph.contours.isEmpty() && glyph.components.isEmpty() && glyph.unicodes.any { code -> SHOWS_NOTHING.none { code in it } }
+    }
+
+internal fun blankItem(inputs: CheckInputs): CheckItem {
+    val blank = blankLetters(inputs.project.glyphs).map { it.name }
+    val drawn = inputs.project.glyphs.count { it.contours.isNotEmpty() || it.components.isNotEmpty() }
+    val summary =
+        when {
+            blank.isEmpty() -> {
+                "Every character the font answers to shows something, apart from the spaces and other characters that are meant to show nothing."
+            }
+
+            else -> {
+                "Nothing is drawn in ${nameList(blank)}, so a reader who types ${if (blank.size == 1) "it" else "one of them"} sees a gap " +
+                    "and no other font can step in."
+            }
+        }
+    return CheckItem(
+        id = ReviewOrder.BLANK,
+        group = CheckGroup.OUTLINES,
+        title = "Letters with nothing drawn",
+        detail = if (blank.isEmpty()) null else "${blank.size} of ${blank.size + drawn}",
+        severity = if (blank.isEmpty()) Severity.PASS else Severity.FAIL,
+        summary = summary,
+        reviewerQuote = null,
+        action = blank.firstOrNull()?.let { CheckAction("Open $it in Draw", CheckRoute.OpenDraw(it)) },
+        basis = Basis.PUBLISHED,
+        basisNote = "A character a font maps is one it promises to show; Google Fonts' own checks look for empty glyphs too.",
+        raw = "characters mapped to an empty glyph: ${if (blank.isEmpty()) "none" else blank.joinToString(", ")}",
+        letters = blank.size.takeIf { it > 0 },
+    )
+}
+
 // ---- node economy ----------------------------------------------------------------------------
 
 internal fun nodeEconomyItem(

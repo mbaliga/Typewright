@@ -204,4 +204,21 @@ class ProjectWorkspaceTest {
             val status = created.session.saveStatus.value
             assertTrue(status is SaveStatus.Saved || status is SaveStatus.TabOnly)
         }
+
+    @Test
+    fun aProjectOpenOnlyToLookAtIsOpenedAfreshOnceTheOtherWindowLetsGo() =
+        runTest {
+            val (workspace, storage) = workspace(backgroundScope)
+            val location = (workspace.create(root, spec()) as CreateResult.Created).session.store.location
+            workspace.closeCurrent()
+            val elsewhere = (storage.storeFor(location) as StoreLookup.Available).store.acquireWriteLease()!!
+            val looking = assertIs<OpenResult.Opened>(workspace.open(location)).session
+            assertNotNull(looking.readOnly)
+            assertNotNull(assertIs<OpenResult.Opened>(workspace.open(location)).session.readOnly, "the other window still has it")
+
+            elsewhere.release()
+            val again = assertIs<OpenResult.Opened>(workspace.open(location)).session
+            assertNull(again.readOnly)
+            assertEquals(again, workspace.current.value)
+        }
 }

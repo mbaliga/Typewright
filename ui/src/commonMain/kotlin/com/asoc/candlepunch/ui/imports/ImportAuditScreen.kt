@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -292,10 +293,12 @@ private fun AuditFooter(
 
         is ImportReview.Refused -> {
             VerdictRow(review.audit.verdict, review.audit.verdictWords, onInk)
+            if (s.asksWhoseItIs) WhoseItIs(s, controller, onInk)
         }
 
         is ImportReview.Ready -> {
             VerdictRow(review.candidate.audit.verdict, review.candidate.audit.verdictWords, onInk)
+            if (s.asksWhoseItIs) WhoseItIs(s, controller, onInk)
             if (s.needsName) NewNameField(s, controller, onInk)
             if (s.offersCopy) CopyChoice(s, controller, onInk)
         }
@@ -441,6 +444,28 @@ private fun VerdictRow(
             )
         }
     }
+}
+
+/** The one thing the app cannot read in a font: whether the person opening it is the one its licence speaks for. */
+@Composable
+private fun WhoseItIs(
+    s: ImportState.Auditing,
+    controller: FontImportController,
+    onInk: Color,
+) = Row(
+    modifier =
+        Modifier
+            .fillMaxWidth()
+            .toggleable(value = s.owned, role = Role.Checkbox, onValueChange = controller::setOwned)
+            .heightIn(min = 44.dp),
+    horizontalArrangement = Arrangement.spacedBy(10.dp),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    BasicText(text = if (s.owned) "■" else "□", style = valueStyle(onInk))
+    BasicText(
+        text = "The font is mine, or I have leave from its owner to change it",
+        style = valueStyle(onInk).copy(fontWeight = if (s.owned) FontWeight.SemiBold else FontWeight.Normal),
+    )
 }
 
 /** The new family name a font that reserves one must be imported under: an underline field, as the canvas draws inputs. */

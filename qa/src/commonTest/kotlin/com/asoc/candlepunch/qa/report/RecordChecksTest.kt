@@ -266,6 +266,18 @@ class RecordChecksTest {
     }
 
     @Test
+    fun aNameTheOwnerReservesIsTheirsToUseAndOnlyGoogleFontsMinds() {
+        val info = clean.copy(copyright = "Copyright 2026 The Authors (https://example.org), with Reserved Font Name \"Fixture\".")
+        val own = namesItem(CheckInputs(project = ReportFixtures.project(info = info), ownsNames = true))
+        assertEquals(Severity.FAIL, own.severity)
+        assertTrue(own.googleOnly, "a font under its own terms goes out with it")
+        assertTrue("Google Fonts takes no font that reserves a name" in own.summary, own.summary)
+        val twice = namesItem(CheckInputs(project = ReportFixtures.project(info = info.copy(styleName = null)), ownsNames = true))
+        assertFalse(twice.googleOnly, "a missing style name is wrong wherever the font goes")
+        assertEquals(Severity.PASS, namesItem(CheckInputs(project = ReportFixtures.project(), ownsNames = true)).severity)
+    }
+
+    @Test
     fun aFamilyThatIsAlreadyAGoogleFontsFamilyIsAFailAndSaysWhichKind() {
         val clash = names(clean.copy(familyName = "alpha"))
         assertEquals(Severity.FAIL, clash.severity)

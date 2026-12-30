@@ -17,20 +17,20 @@ class CheckReportTest {
     private val fx = ReportFixtures
 
     @Test
-    fun aCleanFontPassesAllFifteenChecks() {
+    fun aCleanFontPassesAllSixteenChecks() {
         val report = fx.report()
         val notPassing = report.items.filter { it.severity != Severity.PASS }.map { "${it.id}: ${it.severity} ${it.summary}" }
         assertEquals(emptyList(), notPassing)
-        assertEquals(15, report.items.size)
-        assertEquals(CheckCounts(fail = 0, warn = 0, pass = 15, notMeasured = 0), report.counts)
+        assertEquals(16, report.items.size)
+        assertEquals(CheckCounts(fail = 0, warn = 0, pass = 16, notMeasured = 0), report.counts)
     }
 
     @Test
-    fun theFifteenChecksAreEachOnceAndFallInTheFiveGroups() {
+    fun theSixteenChecksAreEachOnceAndFallInTheFiveGroups() {
         val report = fx.report()
         assertEquals(ReviewOrder.ALL.sorted(), report.items.map { it.id }.sorted())
         assertEquals(
-            15,
+            16,
             report.items
                 .map { it.id }
                 .toSet()
@@ -38,7 +38,7 @@ class CheckReportTest {
         )
         assertEquals(
             mapOf(
-                CheckGroup.OUTLINES to 10,
+                CheckGroup.OUTLINES to 11,
                 CheckGroup.METRICS to 2,
                 CheckGroup.PROVENANCE to 1,
                 CheckGroup.NAMES to 1,
@@ -60,8 +60,8 @@ class CheckReportTest {
         val worse = report.copy(items = report.items.mapIndexed { i, item -> if (i < 3) item.copy(severity = Severity.FAIL) else item })
         assertEquals(0, report.counts.fail)
         assertEquals(3, worse.counts.fail)
-        assertEquals(12, worse.counts.pass)
-        assertEquals("3 fail · 0 warn · 12 pass", worse.counts.line())
+        assertEquals(13, worse.counts.pass)
+        assertEquals("3 fail · 0 warn · 13 pass", worse.counts.line())
     }
 
     @Test
@@ -135,7 +135,7 @@ class CheckReportTest {
             }
         val sorted = ReviewOrder.sorted(allWarn).map { it.id }
         assertEquals(ReviewOrder.ALL, sorted)
-        assertEquals(ReviewOrder.NODE_ECONOMY, sorted.first(), "the point count is what a reviewer meets first")
+        assertEquals(ReviewOrder.BLANK, sorted.first(), "a letter that is not there is what anybody meets first")
     }
 
     @Test
@@ -190,7 +190,7 @@ class CheckReportTest {
         assertSame(layerOne, attached.layerOne)
         assertEquals(report.items, attached.items)
         assertNull(report.layerOne)
-        assertEquals(report.counts, attached.counts, "layer one's results are counted on their own, not folded into the fifteen")
+        assertEquals(report.counts, attached.counts, "layer one's results are counted on their own, not folded into the sixteen")
     }
 
     @Test

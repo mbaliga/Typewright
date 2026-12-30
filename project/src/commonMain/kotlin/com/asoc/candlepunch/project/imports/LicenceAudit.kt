@@ -59,6 +59,9 @@ enum class ImportVerdict(
     /** There is no licence, or not one Candlepunch recognises: import is allowed, with a warning. */
     UNCERTAIN("◐", "Read the licence first", true),
 
+    /** The person says the font is theirs, or that they have leave to change it: the licence speaks to others. */
+    YOURS("✓", "Yours to change", true),
+
     /** The licence withholds the right to modify: import stays off. */
     REFUSED("●", "Not licensed for modification", false),
 }
@@ -68,7 +71,7 @@ enum class ImportVerdict(
  * the font itself says; [verdict] and [verdictWords] are the rules applied to it: an OFL or Apache
  * font is fine to modify; one that reserves a font name must be renamed; one with no licence, or
  * one Candlepunch does not recognise, is a warning; one whose licence withholds modification is
- * refused.
+ * refused, unless the person says that the font is theirs ([ImportVerdict.YOURS]).
  */
 data class ImportAudit(
     val fileName: String,
@@ -94,6 +97,9 @@ data class ImportAudit(
 
     /** Whether the new project must carry a new family name: the font reserves one. */
     val mustRename: Boolean get() = verdict == ImportVerdict.RENAME
+
+    /** Whether the person said that the font is theirs, or that they have leave to change it. */
+    val isOwn: Boolean get() = verdict == ImportVerdict.YOURS
 }
 
 /**
@@ -108,12 +114,16 @@ data class ImportAudit(
  * is [LicenceKind.USE_LIMITED] and only asks to be read; failing that, any other licence text is
  * [LicenceKind.OTHER], and no text at all is [LicenceKind.NONE]. "All rights reserved" alone is
  * not a marker: the OFL fonts' own copyright lines carry it.
+ *
+ * A licence binds everyone but the one who gives it. With [own] the person has said that they are that one, or have leave from them, so
+ * nothing is refused and no name is asked for; what the font states is kept and shown as it is.
  */
 fun auditLicence(
     fileName: String,
     info: UfoFontInfo,
     source: AuditSource,
     licenceFiles: List<String> = emptyList(),
+    own: Boolean = false,
 ): ImportAudit {
     val licenceText = info.openTypeNameLicense?.takeIf { it.isNotBlank() }
     val licenceUrl = info.openTypeNameLicenseURL?.takeIf { it.isNotBlank() }
@@ -125,6 +135,7 @@ fun auditLicence(
     val reserved = reservedFontNames(copyright, licenceText, *licenceFiles.toTypedArray())
     val verdict =
         when {
+            own -> ImportVerdict.YOURS
             kind == LicenceKind.PROPRIETARY -> ImportVerdict.REFUSED
             reserved.isNotEmpty() -> ImportVerdict.RENAME
             kind == LicenceKind.OFL || kind == LicenceKind.APACHE -> ImportVerdict.FINE
@@ -267,8 +278,11 @@ private fun verdictWords(
             }
         }
 
+        ImportVerdict.YOURS -> {
+            "You said that this font is yours, or that you have leave to change it. Its name and its licence stay as they are."
+        }
+
         ImportVerdict.REFUSED -> {
-            "This font's licence doesn't let you change it, so Import stays off. " +
-                "If the font is yours, or its owner gives you permission, ask for a copy under a licence that allows changes."
+            "This font's licence doesn't let others change it, so Import stays off unless the font is yours or you have leave from its owner."
         }
     }

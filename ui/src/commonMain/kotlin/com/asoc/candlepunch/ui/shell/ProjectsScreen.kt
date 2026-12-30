@@ -29,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.project.OpenResult
 import com.asoc.candlepunch.project.ProjectLocation
+import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.project.RecentProject
 import com.asoc.candlepunch.ui.brief.bodyStyle
 import com.asoc.candlepunch.ui.brief.monoStyle

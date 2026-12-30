@@ -22,7 +22,7 @@ import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 
-/** How long the drawing must stay still before the deck re-reads Check: fifteen checks over every glyph is not work to do on each point of a drag. */
+/** How long the drawing must stay still before the deck re-reads Check: sixteen checks over every glyph is not work to do on each point of a drag. */
 private const val CHECK_SETTLE_MILLIS = 400L
 
 /**

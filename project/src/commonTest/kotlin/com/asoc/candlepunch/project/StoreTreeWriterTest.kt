@@ -184,4 +184,12 @@ class StoreTreeWriterTest {
         assertEquals(listOf("a", "a/b"), TreeLayout.ancestorsOf("a/b/c.txt"))
         assertEquals(emptyList(), TreeLayout.ancestorsOf("c.txt"))
     }
+
+    @Test
+    fun whatThePlaceHoldsCanBeReadBeforeItIsWrittenOver() =
+        runTest {
+            val writer = StoreTreeWriter(InMemoryProjectStore("repo", mapOf("DESCRIPTION.en_us.html" to bytes("mine"))))
+            assertEquals("mine", writer.read("DESCRIPTION.en_us.html")?.decodeToString())
+            assertNull(writer.read("AUTHORS.txt"))
+        }
 }
