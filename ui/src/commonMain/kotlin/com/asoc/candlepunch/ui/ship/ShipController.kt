@@ -13,6 +13,7 @@ import com.asoc.candlepunch.project.InMemoryProjectFiles
 import com.asoc.candlepunch.project.TreeReplacement
 import com.asoc.candlepunch.project.TreeWriteException
 import com.asoc.candlepunch.project.TreeWriter
+import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.qa.LayerOneAvailability
 import com.asoc.candlepunch.qa.LayerOneChecker
 import com.asoc.candlepunch.qa.LayerOneInput
@@ -393,12 +394,16 @@ class ShipController(
                 val compileStart = TimeSource.Monotonic.markNow()
                 val result =
                     compile.compile(
-                        // Google Fonts' fix-ups are for a font that is going to Google Fonts; under the person's own licence the binary is the
-                        // compiler's, untouched.
+                        // Google Fonts' house rules are for a font that is going to Google Fonts. Under the person's own licence only what the
+                        // font needs to work, and what its licence says of embedding, are put right.
                         CompileRequest(
                             snapshot,
                             request.subject.source,
-                            CompileOptions(setOf(request.subject.format), googleFontsFixes = request.mode == ShipMode.GOOGLE_FONTS),
+                            CompileOptions(
+                                setOf(request.subject.format),
+                                googleFontsFixes = request.mode == ShipMode.GOOGLE_FONTS,
+                                freeEmbedding = request.mode == ShipMode.GOOGLE_FONTS || request.subject.facts.licence == LicenceKind.OFL,
+                            ),
                         ),
                     ) { line ->
                         log.update { it + line }

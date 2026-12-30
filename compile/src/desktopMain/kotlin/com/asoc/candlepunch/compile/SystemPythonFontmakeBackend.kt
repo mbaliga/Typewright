@@ -139,8 +139,11 @@ class SystemPythonFontmakeBackend internal constructor(
             val command = fontmakeCommand(python, ufoDir, outFile, request.options, log)
             log.info("Running fontmake…")
             val exit = runStreaming(command, work, log)
-            if (exit.code == 0 && !exit.timedOut && outFile.isFile && request.options.googleFontsFixes) {
-                applyGoogleFontsFixes(python, outFile, GoogleFontsFixes.statedBy(prepared.files), log)
+            val house = request.options.googleFontsFixes
+            val free = request.options.freeEmbedding
+            if (exit.code == 0 && !exit.timedOut && outFile.isFile && (house || free)) {
+                val told = listOfNotNull(GoogleFontsFixes.EMBEDDING_ONLY.takeUnless { house }, GoogleFontsFixes.LEAVE_EMBEDDING.takeUnless { free })
+                applyGoogleFontsFixes(python, outFile, GoogleFontsFixes.statedBy(prepared.files) + told, log)
             }
             val binaries = collectBinaries(outFile, projectBinaryName(ufoPath))
             return when {

@@ -4,6 +4,7 @@ package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.keptLayerContents
 import com.asoc.candlepunch.core.font.ufo.parseGlif
+import com.asoc.candlepunch.core.font.ufo.mixesDrawingAndParts
 import com.asoc.candlepunch.core.font.ufo.readDefaultLayerDirectory
 import com.asoc.candlepunch.core.font.ufo.readGlyphFileNames
 import com.asoc.candlepunch.core.font.ufo.readUfoProject
@@ -945,7 +946,9 @@ private suspend fun loadProject(
         for (glyph in ufo.glyphs) {
             val fileName = hints[glyph.name] ?: continue
             val path = "${prefix}glyphs/$fileName"
-            lastWritten[path]?.let { glyphFiles[path] = glyph to it }
+            // A letter that mixes its own drawing with parts of others was made a drawing of its own as it was read. Its file still points at
+            // those parts, so it is written anew: a part that is renamed or redrawn later must not reach a letter that no longer follows it.
+            lastWritten[path]?.takeUnless { mixesDrawingAndParts(it.decodeToString()) }?.let { glyphFiles[path] = glyph to it }
         }
         masters += Master(decodedMaster.id, decodedMaster.path, decodedMaster.styleName, decodedMaster.isDefault, ufo)
     }

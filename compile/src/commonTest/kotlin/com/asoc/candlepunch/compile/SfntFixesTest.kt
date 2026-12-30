@@ -57,6 +57,14 @@ class SfntFixesTest {
     }
 
     @Test
+    fun aFontThatIsNotForGoogleFontsGetsOnlyWhatItsLicenceSaysOfEmbedding() {
+        val open = SfntFixes.apply(tinyFont(), stated = emptyList(), houseRules = false, freeEmbedding = true)
+        assertEquals(listOf("OS/2 fsType 4 -> 0 (installable embedding)"), open.changes)
+        val own = tinyFont()
+        assertSame(own, SfntFixes.apply(own, stated = emptyList(), houseRules = false, freeEmbedding = false).font)
+    }
+
+    @Test
     fun whatTheProjectStatesIsKeptAndSaid() {
         val fixed = SfntFixes.apply(tinyFont(), stated = listOf("fsType", "fsSelection"))
         assertEquals(

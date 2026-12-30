@@ -251,8 +251,15 @@ fun readUfoProject(files: Map<String, String>): UfoProject {
     val fileLib = readLib?.lib ?: UfoLib()
 
     val layerDirectory = readDefaultLayerDirectory(files["layercontents.plist"])
+    val contents = readContents(files, layerDirectory)
+    val open = contents.filterValues { files["$layerDirectory/$it"].orEmpty().hasOpenPath() }.keys
+    require(open.isEmpty()) {
+        val more = open.size - OPEN_PATHS_NAMED
+        val listed = open.take(OPEN_PATHS_NAMED).joinToString(", ") + if (more > 0) " and $more more" else ""
+        "it has a path that isn't closed in $listed. Close or delete it in the program the UFO came from, then open the UFO again"
+    }
     val glyphsInContentsOrder =
-        readContents(files, layerDirectory).map { (glyphName, fileName) ->
+        contents.map { (glyphName, fileName) ->
             val glifPath = "$layerDirectory/$fileName"
             val glifXml =
                 files[glifPath]
@@ -310,7 +317,7 @@ internal fun drawComponents(glyphs: List<Glyph>): List<Glyph> {
                     contours = parts,
                 )
             } else {
-                glyph.flattened().copy(contours = glyph.contours + parts)
+                glyph.flattened().copy(contours = straightContoursAlike(glyph.contours + parts))
             }
         drawn[glyph.name] = whole
         return whole
@@ -340,6 +347,20 @@ fun keptLayerContents(files: Map<String, String>): String? {
     val moved = layers.map { (name, directory) -> listOf(name, if (directory == default) DEFAULT_LAYER_DIRECTORY else directory) }
     return writePlist(PlistValue.PArray(moved.map { layer -> PlistValue.PArray(layer.map { PlistValue.PString(it.orEmpty()) }) }))
 }
+
+private val OPEN_PATH = Regex("""<point\b[^>]*\btype\s*=\s*["']move["']""")
+
+private fun String.hasOpenPath(): Boolean = "move" in this && OPEN_PATH.containsMatchIn(this)
+
+/** How many letters with an open path are named before the rest are counted. */
+private const val OPEN_PATHS_NAMED = 8
+
+/**
+ * Whether the `.glif` in [xml] has a drawing of its own beside parts taken from other glyphs. [readUfoProject] makes such a glyph a drawing
+ * of its own, so the file as it stands says something else than the [Glyph] read from it.
+ */
+fun mixesDrawingAndParts(xml: String): Boolean =
+    "<component" in xml && xml.split("<contour").drop(1).any { it.substringBefore("</contour").split("<point").size > 2 }
 
 private fun readContents(
     files: Map<String, String>,

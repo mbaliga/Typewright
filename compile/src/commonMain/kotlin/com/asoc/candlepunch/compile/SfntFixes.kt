@@ -10,7 +10,8 @@ package com.asoc.candlepunch.compile
  * - a font that is not hinted (no `fpgm`) gets the `gasp` table that asks for grid-fitting and smoothing at every size and the `prep`
  * program
  *   that turns on smart dropout control, unless it already has one;
- * - a font with a weight axis gets what [fixVariableFont] lists.
+ * - a font with a weight axis gets what [fixVariableFont] lists, whoever it is for: without that it has no style names in menus, and holes
+ *   where its strokes cross.
  *
  * Every other table keeps its bytes. The table directory is written in tag order with each table's checksum, and `head.checkSumAdjustment`
  * is worked out again, as the OpenType specification has it.
@@ -27,12 +28,15 @@ internal object SfntFixes {
     )
 
     /**
-     * Applies the fix-ups to [font]; [stated] is [GoogleFontsFixes.statedBy]'s answer. Throws [IllegalArgumentException] when [font] is
+     * Applies the fix-ups to [font]; [stated] is [GoogleFontsFixes.statedBy]'s answer. Without [houseRules] only `fsType`, where
+     * [freeEmbedding], and what a font with a weight axis needs to work at all are put right. Throws [IllegalArgumentException] when [font] is
      * not a TrueType font.
      */
     fun apply(
         font: ByteArray,
         stated: List<String>,
+        houseRules: Boolean = true,
+        freeEmbedding: Boolean = true,
     ): Fixed {
         val tables = readTables(font)
         val changes = mutableListOf<String>()
@@ -41,7 +45,7 @@ internal object SfntFixes {
         val os2 = requireNotNull(tables["OS/2"]) { "the font has no OS/2 table" }.copyOf()
         require(os2.size >= OS2_FS_SELECTION + 2) { "the OS/2 table is cut short" }
         val fsType = os2.u16(OS2_FS_TYPE)
-        if (fsType != 0) {
+        if (fsType != 0 && freeEmbedding) {
             if (GoogleFontsFixes.STATED_FS_TYPE in stated) {
                 kept += "OS/2 fsType stays $fsType: the project states it (openTypeOS2Type); Google Fonts asks for 0"
             } else {
@@ -50,7 +54,7 @@ internal object SfntFixes {
             }
         }
         val fsSelection = os2.u16(OS2_FS_SELECTION)
-        if (fsSelection and USE_TYPO_METRICS == 0) {
+        if (houseRules && fsSelection and USE_TYPO_METRICS == 0) {
             if (GoogleFontsFixes.STATED_FS_SELECTION in stated) {
                 kept += "OS/2 fsSelection stays without USE_TYPO_METRICS: the project states it (openTypeOS2Selection)"
             } else {
@@ -59,7 +63,7 @@ internal object SfntFixes {
             }
         }
         tables["OS/2"] = os2
-        if ("fpgm" !in tables) {
+        if (houseRules && "fpgm" !in tables) {
             if ("gasp" !in tables) {
                 tables["gasp"] = GASP
                 changes += "gasp table added (grid-fit and smooth at every size)"

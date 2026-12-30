@@ -188,7 +188,7 @@ class FontmakePythonIntegrationTest {
     fun theBinaryCarriesTheGoogleFontsFixUpsAndTheLogListsThem() {
         val project = openAsProject("HyleDeco-Regular.ttf", repoFile("fonts/HyleDeco-Regular.ttf").readBytes())
         val request = CompileRequest(project.snapshot, CompileSource.Ufo(project.ufoPath))
-        val plain = runBlocking { realBackend().compile(request.copy(options = CompileOptions(googleFontsFixes = false))) }
+        val plain = runBlocking { realBackend().compile(request.copy(options = CompileOptions(googleFontsFixes = false, freeEmbedding = false))) }
         val fixed = runBlocking { realBackend().compile(request) }
         assertIs<CompileResult.Success>(plain)
         assertIs<CompileResult.Success>(fixed)

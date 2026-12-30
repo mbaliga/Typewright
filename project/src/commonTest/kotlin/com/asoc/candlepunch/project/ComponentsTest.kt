@@ -10,8 +10,10 @@ import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.GlyphComponent
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.core.geometry.placedContours
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -61,6 +63,44 @@ class ComponentsTest {
         }
         return result to state
     }
+
+    /**
+     * A UFO from another editor can keep an Oslash as an O with a bar drawn beside it. Here it is one drawing, and its file has to say so
+     * from the first save: pointing at an O that is gone would leave a project that does not open.
+     */
+    @Test
+    fun aLetterThatMixesItsOwnDrawingWithAPartIsSavedAsTheDrawingItWasReadAs() =
+        runTest {
+            val store = InMemoryProjectStore("Mixed")
+            val spec =
+                NewProjectSpec(
+                    name = "Mixed",
+                    brief = Fixtures.manifest().brief,
+                    scripts = listOf("Latn"),
+                    masters = listOf(NewMaster(id = "regular", styleName = "Regular", ufo = font.masters.first().ufo)),
+                )
+            val first = assertIs<CreateResult.Created>(ProjectSession.create(store, spec, Fixtures.env(backgroundScope))).session
+            first.flush()
+            first.close()
+            val path = checkNotNull(store.list().find { it.endsWith("glyphs/E_acute.glif") })
+            val corners = listOf(0 to 300, 0 to 340, 500 to 340).joinToString("") { (x, y) -> """<point x="$x" y="$y" type="line"/>""" }
+            val bar = "<contour>$corners</contour>"
+            val mixed = checkNotNull(store.read(path)).decodeToString().replace("<outline>", "<outline>$bar")
+            assertTrue(bar in mixed && "<component" in mixed)
+            store.writeAtomic(path, mixed.encodeToByteArray())
+
+            val session = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
+            val ref = GlyphRef(session.state.value.font.masters.first().id, "Eacute")
+            val asRead = checkNotNull(session.state.value.font.glyph(ref)).contours
+            assertEquals(3, asRead.size)
+            val snapshot = session.buildSnapshot(includeBuild = false)
+            assertFalse("<component" in checkNotNull(snapshot.readBytes(path)).decodeToString(), "what the compiler reads is what is on the screen")
+            assertIs<EditResult.Applied>(session.execute(RemoveGlyph(GlyphRef(ref.master, "E"))))
+            session.flush()
+            session.close()
+            val again = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope)), "it still opens").session
+            assertEquals(asRead, again.state.value.font.glyph(ref)?.contours)
+        }
 
     @Test
     fun anAccentedLetterFollowsItsLetter() {

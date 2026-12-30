@@ -130,16 +130,7 @@ class FontcBackend internal constructor(
                 }
             return failure(log, explainFontcFailure(outcome, inProjectWords(said, copy)))
         }
-        val finished =
-            if (request.options.googleFontsFixes) {
-                googleFontsFixes(
-                    font,
-                    GoogleFontsFixes.statedBy(prepared[drawn.default]),
-                    log,
-                )
-            } else {
-                font
-            }
+        val finished = fixed(font, GoogleFontsFixes.statedBy(prepared[drawn.default]), request.options, variable = drawn.space != null, log)
         return CompileResult.Success(
             listOf(FontBinary(drawn.binaryName(path), format, finished)),
             log.lines(),
@@ -173,22 +164,29 @@ class FontcBackend internal constructor(
 
     private fun glyphCount(count: Int): String = if (count == 1) "1 glyph" else "$count glyphs"
 
-    /** [font] with the fix-ups, saying what changed; a font that cannot be fixed is used as fontc wrote it, and the log warns. */
-    private fun googleFontsFixes(
+    /**
+     * [font] with the fix-ups [options] ask for and, for a [variable] one, those no font with a weight axis works without, saying what
+     * changed; a font that cannot be fixed is used as fontc wrote it, and the log warns.
+     */
+    private fun fixed(
         font: ByteArray,
         stated: List<String>,
+        options: CompileOptions,
+        variable: Boolean,
         log: BuildLog,
     ): ByteArray {
+        if (!options.googleFontsFixes && !options.freeEmbedding && !variable) return font
+        val name = if (options.googleFontsFixes) "Google Fonts fix-up" else "Fix-up"
         val fixed =
             try {
-                SfntFixes.apply(font, stated)
+                SfntFixes.apply(font, stated, options.googleFontsFixes, options.freeEmbedding)
             } catch (e: IllegalArgumentException) {
-                log.warn("The Google Fonts fix-ups could not be applied (${e.message}). The font is as fontc wrote it.")
+                log.warn("The ${name}s could not be applied (${e.message}). The font is as fontc wrote it.")
                 return font
             }
-        if (fixed.changes.isEmpty()) log.info("Google Fonts fix-ups: nothing to change.")
-        fixed.changes.forEach { log.info("Google Fonts fix-up: $it") }
-        fixed.kept.forEach { log.warn("Google Fonts fix-up not applied: $it.") }
+        if (fixed.changes.isEmpty()) log.info("${name}s: nothing to change.")
+        fixed.changes.forEach { log.info("$name: $it") }
+        fixed.kept.forEach { log.warn("$name not applied: $it.") }
         return fixed.font
     }
 

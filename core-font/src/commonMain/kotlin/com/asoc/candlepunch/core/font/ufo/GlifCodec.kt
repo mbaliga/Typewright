@@ -496,6 +496,30 @@ private fun glyphLibLineContourFormat(
 }
 
 /**
+ * [contours] with the ones that hold only straight sides in one format, the one a `.glif` with all of them would read them back in: a bar
+ * drawn beside a part with TrueType curves is written as points of the same kind.
+ */
+internal fun straightContoursAlike(contours: List<Contour>): List<Contour> {
+    val decided = contours.mapNotNull { it.writtenOwnFormat() }
+    val straight = contours.filter { it.writtenOwnFormat() == null }.map { it.format }
+    if (straight.isEmpty()) return contours
+    val format = if (CurveFormat.QUADRATIC in decided) CurveFormat.QUADRATIC else decided.firstOrNull() ?: straight.first()
+    return contours.map { if (it.writtenOwnFormat() == null && it.format != format) it.straightIn(format) else it }
+}
+
+/** This contour of straight sides, in [format]: a cubic line has its two handles on its ends, a quadratic one has none. */
+private fun Contour.straightIn(format: CurveFormat): Contour {
+    val corners = points.filter { it.onCurve }
+    if (format == CurveFormat.QUADRATIC) return copy(points = corners, format = format)
+    val withHandles =
+        corners.flatMapIndexed { i, corner ->
+            val next = corners[(i + 1) % corners.size]
+            listOf(corner, ContourPoint(corner.point, onCurve = false), ContourPoint(next.point, onCurve = false))
+        }
+    return copy(points = withHandles, format = format)
+}
+
+/**
  * The format [parseGlif] will see in this contour's own written points: [CurveFormat.QUADRATIC]
  * when it has an off-curve point (it is written with a `qcurve`, or with no typed point),
  * [CurveFormat.CUBIC] when it has a non-degenerate cubic segment (written as `curve`), and `null`

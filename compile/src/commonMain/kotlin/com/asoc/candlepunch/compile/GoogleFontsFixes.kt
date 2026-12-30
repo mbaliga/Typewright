@@ -35,11 +35,17 @@ internal object GoogleFontsFixes {
     /** What the script is told when the project states the OS/2 selection flags. */
     const val STATED_FS_SELECTION: String = "fsSelection"
 
+    /** Tells the script to leave Google Fonts' own rules out: only the embedding bits are for it to change. */
+    const val EMBEDDING_ONLY: String = "embeddingOnly"
+
+    /** Tells the script that the licence does not free the embedding bits, so they stay as the compiler wrote them. */
+    const val LEAVE_EMBEDDING: String = "leaveEmbedding"
+
     /** The line the script prints last when it ran to the end. */
     const val DONE: String = "done"
 
     /**
-     * Run as `python -c SCRIPT <font file> <stated>...`, where each `<stated>` is [STATED_FS_TYPE] or [STATED_FS_SELECTION]; it rewrites
+     * Run as `python -c SCRIPT <font file> <stated>...`, where each `<stated>` is [STATED_FS_TYPE], [STATED_FS_SELECTION], [EMBEDDING_ONLY] or [LEAVE_EMBEDDING]; it rewrites
      * the
      * file in place and keeps the timestamps fontmake wrote.
      */
@@ -56,19 +62,20 @@ internal object GoogleFontsFixes {
         said = []
         kept = []
         os2 = font["OS/2"]
-        if os2.fsType != 0:
+        house = "$EMBEDDING_ONLY" not in stated
+        if os2.fsType != 0 and "$LEAVE_EMBEDDING" not in stated:
             if "$STATED_FS_TYPE" in stated:
                 kept.append("OS/2 fsType stays %d: the project states it (openTypeOS2Type); Google Fonts asks for 0" % os2.fsType)
             else:
                 said.append("OS/2 fsType %d -> 0 (installable embedding)" % os2.fsType)
                 os2.fsType = 0
-        if not os2.fsSelection & (1 << 7):
+        if house and not os2.fsSelection & (1 << 7):
             if "$STATED_FS_SELECTION" in stated:
                 kept.append("OS/2 fsSelection stays without USE_TYPO_METRICS: the project states it (openTypeOS2Selection)")
             else:
                 os2.fsSelection |= 1 << 7
                 said.append("OS/2 fsSelection: USE_TYPO_METRICS set")
-        if "fpgm" not in font:
+        if house and "fpgm" not in font:
             if "gasp" not in font:
                 gasp = newTable("gasp")
                 gasp.gaspRange = {0xFFFF: 0x000F}

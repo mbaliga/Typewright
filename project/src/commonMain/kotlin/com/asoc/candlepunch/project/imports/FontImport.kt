@@ -12,6 +12,7 @@ import com.asoc.candlepunch.core.font.ufo.FORMER_LINE_CONTOUR_FORMAT_LIB_KEY
 import com.asoc.candlepunch.core.font.ufo.LINE_CONTOUR_FORMAT_LIB_KEY
 import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoProject
+import com.asoc.candlepunch.core.font.ufo.mixesDrawingAndParts
 import com.asoc.candlepunch.core.font.ufo.parsePlist
 import com.asoc.candlepunch.core.font.ufo.readUfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.readUfoProject
@@ -336,10 +337,22 @@ private fun ufoNotes(
                     "(${if (carrying > 0) "$carrying glyphs carry some" else "$withLib glyphs carry lib data"}). Glyphs you leave alone are not rewritten.",
             )
         }
+        val mixed = glifs.count(::mixesDrawingAndParts)
+        if (mixed > 0) {
+            add(
+                (if (mixed == 1) "1 glyph mixes a drawing of its own with parts of other glyphs. It is" else "$mixed glyphs mix a drawing of their own with parts of other glyphs. They are") +
+                    " opened and saved as drawings, with the same outline, and no longer follow those parts.",
+            )
+        }
+        if (glifs.any(FRACTION::containsMatchIn)) {
+            add("Positions between whole units are read as the nearest whole unit, and saved so in the glyphs you edit.")
+        }
         if (otherEntries.any { it.startsWith("images/") || it.startsWith("data/") }) {
             add("The images and data folders are kept in the UFO and not read.")
         }
     }
+
+private val FRACTION = Regex("""<(?:point|anchor|advance|component)\b[^>]*\b(?:x|y|width|xOffset|yOffset)\s*=\s*["']-?\d+\.\d*[1-9]""")
 
 private fun otherLayerNames(layerContents: String?): List<String> {
     if (layerContents == null) return emptyList()

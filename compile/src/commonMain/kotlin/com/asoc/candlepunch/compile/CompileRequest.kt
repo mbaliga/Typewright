@@ -54,6 +54,11 @@ data class CompileOptions(
      * project's own files are never changed; the build log lists what was done.
      */
     val googleFontsFixes: Boolean = true,
+    /**
+     * The font's licence lets anybody embed and install it, as the OFL does, so `fsType` is 0 whoever publishes it. A compiler writes 4,
+     * preview and print only, when the project states nothing.
+     */
+    val freeEmbedding: Boolean = true,
 )
 
 /** One build: which project, which source inside it, and how. */

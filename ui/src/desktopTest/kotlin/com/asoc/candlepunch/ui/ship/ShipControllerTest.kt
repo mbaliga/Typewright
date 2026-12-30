@@ -713,7 +713,7 @@ class ShipControllerTest {
                 compiler.requests
                     .single()
                     .options.googleFontsFixes,
-                "the compiler's own binary, not one patched for Google Fonts",
+                "none of Google Fonts' house rules",
             )
 
             val gf = FakeCompiler.succeeding(binary)

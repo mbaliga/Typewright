@@ -76,7 +76,7 @@ class UfoFolderReaderTest {
                 "the reserved name comes from the OFL.txt beside the UFO",
             )
             assertEquals(ImportVerdict.RENAME, candidate.audit.verdict)
-            assertTrue(candidate.report.notes.any { "images and data folders are left in place" in it }, candidate.report.notes.toString())
+            assertTrue(candidate.report.notes.any { "images and data folders are kept in the UFO" in it }, candidate.report.notes.toString())
         } finally {
             parent.toFile().deleteRecursively()
         }
