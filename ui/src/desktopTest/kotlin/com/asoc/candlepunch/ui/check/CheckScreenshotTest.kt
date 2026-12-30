@@ -151,7 +151,7 @@ class CheckScreenshotTest {
     @Test
     fun theReportIsDrawnFromTheProjectsOwnNumbersAndTitles() {
         val plain = shotWithText("check-report-phone")
-        // In plain words first: every one of the fourteen checks says what is the matter, and the terms and the numbers wait under Details.
+        // In plain words first: every one of the fifteen checks says what is the matter, and the terms and the numbers wait under Details.
         for (item in layerTwo.report.items) assertTrue(plain.has(item.plain.title), "${item.plain.title} is not on the page")
         assertTrue(plain.has("Details ›"))
         assertFalse(plain.has("Your T has 1,763 points."), "the numbers are one tap further")
@@ -159,9 +159,9 @@ class CheckScreenshotTest {
         // The page is titled with the project's own name, and says what the project's own T has: 1,763 points.
         assertTrue(page.has("Check · Hyle Deco Regular"), "the title names the open project")
         assertTrue(page.has("Your T has 1,763 points."), "the node-economy sentence quotes the project's own T")
-        // Every one of the fourteen checks is on the page under its own title, as the report built from the project has it.
+        // Every one of the fifteen checks is on the page under its own title, as the report built from the project has it.
         for (item in layerTwo.report.items) assertTrue(page.has(item.title), "${item.title} is not on the page")
-        assertEquals(14, layerTwo.report.items.size)
+        assertEquals(15, layerTwo.report.items.size)
         // The small plot under the node-economy sentence says whose count it draws.
         assertTrue(page.has("yours 1,763"), "the mini plot is captioned with the project's count")
     }

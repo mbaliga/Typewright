@@ -13,7 +13,7 @@ import com.asoc.candlepunch.qa.report.plain
 enum class BlockerSource(
     val label: String,
 ) {
-    /** Candlepunch's own fourteen checks over the project's UFO. */
+    /** Candlepunch's own fifteen checks over the project's UFO. */
     LAYER_TWO("Check"),
 
     /** Google Fonts' own profile, run by Fontbakery or Fontspector on a compiled binary. */

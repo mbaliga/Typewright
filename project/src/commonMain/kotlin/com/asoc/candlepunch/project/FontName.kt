@@ -49,16 +49,16 @@ fun ProjectSession.rename(name: String) {
     val state = state.value
     val manifest = state.meta.manifest
     val font = state.font.defaultMaster
-    val family = font.ufo.fontInfo.familyName
+    val family = font?.ufo?.fontInfo?.familyName
     val follows = FontName.isStandIn(family) || (family == manifest.name && manifest.brief.source != BriefSource.FONT)
     if (name != manifest.name) update(MetaChange.Rename(name))
-    if (follows && family != name) execute(UpdateFontInfo(font.id, FontName.called(font.ufo.fontInfo, name)))
+    if (font != null && follows && family != name) execute(UpdateFontInfo(font.id, FontName.called(font.ufo.fontInfo, name)))
 }
 
 /** Calls the font [name], and the project too while that has no name of its own. */
 fun ProjectSession.nameFont(name: String) {
     val state = state.value
-    val font = state.font.defaultMaster
+    val font = state.font.defaultMaster ?: return
     execute(UpdateFontInfo(font.id, FontName.called(font.ufo.fontInfo, name)))
     if (FontName.isStandIn(state.meta.manifest.name)) update(MetaChange.Rename(name))
 }

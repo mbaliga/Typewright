@@ -32,16 +32,19 @@ object SpaceGlyph {
     /**
      * What the space needs once [letter] is in [master], or null for nothing. A font with none gets one. One that is still as wide as we
      * suggested follows the letters as they arrive, since a font's first letter may be a T; one the person has set, or locked, is theirs.
+     * [moved] are the letters whose widths change in the same step.
      */
     fun keepingUp(
         master: Master,
         letter: Glyph,
         locked: Boolean,
+        moved: List<Glyph> = emptyList(),
     ): FontCommand? {
         if (letter.name == NAME || CODE in letter.unicodes) return null
         val ufo = master.ufo
-        val others = ufo.glyphs.filterNot { it.name == letter.name }
-        val suggested = suggestedWidth(ufo.copy(glyphs = others + letter))
+        val arrived = moved + letter
+        val others = ufo.glyphs.filterNot { glyph -> arrived.any { it.name == glyph.name } }
+        val suggested = suggestedWidth(ufo.copy(glyphs = others + arrived))
         val space = of(ufo) ?: return AddGlyph(master.id, Glyph(NAME, suggested, emptyList(), unicodes = listOf(CODE)))
         if (locked || space.advanceWidth == suggested || space.advanceWidth != suggestedWidth(ufo)) return null
         return SetAdvance(GlyphRef(master.id, space.name), suggested)

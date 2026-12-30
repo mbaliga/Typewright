@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 # Check and compile: what runs where, and what each platform says
 
-Check (S14 Report, S15 Economy) judges the open project twice. **Layer two** is Candlepunch's own fourteen checks
+Check (S14 Report, S15 Economy) judges the open project twice. **Layer two** is Candlepunch's own fifteen checks
 over the project's UFO, written in `qa` and run everywhere. **Layer one** is Google Fonts' own profile
 (Fontspector, or Fontbakery) run on a *compiled binary*, which needs a compiler and a Python on the machine, so it
 runs on a desktop and says so in words everywhere else. This page is the one place that says how each is found,

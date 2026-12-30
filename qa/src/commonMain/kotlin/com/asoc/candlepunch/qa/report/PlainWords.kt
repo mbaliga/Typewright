@@ -73,6 +73,11 @@ private val TROUBLE: Map<String, PlainWords> =
                 "Accents have nowhere to sit on some letters",
                 "Mark once on each letter where its accent goes, and every accented letter builds itself.",
             ),
+        ReviewOrder.SPACING to
+            PlainWords(
+                "Every letter takes the same room",
+                "An i stands as wide as an m, so words will look full of holes. Space can set each letter's sides from its shape.",
+            ),
         ReviewOrder.VERTICAL_METRICS to
             PlainWords(
                 "The space between lines of text needs setting",
@@ -107,6 +112,7 @@ private val FINE: Map<String, String> =
         ReviewOrder.SHORT_SEGMENTS to "No stray specks of line",
         ReviewOrder.SEMI_VERTICAL to "Upright and level lines are exactly that",
         ReviewOrder.ANCHORS to "Every letter has a place for its accent",
+        ReviewOrder.SPACING to "Letters take the room their shapes need",
         ReviewOrder.VERTICAL_METRICS to "The space between lines suits Google Fonts",
         ReviewOrder.SOURCE_FOSSIL to "The outlines were drawn in this project",
         ReviewOrder.NAMES to "The font's name is in order",

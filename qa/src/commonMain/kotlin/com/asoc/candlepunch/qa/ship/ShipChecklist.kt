@@ -147,7 +147,7 @@ class ShipSituation(
     val mode: ShipMode,
     val facts: ShipFacts,
     val gate: ShipGate,
-    /** Layer two's tally, `14 checks · 0 fail · 4 warn`, or null when there is no report. */
+    /** Layer two's tally, `15 checks · 0 fail · 4 warn`, or null when there is no report. */
     val checkTally: String?,
     /** What the Names check found, or null when there is no report. */
     val names: ShipNames?,

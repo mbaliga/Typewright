@@ -375,7 +375,7 @@ object GoldenPathSteps {
      * style declared geometric sans and its provenance recorded as an imported compiled font), then layer one on a compiled
      * binary.
      *
-     * Layer two: all fourteen checks are in the report, each with a severity; the T's stem foot at y = 1 is an alignment
+     * Layer two: all fifteen checks are in the report, each with a severity; the T's stem foot at y = 1 is an alignment
      * miss; ⚑ the seed has fails (it is a traced font) and a copy with its names and copyright line taken away has more,
      * exactly in the two items that read them, so the report answers to the data; the report's economy is `checkNodeEconomy`'s
      * own answer; building the report twice gives equal reports.
@@ -400,8 +400,8 @@ object GoldenPathSteps {
         val report = buildCheckReport(inputs(seed))
 
         // Layer two covers every check with a severity.
-        assertEquals(ReviewOrder.ALL.toSet(), report.items.map { it.id }.toSet(), "the fourteen checks")
-        assertEquals(14, report.items.size)
+        assertEquals(ReviewOrder.ALL.toSet(), report.items.map { it.id }.toSet(), "the fifteen checks")
+        assertEquals(15, report.items.size)
 
         // An alignment miss is found: CLAUDE.md's T stem foot at y = 1.
         val lines = mapOf("baseline" to 0, "x-height" to (seed.fontInfo.xHeight ?: 500), "cap height" to (seed.fontInfo.capHeight ?: 700))

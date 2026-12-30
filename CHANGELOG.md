@@ -112,7 +112,7 @@ only" are built and compile-checked and wait for the owner to try them.
   stroke, anchors, metric lines, layers and an economy strip. Boolean cuts a straight side exactly where another shape
   crosses it, on sides read from a UFO too.
 - **Space**: sidebearings, kerning, kerning groups and the `.fea` file.
-- **Check**: fourteen checks of the project's own sources (layer two) in a report, with node economy judged
+- **Check**: fifteen checks of the project's own sources (layer two) in a report, with node economy judged
   against a measured distribution; on Linux desktop with Python, Google Fonts' own profile on the compiled font
   (layer one). A check with no measurement behind it says "our heuristic".
 - **Compile and Ship** (Linux desktop and Android): build a TTF with fontmake, or with fontc inside the app on a phone

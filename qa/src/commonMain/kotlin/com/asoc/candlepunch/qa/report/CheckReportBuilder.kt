@@ -42,6 +42,7 @@ object ReviewOrder {
     const val SHORT_SEGMENTS = "outlines/short-segments"
     const val SEMI_VERTICAL = "outlines/semi-vertical"
     const val ANCHORS = "outlines/anchors"
+    const val SPACING = "metrics/spacing"
     const val VERTICAL_METRICS = "metrics/vertical-metrics"
     const val SOURCE_FOSSIL = "provenance/source-fossil"
     const val NAMES = "names/family-and-style"
@@ -60,6 +61,7 @@ object ReviewOrder {
             SHORT_SEGMENTS,
             SEMI_VERTICAL,
             ANCHORS,
+            SPACING,
             VERTICAL_METRICS,
             SOURCE_FOSSIL,
             NAMES,
@@ -84,7 +86,7 @@ object ReviewOrder {
 }
 
 /**
- * Runs the fourteen layer-two checks over [inputs] and returns the report, sorted by [ReviewOrder], with
+ * Runs the fifteen layer-two checks over [inputs] and returns the report, sorted by [ReviewOrder], with
  * [layerOne] attached when it has run. It is a pure function of its arguments: the same project and the
  * same corpus give an equal report every time, and it measures the UFO, never a compiled binary (a
  * compiler changes point counts, so measuring the binary would judge the compiler, not the drawing).
@@ -111,6 +113,7 @@ fun buildCheckReport(
             shortSegmentsItem(inputs),
             semiVerticalItem(inputs),
             anchorsItem(inputs),
+            spacingItem(inputs),
             metricsItem(inputs),
             provenanceItem(inputs),
             namesItem(inputs),
@@ -132,7 +135,7 @@ object NotMeasured {
                 "and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, " +
                 "the weights agree with each other, the design hangs together, or the letters are any good. " +
                 "Your eye, on a rendered proof, is the final gate.",
-            "Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, spacing, terminal style, composite " +
+            "Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, how even the spacing is, terminal style, composite " +
                 "completeness or whether an italic was drawn rather than slanted. " +
                 "Those checks are not built, so they are not in the count.",
             "Point counts are judged against real faces and say how many. Every other threshold is either a published " +

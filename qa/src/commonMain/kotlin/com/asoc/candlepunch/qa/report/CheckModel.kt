@@ -62,6 +62,9 @@ sealed interface CheckRoute {
         val glyphs: List<String>,
     ) : CheckRoute
 
+    /** Space, where letters get their sides. */
+    data object OpenSpace : CheckRoute
+
     /** Capture, to start the source again from the person's drawings. */
     data object OpenCapture : CheckRoute
 
@@ -175,7 +178,7 @@ data class CheckGroupItems(
 )
 
 /**
- * The Check report: Candlepunch's fourteen layer-two checks over a project's UFO, in the order a reviewer
+ * The Check report: Candlepunch's fifteen layer-two checks over a project's UFO, in the order a reviewer
  * attacks them (see [ReviewOrder]), the node-economy judgment they share ([economy], null when the
  * project has no class to be judged by), and, on a computer where layer one has run, that tool's report
  * ([layerOne]).

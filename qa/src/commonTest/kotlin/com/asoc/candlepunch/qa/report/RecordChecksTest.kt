@@ -220,6 +220,13 @@ class RecordChecksTest {
     }
 
     @Test
+    fun untitledIsNoName() {
+        val item = fx.report(info = fx.cleanInfo.copy(familyName = "Untitled 2")).items.first { it.id == ReviewOrder.NAMES }
+        assertEquals(Severity.FAIL, item.severity)
+        assertTrue("stands in for a name" in item.summary, item.summary)
+    }
+
+    @Test
     fun aMissingFamilyOrStyleNameIsAFail() {
         assertEquals(Severity.FAIL, names(clean.copy(familyName = null)).severity)
         assertEquals(Severity.FAIL, names(clean.copy(styleName = " ")).severity)

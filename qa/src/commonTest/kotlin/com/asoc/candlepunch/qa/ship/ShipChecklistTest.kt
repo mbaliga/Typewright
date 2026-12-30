@@ -35,7 +35,7 @@ class ShipChecklistTest {
         mode,
         ShipFacts.of(info),
         gate,
-        "14 checks · 0 fail · 4 warn",
+        "15 checks · 0 fail · 4 warn",
         names,
         category,
         categoryClass,
@@ -123,7 +123,7 @@ class ShipChecklistTest {
     fun theWordsAreTheBoardsWordsWhereTheyStateWhatWasMeasured() {
         val items = list(situation())
         assertEquals("Check has nothing to fix", items.getValue(ShipItemId.CHECK).title)
-        assertEquals("14 checks · 0 fail · 4 warn", items.getValue(ShipItemId.CHECK).detail)
+        assertEquals("15 checks · 0 fail · 4 warn", items.getValue(ShipItemId.CHECK).detail)
         assertEquals("OFL.txt with your copyright line", items.getValue(ShipItemId.LICENCE).title)
         assertEquals("Copyright 2026 The Hyle Deco Project Authors", items.getValue(ShipItemId.LICENCE).detail)
         assertEquals("DESCRIPTION.en_us.html", items.getValue(ShipItemId.DESCRIPTION).title)

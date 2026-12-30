@@ -110,6 +110,7 @@ fun destinationOf(route: CheckRoute): CheckDestination =
         is CheckRoute.OpenDraw -> CheckDestination.Draw(route.glyph)
         is CheckRoute.OpenTrace -> CheckDestination.Section(DeckSection.TRACE, route.glyphs.firstOrNull())
         CheckRoute.OpenCapture -> CheckDestination.Section(DeckSection.CAPTURE)
+        CheckRoute.OpenSpace -> CheckDestination.Section(DeckSection.SPACE)
         CheckRoute.OpenShip -> CheckDestination.Section(DeckSection.SHIP)
     }
 

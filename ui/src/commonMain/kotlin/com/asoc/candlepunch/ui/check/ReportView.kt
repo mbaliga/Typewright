@@ -100,7 +100,7 @@ internal val CheckStatus.word: String
 private const val NOTE_SHAPE = "i"
 
 /**
- * Check, Report (S14): the counts and the severity bar, then the fourteen checks of our own in groups, each with its shape, what is the
+ * Check, Report (S14): the counts and the severity bar, then the fifteen checks of our own in groups, each with its shape, what is the
  * matter in plain words, what to do about it and a link that goes where the fix is. The name a type designer knows it by, the project's own
  * numbers, what the line rests on and what a reviewer said when it went wrong are under Details. Then Google Fonts' checks, wherever they can
  * run, and last what these checks do not measure. [raw] opens every Details and adds the findings as the tool prints them.

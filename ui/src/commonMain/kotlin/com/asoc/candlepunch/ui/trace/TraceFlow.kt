@@ -14,6 +14,8 @@ import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.LockState
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.project.ProjectState
+import com.asoc.candlepunch.project.ScanSpacing
+import com.asoc.candlepunch.project.SetSidebearings
 import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.scripts.sheets.PaperSize
 import com.asoc.candlepunch.scripts.sheets.PrintScript
@@ -91,7 +93,9 @@ object TraceFlow {
     /**
      * What Accept sends the project for [source]'s glyph: the outline replaced and the glyph approved, as one history entry. A
      * glyph the font does not have yet is added first (with its code point, and the advance the trace suggests), in the same
-     * entry. A glyph that already has an outline keeps its advance; Space is where that is decided. A font with no space between
+     * entry. A Latin letter gets the sides its shape asks for, and the letters before it follow ([ScanSpacing]): its box says nothing
+     * about them. The other scripts keep the room of their box, which is what their letters are drawn to fill. A glyph that already has an
+     * outline with sides of its own keeps those and its advance; Space is where that is decided. A font with no space between
      * words gets one in the same entry too ([SpaceGlyph]): a sheet has no box for it, and nobody would miss it until the text ran on.
      */
     fun acceptCommand(
@@ -102,17 +106,19 @@ object TraceFlow {
     ): FontCommand {
         val ref = GlyphRef(master.id, source.glyphName)
         val existing = master.ufo.glyphs.firstOrNull { it.name == source.glyphName }
-        val advance = if (existing == null || existing.contours.isEmpty()) outcome.suggestedAdvance else null
+        val fresh = existing == null || existing.contours.isEmpty()
         val added = Glyph(source.glyphName, outcome.suggestedAdvance, emptyList(), unicodes = listOfNotNull(source.codePoint))
-        val drawn = (existing ?: added).let { it.copy(contours = outcome.contours, advanceWidth = advance ?: it.advanceWidth) }
+        val boxed =
+            (existing ?: added).let { it.copy(contours = outcome.contours, advanceWidth = if (fresh) outcome.suggestedAdvance else it.advanceWidth) }
+        val placed = if (source.script == PrintScript.LATIN) ScanSpacing.place(master.ufo, boxed) else ScanSpacing.Placed(boxed)
+        val drawn = placed.letter
         val locked = SpaceGlyph.of(master.ufo)?.let { font.locks[GlyphRef(master.id, it.name)]?.state == LockState.LOCKED } ?: false
-        val accept = AcceptTrace(ref, outcome.contours, advance)
+        val accept = AcceptTrace(ref, drawn.contours, drawn.advanceWidth.takeIf { it != existing?.advanceWidth })
         val commands =
-            listOfNotNull(
-                AddGlyph(master.id, added).takeIf { existing == null },
-                accept,
-                SpaceGlyph.keepingUp(master, drawn, locked),
-            )
+            listOfNotNull(AddGlyph(master.id, added).takeIf { existing == null }, accept) +
+                placed.others.mapNotNull { other ->
+                    ScanSpacing.sidesOf(other)?.let { SetSidebearings(GlyphRef(master.id, other.name), it.left, it.right) }
+                } + listOfNotNull(SpaceGlyph.keepingUp(master, drawn, locked, placed.others))
         return commands.singleOrNull() ?: Batch(accept.label, commands)
     }
 

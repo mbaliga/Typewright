@@ -5,6 +5,7 @@ package com.asoc.candlepunch.qa.report
 import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.outlineBounds
+import com.asoc.candlepunch.project.FontName
 import com.asoc.candlepunch.project.imports.reservedFontNames
 import kotlin.math.roundToInt
 
