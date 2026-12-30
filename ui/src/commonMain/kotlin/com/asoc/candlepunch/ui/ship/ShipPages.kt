@@ -303,7 +303,12 @@ private fun BlockerList(
     val scroll = rememberScrollState()
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(top = 4.dp).heightIn(max = BLOCKERS_MAX_HEIGHT).fadesWhereMoreFollows(scroll).verticalScroll(scroll),
+        modifier =
+            Modifier
+                .padding(top = 4.dp)
+                .heightIn(max = BLOCKERS_MAX_HEIGHT)
+                .fadesWhereMoreFollows(scroll)
+                .verticalScroll(scroll),
     ) {
         for (blocker in blockers) BlockerRow(texture, blocker, actions)
     }
@@ -315,7 +320,10 @@ private fun Modifier.fadesWhereMoreFollows(scroll: ScrollState): Modifier =
         drawContent()
         if (scroll.canScrollForward) {
             val from = size.height - FADE.toPx()
-            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = from, endY = size.height), blendMode = BlendMode.DstIn)
+            drawRect(
+                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = from, endY = size.height),
+                blendMode = BlendMode.DstIn,
+            )
         }
     }
 
