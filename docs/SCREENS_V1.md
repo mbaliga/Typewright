@@ -365,7 +365,7 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
 - **Content (Sheets):** one row per captured sheet (a thumbnail, "Sheet 1 · A–X", "2 need
   you · 22 read", and its source: photographed or a file). SVG drawings appear as one row per
   batch. The cross at a row's end removes it, and *Put it back* returns it. A sheet that was here already stays
-  beside the new photograph, and a card asks: *Keep both* · *Use the newer one*.
+  beside the new photograph, and a card asks: *Keep both* · *Remove the earlier one*.
 - **Content (Cells):** the 4-column cell grid (UI_SPEC's capture cells) with uncertain cells
   as ink blocks; tapping one opens a glass relabel list, sorted by how likely each glyph
   name is.

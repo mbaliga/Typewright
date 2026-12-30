@@ -137,6 +137,9 @@ class CaptureScreenshotTest {
                 ?.value
                 .orEmpty(),
         hasProject: Boolean = true,
+        again: SheetAgain? = null,
+        note: String? = null,
+        canPutBack: Boolean = false,
     ) {
         CaptureFrame(
             texture = texture,
@@ -144,7 +147,9 @@ class CaptureScreenshotTest {
             hasProject = hasProject,
             items = items,
             failure = failure,
-            note = null,
+            note = note,
+            again = again,
+            canPutBack = canPutBack,
             busy = false,
             sources = listOf(CaptureSource.CAMERA, CaptureSource.GALLERY, CaptureSource.FILE),
             acceptsDrops = true,
@@ -165,6 +170,24 @@ class CaptureScreenshotTest {
         assertTrue(shot.has("3 sheets to go"))
         assertTrue(shot.has("Print the sheets ›"))
         assertTrue(shot.has("not been tried on a real phone"), "Capture says the camera is unverified where it offers it")
+    }
+
+    @Test
+    fun aSheetPhotographedAgainAsksWhichToUseAndARemovedOneCanBePutBack() {
+        val world = world(sheets = listOf(0, 1))
+        val (first, second) =
+            world.library.items.value
+                .filterIsInstance<CaptureItem.Sheet>()
+        val asked = SheetAgain(newer = second.record, earlier = listOf(first.record), onlyEarlier = 2)
+        val question = ScreenshotHarness.captureWithText("capture-again", width, height) { Frame(world, again = asked) }
+        for (words in listOf("was here already", "2 letters are only on the earlier photograph", "Keep both", "Remove the earlier one")) {
+            assertTrue(question.isVisible(words), words)
+        }
+        val removed =
+            ScreenshotHarness.captureWithText("capture-removed", width, height) {
+                Frame(world, note = "Sheet 1 · A–X is out of the project.", canPutBack = true)
+            }
+        assertTrue(removed.isVisible("Put it back"))
     }
 
     @Test

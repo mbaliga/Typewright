@@ -4164,7 +4164,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     families in up to three weights, where the rule lands 0.013 of the em from the designer's side on average; no foundry's method is claimed.
     It is for Latin only; other scripts keep the box's width. A letter somebody has spaced is left as it is, and Check says when every letter
     still has one width. Owner: lead.
-264. **A sheet photographed again leaves both photographs in the project**, and Capture asks: keep both, or use the newer. Trace takes the
+264. **A sheet photographed again leaves both photographs in the project**, and Capture asks: keep both, or remove the earlier one. Trace takes the
     newer drawing of a letter, and the earlier one where the newer box is empty. Letters accepted from the earlier one are not touched.
     Whatever is taken out can be put back until something else is added. Choosing letter by letter between two photographs would be better
     than newest first, and is not built. Owner: lead.
