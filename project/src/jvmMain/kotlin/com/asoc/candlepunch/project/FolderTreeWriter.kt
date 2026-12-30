@@ -73,6 +73,27 @@ class FolderTreeWriter(
             }
         }
 
+    override suspend fun placeOf(
+        location: ProjectLocation,
+        path: String,
+    ): String? {
+        if (location !is ProjectLocation.FileSystem) return null
+        return withContext(Dispatchers.IO) {
+            try {
+                // By real path, so that a link or another spelling of the same folder is seen for what it is.
+                val place = target.toRealPath()
+                val own = Path.of(location.path).toRealPath().resolve(path).toRealPath()
+                if (own != place && own.startsWith(place)) place.relativize(own).joinToString("/") { it.toString() } else null
+            } catch (e: IOException) {
+                null
+            } catch (e: InvalidPathException) {
+                null
+            } catch (e: SecurityException) {
+                null
+            }
+        }
+    }
+
     /** The files of [absolute] that matter to a write of [paths]: the ones at those paths, and every file inside an owned directory. */
     private fun filesUnder(
         absolute: Path,

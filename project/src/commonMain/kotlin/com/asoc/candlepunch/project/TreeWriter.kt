@@ -35,6 +35,15 @@ interface TreeWriter {
         paths: Collection<String>,
         ownedDirectories: Collection<String> = emptyList(),
     ): List<TreeReplacement> = emptyList()
+
+    /**
+     * Where [path] of the project at [location] lies in this place, as a path of the tree, or null when it is not in it: a person can write
+     * the repository around the very UFO the project is, and that one must not be written over by a copy of itself.
+     */
+    suspend fun placeOf(
+        location: ProjectLocation,
+        path: String,
+    ): String? = null
 }
 
 /**

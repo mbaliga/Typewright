@@ -35,7 +35,7 @@ const val LICENCE_SENTENCE: String =
     "The app is under the Functional Source License (FSL-1.1-ALv2) and its engine is Apache-2.0. The fonts you make are yours."
 
 const val PRIVACY_STATEMENT: String =
-    "Candlepunch collects nothing. The only network use is what you ask for: fetching a comparison font, and builds you start."
+    "Candlepunch collects nothing and sends nothing. Your fonts are made and checked on this device."
 
 /** The libraries and fonts About names up front; the notices below it carry every entry in THIRD_PARTY.md. */
 val BUILT_WITH: List<Pair<String, String>> =

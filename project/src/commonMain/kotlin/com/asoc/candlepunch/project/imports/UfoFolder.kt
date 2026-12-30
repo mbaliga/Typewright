@@ -16,6 +16,8 @@ data class UfoFolder(
     val otherEntries: List<String>,
     val otherUfos: List<String>,
     val licenceFiles: List<String>,
+    /** Every file of a UFO that lies in no folder, as it was in the zip: a project made from it takes them all along. Null for one on a disk. */
+    val whole: Map<String, ByteArray>? = null,
 ) {
     /** [reviewUfoFolder] over what was read. */
     fun review(): ImportReview =
@@ -25,8 +27,7 @@ data class UfoFolder(
             otherEntries,
             parentPath?.let { UfoSiblings(it, otherUfos) },
             licenceFiles,
-            adoptable =
-                parentPath != null,
+            whole = whole,
         )
 }
 

@@ -13,6 +13,7 @@ import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.Fixtures
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.InMemoryAppConfigStore
+import com.asoc.candlepunch.project.InMemoryProjectFiles
 import com.asoc.candlepunch.project.InMemoryProjectStore
 import com.asoc.candlepunch.project.LockState
 import com.asoc.candlepunch.project.MovePoints
@@ -21,6 +22,7 @@ import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectLocation
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.ProjectWorkspace
+import com.asoc.candlepunch.project.ProjectZip
 import com.asoc.candlepunch.project.SaveStatus
 import com.asoc.candlepunch.project.SetAdvance
 import com.asoc.candlepunch.project.StorageProvider
@@ -29,6 +31,7 @@ import com.asoc.candlepunch.project.Unlock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
@@ -296,6 +299,44 @@ class ProjectImporterTest {
                     .path,
             )
             assertTrue(session.openReport.externalEdits.isEmpty(), "adoption must not read as an external edit")
+        }
+
+    @Test
+    fun aUfoOutOfAZipBecomesAProjectWithEveryFileItHad() =
+        runTest {
+            val ufo = Fixtures.ufoProject(listOf("A", "B", "n"))
+            val noted =
+                writeUfoProject(ufo).mapValues { (path, text) ->
+                    if (path == "glyphs/A_.glif") text.replace("</glyph>", "  <note>widen the bar</note>\n</glyph>") else text
+                }
+            val files =
+                noted.mapValues { it.value.encodeToByteArray() } +
+                    mapOf(
+                        "layercontents.plist" to
+                            (
+                                "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><array>" +
+                                    "<array><string>public.default</string><string>glyphs</string></array>" +
+                                    "<array><string>sketches</string><string>glyphs.sketches</string></array></array></plist>\n"
+                            ).encodeToByteArray(),
+                        "glyphs.sketches/contents.plist" to "<plist version=\"1.0\"><dict/></plist>".encodeToByteArray(),
+                        "images/photo.png" to byteArrayOf(-119, 80, 78, 71),
+                    )
+            val zip = ProjectZip.write(InMemoryProjectFiles("Zip", files.mapKeys { "Fixture-Regular.ufo/${it.key}" }), "", null)
+            val read = assertIs<UfoFolderRead.Read>(readUfoZip("Fixture.zip", zip) { it }).folder
+            val candidate = assertIs<ImportReview.Ready>(read.review()).candidate
+            val ws = workspace(backgroundScope, SharedNameStorage())
+            val importer = ProjectImporter(ws)
+            val session = assertIs<ImportOutcome.Imported>(importer.create(candidate, ProjectLocation.InMemory("fonts"), "Fixture")).session
+            for ((path, bytes) in files) assertContentEquals(bytes, session.store.read("Fixture-Regular.ufo/$path"), path)
+            assertEquals(LockState.LOCKED, session.lockOf(GlyphRef(checkNotNull(session.openMaster.value), "A"))?.state, "what came in is approved, as from a folder")
+
+            val b = GlyphRef(checkNotNull(session.openMaster.value), "B")
+            session.execute(Unlock(b))
+            assertIs<EditResult.Applied>(session.execute(SetAdvance(b, 733)))
+            session.flush()
+            for ((path, bytes) in files - "glyphs/B_.glif") {
+                assertContentEquals(bytes, session.store.read("Fixture-Regular.ufo/$path"), "$path after an edit of another letter")
+            }
         }
 
     @Test

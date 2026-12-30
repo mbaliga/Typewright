@@ -48,6 +48,7 @@ suspend fun readUfoZip(
             otherEntries = others,
             otherUfos = metas.drop(1).map { it.removeSuffix("/metainfo.plist").substringAfterLast('/') },
             licenceFiles = licences,
+            whole = files.filterKeys { it.startsWith(root) && it.length > root.length }.mapKeys { it.key.removePrefix(root) },
         ),
     )
 }

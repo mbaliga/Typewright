@@ -147,18 +147,10 @@ object ShipText {
     /** Before a build: what choosing a place that already holds a copy will replace. */
     fun replacingWarning(replacements: List<TreeReplacement>): String? =
         replacements.takeIf { it.isNotEmpty() }?.let { list ->
-            "This folder already holds ${replacedWords(list)}. Building replaces " +
-                (
-                    if (list.any {
-                            it.directory
-                        }
-                    ) {
-                        "the whole sources folder (anything in it that this project does not hold is removed) and "
-                    } else {
-                        ""
-                    }
-                ) +
-                "those files with the new ones. Everything else in the folder is left alone."
+            val drawings =
+                if (list.any { it.directory }) "the drawings in sources (anything in them that this project does not hold is removed) and " else ""
+            "This folder already holds ${replacedWords(list)}. Building replaces ${drawings}those files with the new ones. " +
+                "Everything else in the folder is left alone."
         }
 
     /** After a build: what the write replaced, one line per folder or file. */

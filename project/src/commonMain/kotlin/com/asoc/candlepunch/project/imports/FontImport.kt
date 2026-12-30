@@ -32,6 +32,8 @@ data class ImportCandidate(
     val report: ImportReport,
     val ufoFolder: String? = null,
     val siblings: UfoSiblings? = null,
+    /** Every file of a UFO that came out of a zip, by path inside it: the new project's folder gets them as they are, read or not. */
+    val whole: Map<String, ByteArray>? = null,
 )
 
 /**
@@ -111,8 +113,8 @@ fun reviewUfoFolder(
     otherEntries: List<String> = emptyList(),
     siblings: UfoSiblings? = null,
     licenceFiles: List<String> = emptyList(),
-    /** False for a UFO that lies in no folder of its own (one unpacked from a zip), which can only be brought into a new project. */
-    adoptable: Boolean = true,
+    /** Every file of a UFO that lies in no folder of its own (one unpacked from a zip), which can only be brought into a new project. */
+    whole: Map<String, ByteArray>? = null,
 ): ImportReview =
     try {
         // As for a font file, the audit is made from the font info alone and a refused UFO's glyphs are never parsed.
@@ -127,8 +129,9 @@ fun reviewUfoFolder(
                 ufo,
                 audit,
                 reportFor(ImportFormat.UFO, ufo, ufoNotes(files, otherEntries)),
-                folderName.takeIf { adoptable },
+                folderName.takeIf { whole == null },
                 siblings,
+                whole,
             )
         }
     } catch (e: Exception) {
@@ -142,11 +145,12 @@ private fun reviewed(
     report: ImportReport,
     ufoFolder: String?,
     siblings: UfoSiblings?,
+    whole: Map<String, ByteArray>? = null,
 ): ImportReview =
     if (!audit.canImport) {
         ImportReview.Refused(audit)
     } else {
-        ImportReview.Ready(ImportCandidate(fileName, ufo, audit, report, ufoFolder, siblings))
+        ImportReview.Ready(ImportCandidate(fileName, ufo, audit, report, ufoFolder, siblings, whole))
     }
 
 private fun damagedMessage(e: Exception): String {
@@ -301,7 +305,7 @@ private fun ufoNotes(
     buildList {
         val layerNames = otherLayerNames(files["layercontents.plist"])
         if (layerNames.isNotEmpty()) {
-            add("Only the default layer is read. Other layers (${layerNames.joinToString(", ")}) are left in the folder, untouched.")
+            add("Only the default layer is read. Other layers (${layerNames.joinToString(", ")}) are kept in the UFO, untouched.")
         }
         val glifs = files.filterKeys { it.endsWith(".glif") && it.startsWith("glyphs/") }.values
         val carrying = glifs.count { it.contains("<note") || it.contains("<image") || POINT_NAME.containsMatchIn(it) }
@@ -314,7 +318,7 @@ private fun ufoNotes(
             )
         }
         if (otherEntries.any { it.startsWith("images/") || it.startsWith("data/") }) {
-            add("The images and data folders are left in place and not read.")
+            add("The images and data folders are kept in the UFO and not read.")
         }
     }
 

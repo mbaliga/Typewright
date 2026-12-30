@@ -8,6 +8,8 @@ import com.asoc.candlepunch.compile.CompileLogLine
 import com.asoc.candlepunch.compile.CompileOptions
 import com.asoc.candlepunch.compile.CompileRequest
 import com.asoc.candlepunch.compile.CompileResult
+import com.asoc.candlepunch.compile.ProjectDirectory
+import com.asoc.candlepunch.project.InMemoryProjectFiles
 import com.asoc.candlepunch.project.TreeReplacement
 import com.asoc.candlepunch.project.TreeWriteException
 import com.asoc.candlepunch.project.TreeWriter
@@ -24,6 +26,7 @@ import com.asoc.candlepunch.qa.ship.ShipBlocker
 import com.asoc.candlepunch.qa.ship.ShipGate
 import com.asoc.candlepunch.qa.ship.ShipInputs
 import com.asoc.candlepunch.qa.ship.ShipMode
+import com.asoc.candlepunch.qa.ship.ShipPlan
 import com.asoc.candlepunch.qa.ship.binaryGate
 import com.asoc.candlepunch.qa.ship.buildShipPlan
 import com.asoc.candlepunch.qa.ship.shipFontPath
@@ -369,7 +372,9 @@ class ShipController(
             val stepStart = TimeSource.Monotonic.markNow()
             val snapshot = withContext(work) { request.subject.check.snapshot() }
             val prefix = request.subject.masterPath.trim('/') + "/"
-            val ufo = snapshot.listFiles().filter { it.startsWith(prefix) }.associate { it.removePrefix(prefix) to snapshot.readBytes(it) }
+            // The folder gets the drawings whole: what a designer keeps in a UFO beside the letters is as much theirs as the letters are.
+            val sources = withContext(work) { sourcesOf(snapshot, request.subject.whole()) }
+            val ufo = sources.listFiles().filter { it.startsWith(prefix) }.associate { it.removePrefix(prefix) to sources.readBytes(it) }
             if (ufo.isEmpty()) {
                 fail(ShipStep.UFO, "The project has no UFO at “${request.subject.masterPath}”, so there is nothing to ship.")
                 return
@@ -488,13 +493,17 @@ class ShipController(
                             dateAdded = request.dateAdded,
                             branch = request.branch,
                             compiler = compiledWith,
-                            weights = request.subject.weights?.shipped(snapshot),
+                            weights = request.subject.weights?.shipped(sources),
                         ),
                     )
                 }
+            val own = ownUfosIn(plan, request)
             val report =
                 try {
-                    request.target.writer.write(plan.files, plan.ownedDirectories)
+                    request.target.writer.write(
+                        plan.files.filterKeys { path -> own.none { path.startsWith("$it/") } },
+                        plan.ownedDirectories - own,
+                    )
                 } catch (e: TreeWriteException) {
                     fail(ShipStep.WRITE, e.message ?: "The folder could not be written.")
                     return
@@ -534,6 +543,32 @@ class ShipController(
     private companion object {
         const val LOG_KEPT = 200
     }
+}
+
+/**
+ * [built], the files the font is built from, with what [whole] has in their UFOs besides: the letters of the font file and of the sources beside
+ * it are then the same ones, also when somebody goes on drawing meanwhile.
+ */
+private fun sourcesOf(
+    built: ProjectDirectory,
+    whole: ProjectDirectory,
+): ProjectDirectory {
+    val files = built.listFiles().associateWith(built::readBytes).toMutableMap()
+    for (path in whole.listFiles()) if (path !in files || path.endsWith("/layercontents.plist")) files[path] = whole.readBytes(path)
+    return InMemoryProjectFiles(built.displayName, files)
+}
+
+/**
+ * The UFO folders of [plan] that are the project's own, where the repository is written around the project. They are saved already, so they
+ * are left as they are: a copy of a moment ago over them would undo what was drawn since.
+ */
+private suspend fun ownUfosIn(
+    plan: ShipPlan,
+    request: ShipRequest,
+): Set<String> {
+    val location = request.subject.location ?: return emptySet()
+    val paths = request.subject.weights?.ufoPaths ?: listOf(request.subject.masterPath)
+    return paths.mapNotNull { request.target.writer.placeOf(location, it.trim('/')) }.filter { it in plan.ownedDirectories }.toSet()
 }
 
 /** `Fontbakery 0.12.10: 0 fail · 12 warn · 147 pass`: the tally of the check on the binary as one line. */

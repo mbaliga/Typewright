@@ -8,6 +8,7 @@ import com.asoc.candlepunch.compile.CompileSource
 import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.compile.ProjectDirectory
 import com.asoc.candlepunch.project.FontWeights
+import com.asoc.candlepunch.project.ProjectLocation
 import com.asoc.candlepunch.qa.corpus.NodeEconomyCorpus
 import com.asoc.candlepunch.qa.corpus.StyleAtlas
 import com.asoc.candlepunch.qa.report.CheckInputs
@@ -50,6 +51,10 @@ class ShipSubject(
     val weights: SubjectWeights? = null,
     /** Why a font of several weights is still built from one, in a sentence, or null. */
     val oneWeightBecause: String? = null,
+    /** Where the project is, for a person who writes the repository around it. */
+    val location: ProjectLocation? = null,
+    /** The project's files with everything its UFOs hold that no build needs: other layers, pictures and data. Saved before they are read. */
+    val whole: suspend () -> ProjectDirectory = check.snapshot,
 ) {
     /** What the font file is built from: every weight as one font where they match, else the open weight alone. */
     val source: CompileSource get() = weights?.let { CompileSource.Designspace(it.designspacePath) } ?: CompileSource.Ufo(masterPath)
@@ -138,6 +143,11 @@ fun shipSubjectOf(
             unmatched?.let {
                 "Only ${master.styleName} is in it: ${it.other.styleName} does not match ${it.reference.styleName} in every letter yet."
             },
+        location = project.session.store.location,
+        whole = {
+            project.session.flush()
+            project.session.buildSnapshot(includeBuild = false, withKeptFiles = true)
+        },
     )
 }
 

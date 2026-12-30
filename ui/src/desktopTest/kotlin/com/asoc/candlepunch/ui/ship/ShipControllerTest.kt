@@ -8,7 +8,9 @@ import com.asoc.candlepunch.compile.CompileResult
 import com.asoc.candlepunch.compile.FontBinary
 import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.project.FolderTreeWriter
+import com.asoc.candlepunch.project.InMemoryProjectFiles
 import com.asoc.candlepunch.project.InMemoryProjectStore
+import com.asoc.candlepunch.project.ProjectLocation
 import com.asoc.candlepunch.project.ProjectStore
 import com.asoc.candlepunch.project.StoreTreeWriter
 import com.asoc.candlepunch.project.TreeWriteException
@@ -80,6 +82,7 @@ class ShipControllerTest {
     private class Spy(
         val gate: CompletableDeferred<Unit>? = null,
         val failWith: String? = null,
+        val own: String? = null,
     ) : TreeWriter {
         override val description = "spy"
         var calls = 0
@@ -97,7 +100,65 @@ class ShipControllerTest {
             owned = ownedDirectories.toList()
             return TreeWriteReport(files.size, 0, files.values.sumOf { it.size.toLong() })
         }
+
+        override suspend fun placeOf(
+            location: ProjectLocation,
+            path: String,
+        ): String? = own
     }
+
+    /** [subject] with something in its UFO that no build needs: another layer, its line in the list of layers, and a picture. */
+    private fun subjectWithMore(): ShipSubject =
+        ShipSubject(
+            check = subject.check,
+            facts = subject.facts,
+            font = subject.font,
+            brief = subject.brief,
+            categoryReading = subject.categoryReading,
+            categoryFromClass = subject.categoryFromClass,
+            ufoFolderName = subject.ufoFolderName,
+            location = subject.location,
+            whole = {
+                val snapshot = subject.check.snapshot()
+                val more =
+                    mapOf(
+                        "${subject.masterPath}/glyphs.background/n.glif" to "sketch".encodeToByteArray(),
+                        "${subject.masterPath}/images/n.png" to "picture".encodeToByteArray(),
+                        "${subject.masterPath}/layercontents.plist" to "two layers".encodeToByteArray(),
+                    )
+                InMemoryProjectFiles("whole", snapshot.listFiles().associateWith(snapshot::readBytes) + more)
+            },
+        )
+
+    @Test
+    fun theRepositoryGetsTheDrawingsWithTheirOtherLayersAndPictures() =
+        runBlocking<Unit> {
+            val spy = Spy()
+            val controller = controller()
+            controller.ship(ShipRequest(subjectWithMore(), ShipMode.GOOGLE_FONTS, null, ShipTarget("spy", spy), cleanReport))
+            assertIs<ShipRunState.Done>(controller.finished())
+            val ufo = spy.owned.single()
+            assertEquals("sketch", spy.files.getValue("$ufo/glyphs.background/n.glif").decodeToString())
+            assertEquals("picture", spy.files.getValue("$ufo/images/n.png").decodeToString())
+            assertEquals("two layers", spy.files.getValue("$ufo/layercontents.plist").decodeToString())
+        }
+
+    @Test
+    fun aRepositoryWrittenAroundTheProjectLeavesTheProjectsOwnDrawingsAlone() =
+        runBlocking<Unit> {
+            val first = Spy()
+            controller().let {
+                it.ship(ShipRequest(subjectWithMore(), ShipMode.GOOGLE_FONTS, null, ShipTarget("spy", first), cleanReport))
+                it.finished()
+            }
+            val ufo = first.owned.single()
+            val around = Spy(own = ufo)
+            val controller = controller()
+            controller.ship(ShipRequest(subjectWithMore(), ShipMode.GOOGLE_FONTS, null, ShipTarget("spy", around), cleanReport))
+            assertIs<ShipRunState.Done>(controller.finished())
+            assertEquals(emptyList(), around.owned, "nothing is replaced whole")
+            assertEquals(first.files.keys.filterNot { it.startsWith("$ufo/") }.toSet(), around.files.keys)
+        }
 
     private fun controller(
         compiler: FakeCompiler = FakeCompiler.succeeding(binary),

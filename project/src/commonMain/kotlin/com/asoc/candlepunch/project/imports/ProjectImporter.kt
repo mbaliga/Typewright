@@ -23,6 +23,7 @@ import com.asoc.candlepunch.project.ProjectLocation
 import com.asoc.candlepunch.project.ProjectManifest
 import com.asoc.candlepunch.project.ProjectManifestCodec
 import com.asoc.candlepunch.project.ProjectMeta
+import com.asoc.candlepunch.project.ProjectPath
 import com.asoc.candlepunch.project.ProjectPreferences
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.ProjectState
@@ -121,6 +122,7 @@ class ProjectImporter(
             } catch (e: IllegalArgumentException) {
                 return ImportOutcome.Failed(e.message ?: "The font could not be prepared.", restoredPrevious = false)
             }
+        if (candidate.whole != null) return createAround(candidate, parent, spec.name, newFamily, declaredStyleClass)
         return replacingCurrent { _ ->
             for (attempt in 1..MAX_NAME_ATTEMPTS) {
                 val name = if (attempt == 1) spec.name else "${spec.name} $attempt"
@@ -150,6 +152,35 @@ class ProjectImporter(
             Attempt.Failed("There are already too many folders named “${spec.name}” there.")
         }
     }
+
+    /**
+     * Makes the project folder for a UFO that came out of a zip: the UFO goes into it file by file as it was, with the layers, pictures, notes
+     * and data the app does not read, and is then adopted there as [adopt] does with one on a disk.
+     */
+    private suspend fun createAround(
+        candidate: ImportCandidate,
+        parent: ProjectLocation,
+        projectName: String,
+        newFamily: String?,
+        declaredStyleClass: String?,
+    ): ImportOutcome =
+        replacingCurrent { _ ->
+            val ufoFolder = projectFolderName(candidate.fileName.removeSuffix(".ufo")) + ".ufo"
+            val adoption = Adoption(candidate, candidate.fontForProject(newFamily), renamed = newFamily != null)
+            for (attempt in 1..MAX_NAME_ATTEMPTS) {
+                val name = if (attempt == 1) projectName else "$projectName $attempt"
+                val opened =
+                    workspace.createAfterPreparing(parent, name) { store ->
+                        for ((path, bytes) in candidate.whole.orEmpty()) {
+                            // What another program left half-written is no part of the font, and a store keeps such names for its own.
+                            if (runCatching { ProjectPath.validateWritable(path) }.isSuccess) store.writeAtomic("$ufoFolder/$path", bytes)
+                        }
+                        writeAdoption(store, adoption, ufoFolder, name, declaredStyleClass, clock.now())
+                    } ?: continue
+                return@replacingCurrent attemptOf(opened)
+            }
+            Attempt.Failed("There are already too many folders named “$projectName” there.")
+        }
 
     /**
      * Adopts the UFO folder [candidate] was read from, where it lies: [folder] is the folder that
@@ -196,15 +227,18 @@ class ProjectImporter(
                 } catch (e: AdoptionRefused) {
                     return@replacingCurrent Attempt.Failed(e.message ?: "The folder could not be adopted.")
                 }
-            when (prepared) {
-                is OpenResult.Opened -> Attempt.Done(prepared.session)
-                is OpenResult.NewerFormat -> Attempt.Done(prepared.session)
-                is OpenResult.NotAProject -> Attempt.Failed("The folder was prepared but did not open as a project.")
-                is OpenResult.Damaged -> Attempt.Failed("The project could not be opened: ${prepared.message}")
-                is OpenResult.StillUnsaved -> Attempt.Failed(stillUnsaved(prepared.name))
-            }
+            attemptOf(prepared)
         }
     }
+
+    private fun attemptOf(prepared: OpenResult): Attempt =
+        when (prepared) {
+            is OpenResult.Opened -> Attempt.Done(prepared.session)
+            is OpenResult.NewerFormat -> Attempt.Done(prepared.session)
+            is OpenResult.NotAProject -> Attempt.Failed("The folder was prepared but did not open as a project.")
+            is OpenResult.Damaged -> Attempt.Failed("The project could not be opened: ${prepared.message}")
+            is OpenResult.StillUnsaved -> Attempt.Failed(stillUnsaved(prepared.name))
+        }
 
     private sealed interface Attempt {
         data class Done(

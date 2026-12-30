@@ -116,7 +116,8 @@ object FontWeights {
 
     /**
      * [read], a font opened from a file, as a weight of [font]: its own letters, spacing and heights, and the family's names, licence, groups
-     * and features, which every weight shares. A pair of a group this font does not have is left out. [path] as in [copyOf].
+     * and features, which every weight shares. Its kerning is written with those groups, every pair keeping its value ([regrouped]). [path] as in
+     * [copyOf].
      */
     fun fromFile(
         font: FontState,
@@ -128,12 +129,7 @@ object FontWeights {
         val style = styleNameOf(weight, isItalicStyleName(default.ufo.fontInfo.styleName ?: default.styleName))
         val info = FamilyInfo.carried(read.fontInfo, read.fontInfo, default.ufo.fontInfo)
         val shared = default.ufo.kerningInfo
-        val known = read.glyphs.mapTo(HashSet()) { it.name } + shared.groups.keys
-        val pairs =
-            read.kerningInfo.kerning
-                .filterKeys { it in known }
-                .mapValues { (_, seconds) -> seconds.filterKeys { it in known } }
-                .filterValues { it.isNotEmpty() }
+        val pairs = regrouped(read.kerningInfo, shared.groups, read.glyphs.map { it.name })
         val ufo =
             read.copy(
                 fontInfo = info,

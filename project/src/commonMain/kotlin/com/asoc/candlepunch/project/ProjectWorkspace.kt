@@ -3,11 +3,13 @@
 package com.asoc.candlepunch.project
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlin.time.Instant
 
 /** J5's resume point: which room, master and glyph to reopen on (docs/PROJECT_MODEL.md §5.4). */
@@ -126,6 +128,30 @@ class ProjectWorkspace(
             is StoreLookup.PermissionNeeded -> {
                 return OpenResult.Damaged(displayNameOf(location), "Access to this folder needs to be granted again.")
             }
+        }
+        return open(location)
+    }
+
+    /**
+     * Makes `<name>/` inside [parent], lets [prepare] write a project into it, and opens it, for a project that begins as files somebody already
+     * has. Null when a folder of that name already holds something, and then nothing is written. A [prepare] that throws leaves the folder empty.
+     */
+    suspend fun createAfterPreparing(
+        parent: ProjectLocation,
+        name: String,
+        prepare: suspend (ProjectStore) -> Unit,
+    ): OpenResult? {
+        if (!readyToLeave()) return OpenResult.StillUnsaved(currentName())
+        val location = storage.createChild(parent, name)
+        val store =
+            (storage.storeFor(location) as? StoreLookup.Available)?.store
+                ?: return OpenResult.Damaged(name, "Could not open the new project's folder.")
+        if (store.list().isNotEmpty()) return null
+        try {
+            prepare(store)
+        } catch (e: Throwable) {
+            withContext(NonCancellable) { for (path in runCatching { store.list() }.getOrDefault(emptyList())) runCatching { store.delete(path) } }
+            throw e
         }
         return open(location)
     }
