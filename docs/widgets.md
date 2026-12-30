@@ -11,9 +11,9 @@ Shared-Libraries-asoc). Taps, TalkBack, resizing by hand and redraw timing below
 is written to do, not something seen (CLAUDE.md law 4). The owner-verify list at the end is what
 still needs a phone.
 
-This page is newer than `docs/SCREENS_V1.md` §9 in four places, all of them about text that was cut:
+This page is newer than `docs/SCREENS_V1.md` §9 in five places, all of them about text that was cut:
 small has three shapes, Lineages' caption gets the lines its frame has room for, large Shortcuts is
-one pad to a row, and the starts below grow with the phone's text size.
+one pad to a row, the starts below grow with the phone's text size, and the 2×1 widgets' previews show 2×1.
 
 ## The six widgets
 
@@ -53,7 +53,8 @@ app. Defaults: W1 and W2 2×1, W3–W5 4×2, W6 4×1; every one resizes down to 
 **Large text.** Two things keep words whole. Titles, labels, counts and pads shrink to the width they
 get (`autoSizeText`, in `widget_styles.xml`) before they would end in an ellipsis; sentences wrap. And
 the starts above grow with the font scale, so at 150% a 4×3 whose large layout no longer fits shows
-medium. A change of text size shows at a widget's next redraw. A sentence can still end in an
+medium. Each small shape has its own layout name (`values/widget_layouts.xml`), so a text that shrank at two
+cells is drawn afresh in a wider frame. A change of text size shows at a widget's next redraw. A sentence can still end in an
 ellipsis: Lineages' caption at 4×2 and 150%.
 
 ## Where the data comes from
@@ -179,7 +180,8 @@ everything is square; the outer corner is the launcher's own.
 ## Owner-verify (needs the phone)
 
 1. Each widget appears in the launcher's picker with its name, description and preview, in
-   Pixel Launcher, One UI, Nova and Orrery Home.
+   Pixel Launcher, One UI, Nova and Orrery Home. W1's and W2's previews are their 2×1 layout, the size they
+   are placed at.
 2. Each widget at 2×1, 2×2, 3×1, 4×1, 3×2, 4×2, 4×3 and 5×4 shows the layout the size table says,
    with nothing clipped at font scale 1.0, 1.3 and 2.0, in English and an RTL language. Check the real sizes on each launcher: the
    breakpoints assume Android's sizing table, and a denser grid can give a 4×3 less than 305 dp.

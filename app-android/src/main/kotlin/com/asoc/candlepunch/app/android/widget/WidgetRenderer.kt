@@ -170,7 +170,8 @@ class WidgetRenderer(
         rv.show(R.id.widget_title, size != WidgetSize.SMALL)
         rv.setImageViewResource(R.id.widget_state_mark, markDrawable(value.kind.mark))
         val word = app.getString(savedWord(value.kind))
-        rv.setTextViewText(R.id.widget_state_word, word)
+        // Two words, two lines: "confirmed" then shrinks to two cells instead of breaking inside.
+        rv.setTextViewText(R.id.widget_state_word, if (layout.shape == SmallShape.NARROW) word.replace(' ', '\n') else word)
         rv.setInt(R.id.widget_state_word, "setMaxLines", linesFor(word, layout))
         val savedAt = value.savedAtMillis
         val whenText =
@@ -350,7 +351,13 @@ class WidgetRenderer(
         layout: WidgetLayout,
     ): RemoteViews {
         val size = layout.size
-        val rv = RemoteViews(app.packageName, if (size == WidgetSize.LARGE) R.layout.widget_shortcuts_large else R.layout.widget_shortcuts)
+        val resource =
+            when (size) {
+                WidgetSize.SMALL -> R.layout.widget_shortcuts
+                WidgetSize.MEDIUM -> R.layout.widget_shortcuts_row
+                WidgetSize.LARGE -> R.layout.widget_shortcuts_large
+            }
+        val rv = RemoteViews(app.packageName, resource)
         rv.setOnClickPendingIntent(android.R.id.background, launch(id, SLOT_ROOT, LaunchRequest(WidgetDestination.HOME)))
         val view = shortcutsView(inputs.snapshot, inputs.lineage)
         val workbookSub =
@@ -392,7 +399,7 @@ class WidgetRenderer(
         destination: WidgetDestination,
         layout: WidgetLayout,
     ): RemoteViews {
-        val rv = RemoteViews(app.packageName, resource)
+        val rv = RemoteViews(app.packageName, shapeName(resource, layout.shape))
         rv.setOnClickPendingIntent(android.R.id.background, launch(id, SLOT_ROOT, LaunchRequest(destination)))
         if (layout.shape == SmallShape.STRIP) {
             val side = app.resources.getDimensionPixelSize(R.dimen.widget_padding_horizontal)
@@ -576,6 +583,35 @@ class WidgetRenderer(
                 Triple(R.id.widget_check_3, R.id.widget_check_3_mark, R.id.widget_check_3_word),
                 Triple(R.id.widget_check_4, R.id.widget_check_4_mark, R.id.widget_check_4_word),
             )
+
+        private val NARROW_NAMES =
+            mapOf(
+                R.layout.widget_approved to R.layout.widget_approved_narrow,
+                R.layout.widget_saved to R.layout.widget_saved_narrow,
+                R.layout.widget_recents to R.layout.widget_recents_narrow,
+                R.layout.widget_workbook to R.layout.widget_workbook_narrow,
+                R.layout.widget_lineages to R.layout.widget_lineages_narrow,
+            )
+
+        private val STRIP_NAMES =
+            mapOf(
+                R.layout.widget_approved to R.layout.widget_approved_strip,
+                R.layout.widget_saved to R.layout.widget_saved_strip,
+                R.layout.widget_recents to R.layout.widget_recents_strip,
+                R.layout.widget_workbook to R.layout.widget_workbook_strip,
+                R.layout.widget_lineages to R.layout.widget_lineages_strip,
+            )
+
+        /** The name [resource] goes by in [shape], so a resize to another shape is drawn afresh (`values/widget_layouts.xml`). */
+        fun shapeName(
+            resource: Int,
+            shape: SmallShape?,
+        ): Int =
+            when (shape) {
+                SmallShape.NARROW -> NARROW_NAMES.getValue(resource)
+                SmallShape.STRIP -> STRIP_NAMES.getValue(resource)
+                SmallShape.ROW, null -> resource
+            }
 
         fun markDrawable(mark: Mark): Int =
             when (mark) {

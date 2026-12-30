@@ -30,6 +30,7 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textFontWeight">600</item>
         <item name="android:textSize">@dimen/widget_text_title</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">@dimen/widget_text_floor</item>
         <item name="android:autoSizeMaxTextSize">@dimen/widget_text_title</item>
@@ -42,12 +43,22 @@
         <item name="android:maxLines">3</item>
     </style>
 
+    <!-- A sentence-sized text that is a label: whole at any width, like the labels. -->
+    <style name="CandlepunchWidget.Text.Body.Whole">
+        <item name="android:lineSpacingMultiplier">1.0</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">@dimen/widget_text_floor</item>
+        <item name="android:autoSizeMaxTextSize">@dimen/widget_text_body</item>
+    </style>
+
     <style name="CandlepunchWidget.Text.Label">
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">@dimen/widget_text_label</item>
         <item name="android:textAllCaps">true</item>
         <item name="android:letterSpacing">0.14</item>
         <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">@dimen/widget_text_floor</item>
         <item name="android:autoSizeMaxTextSize">@dimen/widget_text_label</item>
@@ -57,6 +68,7 @@
         <item name="android:fontFamily">monospace</item>
         <item name="android:textSize">@dimen/widget_text_number</item>
         <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">@dimen/widget_text_floor</item>
         <item name="android:autoSizeMaxTextSize">@dimen/widget_text_number</item>
@@ -66,6 +78,7 @@
         <item name="android:fontFamily">sans-serif</item>
         <item name="android:textFontWeight">600</item>
         <item name="android:textSize">@dimen/widget_text_state</item>
+        <item name="android:gravity">center_vertical</item>
         <item name="android:autoSizeTextType">uniform</item>
         <item name="android:autoSizeMinTextSize">@dimen/widget_text_floor</item>
         <item name="android:autoSizeMaxTextSize">@dimen/widget_text_state</item>

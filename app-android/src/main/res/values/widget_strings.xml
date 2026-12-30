@@ -145,8 +145,6 @@
     <string name="widget_preview_recent_title" translatable="false">338 glyphs</string>
     <string name="widget_preview_recent_title_2" translatable="false">212 glyphs</string>
     <string name="widget_preview_approved_value" translatable="false">52 / 338</string>
-    <string name="widget_preview_as_of" translatable="false">as of 4 Nov, 14:02</string>
-    <string name="widget_preview_saved_at" translatable="false">saved 4 Nov, 14:02</string>
     <string name="widget_preview_recent_meta" translatable="false">opened 4 Nov, 14:02</string>
     <string name="widget_preview_recent_meta_2" translatable="false">opened 3 Nov, 09:40</string>
     <string name="widget_preview_task_title" translatable="false">Task 4 · Control characters</string>
