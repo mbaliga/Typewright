@@ -307,7 +307,7 @@ private fun BlockerList(
             Modifier
                 .padding(top = 4.dp)
                 .heightIn(max = BLOCKERS_MAX_HEIGHT)
-                .fadesWhereMoreFollows(scroll)
+                .fadesWhereMoreFollows(scroll, texture.ink.toColor())
                 .verticalScroll(scroll),
     ) {
         for (blocker in blockers) BlockerRow(texture, blocker, actions)
@@ -315,13 +315,16 @@ private fun BlockerList(
 }
 
 /** Fades the last lines of a list that goes on below, so a line cut by its edge reads as one and not as the end. */
-private fun Modifier.fadesWhereMoreFollows(scroll: ScrollState): Modifier =
+private fun Modifier.fadesWhereMoreFollows(
+    scroll: ScrollState,
+    ink: Color,
+): Modifier =
     graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
         drawContent()
         if (scroll.canScrollForward) {
             val from = size.height - FADE.toPx()
             drawRect(
-                Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = from, endY = size.height),
+                brush = Brush.verticalGradient(listOf(ink, ink.copy(alpha = 0f)), startY = from, endY = size.height),
                 blendMode = BlendMode.DstIn,
             )
         }

@@ -60,6 +60,12 @@ jobs:
           npx playwright install --with-deps chromium webkit > /dev/null
           WALK_FONT="$GITHUB_WORKSPACE/fonts/HyleDeco-Regular.ttf" NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
             "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/shots"
+      # Pages the walk cannot reach: they need a photographed sheet, a project without a name, a check that fails.
+      - name: Pages that only a test can open
+        continue-on-error: true
+        run: |
+          ./gradlew :ui:desktopTest --tests '*CaptureScreenshotTest' --tests '*NameFirstTest' --tests '*SaveTroubleTest' --tests '*ShipScreenshotTest'
+          mkdir -p "$RUNNER_TEMP/preview" && cp -r ui/build/screenshots "$RUNNER_TEMP/preview/pages"
       - name: Pictures and site to the preview branch
         run: |
           mkdir -p "$RUNNER_TEMP/preview"

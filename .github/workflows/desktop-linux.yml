@@ -159,13 +159,6 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb binutils libegl1 libgl1 libfontconfig1 libfreetype6
       - name: Desktop tests on arm64 (Skiko resolves its arm64 native)
         run: xvfb-run -a ./gradlew :shape-preview:desktopTest :ui:desktopTest :project:storage:desktopTest :app-desktop:test
-      - name: The pages those tests drew, to look at
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
-        with:
-          name: pages-from-the-tests
-          path: ui/build/screenshots/
-          retention-days: 7
       - name: createDistributable
         run: ./gradlew :app-desktop:createDistributable
       - name: The app-image is arm64 and carries the arm64 Skiko native

@@ -135,8 +135,8 @@ object NotMeasured {
                 "and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, " +
                 "the weights agree with each other, the design hangs together, or the letters are any good. " +
                 "Your eye, on a rendered proof, is the final gate.",
-            "Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, how even the spacing is, terminal style, composite " +
-                "completeness or whether an italic was drawn rather than slanted. " +
+            "Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, how even the spacing is, terminal style, " +
+                "composite completeness or whether an italic was drawn rather than slanted. " +
                 "Those checks are not built, so they are not in the count.",
             "Point counts are judged against real faces and say how many. Every other threshold is either a published " +
                 "rule or marked as our heuristic on the item that uses it.",
