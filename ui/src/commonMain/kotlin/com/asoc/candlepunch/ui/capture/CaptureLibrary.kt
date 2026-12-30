@@ -162,7 +162,8 @@ class AddFailure(
                 else -> {
                     val reasons =
                         failures.groupBy { it.sentence }.map { (sentence, same) ->
-                            if (same.size == 1 && same.single().name in sentence) sentence else "${same.joinToString(", ") { it.name }}: $sentence"
+                            val names = same.joinToString(", ") { it.name }
+                            if (same.size == 1 && names in sentence) sentence else "$names: $sentence"
                         }
                     AddFailure("${failures.size} of $asked files", reasons.joinToString("\n\n"), failures.last().source)
                 }
@@ -190,8 +191,8 @@ class SheetAgain(
                     1 -> " One letter is only on the earlier photograph."
                     else -> " $onlyEarlier letters are only on the earlier photograph."
                 }
-            return "Both photographs are here now. Trace takes the newer drawing of each letter, and the earlier one where the newer box is " +
-                "empty.$lost"
+            return "Both photographs are here now. Trace takes the newer drawing of each letter, and the earlier one where the newer " +
+                "box is empty.$lost"
         }
 }
 

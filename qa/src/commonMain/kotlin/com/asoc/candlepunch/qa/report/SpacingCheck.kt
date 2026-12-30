@@ -44,8 +44,9 @@ internal fun spacingItem(inputs: CheckInputs): CheckItem {
         summary =
             when {
                 width != null -> {
-                    "Nearly every letter is ${width.withThousands()} units wide, though the letters themselves are far wider and narrower " +
-                        "than one another. That is how letters come out of the boxes of a sheet, and they have not been spaced yet."
+                    "Nearly every letter is ${width.withThousands()} units wide, though the letters themselves are far wider and " +
+                        "narrower than one another. That is how letters come out of the boxes of a sheet, and they have not been " +
+                        "spaced yet."
                 }
 
                 letters.size < FEW_LETTERS -> {

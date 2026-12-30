@@ -334,8 +334,9 @@ private fun ProjectChoices(
                         }
                         when (val ufo = ufoFolderOption(fontImport)) {
                             UfoFolderOption.Offered -> {
-                                val how = if (fontImport.ufoIsZipped) "Zipped, with everything in it." else "The folder itself, where it is."
-                                choice(if (fontImport.ufoIsZipped) "Open a UFO, as a .zip" else "Open a UFO folder", how) {
+                                val zipped = fontImport.ufoIsZipped
+                                val how = if (zipped) "Zipped, with everything in it." else "The folder itself, where it is."
+                                choice(if (zipped) "Open a UFO, as a .zip" else "Open a UFO folder", how) {
                                     fontImport.openUfoFolder(DeckSection.HOME)
                                 }
                             }
