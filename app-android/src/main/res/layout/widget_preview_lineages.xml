@@ -32,6 +32,6 @@
     <TextView
         style="@style/CandlepunchWidget.Text.Body"
         android:layout_marginTop="@dimen/widget_gap"
-        android:maxLines="7"
+        android:maxLines="4"
         android:text="@string/widget_preview_era_caption" />
 </LinearLayout>
