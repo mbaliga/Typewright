@@ -33,7 +33,7 @@ class EconomyClassNoteTest {
         )
         assertTrue("which you chose here" in assertNotNull(economyClassNote(null, null, "sans-geometric", null, hasBoxes = true)))
         assertTrue(
-            "Choose one to compare against" in assertNotNull(economyClassNote(null, null, null, null, hasBoxes = false)),
+            "Choose one to compare with" in assertNotNull(economyClassNote(null, null, null, null, hasBoxes = false)),
             "no class at all asks for one",
         )
     }

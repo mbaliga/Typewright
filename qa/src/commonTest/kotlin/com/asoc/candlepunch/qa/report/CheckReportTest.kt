@@ -46,10 +46,11 @@ class CheckReportTest {
             ),
             report.items.groupingBy { it.group }.eachCount(),
         )
-        assertEquals(listOf("Outlines", "Metrics", "Provenance", "Names", "Licence"), report.groups.map { it.group.title })
+        val groups = listOf("The drawing", "Line spacing", "Where it came from", "The name", "The licence")
+        assertEquals(groups, report.groups.map { it.group.title })
         for (item in report.items) {
             assertTrue(item.summary.isNotBlank() && item.raw.isNotBlank() && item.basisNote.isNotBlank(), item.id)
-            assertTrue(item.id.startsWith(item.group.title.lowercase() + "/"), "${item.id} is not in its group ${item.group}")
+            assertTrue(item.id.startsWith(item.group.name.lowercase() + "/"), "${item.id} is not in its group ${item.group}")
         }
     }
 
@@ -130,7 +131,7 @@ class CheckReportTest {
     fun equalSeveritiesKeepTheOrderAReviewerMeetsThem() {
         val allWarn =
             ReviewOrder.ALL.reversed().map { id ->
-                stub(id, CheckGroup.entries.first { id.startsWith(it.title.lowercase() + "/") }, Severity.WARN)
+                stub(id, CheckGroup.entries.first { id.startsWith(it.name.lowercase() + "/") }, Severity.WARN)
             }
         val sorted = ReviewOrder.sorted(allWarn).map { it.id }
         assertEquals(ReviewOrder.ALL, sorted)

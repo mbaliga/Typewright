@@ -99,7 +99,7 @@ private val FINE: Map<String, String> =
     mapOf(
         ReviewOrder.NODE_ECONOMY to "The letters have about as many points as they need",
         ReviewOrder.CURVES_ARE_POLYGONS to "The curves are real curves",
-        ReviewOrder.OVERSHOOT to "Round letters are drawn to look as tall as flat ones",
+        ReviewOrder.OVERSHOOT to "No round letter stops exactly on its line",
         ReviewOrder.ALIGNMENT_MISS to "Points sit on their lines, or clearly off them",
         ReviewOrder.EXTREMA to "Every curve has a point at its widest and highest spots",
         ReviewOrder.COLLINEAR to "No point is there for nothing",

@@ -26,11 +26,11 @@ enum class Severity(
 enum class CheckGroup(
     val title: String,
 ) {
-    OUTLINES("Outlines"),
-    METRICS("Metrics"),
-    PROVENANCE("Provenance"),
-    NAMES("Names"),
-    LICENCE("Licence"),
+    OUTLINES("The drawing"),
+    METRICS("Line spacing"),
+    PROVENANCE("Where it came from"),
+    NAMES("The name"),
+    LICENCE("The licence"),
 }
 
 /**

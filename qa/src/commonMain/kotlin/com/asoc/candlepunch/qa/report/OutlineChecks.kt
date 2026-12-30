@@ -269,7 +269,7 @@ internal fun curvesArePolygonsItem(inputs: CheckInputs): CheckItem {
         reviewerQuote = REVIEWER_QUOTE_NODES,
         action =
             refit.takeIf { it.isNotEmpty() }?.let {
-                CheckAction("Refit ${refit.take(3).joinToString(" ")}", CheckRoute.OpenTrace(refit))
+                CheckAction("Trace ${refit.take(3).joinToString(" ")} again", CheckRoute.OpenTrace(refit))
             },
         basis = basis,
         basisNote = basisNote,

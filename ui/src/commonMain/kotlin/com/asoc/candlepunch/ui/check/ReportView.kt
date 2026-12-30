@@ -215,6 +215,7 @@ private fun CheckItemView(
                         BasicText(
                             text = "${letters.withThousands()} ${if (letters == 1) "letter" else "letters"}",
                             style = sentenceStyle(muted),
+                            modifier = Modifier.align(Alignment.CenterVertically),
                         )
                     }
                     item.action?.let { action -> ActionLink(action.label, texture, onClick = { onRoute(action.route) }) }

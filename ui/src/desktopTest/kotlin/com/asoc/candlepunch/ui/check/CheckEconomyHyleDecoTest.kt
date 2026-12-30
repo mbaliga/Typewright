@@ -27,7 +27,7 @@ class CheckEconomyHyleDecoTest {
         assertEquals(1763, t.count)
         assertEquals(listOf(8.0, 8.0, 8.0, 12.5, 28.0), listOf(t.box.min, t.box.q1, t.box.med, t.box.q3, t.box.max))
         assertEquals(NodeEconomyVerdict.OUTLIER, t.verdict)
-        assertEquals("● outlier", "${t.verdict.shape} ${t.verdict.word}")
+        assertEquals("● too many", "${t.verdict.shape} ${t.verdict.word}")
         val spec = BoxPlotSpec.of(t.box, t.count)
         assertEquals("T: 1,763 against a box of 8 to 12.5, whiskers 8 to 28", spec.description("T"))
     }

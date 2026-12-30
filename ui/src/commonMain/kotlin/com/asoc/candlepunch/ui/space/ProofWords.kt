@@ -21,6 +21,10 @@ internal object ProofWords {
             ?.joinToString(" ")
     }
 
+    /** Every one of the words [font] can spell, run on as a paragraph, or null while there are too few to fill a couple of lines. */
+    fun paragraph(font: ProjectFont): String? =
+        WORDS.filter { font.draws(it) && it.first().isLowerCase() }.takeIf { it.size >= PARAGRAPH }?.joinToString(" ")
+
     private fun ProjectFont.draws(text: String): Boolean = text.all { it == ' ' || glyphFor(it)?.contours?.isNotEmpty() == true }
 
     /** Words of few letters first, in the order the Workbook has the letters drawn: n and o, then what is built from them. */
@@ -33,4 +37,5 @@ internal object ProofWords {
         ).split(' ')
 
     private const val MOST = 14
+    private const val PARAGRAPH = 20
 }

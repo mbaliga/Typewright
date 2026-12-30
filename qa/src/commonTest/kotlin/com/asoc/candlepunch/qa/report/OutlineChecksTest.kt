@@ -208,7 +208,7 @@ class OutlineChecksTest {
         assertTrue(polygons.summary.startsWith("Every curve is a many-sided polygon pretending."), polygons.summary)
         assertTrue(polygons.summary.endsWith("this font has none."), polygons.summary)
         assertEquals(CheckRoute.OpenTrace(listOf("o")), polygons.action?.route)
-        assertEquals("Refit o", polygons.action?.label)
+        assertEquals("Trace o again", polygons.action?.label)
     }
 
     @Test

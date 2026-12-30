@@ -195,7 +195,7 @@ private fun SpacePage(
             Column(Modifier.fillMaxSize()) {
                 PageHeader(
                     title = "Space",
-                    subtitle = "Sidebearings and kerning",
+                    subtitle = "The room around the letters",
                     texture = texture,
                     onMenu = { state.menuOpen = !state.menuOpen },
                 )
@@ -212,6 +212,7 @@ private fun SpacePage(
                 texture,
                 layout,
                 if (roomy) SpaceRowLayout.roomyEmDp(maxHeight.value.toDouble()) else null,
+                roomy && maxHeight > maxWidth,
                 maxHeight < DeckGeometry.SHORT_DP.dp,
                 feaChecker,
             )
@@ -278,6 +279,8 @@ private fun SpaceContent(
     layout: SheetLayout,
     /** How large the string may be set where the page has the room of a tablet or a computer; null where it has not. */
     roomyEmDp: Double?,
+    /** A tablet held upright: there is room for a paragraph under the proof. */
+    tall: Boolean,
     short: Boolean,
     feaChecker: FeaChecker,
 ) {
@@ -491,6 +494,7 @@ private fun SpaceContent(
                                 baseline = baseline,
                                 texture = texture,
                                 roomyEmDp = roomyEmDp,
+                                tall = tall,
                                 onSelect = select,
                                 say = say,
                             )
@@ -564,6 +568,7 @@ private fun StringView(
     baseline: SpaceBaseline,
     texture: CanvasTexture,
     roomyEmDp: Double?,
+    tall: Boolean,
     onSelect: (Int) -> Unit,
     say: (SpaceOutcome) -> Unit,
 ) {
@@ -624,8 +629,14 @@ private fun StringView(
     val others = strings.map { it.text }.filter { it != activeText }.joinToString(" ")
     if (roomyEmDp != null) {
         // The room is for reading: the same words from large to small, since spacing that is right at one size can be wrong at another.
-        for (size in PROOF_SIZES_SP) ProjectText(proofFont, words ?: "$activeText $others".trim(), sizeSp = size, color = ink, wrap = true)
+        for (size in if (tall) TALL_PROOF_SIZES_SP else PROOF_SIZES_SP) {
+            ProjectText(proofFont, words ?: "$activeText $others".trim(), sizeSp = size, color = ink, wrap = true)
+        }
         if (words != null) ProjectText(proofFont, "$activeText $others".trim(), sizeSp = PROOF_SMALL_SP, color = ink, wrap = true)
+        // Even spacing shows in the grey of a paragraph sooner than in a line.
+        ProofWords.paragraph(proofFont)?.takeIf { tall }?.let {
+            ProjectText(proofFont, it, sizeSp = PARAGRAPH_SP, color = ink, modifier = Modifier.padding(top = 12.dp), wrap = true)
+        }
     } else {
         ProjectText(proofFont, activeText, sizeSp = PROOF_BIG_SP, color = ink, shrinkToFit = true)
         if (words != null) ProjectText(proofFont, words, sizeSp = PROOF_SMALL_SP, color = ink, wrap = true)
@@ -765,8 +776,8 @@ private fun SpaceGrid(
 private val SpaceMode.subtitle: String
     get() =
         when (this) {
-            SpaceMode.SPACING -> "Sidebearings in font units · advance lines shown"
-            SpaceMode.KERNING -> "Pair values in font units · tap between two letters"
+            SpaceMode.SPACING -> "The room on each side of every letter"
+            SpaceMode.KERNING -> "The gap between two letters · tap between them"
         }
 
 private val SpacePanel.title: String
@@ -931,6 +942,8 @@ private const val PANEL_NOTICE_DP = 44.0
 private const val SCROLL_END_DP = 12
 private const val ROOMY_HEIGHT_DP = 560
 private val PROOF_SIZES_SP = listOf(44f, 28f, 18f, 13f)
+private val TALL_PROOF_SIZES_SP = listOf(52f, 36f, 24f, 16f)
+private const val PARAGRAPH_SP = 21f
 private const val PROOF_BIG_SP = 26f
 private const val PROOF_SMALL_SP = 17f
 private const val BIG_STEP = 10
