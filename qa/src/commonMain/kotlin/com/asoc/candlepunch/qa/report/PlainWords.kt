@@ -81,8 +81,8 @@ private val TROUBLE: Map<String, PlainWords> =
         ReviewOrder.SPACING to
             PlainWords(
                 "Every letter takes the same room",
-                "In a font for code that is right, and Font info can mark it as one. In any other, words will look full of holes, and Space " +
-                    "can set each letter's sides from its shape.",
+                "In a font for code that is right, and Font info can mark it as one. In any other, words will look full of holes, " +
+                    "and Space can set each letter's sides from its shape.",
             ),
         ReviewOrder.VERTICAL_METRICS to
             PlainWords(

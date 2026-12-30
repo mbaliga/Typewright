@@ -253,7 +253,14 @@ class SvgDrawingReaderTest {
         // A radius past the middle of a side stops there: a pill, with no straight part of no length.
         val pill = drawing("<rect x=\"0\" y=\"-700\" width=\"400\" height=\"100\" ry=\"900\"/>").contours.single()
         assertEquals(4, pill.points.count { it.onCurve }, "a ry on its own rounds both ways, up to the middle of each side")
-        assertEquals(4, drawing("<rect x=\"0\" y=\"-700\" width=\"400\" height=\"100\"/>").contours.single().points.count { it.onCurve })
+        assertEquals(
+            4,
+            drawing("<rect x=\"0\" y=\"-700\" width=\"400\" height=\"100\"/>")
+                .contours
+                .single()
+                .points
+                .count { it.onCurve },
+        )
     }
 
     @Test

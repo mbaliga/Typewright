@@ -188,12 +188,22 @@ object FontInfoRules {
     }
 
     /**
-     * How far above and below the baseline Windows draws of a font with [info], where it states that; null where the build works it out.
-     * Ink past it is cut off.
+     * What Windows cuts off of letters that reach from [lowest] to [highest] in a font with [info]; null where there is room, or where the
+     * font states no heights for Windows and the build works them out.
      */
-    fun windowsRoom(info: UfoFontInfo): Pair<Int, Int>? {
-        val above = info.openTypeOS2WinAscent ?: return null
-        return above to (info.openTypeOS2WinDescent ?: return null)
+    fun cutOffOnWindows(
+        info: UfoFontInfo,
+        lowest: Int,
+        highest: Int,
+    ): String? {
+        val above = info.openTypeOS2WinAscent?.takeIf { it < highest }
+        val below = info.openTypeOS2WinDescent?.takeIf { it < -lowest }
+        val both =
+            listOfNotNull(
+                above?.let { "draws $it above the baseline, and your tallest letter reaches $highest" },
+                below?.let { "draws $it below ${if (above == null) "the baseline" else "it"}, and your deepest letter reaches ${-lowest}" },
+            )
+        return if (both.isEmpty()) null else "Windows ${both.joinToString("; it ")}. The rest is cut off."
     }
 
     /** [info] with room on Windows for letters that reach from [lowest] to [highest]. Room the font has already is not taken away. */

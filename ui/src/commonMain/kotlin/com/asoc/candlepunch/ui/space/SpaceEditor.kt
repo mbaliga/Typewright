@@ -482,7 +482,12 @@ class SpaceEditor(
         endScrub(commit = true)
         val count = kerning.kerning.values.sumOf { it.size }
         val result = session.execute(ReplaceKerning(master, kerning.groups, kerning.kerning))
-        return outcome(result, "", "The kerning is like this already.", note = "The kerning is $count pairs now. Undo puts it back as it was.")
+        return outcome(
+            result,
+            "",
+            "The kerning is like this already.",
+            note = "The kerning is $count pairs now. Undo puts it back as it was.",
+        )
     }
 
     /** Gives every glyph of [bearings] its suggested sides, as one undo step; letters built on them move along. */

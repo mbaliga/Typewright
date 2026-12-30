@@ -511,12 +511,12 @@ class TraceFlowTest {
     @Test
     fun aDrawingGoesToTheLetterTheFontAlreadyHasForItsCharacterWhateverThatIsCalled() {
         val captured = captured()
-        val drawings = listOf("o", "T").map { captured.source(it) }
+        val drawings = listOf("O", "T").map { captured.source(it) }
         val master = captured.master
         val renamed =
-            master.copy(ufo = master.ufo.copy(glyphs = master.ufo.glyphs.map { if (it.name == "o") it.copy(name = "uni006F") else it }))
-        assertEquals(listOf("uni006F", "T"), TraceFlow.inTheFontsNames(drawings, renamed).map { it.glyphName })
-        assertEquals(listOf("o", "T"), TraceFlow.inTheFontsNames(drawings, master).map { it.glyphName })
-        assertEquals(listOf("o", "T"), TraceFlow.inTheFontsNames(drawings, null).map { it.glyphName })
+            master.copy(ufo = master.ufo.copy(glyphs = master.ufo.glyphs.map { if (it.name == "O") it.copy(name = "uni004F") else it }))
+        assertEquals(listOf("uni004F", "T"), TraceFlow.inTheFontsNames(drawings, renamed).map { it.glyphName })
+        assertEquals(listOf("O", "T"), TraceFlow.inTheFontsNames(drawings, master).map { it.glyphName })
+        assertEquals(listOf("O", "T"), TraceFlow.inTheFontsNames(drawings, null).map { it.glyphName })
     }
 }

@@ -337,7 +337,7 @@ class DrawRestPointerTest {
             frames(3)
             assertNull(controller.knife, "and disarms the knife, so a pen tap is a pen tap")
             assertEquals(2, controller.penPoints.size, "the path is there again with the pen")
-            click(font(-160, 250))
+            click(font(-60, 400))
             assertEquals(3, controller.penPoints.size)
             assertEquals(1, glyph("I").contours.size)
         }

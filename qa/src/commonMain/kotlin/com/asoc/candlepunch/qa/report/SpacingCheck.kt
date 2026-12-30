@@ -19,7 +19,12 @@ private fun UfoProject.drawnLetters(): List<Glyph> =
 fun oneWidthForAll(project: UfoProject): Int? {
     if (project.isMarkedMonospaced()) return null
     val width = widthOfNearlyAll(project) ?: return null
-    val drawn = project.drawnLetters().filter { it.advanceWidth == width }.mapNotNull { it.outlineBounds() }.map { it.xMax - it.xMin }
+    val drawn =
+        project
+            .drawnLetters()
+            .filter { it.advanceWidth == width }
+            .mapNotNull { it.outlineBounds() }
+            .map { it.xMax - it.xMin }
     return width.takeIf { drawn.min() < drawn.max() * NARROW }
 }
 

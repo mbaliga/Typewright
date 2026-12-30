@@ -163,7 +163,8 @@ object SvgDrawingReader {
             }
         }
         if (strokeOnly > 0) {
-            notes += "${plural(strokeOnly, "shape")} had no fill and ${if (strokeOnly == 1) "was" else "were"} left out. A font holds filled shapes only: run Outline Stroke " +
+            val were = if (strokeOnly == 1) "was" else "were"
+            notes += "${plural(strokeOnly, "shape")} had no fill and $were left out. A font holds filled shapes only: run Outline Stroke " +
                 "in your vector tool before exporting."
         }
         if (alsoStroked > 0) {

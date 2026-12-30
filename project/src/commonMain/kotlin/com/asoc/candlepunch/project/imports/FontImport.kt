@@ -393,8 +393,8 @@ private fun ufoNotes(
         }
         if (FEATURE_INCLUDE.containsMatchIn(files["features.fea"].orEmpty())) {
             add(
-                "Its feature code takes in another file with include(). Candlepunch reads features.fea alone, so a build here stops at that line " +
-                    "until you put the other file's text in its place, in Space.",
+                "Its feature code takes in another file with include(). Candlepunch reads features.fea alone, so a build here stops " +
+                    "at that line until you put the other file's text in its place, in Space.",
             )
         }
         if (otherEntries.any { it.startsWith("images/") || it.startsWith("data/") }) {

@@ -288,11 +288,19 @@ class FontInfoRulesTest {
 
     @Test
     fun roomOnWindowsGrowsToTheLettersAndNeverShrinks() {
-        assertNull(FontInfoRules.windowsRoom(blank))
+        assertNull(FontInfoRules.cutOffOnWindows(blank, lowest = -210, highest = 940), "the build works out what is not stated")
         val tight = blank.copy(openTypeOS2WinAscent = 700, openTypeOS2WinDescent = 300)
-        assertEquals(700 to 300, FontInfoRules.windowsRoom(tight))
+        assertEquals(
+            "Windows draws 700 above the baseline, and your tallest letter reaches 940. The rest is cut off.",
+            FontInfoRules.cutOffOnWindows(tight, lowest = -210, highest = 940),
+        )
+        assertEquals(
+            "Windows draws 200 below the baseline, and your deepest letter reaches 210. The rest is cut off.",
+            FontInfoRules.cutOffOnWindows(blank.copy(openTypeOS2WinDescent = 200), lowest = -210, highest = 940),
+        )
         val roomy = assertIs<FontInfoChange.Set>(FontInfoRules.withRoomFor(tight, lowest = -210, highest = 940)).info
-        assertEquals(940 to 300, FontInfoRules.windowsRoom(roomy), "taller above; below had more than enough")
+        assertEquals(940 to 300, roomy.openTypeOS2WinAscent to roomy.openTypeOS2WinDescent, "taller above; below had more than enough")
+        assertNull(FontInfoRules.cutOffOnWindows(roomy, lowest = -210, highest = 940))
         assertIs<FontInfoChange.Unchanged>(FontInfoRules.withRoomFor(roomy, lowest = -210, highest = 940))
     }
 
@@ -310,7 +318,11 @@ class FontInfoRulesTest {
         assertEquals(listOf(2L, 0, 0, 9, 0, 0, 0, 0, 0, 0), numbers(marked))
         assertEquals(listOf(2L, 11, 5, 9, 0, 0, 0, 0, 0, 0), numbers(FontInfoRules.markedMonospaced(with(latin), true)), "the rest stays")
         val symbols = listOf(5L) + List(9) { 1L }
-        assertEquals(symbols, numbers(FontInfoRules.markedMonospaced(with(symbols), true)), "in a symbol font that number means something else")
+        assertEquals(
+            symbols,
+            numbers(FontInfoRules.markedMonospaced(with(symbols), true)),
+            "in a symbol font that number means something else",
+        )
         val taken = FontInfoRules.markedMonospaced(marked, false)
         assertTrue(!FontInfoRules.isMonospaced(taken))
         assertEquals(0L, numbers(taken)[3])

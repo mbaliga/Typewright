@@ -339,14 +339,9 @@ private fun WindowsRoom(
     font: ProjectFont,
     onDone: (FontInfoOutcome) -> Unit,
 ) {
-    val (above, below) = FontInfoRules.windowsRoom(info) ?: return
     val (lowest, highest) = remember(font.master) { editor.inkReach() } ?: return
-    if (highest <= above && -lowest <= below) return
-    Muted(
-        texture,
-        "● Windows draws $above above the baseline and $below below it, and your letters reach $highest and ${-lowest}. " +
-            "The rest is cut off.",
-    )
+    val said = FontInfoRules.cutOffOnWindows(info, lowest, highest) ?: return
+    Muted(texture, "● $said")
     ActionLink("Make room for every letter", texture, onClick = { onDone(editor.makeRoom()) })
 }
 

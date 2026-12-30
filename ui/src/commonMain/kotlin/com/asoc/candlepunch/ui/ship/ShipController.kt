@@ -38,6 +38,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -534,8 +535,12 @@ class ShipController(
                 }
             set(ShipStep.WRITE, StepState.DONE, writeStart.elapsedNow().inWholeMilliseconds)
             for (path in YOURS_TO_WRITE - kept.toSet()) plan.files[path]?.let { drafts += draftOf(path, it) }
-            request.subject.keepNote(DRAFTS_NOTE, drafts.joinToString("\n"))
-            val left = leftBehind(plan, own, request)
+            // The folder is written now: a Close that came while it was no longer stops what is only the note of it.
+            val left =
+                withContext(NonCancellable) {
+                    request.subject.keepNote(DRAFTS_NOTE, drafts.joinToString("\n"))
+                    leftBehind(plan, own, request)
+                }
             val result =
                 ShipResult(
                     target = request.target.label,
@@ -652,7 +657,7 @@ private suspend fun leftBehind(
     val left =
         here
             .map { it.substringAfter('\t') }
-            .filter { path -> path !in now && !ours(path) && request.target.writer.read(path) != null }
+            .filter { path -> path !in now && !ours(path) && runCatching { request.target.writer.read(path) }.getOrNull() != null }
     request.subject.keepNote(WRITTEN_NOTE, (elsewhere + (now + left).map { "$label\t$it" }).joinToString("\n"))
     return left.map { if (it.endsWith(UFO_MARK)) it.removeSuffix("metainfo.plist") else it }.sorted()
 }
