@@ -16,14 +16,17 @@ data class GposAttachment(
 
 /**
  * What a font's `GPOS` table says of spacing and of accents: [kerning], first glyph to second glyph to the units between them, as a text
- * engine would apply it (only what is not zero), and the [attachments] of its `mark` feature.
+ * engine would apply it (only what is not zero), and the [attachments] of its `mark` feature and of the two Indic scripts have for the same.
  *
- * Read for the default and Latin scripts, left to right: pair adjustments of both formats and mark-to-base attachments, behind extension
- * lookups too. Variation deltas, contextual kerning and vertical values are not read.
+ * Read for every script in its default language: pair adjustments of both formats and mark-to-base attachments, behind extension lookups
+ * too. A pair that two scripts give two values keeps that of the default and Latin ones. Variation deltas, contextual kerning and vertical
+ * values are not read; [unread] names what of this kind the font has and this does not hold, by feature tag, `kern` for kerning that depends
+ * on the letters around a pair.
  */
 class GposTable(
     val kerning: Map<Int, Map<Int, Int>>,
     val attachments: List<GposAttachment>,
+    val unread: Set<String> = emptySet(),
 )
 
 /** Reads the `GPOS` table that begins at [cursor], for a font of [numGlyphs] glyphs. Throws [IllegalArgumentException] for a damaged one. */
@@ -54,18 +57,50 @@ private class GposReader(
         val scripts = u16(4)
         val features = u16(6)
         val lookups = u16(8)
-        val wanted = featuresOfDefaultScripts(scripts)
-        val byTag = HashMap<String, LinkedHashSet<Int>>()
-        for (index in 0 until u16(features)) {
-            if (index !in wanted) continue
-            val record = features + 2 + index * 6
-            val tag = tagAt(record)
-            val feature = features + u16(record + 4)
-            val into = byTag.getOrPut(tag) { LinkedHashSet() }
-            for (i in 0 until u16(feature + 2)) into += u16(feature + 4 + i * 2)
-        }
+        val lookupsOf =
+            List(u16(features)) { index ->
+                val record = features + 2 + index * 6
+                val feature = features + u16(record + 4)
+                tagAt(record) to List(u16(feature + 2)) { u16(feature + 4 + it * 2) }
+            }
+        val byScript =
+            featuresOfScripts(scripts).map { wanted ->
+                val byTag = HashMap<String, LinkedHashSet<Int>>()
+                for (index in wanted) lookupsOf.getOrNull(index)?.let { (tag, lookups) -> byTag.getOrPut(tag) { LinkedHashSet() } += lookups }
+                byTag
+            }
+        // The scripts of a font mostly share their kerning, so each set of lookups is read once.
+        val sets = byScript.map { it["kern"].orEmpty().sorted() }.filter { it.isNotEmpty() }.distinct()
         val kerning = HashMap<Int, Map<Int, Int>>()
-        for (lookup in byTag["kern"].orEmpty().sorted()) {
+        for (set in sets) {
+            for ((first, seconds) in kerningOf(lookups, set)) {
+                val before = kerning[first]
+                kerning[first] = if (before == null || before === seconds) seconds else HashMap(seconds).also { it.putAll(before) }
+            }
+        }
+        val tags = byScript.flatMapTo(LinkedHashSet()) { it.keys }
+        val attachments =
+            byScript
+                .flatMap { script -> MARKS.flatMap { script[it].orEmpty() } }
+                .distinct()
+                .sorted()
+                .flatMap { subtablesOf(lookups, it, MARK_TO_BASE) }
+                .flatMap(::attachmentsOf)
+        val contextual = sets.flatten().any { lookup -> CONTEXTUAL.any { subtablesOf(lookups, lookup, it).isNotEmpty() } }
+        return GposTable(
+            kerning.mapValues { (_, row) -> row.withoutZeros() }.filterValues { it.isNotEmpty() },
+            attachments,
+            unread = tags - MARKS - "kern" + (if (contextual) setOf("kern") else emptySet()),
+        )
+    }
+
+    /** What a text engine adds up for one script: every pair of each lookup of [set], one after the other. */
+    private fun kerningOf(
+        lookups: Int,
+        set: List<Int>,
+    ): Map<Int, Map<Int, Int>> {
+        val kerning = HashMap<Int, Map<Int, Int>>()
+        for (lookup in set) {
             for ((first, seconds) in pairsOf(subtablesOf(lookups, lookup, PAIR))) {
                 val before = kerning[first]
                 kerning[first] =
@@ -76,33 +111,23 @@ private class GposReader(
                     }
             }
         }
-        val attachments =
-            byTag["mark"]
-                .orEmpty()
-                .sorted()
-                .flatMap { subtablesOf(lookups, it, MARK_TO_BASE) }
-                .flatMap(::attachmentsOf)
-        return GposTable(
-            kerning.mapValues { (_, row) -> row.withoutZeros() }.filterValues { it.isNotEmpty() },
-            attachments,
-        )
+        return kerning
     }
 
     private fun tagAt(at: Int): String =
         listOf(u16(at), u16(at + 2)).flatMap { listOf(it shr 8, it and 0xFF) }.joinToString("") { it.toChar().toString() }
 
-    /** The features of `DFLT` and `latn`, in their default language; of every script where a font has neither. */
-    private fun featuresOfDefaultScripts(scripts: Int): Set<Int> {
+    /** The features of each script in its default language: those of `DFLT` and `latn` first and as one, then every other script's. */
+    private fun featuresOfScripts(scripts: Int): List<Set<Int>> {
         val records = (0 until u16(scripts)).map { scripts + 2 + it * 6 }
-        val chosen = records.filter { tagAt(it) in LATIN_SCRIPTS }.ifEmpty { records }
-        val features = HashSet<Int>()
-        for (record in chosen) {
+        val (latin, others) = records.partition { tagAt(it) in LATIN_SCRIPTS }
+
+        fun featuresOf(record: Int): Set<Int> {
             val script = scripts + u16(record + 4)
-            val language = u16(script).takeIf { it != 0 } ?: continue
-            val at = script + language
-            for (i in 0 until u16(at + 4)) features += u16(at + 6 + i * 2)
+            val at = script + (u16(script).takeIf { it != 0 } ?: return emptySet())
+            return List(u16(at + 4)) { u16(at + 6 + it * 2) }.toSet()
         }
-        return features
+        return listOf(latin.flatMapTo(LinkedHashSet(), ::featuresOf)) + others.map(::featuresOf)
     }
 
     /** The subtables of lookup [index] that are of [type], behind extension subtables too. */
@@ -233,5 +258,11 @@ private class GposReader(
         const val EXTENSION = 9
         const val X_ADVANCE = 4
         val LATIN_SCRIPTS = setOf("DFLT", "latn")
+
+        /** Marks on letters, and the same above and below a letter in Indic scripts. */
+        val MARKS = setOf("mark", "abvm", "blwm")
+
+        /** Lookups that look at the letters around a pair. */
+        val CONTEXTUAL = listOf(7, 8)
     }
 }

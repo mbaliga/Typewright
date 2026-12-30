@@ -280,9 +280,25 @@ private fun fontFileNotes(
         ) {
             add("The font's kerning could not be read, so the project starts with none.")
         }
+        font.gpos?.unread?.let(::positioningNote)?.let(::add)
         if (font.tableTags.any { it in PICTURE_TABLES }) add("Colour, SVG and bitmap glyphs are not read.")
         if (renamedGlyphs > 0) add("$renamedGlyphs glyphs were renamed: the font had no names for them, or gave two glyphs one name.")
     }
+
+/** What of a font's positioning the project does not get, in words, or null when it gets it all. [unread] holds feature tags. */
+private fun positioningNote(unread: Set<String>): String? {
+    if (unread.isEmpty()) return null
+    val said =
+        listOfNotNull(
+            "accents stacked on accents".takeIf { "mkmk" in unread },
+            "kerning that depends on the letters around a pair".takeIf { "kern" in unread },
+            "the distances its script needs between letters".takeIf { "dist" in unread },
+            "letters joined at their ends".takeIf { "curs" in unread },
+        )
+    val rest = (unread - setOf("mkmk", "kern", "dist", "curs")).sorted()
+    val all = said + listOfNotNull(rest.takeIf { it.isNotEmpty() }?.joinToString(", ", prefix = "the positioning features "))
+    return "Not read, so not in the project or in a font you build from it: ${all.joinToString("; ")}."
+}
 
 /** The glyph lib keys that are this app's own, which a saved glyph keeps. */
 private val OWN_GLYPH_LIB_KEYS = listOf(LINE_CONTOUR_FORMAT_LIB_KEY, FORMER_LINE_CONTOUR_FORMAT_LIB_KEY)

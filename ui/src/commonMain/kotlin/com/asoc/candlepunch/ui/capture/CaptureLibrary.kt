@@ -165,7 +165,8 @@ class SheetAgain(
                     1 -> " One letter is only on the earlier photograph."
                     else -> " $onlyEarlier letters are only on the earlier photograph."
                 }
-            return "Both photographs are here now. Trace takes the newer drawing of each letter, and the earlier one where the newer box is empty.$lost"
+            return "Both photographs are here now. Trace takes the newer drawing of each letter, and the earlier one where the newer box is " +
+                "empty.$lost"
         }
 }
 

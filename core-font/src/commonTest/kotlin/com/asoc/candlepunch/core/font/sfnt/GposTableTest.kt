@@ -84,6 +84,24 @@ class GposTableTest {
         assertEquals(mapOf(7 to listOf(Anchor("_top", Point(0, 700))), 5 to listOf(Anchor("top", Point(250, 500)))), anchors)
     }
 
+    /** Two scripts, `latn` with `kern` lookup 0 and `cyrl` with `kern` lookups 1 and an `mkmk` nobody reads. */
+    @Test
+    fun everyScriptsKerningIsReadAndLatinsIsKeptWhereTwoDisagree() {
+        val scripts =
+            words(2) + tag("cyrl") + words(14) + tag("latn") + words(28) +
+                words(4, 0) + words(0, 0xFFFF, 2, 1, 2) + words(4, 0) + words(0, 0xFFFF, 1, 0)
+        val features =
+            words(3) + tag("kern") + words(20) + tag("kern") + words(26) + tag("mkmk") + words(32) + words(0, 1, 0) + words(0, 1, 1) + words(0, 0)
+        val cyrillic = words(1, 22, 4, 0, 1, 12) + words(2) + words(3, -5 and 0xFFFF, 8, -30 and 0xFFFF) + words(1, 1, 1)
+        val first = words(2, 0, 1) + words(8) + single
+        val second = words(2, 0, 1) + words(8) + cyrillic
+        val lookups = words(2, 6, 6 + first.size * 2) + first + second
+        val featuresAt = 10 + scripts.size * 2
+        val gpos = read(bytes(words(1, 0, 10, featuresAt, featuresAt + features.size * 2) + scripts + features + lookups))
+        assertEquals(mapOf(3 to -50, 5 to -20, 8 to -30), gpos.kerning[1])
+        assertEquals(setOf("mkmk"), gpos.unread)
+    }
+
     @Test
     fun aTableCutShortIsRefusedAndNotReadPastItsEnd() {
         val whole = table("kern", 2, classes)
