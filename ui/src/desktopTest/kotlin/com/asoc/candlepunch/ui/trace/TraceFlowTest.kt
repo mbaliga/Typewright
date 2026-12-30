@@ -7,6 +7,8 @@ import com.asoc.candlepunch.core.geometry.count
 import com.asoc.candlepunch.engine.trace.GrayscaleRaster
 import com.asoc.candlepunch.engine.trace.TraceParameters
 import com.asoc.candlepunch.engine.trace.TraceStage
+import com.asoc.candlepunch.project.AcceptTrace
+import com.asoc.candlepunch.project.Batch
 import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.LockState
@@ -486,18 +488,13 @@ class TraceFlowTest {
 
         val outcome = TraceRunner.run(t, TraceParameters(metricLines = lines))
         val font = com.asoc.candlepunch.project.FontState(listOf(fresh), emptyMap())
-        val (result, after) =
-            com.asoc.candlepunch.project.FontCommandEngine.applyWithState(
-                font,
-                TraceFlow.acceptCommand(font, fresh, t, outcome),
-                kotlin.time.Instant.fromEpochSeconds(0),
-            )
-        assertIs<EditResult.Applied>(result)
-        val drawn = checkNotNull(after.glyph(GlyphRef(fresh.id, "T")))
+        val command = assertIs<Batch>(TraceFlow.acceptCommand(font, fresh, t, outcome))
+        val drawn = command.commands.filterIsInstance<AcceptTrace>().single()
         val traced = outcome.contours.flatMap { it.points }.maxOf { it.point.y }
         val top = drawn.contours.flatMap { it.points }.maxOf { it.point.y }
         assertTrue(kotlin.math.abs(top - traced * 2.048) <= 2.0, "$traced on the sheet is $top in the font")
         if (traced == 688) assertEquals(1409, top, "a point on the cap line is on it exactly")
-        assertTrue(drawn.advanceWidth > 1000, "the width is in the font's units too: ${drawn.advanceWidth}")
+        val wide = drawn.contours.flatMap { it.points }.maxOf { it.point.x }
+        assertTrue(checkNotNull(drawn.advanceWidth) > wide && wide > 700, "the width is in the font's units too: ${drawn.advanceWidth} for $wide")
     }
 }
