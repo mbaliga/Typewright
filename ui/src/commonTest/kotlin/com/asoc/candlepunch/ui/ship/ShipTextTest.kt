@@ -102,7 +102,7 @@ class ShipTextTest {
     @Test
     fun theBlockedBlockCountsTheFails() {
         val gate = ShipGate(listOf(blocker("a"), blocker("b")))
-        assertEquals("Nothing can be built until Check has nothing to fix. 2 to go.", ShipText.blockedBlock(gate))
+        assertEquals("The folder waits until Check has nothing to fix. 2 to go.", ShipText.blockedBlock(gate))
     }
 
     private fun blocker(id: String) =

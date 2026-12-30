@@ -18,7 +18,11 @@ and the page says that it did not run instead of calling it a pass. **No report 
 does not exist is not a clean one, and the controller refuses to build without one. Google Fonts' profile (layer one) is counted only in
 Google Fonts mode; under Own licence the font is not going to Google Fonts and that profile does not stop it.
 
-Under **Own licence** only the names and the licence stop the build: a file without them is one nobody can install beside another font, or
+When everything left is an estimate of our own, the block has a way past it: "I looked, and it is meant so. Build it anyway". It holds for the
+drawing as it stands, the checklist goes on showing what was found, and the request text names it. Names, the licence, the vertical metrics, a
+weight that is still a copy of another, and every fail of Google Fonts' profile have no such way.
+
+Under **Own licence** only the names, the licence and a weight nobody has drawn stop the build: a file without them is one nobody can install beside another font, or
 may pass on. Whatever else Check finds is shown as things to judge ("Check found 2 things for you to judge"), with the way to Check, and
 does not stop it. Those are rules for Google Fonts and estimates of our own, and a designer can disagree with them.
 
@@ -106,7 +110,7 @@ The first run of Google Fonts' profile on a plain fontmake build of Hyle Deco fo
 owner's: `fstype` (ufo2ft writes `fsType` 4 unless the UFO says otherwise), `gasp` (no table), `os2/use_typo_metrics` (bit 7 of
 `fsSelection` not set) and `smart_dropout` (no `prep` program). The fontc backend makes the same changes in Kotlin (`SfntFixes.kt`), so they
 are made on a phone too. The desktop's fontmake backend (`compile/GoogleFontsFixes.kt`, on by default,
-`CompileOptions.googleFontsFixes`, which Ship turns off under Own licence) opens the compiled font with fontTools and sets `fsType` to 0
+`CompileOptions.googleFontsFixes`, of which Ship keeps, under Own licence, the embedding bits of a free licence and what a font with a weight axis cannot do without) opens the compiled font with fontTools and sets `fsType` to 0
 (installable embedding), sets `USE_TYPO_METRICS`, and, for a font that is not hinted, adds the `gasp` table (grid-fit and smooth at every size) and the standard
 unhinted `prep` (`SCANCTRL`, `SCANTYPE`). **A value the project states is never changed**: when `fontinfo.plist` has `openTypeOS2Type` (an embedding restriction is a licence
 setting) or `openTypeOS2Selection`, the script leaves it, the log says so, and Google Fonts' profile fails on the compiled font with a

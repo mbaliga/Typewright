@@ -89,6 +89,8 @@ internal class ShipPageActions(
     val onInput: (ShipInput.Kind, String) -> String?,
     /** Builds the font as it stands and saves it as one file. */
     val onSaveTrial: () -> Unit,
+    /** Says that what Check found was looked at and is meant so. */
+    val onJudged: () -> Unit = {},
 )
 
 private val MARK_WIDTH = 14.dp
@@ -137,7 +139,7 @@ internal fun ChecklistPage(
             }
             // First on a phone, because trying the font is what a person comes here for most often, long before it can be released.
             if (!wide) trial()
-            if (wide && sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
+            if (wide) Waiting(texture, sheet, actions)
             for (item in main) ChecklistRow(texture, item, sheet, actions)
             if (wide) Details(texture, sheet, details, showDetails, actions)
         },
@@ -146,13 +148,27 @@ internal fun ChecklistPage(
             TargetBlock(texture, sheet, targetLabel, actions)
             ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
             if (!wide) {
-                if (sheet.gate.blocked) Notice(texture, ShipText.blockedBlock(sheet.gate))
+                Waiting(texture, sheet, actions)
                 Details(texture, sheet, details, showDetails, actions)
             }
             BasicText(text = ShipText.GITHUB_NOTE.uppercase(), style = labelStyle(muted, size = 9.0, tracking = 0.1))
         },
         spacing = 15.dp,
     )
+}
+
+/** Why the folder waits, and, where all that holds it is an estimate of ours, the way past it. */
+@Composable
+private fun Waiting(
+    texture: CanvasTexture,
+    sheet: ShipSheet,
+    actions: ShipPageActions,
+) {
+    if (!sheet.gate.blocked) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Notice(texture, ShipText.blockedBlock(sheet.gate))
+        if (sheet.gate.canBeJudged) ActionLink("I looked, and it is meant so. Build it anyway", texture, onClick = actions.onJudged)
+    }
 }
 
 /** The rows that are not the board's, behind a line that counts how many of them still need the person. */
@@ -337,7 +353,12 @@ private fun BlockerRow(
     actions: ShipPageActions,
 ) {
     val fg = texture.fg.toColor()
-    val link = if (blocker.route == ShipRoute.Check) "Open it in Check" else "Set it in Font info"
+    val link =
+        when (blocker.route) {
+            ShipRoute.Check -> "Open it in Check"
+            ShipRoute.Weights -> "Open the weights"
+            else -> "Set it in Font info"
+        }
     Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
         BasicText(
             text = "● ${blocker.title}".uppercase() + if (blocker.source == BlockerSource.LAYER_ONE) " · GOOGLE FONTS' CHECKS" else "",

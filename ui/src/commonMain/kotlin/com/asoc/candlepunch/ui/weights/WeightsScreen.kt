@@ -104,15 +104,16 @@ internal class WeightsActions(
             say(it)
             return
         }
-        // A weight that comes in is its letters: what else its UFO holds is not copied, and the person is told.
-        val more =
+        // A weight that comes in is its letters: what else its UFO holds is not copied, and the person is told, as of all else left out.
+        val (kept, notes) =
             review.candidate.report.notes
-                .any { "layers" in it || "images" in it }
+                .partition { "layers" in it || "images" in it }
         val master = FontWeights.fromFile(font, ufo, session.freeMasterPath(styleNameOf(ufo.fontInfo.weight())))
         if (perform(
                 AddMaster(master, ApprovalOrigin.IMPORT),
                 "${master.styleName} is in, from ${review.fileName}." +
-                    if (more) " Its other layers, pictures and data stay in that file." else "",
+                    (if (kept.isEmpty()) "" else " Its other layers, pictures and data stay in that file.") +
+                    notes.joinToString("") { " $it" },
             )
         ) {
             session.openMaster(master.id)

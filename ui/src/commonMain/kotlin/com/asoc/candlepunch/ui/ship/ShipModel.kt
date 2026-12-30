@@ -52,7 +52,10 @@ class ShipPageState(
     showDetails: Boolean = false,
     branch: String? = null,
     dateAdded: String? = null,
+    judged: Any? = null,
 ) {
+    /** The drawing whose finds the person looked at and builds anyway (its version); another drawing is looked at anew. */
+    var judged by mutableStateOf(judged)
     var mode by mutableStateOf(mode)
     var view by mutableStateOf(view)
 
@@ -117,6 +120,8 @@ class ShipSheet(
     val dateAdded: String? = null,
     /** What writing to the chosen place would replace in it, when the place already holds a copy; empty otherwise. */
     val replacements: List<TreeReplacement> = emptyList(),
+    /** Whether the person has looked at what is only an estimate of ours and builds anyway. */
+    val judged: Boolean = false,
 ) {
     val gate: ShipGate =
         shipGate(
@@ -124,6 +129,7 @@ class ShipSheet(
             report?.layerOne,
             forGoogleFonts = mode == ShipMode.GOOGLE_FONTS,
             embeddingStated = subject.facts.embeddingStated,
+            judged = judged,
         )
 
     /** The category METADATA will carry: the person's choice, else the reading of their style class, else none. */

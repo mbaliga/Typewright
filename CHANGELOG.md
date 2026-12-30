@@ -12,6 +12,21 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **A letter drawn partly from another letter is safe.** A UFO can keep an Ø as an O with a bar drawn beside it. Such a letter is opened as one
+  drawing, and its file now says so from the first save. It still pointed at the O, so renaming the O left a project that did not open, and
+  redrawing the O gave a font that did not look like the screen.
+- **A font with several weights works under any licence.** Under a designer's own licence it was built without the names programs make their
+  style menus from, and with strokes that could show holes where they cross. A font under the OFL can be embedded, whoever publishes it.
+- **A copy is not a Bold.** Weights, Ship and "Save a font to try" say which letters of a weight are still those it was copied from, and a
+  weight nobody has drawn on is not shipped.
+- **Scans belong to a weight.** Sheets for a Bold no longer count as second photographs of the Regular's, and Trace offers a letter only the
+  drawings of its own weight.
+- **Turning a font's curves into ones to draw with turns every weight**, point for point, so weights that matched still do.
+- **Google Fonts' folder can be built past our own estimates.** When all Check has left is an estimate, "I looked, and it is meant so" builds the
+  folder and the request says so. Rules of Google's, names and licences still stop it.
+- A UFO with an unfinished path is refused with the names of the letters that hold it. Positions between whole units are said to be rounded.
+  A weight added from a file says what it leaves out. An opened font is sent to Draw and not to an empty Trace. The navbar no longer slides
+  where the device asks for less motion.
 - **Exporting into the folder that holds the font's own sources keeps them whole.** Ship wrote its copy of the UFO over the one that was
   there, and the layers, pictures and data that Candlepunch does not read went with it. They now stay, and the exported UFO carries them.
 - **A crash report holds no text from the project.** It could quote the message of the fault, which can name a file or a letter. It now holds

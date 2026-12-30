@@ -104,6 +104,9 @@ fun HomeScreen(
     onOpenWorkbook: () -> Unit = {},
     /** The view the screen opens on; the person changes it on the navbar. */
     initialView: HomeView = HomeView.SPECIMEN,
+    /** A view another page has asked for, shown once; [onAskedViewShown] says that it is. */
+    askedView: HomeView? = null,
+    onAskedViewShown: () -> Unit = {},
 ) {
     // Kept across a visit to another page, by its place in the list, which every platform can keep.
     var kept by rememberSaveable { mutableStateOf(initialView.ordinal) }
@@ -111,6 +114,12 @@ fun HomeScreen(
 
     fun show(next: HomeView) {
         kept = next.ordinal
+    }
+    LaunchedEffect(askedView) {
+        if (askedView != null) {
+            show(askedView)
+            onAskedViewShown()
+        }
     }
     val glyphsView = view == HomeView.GLYPHS
     val openBrief = LocalOpenBrief.current
@@ -515,6 +524,10 @@ internal fun standing(
         DeckSection.TRACE to
             when {
                 economy == null -> "nothing to go by yet"
+                // A font that was opened has no drawing to trace: its letters are tidied in Draw.
+                statusOf(DeckSection.CAPTURE).let { it == null || it == StationStatus.NOT_STARTED } && economy.outliers > 0 -> {
+                    if (economy.outliers == 1) "1 letter with too many points" else "${economy.outliers} letters with too many points"
+                }
                 economy.outliers == 1 -> "1 letter to trace again"
                 economy.outliers > 0 -> "${economy.outliers} letters to trace again"
                 else -> "no letter needs tracing again"

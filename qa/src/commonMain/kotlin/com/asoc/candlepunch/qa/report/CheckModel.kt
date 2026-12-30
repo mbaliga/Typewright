@@ -194,6 +194,8 @@ data class CheckReport(
     /** The weight this is of, in a font of several, and what was found in each of the others that goes into the same font file. */
     val weight: String? = null,
     val otherWeights: List<WeightReport> = emptyList(),
+    /** The weights that still hold letters copied from another one. */
+    val undrawn: List<UndrawnWeight> = emptyList(),
 ) {
     val counts: CheckCounts
         get() =
@@ -217,6 +219,14 @@ data class CheckReport(
     /** The item with [id], or null. */
     fun item(id: String): CheckItem? = items.firstOrNull { it.id == id }
 }
+
+/** [weight], in which [letters] letters are still those of the weight [of] it was copied from; [all] when it holds no other. */
+data class UndrawnWeight(
+    val weight: String,
+    val of: String,
+    val letters: Int,
+    val all: Boolean,
+)
 
 /** What Check found in one [weight] of a font of several. */
 data class WeightReport(

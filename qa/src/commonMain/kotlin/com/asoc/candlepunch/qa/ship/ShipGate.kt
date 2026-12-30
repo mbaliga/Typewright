@@ -8,6 +8,7 @@ import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.CheckRoute
 import com.asoc.candlepunch.qa.report.ReviewOrder
 import com.asoc.candlepunch.qa.report.Severity
+import com.asoc.candlepunch.qa.report.UndrawnWeight
 import com.asoc.candlepunch.qa.report.WeightReport
 import com.asoc.candlepunch.qa.report.plain
 
@@ -41,8 +42,9 @@ data class ShipBlocker(
  * nothing to count, and the screen says so rather than calling it a pass. **Ship also stops while Check has not run at all** ([checkRun]):
  * a report that does not exist is not a clean one.
  *
- * A font that goes out under the person's own licence is stopped only by what makes a file nobody can use or may pass on: no name of its own,
- * no licence. The rest of what Check found is [toJudge]: rules of Google's and estimates of ours, which a designer can disagree with.
+ * Much of what layer two finds is an estimate of ours, which a designer can disagree with: a rough or an inline face has many points because it
+ * is one. For Google Fonts such a find stops the build until the person has [judged][canBeJudged] it. A font that goes out under the person's own
+ * licence is stopped only by what makes a file nobody can use or may pass on: no name of its own, no licence, a weight nobody has drawn.
  */
 class ShipGate(
     val blockers: List<ShipBlocker>,
@@ -50,6 +52,8 @@ class ShipGate(
     val checkRun: Boolean = true,
     /** Fails that do not stop this build, for the person to judge. */
     val toJudge: List<ShipBlocker> = emptyList(),
+    /** Whether every blocker is an estimate of ours, so that the person can look at them and build anyway. */
+    val canBeJudged: Boolean = false,
 ) {
     /** Whether the build is stopped. */
     val blocked: Boolean get() = !checkRun || blockers.isNotEmpty()
@@ -68,13 +72,19 @@ class ShipGate(
             else -> "Check has $failCount things to fix"
         }
 
-    /** The ink block under the checklist while the build is stopped: `Nothing can be built until Check has nothing to fix. 4 to go.` */
-    fun blockedSentence(): String = "Nothing can be built until Check has " + if (checkRun) "nothing to fix. $failCount to go." else "run."
+    /** The ink block under the checklist while the build is stopped: `The folder waits until Check has nothing to fix. 4 to go.` */
+    fun blockedSentence(): String =
+        when {
+            !checkRun -> "The folder waits until Check has run."
+            canBeJudged -> "The folder waits for you: ${if (failCount == 1) "this is" else "these are"} our own estimate, not a rule of Google's."
+            else -> "The folder waits until Check has nothing to fix. $failCount to go."
+        }
 
     /** What a tap on the dimmed build circle says. */
     fun explanation(): String =
         when {
-            !checkRun -> "Nothing can be built until Check has run: it has not looked at this font yet."
+            !checkRun -> "The folder waits until Check has run: it has not looked at this font yet."
+            canBeJudged -> "Look at what Check found first, then press Build it anyway: ${blockers.joinToString(", ") { it.title }}."
             blocked -> "Check has things to fix first: ${blockers.joinToString(", ") { it.title }}. Fix them in Check."
             else -> "Nothing blocks the build."
         }
@@ -84,13 +94,15 @@ class ShipGate(
  * The gate for [report] (layer two, with [layerOne]'s fails when a layer-one report is given or attached to the report). A null [report]
  * blocks: Check has not run. Every weight that goes into the font file counts, a fail that several have once, with their names. With
  * [forGoogleFonts] false, for a repository under the person's own licence, layer one's fails are not counted, since that profile is for fonts
- * that go to Google Fonts, and of layer two's only [ALWAYS_NEEDED] stop the build.
+ * that go to Google Fonts, and of layer two's only [ALWAYS_NEEDED] stop the build. [judged] is whether the person has looked at what is only an
+ * estimate of ours and builds anyway.
  */
 fun shipGate(
     report: CheckReport?,
     layerOne: LayerOneReport? = report?.layerOne,
     forGoogleFonts: Boolean = true,
     embeddingStated: Boolean = false,
+    judged: Boolean = false,
 ): ShipGate {
     if (report == null) return ShipGate(emptyList(), checkRun = false)
     val fails =
@@ -111,13 +123,48 @@ fun shipGate(
                     route,
                 )
             }
-    if (forGoogleFonts) return ShipGate(fails + layerOneBlockers(layerOne, embeddingStated))
-    val (stops, judged) = fails.partition { it.id in ALWAYS_NEEDED }
-    return ShipGate(stops, toJudge = judged)
+    val all = fails + report.undrawn.map(::undrawnBlocker)
+    if (forGoogleFonts) {
+        val (estimates, rules) = all.partition { it.id !in ALWAYS_NEEDED && it.id != ReviewOrder.VERTICAL_METRICS }
+        val stops = rules + layerOneBlockers(layerOne, embeddingStated)
+        return when {
+            judged -> ShipGate(stops, toJudge = estimates)
+            else -> ShipGate(all + stops.filterNot(rules::contains), canBeJudged = stops.isEmpty() && estimates.isNotEmpty())
+        }
+    }
+    val (stops, rest) = all.partition { it.id in ALWAYS_NEEDED }
+    return ShipGate(stops, toJudge = rest)
 }
 
-/** The checks no font file goes out without passing, wherever it goes: a name of its own, and a licence that says what others may do. */
-private val ALWAYS_NEEDED = setOf(ReviewOrder.NAMES, ReviewOrder.LICENCE)
+private const val NOT_DRAWN = "weights/not-drawn"
+private const val PARTLY_DRAWN = "weights/partly-drawn"
+
+private fun undrawnBlocker(found: UndrawnWeight): ShipBlocker {
+    val letters = if (found.letters == 1) "1 letter" else "${found.letters} letters"
+    return if (found.all) {
+        ShipBlocker(
+            BlockerSource.LAYER_TWO,
+            NOT_DRAWN,
+            "${found.weight} is not drawn yet",
+            "Every letter in it is still the one of ${found.of}. Draw it, or take it out of the font.",
+            ShipRoute.Weights,
+        )
+    } else {
+        ShipBlocker(
+            BlockerSource.LAYER_TWO,
+            PARTLY_DRAWN,
+            "$letters of ${found.weight} still as in ${found.of}",
+            "Draw what is missing, unless the two are meant to be alike there.",
+            ShipRoute.Weights,
+        )
+    }
+}
+
+/**
+ * What no font file goes out without, wherever it goes: a name of its own, a licence that says what others may do, and in every weight it says
+ * it has a drawing of that weight.
+ */
+private val ALWAYS_NEEDED = setOf(ReviewOrder.NAMES, ReviewOrder.LICENCE, NOT_DRAWN)
 
 /**
  * The gate for a compiled binary alone: the fails of Google Fonts' own profile on it, and nothing of layer two. [embeddingStated] is whether

@@ -21,7 +21,7 @@ same browser after you can open what you left. The app keeps:
 - your projects, with their letters, their photographs of sheets and your notes;
 - the list of recent projects, your settings and your themes.
 
-To delete one project, press and hold it in Projects and choose "Delete from this browser". To delete everything, clear
+To delete one project, press the cross beside it in Projects and choose "Delete". To delete everything, clear
 this site's data in the browser's settings, or work in a private window, which clears it when you close it. The browser can also
 clear it by itself: Safari does after about seven days without a visit, and any browser may when it needs the room.
 Download a copy of what you want to keep.

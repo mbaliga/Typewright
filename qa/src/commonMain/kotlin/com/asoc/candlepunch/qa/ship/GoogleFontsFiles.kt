@@ -240,6 +240,7 @@ internal fun requestText(
             "- Checked with ${it.tool}'s Google Fonts profile on the compiled font: " +
             "${it.fail} fail · ${it.warn} warn · ${it.pass} pass. The full report is not attached."
     }
+    if (inputs.judged.isNotEmpty()) lines += "- Candlepunch's own check also said, and it is meant so: ${inputs.judged.joinToString("; ")}."
     lines += ""
     lines += "This folder was made with Candlepunch."
     return lines.joinToString("\n", postfix = "\n")

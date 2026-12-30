@@ -4,6 +4,7 @@ package com.asoc.candlepunch.ui.weights
 
 import com.asoc.candlepunch.core.font.weights.MatchProblem
 import com.asoc.candlepunch.core.font.weights.NAMED_WEIGHTS
+import com.asoc.candlepunch.project.CopiedLetters
 import com.asoc.candlepunch.project.FontState
 import com.asoc.candlepunch.project.FontWeights
 import com.asoc.candlepunch.project.Master
@@ -49,17 +50,29 @@ internal fun problemLine(
 }
 
 /** How a weight stands against the one it is held against, with the mark that says the same without words. */
-internal fun matchWords(match: WeightMatch): String {
+internal fun matchWords(
+    match: WeightMatch,
+    copied: CopiedLetters? = null,
+): String {
     val reference = match.reference.styleName
     val wrong = match.unmatched.size
     val missing = match.onlyInReference.size + match.onlyInOther.size
     return when {
+        match.blends && copied != null -> copiedWords(copied)
         match.blends -> "✓ Every letter matches $reference"
         wrong == 0 -> "● ${letters(missing)} in one weight only"
         missing == 0 -> "● ${letters(wrong)} ${if (wrong == 1) "does" else "do"} not match $reference yet"
         else -> "● ${letters(wrong)} not matching $reference yet, $missing in one weight only"
     }
 }
+
+/** What a weight still owes, of the letters it was given to start from. */
+internal fun copiedWords(copied: CopiedLetters): String =
+    if (copied.all) {
+        "○ Not drawn yet: every letter is still ${copied.of.styleName}'s"
+    } else {
+        "◐ ${letters(copied.letters.size)} still ${copied.of.styleName}'s, the rest matches"
+    }
 
 private fun letters(count: Int): String = if (count == 1) "1 letter" else "$count letters"
 

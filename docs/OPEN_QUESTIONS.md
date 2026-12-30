@@ -4172,13 +4172,21 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     and the name matters when the file leaves. "Keep Untitled" goes on without one, and Check then fails the name. Owner: lead.
 266. **The projects page keeps its ways to start under the list of projects**, each a line without its explanation, with "Save a copy" of the
     open project beside them. They used to go once there was one project, which left no way to open a second font. Owner: lead.
-267. **Under Own licence only the names and the licence stop a build.** The brief's section 12 blocks Ship while Check has any fail. That stands for
-    Google Fonts. For a font under its designer's own licence it let our estimates (points, evenness, where the outlines came from) and
-    Google's metric rules stop a finished font for good, with no way round. They are now things to judge, shown and counted, and only a font
-    with no name of its own or no licence is stopped. Owner: lead.
+267. **What stops a build.** The brief's section 12 blocks Ship while Check has any fail. For Google Fonts that stands, with one way through: when
+    all that is left is an estimate of our own (points, evenness, where the outlines came from) and nothing Google or the law asks, the person
+    can say "I looked, and it is meant so", and the request text names what was let stand. The answer holds for the drawing as it was looked
+    at. A rough or an inline face could never be shipped before. Under the designer's own licence only a missing name, a missing licence and
+    a weight nobody has drawn stop a build; the rest is shown for them to judge. Owner: lead.
 268. **A project says that its letters came out of a compiled font** (`"compiled": true` in the brief). Turning its curves into cubics made them
     look drawn, and a weight copied from it looked like the designer's own. The mark is written at the import and nothing removes it, not even
     redrawing every letter: a way to say "these are redrawn now" could follow. Owner: lead.
 269. **Of a font file's positioning, Candlepunch reads kerning, marks on letters and the above and below marks of Indic scripts**, in every script
     and with the pairs a script's own lookups change. Marks on marks, cursive joins and contextual positioning are left where they were and the
     audit at import names them. Owner: lead.
+270. **A letter that mixes a drawing of its own with parts of other letters becomes one drawing** when a UFO is opened, and is written so at the
+    next save, also in the UFO's own folder. The import says how many there are. A letter that holds both could follow later. Owner: lead.
+271. **A new weight is not a weight until it is drawn.** Weights and "Save a font to try" say which letters are still the ones it was copied from,
+    and Ship does not write a font with a weight that has none of its own. Two weights that are alike on purpose in some letters are let
+    through once looked at. Owner: lead.
+272. **A sheet belongs to the weight that was open when it came in.** Nothing printed on it says which weight it is for, so a sheet added to the
+    wrong one has to be added again. The printed sheets could carry a weight. Owner: lead.

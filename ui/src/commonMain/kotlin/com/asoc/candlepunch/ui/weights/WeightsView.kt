@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asoc.candlepunch.project.CopiedLetters
 import com.asoc.candlepunch.project.FontState
 import com.asoc.candlepunch.project.FontWeights
 import com.asoc.candlepunch.project.Master
@@ -59,6 +60,7 @@ internal fun WeightsView(
     val partner = FontWeights.partnerOf(font, open)
     val word = remember(font) { font.defaultMaster?.let { ProjectFont.of(it).showWord(WORD) } }
     val match = remember(partner?.ufo?.glyphs, open.ufo.glyphs) { partner?.let { matchOf(font, open, it) } }
+    val copied = remember(match) { match?.let { FontWeights.stillCopied(font, it.other) } }
     TwoPanes(
         main = { wide ->
             if (!wide) Said(texture, actions)
@@ -69,7 +71,7 @@ internal fun WeightsView(
         },
         side = { wide ->
             if (wide) Said(texture, actions)
-            if (match == null) OneWeight(texture, onAdd) else Matching(texture, match, open, actions, onOpenGlyph)
+            if (match == null) OneWeight(texture, onAdd) else Matching(texture, match, copied, open, actions, onOpenGlyph)
         },
         spacing = 22.dp,
     )
@@ -217,6 +219,7 @@ private fun OneWeight(
 private fun Matching(
     texture: CanvasTexture,
     match: WeightMatch,
+    copied: CopiedLetters?,
     open: Master,
     actions: WeightsActions,
     onOpenGlyph: (String) -> Unit,
@@ -225,7 +228,7 @@ private fun Matching(
     var all by remember { mutableStateOf(false) }
     val outOfStep = match.unmatched.count { it.linesUp }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        BasicText(matchWords(match), style = sentenceStyle(fg, size = 14.0, weight = FontWeight.SemiBold))
+        BasicText(matchWords(match, copied), style = sentenceStyle(fg, size = 14.0, weight = FontWeight.SemiBold))
         if (match.unmatched.isNotEmpty()) {
             BasicText(
                 text = "A letter matches when both weights draw it with the same points in the same order.",

@@ -15,6 +15,7 @@ import com.asoc.candlepunch.qa.report.FontInfoTarget
 import com.asoc.candlepunch.qa.report.ReportFixtures
 import com.asoc.candlepunch.qa.report.ReviewOrder
 import com.asoc.candlepunch.qa.report.Severity
+import com.asoc.candlepunch.qa.report.UndrawnWeight
 import com.asoc.candlepunch.qa.report.WeightReport
 import com.asoc.candlepunch.qa.report.plain
 import com.asoc.candlepunch.qa.unavailableReport
@@ -58,7 +59,7 @@ class ShipGateTest {
         assertEquals(setOf(ReviewOrder.NAMES, ReviewOrder.LICENCE), gate.blockers.map { it.id }.toSet())
         assertTrue(gate.blockers.all { it.source == BlockerSource.LAYER_TWO })
         assertEquals("Check has 2 things to fix", gate.title())
-        assertEquals("Nothing can be built until Check has nothing to fix. 2 to go.", gate.blockedSentence())
+        assertEquals("The folder waits until Check has nothing to fix. 2 to go.", gate.blockedSentence())
         for (blocker in gate.blockers) {
             assertEquals(failing.item(blocker.id)?.plain?.title, blocker.title)
             assertEquals(failing.item(blocker.id)?.plain?.advice, blocker.sentence, "in the words Check says it in")
@@ -131,8 +132,8 @@ class ShipGateTest {
         assertTrue(gate.blocked, "a report that does not exist is not a clean one")
         assertFalse(gate.checkRun)
         assertEquals("Check has not run yet", gate.title())
-        assertEquals("Nothing can be built until Check has run.", gate.blockedSentence())
-        assertEquals("Nothing can be built until Check has run: it has not looked at this font yet.", gate.explanation())
+        assertEquals("The folder waits until Check has run.", gate.blockedSentence())
+        assertEquals("The folder waits until Check has run: it has not looked at this font yet.", gate.explanation())
         assertEquals(0, gate.failCount, "it has no fails: it has not been run")
         assertTrue(shipGate(null, layerOne(CheckStatus.PASS)).blocked, "a layer one alone is not Check")
         assertTrue(shipGate(clean).checkRun)
@@ -170,6 +171,36 @@ class ShipGateTest {
         val judged = shipGate(report.copy(items = report.items.dropLast(1)), forGoogleFonts = false)
         assertFalse(judged.blocked)
         assertEquals("Check found 2 things for you to judge", judged.title(), "and nothing is hidden")
+    }
+
+    @Test
+    fun whatIsOnlyAnEstimateOfOursStopsAGoogleFontsFolderUntilThePersonHasLooked() {
+        val rough = CheckReport(listOf(fail(ReviewOrder.NODE_ECONOMY), fail(ReviewOrder.ANCHORS)), null, null)
+        val before = shipGate(rough)
+        assertTrue(before.blocked && before.canBeJudged)
+        assertTrue("our own estimate" in before.blockedSentence(), before.blockedSentence())
+        val after = shipGate(rough, judged = true)
+        assertFalse(after.blocked)
+        assertEquals(2, after.toJudge.size, "and it is still said")
+
+        val nameless = shipGate(rough.copy(items = rough.items + fail(ReviewOrder.NAMES)))
+        assertFalse(nameless.canBeJudged, "a name is not an estimate")
+        assertEquals(listOf(ReviewOrder.NAMES), shipGate(rough.copy(items = rough.items + fail(ReviewOrder.NAMES)), judged = true).blockers.map { it.id })
+        assertFalse(shipGate(rough, layerOne(CheckStatus.FAIL)).canBeJudged, "nor is what Google's own checks say")
+    }
+
+    @Test
+    fun aWeightNobodyHasDrawnGoesOutNowhereAndAPartlyDrawnOneIsSaid() {
+        val clean = CheckReport(emptyList(), null, null, weight = "Regular")
+        val copy = clean.copy(undrawn = listOf(UndrawnWeight("Bold", "Regular", 62, all = true)))
+        for (google in listOf(true, false)) {
+            val gate = shipGate(copy, forGoogleFonts = google, judged = true)
+            assertEquals("Bold is not drawn yet", gate.blockers.single().title)
+            assertEquals(ShipRoute.Weights, gate.blockers.single().route)
+        }
+        val begun = clean.copy(undrawn = listOf(UndrawnWeight("Bold", "Regular", 10, all = false)))
+        assertTrue(shipGate(begun).canBeJudged)
+        assertEquals("10 letters of Bold still as in Regular", shipGate(begun, forGoogleFonts = false).toJudge.single().title)
     }
 
     @Test

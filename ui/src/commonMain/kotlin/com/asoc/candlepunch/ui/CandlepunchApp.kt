@@ -50,9 +50,11 @@ import com.asoc.candlepunch.ui.deck.DeckMotion
 import com.asoc.candlepunch.ui.deck.DeckPlace
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.LocalDeckMotion
+import com.asoc.candlepunch.ui.deck.LocalReducedMotion
 import com.asoc.candlepunch.ui.deck.LocalSystemBack
 import com.asoc.candlepunch.ui.deck.StationStatus
 import com.asoc.candlepunch.ui.deck.SystemBack
+import com.asoc.candlepunch.ui.deck.asksForLessMotion
 import com.asoc.candlepunch.ui.draw.firstLetterInDraw
 import com.asoc.candlepunch.ui.imports.FontImportHost
 import com.asoc.candlepunch.ui.imports.LocalFontImport
@@ -76,6 +78,7 @@ import com.asoc.candlepunch.ui.settings.ThemeEditorState
 import com.asoc.candlepunch.ui.sheet.CandlepunchSheet
 import com.asoc.candlepunch.ui.shell.GlyphNav
 import com.asoc.candlepunch.ui.shell.HomeScreen
+import com.asoc.candlepunch.ui.shell.HomeView
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalOpenProjects
 import com.asoc.candlepunch.ui.shell.LocalOpenSettings
@@ -164,6 +167,7 @@ fun CandlepunchApp(
             goToPlace = navState::goToPlace,
             goToSheets = { navState.goToCapture(CaptureView.SHEETS) },
             goToCells = { navState.goToCapture(CaptureView.CELLS) },
+            goToWeights = { navState.goToHome(HomeView.WEIGHTS) },
             statusOf = rememberDeckStatus(workspace),
             wordsShown = navState.wordsShown,
             toggleWords = if (lettersToSet && !navState.showProjects) navState::toggleWords else null,
@@ -187,6 +191,7 @@ fun CandlepunchApp(
         LocalNameFirst provides nameFirst,
         LocalViewConfiguration provides aFingersReach(),
         LocalDeckMotion provides motion,
+        LocalReducedMotion provides (LocalReducedMotion.current || asksForLessMotion()),
         LocalFontImport provides fontImport,
         LocalOpenTemplates provides navState::openTemplates,
         LocalGlyphNav provides
@@ -310,6 +315,8 @@ fun CandlepunchApp(
                             modifier = Modifier.fillMaxSize(),
                             onOpenDraw = { navState.goToSection(DeckSection.DRAW) },
                             onOpenWorkbook = { navState.goToSection(DeckSection.WORKBOOK) },
+                            askedView = navState.askedHomeView,
+                            onAskedViewShown = { navState.askedHomeView = null },
                         )
                     }
                 }
@@ -466,6 +473,15 @@ class CandlepunchAppNavState(
         internal set
     var captureAsk: Int by mutableStateOf(0)
         private set
+
+    /** The view of the Font place another page asked for, until it shows. */
+    var askedHomeView: HomeView? by mutableStateOf(null)
+
+    /** Goes to the Font place on [view], whatever it showed last. */
+    fun goToHome(view: HomeView) {
+        askedHomeView = view
+        goToSection(DeckSection.HOME)
+    }
 
     /** Goes to Capture on [view], from another room of its place. */
     fun goToCapture(view: CaptureView) {

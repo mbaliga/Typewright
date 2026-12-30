@@ -184,6 +184,8 @@ class ShipRequest(
     val branch: String? = null,
     /** The day the person stated Google Fonts added the family; with none stated METADATA.pb has no `date_added`. */
     val dateAdded: String? = null,
+    /** Whether the person has looked at what is only an estimate of ours and builds anyway. */
+    val judged: Boolean = false,
 )
 
 /** The answer to [ShipController.ship]: it began, or it did not and why. */
@@ -248,6 +250,15 @@ class ShipController(
     private var runId = 0L
     private val starting = Mutex()
 
+    private fun gateOf(request: ShipRequest) =
+        shipGate(
+            request.report,
+            request.layerOne,
+            forGoogleFonts = request.mode == ShipMode.GOOGLE_FONTS,
+            embeddingStated = request.subject.facts.embeddingStated,
+            judged = request.judged,
+        )
+
     /**
      * Starts shipping [request]. Answers [ShipStart.Blocked] without starting while Check has fails or has not run (layer two's, and layer
      * one's when [ShipRequest.layerOne] holds them), and [ShipStart.CannotBuild] where there is no compiler and the target cannot take a
@@ -255,13 +266,7 @@ class ShipController(
      * take over the state, so a run that is ending can never write over the one that follows it.
      */
     suspend fun ship(request: ShipRequest): ShipStart {
-        val gate =
-            shipGate(
-                request.report,
-                request.layerOne,
-                forGoogleFonts = request.mode == ShipMode.GOOGLE_FONTS,
-                embeddingStated = request.subject.facts.embeddingStated,
-            )
+        val gate = gateOf(request)
         if (gate.blocked) return ShipStart.Blocked(gate)
         val compiler = compile.availability()
         if (compiler is BackendAvailability.Unavailable && !request.target.withoutFontOk) {
@@ -499,6 +504,7 @@ class ShipController(
                             branch = request.branch,
                             compiler = compiledWith,
                             weights = request.subject.weights?.shipped(sources),
+                            judged = gateOf(request).toJudge.map { it.title },
                         ),
                     )
                 }

@@ -176,6 +176,7 @@ fun TraceScreen(
         actions =
             TraceActions(
                 capture = { sectionNav?.goTo?.invoke(DeckSection.CAPTURE) },
+                draw = if (master?.ufo?.glyphs.isNullOrEmpty()) null else ({ sectionNav?.goTo?.invoke(DeckSection.DRAW) }),
                 handEdit = { name?.let { glyphNav?.open?.invoke(it) } },
                 unlock = { unlock(project, master?.id, name, page) },
                 accept = { acceptTrace(project, source, outcome, params, sources, glyphNav, page, carried) },
@@ -246,6 +247,8 @@ internal fun acceptTrace(
 /** What Trace needs done, handed to [TraceFrame] so a test can drive the page without a project. */
 class TraceActions(
     val capture: () -> Unit = {},
+    /** Goes to Draw from an empty Trace; null when the font has no letters to draw on. */
+    val draw: (() -> Unit)? = null,
     val handEdit: () -> Unit = {},
     val unlock: () -> Unit = {},
     val accept: () -> Unit = {},
@@ -369,6 +372,13 @@ private fun NothingToTrace(
                     style = sentence(muted),
                 )
                 LinkText("Capture", texture, actions.capture)
+                if (sourceCount == 0 && actions.draw != null) {
+                    BasicText(
+                        "Letters that came in as outlines are not traced again. Draw is where they are tidied.",
+                        style = sentence(muted),
+                    )
+                    LinkText("Draw", texture, actions.draw)
+                }
             }
         },
         sideFirst = true,

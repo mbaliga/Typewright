@@ -39,6 +39,16 @@ A box is ticked when the change is in and its checks pass.
 - [x] The drawing tools can be reached with a screen reader.
 - [x] Every photograph of a batch that could not be read is named.
 
+## From the fourth review, 30 December 2026
+
+- [x] A letter drawn partly from another letter opens, saves and builds as it looks.
+- [x] A font with several weights has its style names and clean overlaps under any licence.
+- [x] A weight that is still a copy says so, and is not shipped as one.
+- [x] Scans belong to the weight they were drawn for.
+- [x] Turning a font's curves into ones to draw with keeps its weights matched.
+- [x] What Check only estimates can be looked at and let stand.
+- [x] Less motion, where the device asks for it.
+
 ## After that
 
 - Choosing between two photographs of a sheet letter by letter.

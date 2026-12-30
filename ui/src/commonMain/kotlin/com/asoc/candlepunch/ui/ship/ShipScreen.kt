@@ -167,6 +167,10 @@ fun ShipScreen(
                 nav?.goTo?.invoke(DeckSection.CHECK)
             }
 
+            ShipRoute.Weights -> {
+                nav?.goToWeights?.invoke()
+            }
+
             is ShipRoute.FontInfo -> {
                 page.fontInfoField = fontInfoFieldOf(to.field)
                 page.view = ShipView.FONT_INFO
@@ -190,6 +194,7 @@ fun ShipScreen(
                     fromCheck,
                     branch = page.branch,
                     dateAdded = page.dateAdded,
+                    judged = page.judged == s.version,
                 )
             when (val started = runner.ship(request)) {
                 ShipStart.Started -> Unit
@@ -371,7 +376,7 @@ internal fun ShipFrame(
     }
     val sheet =
         if (subject != null && subject.check.hasGlyphs && report != null) {
-            ShipSheet(subject, page.mode, report, page.chosenCategory, platform, page.branch, page.dateAdded, replacements)
+            ShipSheet(subject, page.mode, report, page.chosenCategory, platform, page.branch, page.dateAdded, replacements, page.judged == subject.version)
         } else {
             null
         }
@@ -387,6 +392,7 @@ internal fun ShipFrame(
             onToggleDetails = { page.showDetails = !page.showDetails },
             onInput = onInput,
             onSaveTrial = actions.onSaveTrial,
+            onJudged = { page.judged = subject?.version },
         )
     val title = subject?.title.orEmpty()
     val primary = sheet?.primary ?: shipPrimary(ShipGate(emptyList()), platform)

@@ -193,7 +193,8 @@ Capture's own record of what it was given. Only the **source** is kept (the pict
                  "glyph": null,                              // the glyph an SVG drawing is for, from its pack file name
                  "relabels": [ { "cell": 11, "glyph": "l" } ],   // cells the person renamed
                  "script": "LATIN", "sheet": 0, "sheet_count": 5,  // which printed sheet it was read as; null for an SVG
-                 "quality_override": false } ] }             // true for a camera photo taken with the manual override
+                 "quality_override": false,                 // true for a camera photo taken with the manual override
+                 "weight": "bold" } ] }                     // the weight it was drawn for; left out for the one the font opens on
 ```
 
 New ids are `cap-<n>`, n one more than the highest. Taking a sheet again (the same script and number) replaces the earlier record and removes its file. Commands: `MetaChange.AddCapture`, `UpdateCapture`, `RemoveCapture`; not in the font history.

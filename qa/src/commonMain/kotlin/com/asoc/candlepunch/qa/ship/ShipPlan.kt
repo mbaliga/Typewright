@@ -128,6 +128,8 @@ class ShipInputs(
     val compiler: String = DEFAULT_COMPILER,
     /** Every weight, for a font of several that goes out as one file; [ufo] and [facts] are then those of the weight it opens on. */
     val weights: ShipWeights? = null,
+    /** What Check found that the person looked at and let stand, by its title: the request says it, so that a reviewer is not left to find it. */
+    val judged: List<String> = emptyList(),
 )
 
 /** The compiler a font is taken to be made with where nothing says otherwise: the one Google Fonts' own pipeline runs. */

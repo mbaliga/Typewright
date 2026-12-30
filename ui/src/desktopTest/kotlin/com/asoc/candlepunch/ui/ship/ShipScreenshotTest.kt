@@ -147,7 +147,7 @@ class ShipScreenshotTest {
         assertFalse(page.has("Category: "), "Category is behind Details")
         assertFalse(page.has("Vendor ID"), "Vendor ID is behind Details")
         assertTrue(page.has("GitHub push is not in V1".uppercase()), "the one-line note about GitHub")
-        assertFalse(page.has("Nothing can be built"), "nothing is blocked")
+        assertFalse(page.has("The folder waits"), "nothing is blocked")
     }
 
     @Test
@@ -157,7 +157,7 @@ class ShipScreenshotTest {
         assertTrue(fails.size >= 3, "the real Hyle Deco report must have fails for this page to mean anything: ${realReport.counts.line()}")
         assertTrue(page.has("Check has ${fails.size} things to fix"))
         for (fail in fails) assertTrue(page.has(fail.plain.title.uppercase()), "${fail.title} is a fail and must be listed")
-        assertTrue(page.has("Nothing can be built until Check has nothing to fix. ${fails.size} to go."))
+        assertTrue(page.has("The folder waits until Check has nothing to fix. ${fails.size} to go."))
         assertTrue(page.has("Fix them in Check"))
         assertTrue(page.has("Open it in Check") || page.has("Set it in Font info"), "each fail links to where it is put right")
     }
@@ -170,8 +170,8 @@ class ShipScreenshotTest {
         val page = shot("ship-blocked-many-phone", report = many)
         for (item in many.items) assertTrue(page.has(item.plain.title.uppercase()), "${item.title} is a fail and must be listed")
         assertFalse(page.has("more in Check"), "no 'and N more'")
-        assertTrue(page.has("Nothing can be built until Check has nothing to fix. ${many.items.size} to go."))
-        assertTrue(page.isVisible("Nothing can be built until Check has nothing to fix."), "the block is on the screen, not below the fold")
+        assertTrue(page.has("The folder waits until Check has nothing to fix. ${many.items.size} to go."))
+        assertTrue(page.isVisible("The folder waits until Check has nothing to fix."), "the block is on the screen, not below the fold")
     }
 
     @Test

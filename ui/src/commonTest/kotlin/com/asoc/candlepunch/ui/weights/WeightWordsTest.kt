@@ -6,6 +6,7 @@ import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.core.font.weights.MatchProblem
 import com.asoc.candlepunch.core.font.weights.withWeightClass
+import com.asoc.candlepunch.project.CopiedLetters
 import com.asoc.candlepunch.project.FontState
 import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.project.UnmatchedGlyph
@@ -49,6 +50,8 @@ class WeightWordsTest {
             ),
         )
         assertEquals("✓ Every letter matches Regular", words(0, 0))
+        assertEquals("○ Not drawn yet: every letter is still Regular's", copiedWords(CopiedLetters(regular, listOf("a", "b"), 2)))
+        assertEquals("◐ 1 letter still Regular's, the rest matches", copiedWords(CopiedLetters(regular, listOf("a"), 2)))
         assertEquals("● 1 letter does not match Regular yet", words(1, 0))
         assertEquals("● 3 letters do not match Regular yet", words(3, 0))
         assertEquals("● 2 letters in one weight only", words(0, 2))

@@ -14,6 +14,7 @@ import com.asoc.candlepunch.qa.corpus.StyleAtlas
 import com.asoc.candlepunch.qa.report.CheckInputs
 import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.ReviewOrder
+import com.asoc.candlepunch.qa.report.UndrawnWeight
 import com.asoc.candlepunch.qa.report.WeightReport
 import com.asoc.candlepunch.qa.report.buildCheckReport
 import com.asoc.candlepunch.qa.report.familyNamesCompared
@@ -56,6 +57,8 @@ class ShipSubject(
     /** What Check reads of every other weight that goes into the same font file, by its name (measured when asked for), and [weightName], this one's. */
     val otherWeights: () -> List<Pair<String, CheckInputs>> = { emptyList() },
     val weightName: String? = null,
+    /** The weights in the font file that still hold letters of the weight they were copied from (compared when asked for). */
+    val undrawn: () -> List<UndrawnWeight> = { emptyList() },
     /** Where the project is, for a person who writes the repository around it. */
     val location: ProjectLocation? = null,
     /** The project's files with everything its UFOs hold that no build needs: other layers, pictures and data. Saved before they are read. */
@@ -162,6 +165,14 @@ fun shipSubjectOf(
             }
         },
         weightName = master.styleName,
+        undrawn = {
+            val weights = if (unmatched == null) project.state.font.masters else listOf(master)
+            weights.mapNotNull { weight ->
+                FontWeights.stillCopied(project.state.font, weight)?.let {
+                    UndrawnWeight(weight.styleName, it.of.styleName, it.letters.size, it.all)
+                }
+            }
+        },
         location = project.session.store.location,
         whole = {
             project.session.flush()
@@ -175,6 +186,7 @@ fun shipReportOf(subject: ShipSubject): CheckReport =
     buildCheckReport(subject.check.inputs).copy(
         weight = subject.weightName,
         otherWeights = subject.otherWeights().map { (weight, inputs) -> WeightReport(weight, buildCheckReport(inputs)) },
+        undrawn = subject.undrawn(),
     )
 
 /**

@@ -22,6 +22,8 @@ class SectionNav(
     val goToSheets: () -> Unit = { goTo(DeckSection.CAPTURE) },
     /** Goes to Capture on its Cells. */
     val goToCells: () -> Unit = { goTo(DeckSection.CAPTURE) },
+    /** Goes to the Font place on its Weights. */
+    val goToWeights: () -> Unit = { goTo(DeckSection.HOME) },
     val statusOf: (DeckSection) -> StationStatus? = { null },
     /** Whether the font is showing in words over the room. */
     val wordsShown: Boolean = false,

@@ -54,6 +54,9 @@ enum class ShipFontInfoField {
 sealed interface ShipRoute {
     data object Check : ShipRoute
 
+    /** The font's weights, on the Font place. */
+    data object Weights : ShipRoute
+
     /** The Font info value [field] names. */
     data class FontInfo(
         val field: ShipFontInfoField,
@@ -228,7 +231,7 @@ private fun checkLine(s: ShipSituation): ShipItem =
                 ShipItemId.CHECK,
                 ShipMark.WARN,
                 s.gate.title(),
-                "Under your own licence they don't stop the build",
+                if (s.mode == ShipMode.OWN_LICENCE) "Under your own licence they don't stop the build" else "You looked, and build anyway",
                 ShipAction("See them in Check", ShipRoute.Check),
             )
         }

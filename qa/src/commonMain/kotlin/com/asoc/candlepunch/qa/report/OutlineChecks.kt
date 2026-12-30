@@ -269,7 +269,12 @@ internal fun curvesArePolygonsItem(inputs: CheckInputs): CheckItem {
         reviewerQuote = REVIEWER_QUOTE_NODES,
         action =
             refit.takeIf { it.isNotEmpty() }?.let {
-                CheckAction("Trace ${refit.take(3).joinToString(" ")} again", CheckRoute.OpenTrace(refit))
+                // A font that was opened has no drawing to trace again: its letters are redrawn where they stand.
+                if (inputs.provenance != null) {
+                    CheckAction("Open ${refit.first()} in Draw", CheckRoute.OpenDraw(refit.first()))
+                } else {
+                    CheckAction("Trace ${refit.take(3).joinToString(" ")} again", CheckRoute.OpenTrace(refit))
+                }
             },
         basis = basis,
         basisNote = basisNote,

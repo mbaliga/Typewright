@@ -40,6 +40,16 @@ data class WeightMatch(
     val blends: Boolean get() = unmatched.isEmpty() && onlyInReference.isEmpty() && onlyInOther.isEmpty()
 }
 
+/** The [letters] of a weight that are still those of the weight [of] it was copied from, out of the [drawn] ones it has. */
+data class CopiedLetters(
+    val of: Master,
+    val letters: List<String>,
+    val drawn: Int,
+) {
+    /** Whether the weight is no drawing of its own yet. */
+    val all: Boolean get() = letters.size == drawn
+}
+
 /** The weights of a font: adding one, checking that they match, and what lies between them. */
 object FontWeights {
     /**
@@ -87,6 +97,26 @@ object FontWeights {
         val italic = isItalicStyleName(from.ufo.fontInfo.styleName ?: from.styleName)
         val style = styleNameOf(weight, italic)
         return Master(idOf(style), path, style, isDefault = false, ufo = from.ufo.copy(fontInfo = namedAfter(from.ufo, style, weight)))
+    }
+
+    /**
+     * The letters of [master] that are still, point for point, those of a weight it came after: a copy to draw on that nobody has drawn on yet.
+     * Null when every one is its own, and for the weight the font opens on. A letter built from others is its parts, so only the parts count.
+     */
+    fun stillCopied(
+        font: FontState,
+        master: Master,
+    ): CopiedLetters? {
+        if (master.isDefault) return null
+        val before = font.masters.takeWhile { it.id != master.id } + listOfNotNull(font.defaultMaster)
+        val drawn = master.ufo.glyphs.filter { it.components.isEmpty() && it.contours.isNotEmpty() }
+        return before
+            .distinctBy { it.id }
+            .map { other ->
+                val theirs = other.ufo.glyphs.associateBy { it.name }
+                CopiedLetters(other, drawn.filter { it.contours == theirs[it.name]?.contours }.map { it.name }, drawn.size)
+            }.maxByOrNull { it.letters.size }
+            ?.takeIf { it.letters.isNotEmpty() }
     }
 
     /**

@@ -54,7 +54,7 @@ const val SOURCE_URL: String = "https://github.com/mbaliga/Typewright"
 const val WEB_NOTICE: String =
     "Everything happens in this browser: drawing, building the font and Google's checks. Your projects are kept in it, on this device, " +
         "and nothing is uploaded. A browser can clear what a site keeps, and Safari does so after a week without a visit, " +
-        "so download a copy of anything that matters. To delete a project, press and hold it in Projects."
+        "so download a copy of anything that matters. To delete a project, press the cross beside it in Projects."
 
 /** One line of About's support section: what it says and where it goes. */
 data class SupportRow(
