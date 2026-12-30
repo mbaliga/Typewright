@@ -207,8 +207,10 @@ class OutlineChecksTest {
         assertEquals("0 off-curve points in 2 glyphs", polygons.detail)
         assertTrue(polygons.summary.startsWith("Every curve is a many-sided polygon pretending."), polygons.summary)
         assertTrue(polygons.summary.endsWith("this font has none."), polygons.summary)
-        assertEquals(CheckRoute.OpenTrace(listOf("o")), polygons.action?.route)
-        assertEquals("Trace o again", polygons.action?.label)
+        assertEquals(CheckRoute.OpenDraw("o"), polygons.action?.route, "a font that was opened has no drawing to trace again")
+        val scanned = item(ReviewOrder.CURVES_ARE_POLYGONS, fx.report(glyphs = listOf(fx.cleanT, polygonO()), provenance = null))
+        assertEquals(CheckRoute.OpenTrace(listOf("o")), scanned.action?.route)
+        assertEquals("Trace o again", scanned.action?.label)
     }
 
     @Test
