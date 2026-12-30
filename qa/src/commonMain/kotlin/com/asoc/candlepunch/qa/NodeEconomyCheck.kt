@@ -108,7 +108,7 @@ private fun NodeEconomyVerdict.plainWord(): String =
     when (this) {
         NodeEconomyVerdict.OUTLIER -> "an outlier"
         NodeEconomyVerdict.ABOVE -> "above the middle half, but inside the fence"
-        NodeEconomyVerdict.IN_RANGE -> "fine"
+        NodeEconomyVerdict.IN_RANGE -> "in range"
     }
 
 /** [value] rounded to 2 decimal places, printed without a trailing ".0" when it is a whole number. */
