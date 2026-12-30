@@ -401,7 +401,7 @@ object GoldenPathSteps {
 
         // Layer two covers every check with a severity.
         assertEquals(ReviewOrder.ALL.toSet(), report.items.map { it.id }.toSet(), "the sixteen checks")
-        assertEquals(15, report.items.size)
+        assertEquals(16, report.items.size)
 
         // An alignment miss is found: CLAUDE.md's T stem foot at y = 1.
         val lines = mapOf("baseline" to 0, "x-height" to (seed.fontInfo.xHeight ?: 500), "cap height" to (seed.fontInfo.capHeight ?: 700))

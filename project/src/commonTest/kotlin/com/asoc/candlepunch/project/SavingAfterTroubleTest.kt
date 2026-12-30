@@ -385,4 +385,96 @@ class SavingAfterTroubleTest {
             return ProjectLocation.InMemory(name)
         }
     }
+
+    private suspend fun FaultyStore.empty() {
+        for (path in inner.list()) inner.delete(path)
+    }
+
+    @Test
+    fun aProjectWhoseFolderIsGoneIsNotSavedAsTheFewFilesThatChanged() =
+        runTest {
+            val store = FaultyStore()
+            val session = session(Fixtures.env(backgroundScope, autosave = AutosavePolicy(enabled = false)), store)
+            session.execute(SetAdvance(a, 600))
+            assertSaved(session.flush())
+            val whole = store.inner.list().toSet()
+            store.empty()
+            session.execute(SetAdvance(a, 700))
+            assertTrue(assertIs<SaveStatus.Conflict>(session.flush()).gone)
+            assertEquals(emptyList(), store.inner.list(), "nothing is written where the project no longer is")
+            assertTrue(session.hasUnsavedWork)
+
+            assertSaved(session.resolveConflict(keepMine = true))
+            assertEquals(whole, store.inner.list().toSet(), "written there again, it is the whole project")
+            assertEquals(700, store.widthOf(session, "A"))
+            session.close()
+            assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope)))
+        }
+
+    @Test
+    fun aFolderThatIsBackIsSavedToAgain() =
+        runTest {
+            val store = FaultyStore()
+            val session = session(Fixtures.env(backgroundScope, autosave = AutosavePolicy(enabled = false)), store)
+            session.execute(SetAdvance(a, 600))
+            assertSaved(session.flush())
+            val kept = store.inner.list().associateWith { store.inner.read(it)!! }
+            store.empty()
+            session.execute(SetAdvance(a, 700))
+            assertTrue(assertIs<SaveStatus.Conflict>(session.flush()).gone)
+            for ((path, bytes) in kept) store.inner.writeAtomic(path, bytes)
+            assertSaved(session.flush())
+            assertEquals(700, store.widthOf(session, "A"))
+        }
+
+    @Test
+    fun keepingMineLeavesNoMixtureOfTwoVersions() =
+        runTest {
+            val store = FaultyStore()
+            val session = session(Fixtures.env(backgroundScope, autosave = AutosavePolicy(enabled = false)), store)
+            session.execute(SetAdvance(a, 600))
+            session.execute(SetAdvance(b, 600))
+            assertSaved(session.flush())
+            val older = { bytes: ByteArray -> bytes.decodeToString().replace("600", "555").encodeToByteArray() }
+            val paths = listOf("A_", "B_").map { "${session.ufoPath()}/glyphs/$it.glif" }
+            for (path in paths) store.inner.writeAtomic(path, older(store.read(path)!!))
+            session.execute(SetAdvance(a, 700))
+            assertEquals(paths, assertIs<SaveStatus.Conflict>(session.flush()).paths, "both files that went back are named")
+            assertSaved(session.resolveConflict(keepMine = true))
+            assertEquals(700, store.widthOf(session, "A"))
+            assertEquals(600, store.widthOf(session, "B"), "the letter that was not touched here is mine as well")
+        }
+
+    @Test
+    fun aNoteIsThereTheNextTimeAndNoPartOfTheFont() =
+        runTest {
+            val store = FaultyStore()
+            val session = session(Fixtures.env(backgroundScope), store)
+            assertNull(session.note("features.fea"))
+            session.keepNote("features.fea", "feature liga {")
+            assertEquals("feature liga {", session.note("features.fea"))
+            assertFalse(session.hasUnsavedWork, "a note never holds a project open")
+            advanceTimeBy(2_000)
+            runCurrent()
+            session.close()
+            val again = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
+            assertEquals("feature liga {", again.note("features.fea"))
+            assertTrue(again.buildSnapshot(includeBuild = false).listFiles().none { "features.fea" in it && "notes" in it })
+            again.keepNote("features.fea", null)
+            again.close()
+            assertTrue(store.inner.list().none { it.startsWith("build/notes/") })
+        }
+
+    @Test
+    fun aNoteDoesNotMakeAFolderThatIsGoneAgain() =
+        runTest {
+            val store = FaultyStore()
+            val session = session(Fixtures.env(backgroundScope, autosave = AutosavePolicy(enabled = false)), store)
+            session.execute(SetAdvance(a, 600))
+            assertSaved(session.flush())
+            store.empty()
+            session.keepNote("features.fea", "text")
+            session.flush()
+            assertEquals(emptyList(), store.inner.list())
+        }
 }

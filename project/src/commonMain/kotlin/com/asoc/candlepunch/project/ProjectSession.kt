@@ -259,8 +259,9 @@ class ProjectSession private constructor(
     }
 
     /**
-     * Resolves a [SaveStatus.Conflict]: [keepMine] overwrites the externally changed files; otherwise the project is read from the store again,
-     * without the changes made here since the last save. A store that does not hold a readable project is left alone, and the conflict stands.
+     * Resolves a [SaveStatus.Conflict]: [keepMine] makes every file of the project what it is here, whatever became of it outside, so that no
+     * mixture of two versions is left behind; otherwise the project is read from the store again, without the changes made here since the last
+     * save. A store that does not hold a readable project is left alone, and the conflict stands.
      */
     suspend fun resolveConflict(keepMine: Boolean): SaveStatus {
         check(!closed) { "This ProjectSession is closed" }
@@ -417,6 +418,7 @@ class ProjectSession private constructor(
 
         data class Conflict(
             val paths: List<String>,
+            val gone: Boolean = false,
         ) : SaveIo
 
         data class Failed(
@@ -432,7 +434,9 @@ class ProjectSession private constructor(
     private suspend fun performSave(skipConflictCheck: Boolean = false): SaveStatus =
         withContext(NonCancellable) {
             saveMutex.withLock {
-                if (dirty) save(skipConflictCheck) else saveStatusFlow.value
+                val status = if (dirty) save(skipConflictCheck) else saveStatusFlow.value
+                if (status !is SaveStatus.Conflict && readOnly == null) writeNotes()
+                status
             }
         }
 
@@ -452,7 +456,7 @@ class ProjectSession private constructor(
                 return failed(ProjectManifestCodec.PATH, failure.message ?: "the project could not be written out")
             }
         return when (val outcome = withContext(env.io) { writeOut(encoded.files, skipConflictCheck) }) {
-            is SaveIo.Conflict -> SaveStatus.Conflict(outcome.paths).also { saveStatusFlow.value = it }
+            is SaveIo.Conflict -> SaveStatus.Conflict(outcome.paths, outcome.gone).also { saveStatusFlow.value = it }
             is SaveIo.Failed -> failed(outcome.path, outcome.message)
             is SaveIo.Written -> saved(snapshot, encoded.caches, changesSaved)
         }
@@ -461,6 +465,10 @@ class ProjectSession private constructor(
     /**
      * Brings the store from [lastWritten] to [target], one file at a time in phase order. [lastWritten] follows every single write, so a failure
      * half way leaves the next save with the right idea of what the store holds, and it goes on from there.
+     *
+     * Before anything is written, what the save would write over is compared with what was last written there. A store without the project's
+     * record is no longer this project's: writing the few files that changed would leave a folder that holds nothing else. With
+     * [skipConflictCheck] the store's own files are compared instead, every one, and what differs is written again.
      */
     private suspend fun writeOut(
         target: Map<String, ByteArray>,
@@ -469,21 +477,20 @@ class ProjectSession private constructor(
         var path = ProjectManifestCodec.PATH
         try {
             if (!skipConflictCheck) {
-                val conflicts = mutableListOf<String>()
-                for (candidate in target.keys + lastWritten.keys) {
-                    path = candidate
-                    val previous = lastWritten[candidate] ?: continue
-                    val wanted = target[candidate]
-                    if (candidate in uncertain || wanted.sameAs(previous)) continue
-                    val stored = store.read(candidate)
-                    if (!stored.sameAs(previous) && !stored.sameAs(wanted)) conflicts += candidate
-                }
-                if (conflicts.isNotEmpty()) return SaveIo.Conflict(conflicts.sorted())
+                if (isGone()) return SaveIo.Conflict(listOf(path), gone = true)
+                val changed = { candidate: String -> !target[candidate].sameAs(lastWritten[candidate]) }
+                if (changedOutside(target, changed).isNotEmpty()) return SaveIo.Conflict(changedOutside(target) { true })
             }
             for (candidate in SavePhases.order(target.keys)) {
                 path = candidate
                 val bytes = target.getValue(candidate)
-                if (candidate !in uncertain && bytes.sameAs(lastWritten[candidate])) continue
+                if (candidate !in uncertain) {
+                    val there = if (skipConflictCheck) store.read(candidate) else lastWritten[candidate]
+                    if (bytes.sameAs(there)) {
+                        lastWritten = lastWritten + (candidate to bytes)
+                        continue
+                    }
+                }
                 uncertain = uncertain + candidate
                 store.writeAtomic(candidate, bytes)
                 lastWritten = lastWritten + (candidate to bytes)
@@ -499,6 +506,81 @@ class ProjectSession private constructor(
             return SaveIo.Written
         } catch (failure: Throwable) {
             return SaveIo.Failed(path, failure.message ?: "the file could not be written")
+        }
+    }
+
+    /** Whether the store no longer holds the project's own record, which this session read or wrote there. */
+    private suspend fun isGone(): Boolean =
+        ProjectManifestCodec.PATH in lastWritten && ProjectManifestCodec.PATH !in uncertain && store.read(ProjectManifestCodec.PATH) == null
+
+    /** The files among those [asked] about that hold neither what this session last wrote there nor what [target] would write. */
+    private suspend fun changedOutside(
+        target: Map<String, ByteArray>,
+        asked: (String) -> Boolean,
+    ): List<String> =
+        lastWritten
+            .filter { (candidate, previous) ->
+                if (candidate in uncertain || !asked(candidate)) return@filter false
+                val stored = store.read(candidate)
+                !stored.sameAs(previous) && !stored.sameAs(target[candidate])
+            }.keys
+            .sorted()
+
+    // ---- Notes -----------------------------------------------------------------------------------
+
+    /** The notes kept and not written yet, by name; null for one to take away. */
+    private var notes = emptyMap<String, String?>()
+    private var notesJob: Job? = null
+
+    /** What [keepNote] last kept under [name], in this session or an earlier one; null when there is nothing. */
+    suspend fun note(name: String): String? {
+        if (name in notes) return notes[name]
+        return try {
+            withContext(env.io) { store.read(NOTES + name) }?.decodeToString()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            null
+        }
+    }
+
+    /**
+     * Keeps [text] with the project under [name], or takes it away when it is null: something the app has to remember that is no part of the
+     * font, such as feature code that was typed and not saved yet. It is written in a while, and by every [flush] and [close]. It lies in
+     * `build/`, which no repository takes along, and is never what keeps a project from being left.
+     */
+    fun keepNote(
+        name: String,
+        text: String?,
+    ) {
+        notes = notes + (name to text)
+        if (readOnly != null || closed || !env.autosave.enabled) return
+        notesJob?.cancel()
+        notesJob =
+            sessionScope.launch {
+                delay(env.autosave.debounceMillis)
+                withContext(NonCancellable) { saveMutex.withLock { writeNotes() } }
+            }
+    }
+
+    /** Writes the notes that wait, unless the project's folder is gone: one that is, is not made again for them. */
+    private suspend fun writeNotes() {
+        val waiting = notes
+        if (waiting.isEmpty()) return
+        try {
+            withContext(env.io) {
+                if (isGone()) return@withContext
+                for ((name, text) in waiting) {
+                    val path = NOTES + name
+                    when {
+                        text != null -> store.writeAtomic(path, text.encodeToByteArray())
+                        store.read(path) != null -> store.delete(path)
+                    }
+                }
+                notes = notes.filterNot { (name, text) -> name in waiting && waiting[name] == text }
+            }
+        } catch (failure: Exception) {
+            // They wait for the next save.
         }
     }
 
@@ -894,6 +976,9 @@ private fun ufoDirectoryName(
 
 /** What a damaged list beside the font is kept as when the app starts a new one. */
 private const val UNREADABLE_SUFFIX = ".damaged"
+
+/** Where [ProjectSession.keepNote] keeps its files. */
+private const val NOTES = "build/notes/"
 
 private sealed interface LoadOutcome {
     data class Opened(

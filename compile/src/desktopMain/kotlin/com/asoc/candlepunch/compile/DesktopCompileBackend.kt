@@ -6,7 +6,8 @@ import java.io.File
 
 /**
  * The desktop's compiler: [fontmake] in the computer's own Python when it is there with every package it needs, which is what Google Fonts'
- * own pipeline runs, and otherwise [fontc], which the app brings itself, so a computer with no Python still makes a font.
+ * own pipeline runs, and otherwise [fontc], which the app brings itself, so a computer with no Python still makes a font. A font of several
+ * weights always goes to fontc, because the app runs fontmake on one UFO only.
  *
  * `CANDLEPUNCH_COMPILER` set to `fontmake` or `fontc` fixes the choice. With neither to be had, the answer is fontmake's own: what to
  * install.
@@ -19,21 +20,24 @@ internal class DesktopCompileBackend(
     override val name: String = "fontmake (system Python), or fontc (built in) where there is no Python"
 
     override val location: CompileLocation =
-        CompileLocation.OnThisComputer(runtime = "fontmake in this computer's Python 3, or by the app's own fontc where there is no Python")
+        CompileLocation.OnThisComputer(
+            runtime = "fontmake in this computer's Python 3, or by the app's own fontc for several weights and where there is no Python",
+        )
 
-    override suspend fun compilerName(): String = chosen().compilerName()
+    override suspend fun compilerName(format: OutputFormat): String = chosen(format).compilerName(format)
 
-    override suspend fun availability(): BackendAvailability = chosen().availability()
+    override suspend fun availability(): BackendAvailability = chosen(OutputFormat.TTF).availability()
 
     override suspend fun compile(
         request: CompileRequest,
         onLog: (CompileLogLine) -> Unit,
-    ): CompileResult = chosen().compile(request, onLog)
+    ): CompileResult = chosen(request.options.formats.firstOrNull { it != OutputFormat.TTF } ?: OutputFormat.TTF).compile(request, onLog)
 
-    private suspend fun chosen(): CompileBackend =
+    private suspend fun chosen(format: OutputFormat): CompileBackend =
         when {
             choice.equals("fontc", ignoreCase = true) -> fontc
             choice.equals("fontmake", ignoreCase = true) -> fontmake
+            format != OutputFormat.TTF && fontc.availability() is BackendAvailability.Available -> fontc
             fontmake.availability() is BackendAvailability.Available -> fontmake
             fontc.availability() is BackendAvailability.Available -> fontc
             else -> fontmake

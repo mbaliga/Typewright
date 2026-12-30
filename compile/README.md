@@ -1,6 +1,6 @@
 # compile
 
-Font compilation behind the `CompileBackend` interface: fontmake and fontTools through the Python on a Linux desktop, fontc (Google's compiler in Rust) built into the app on Android and on a desktop with no Python, and an honest stub on the web that says what it is. No caller may depend on Python being present, a backend that cannot compile returns an explicit result with a plain sentence rather than any output, and every finished font says which compiler made it (`CompileResult.Success.compiler`).
+Font compilation behind the `CompileBackend` interface: fontmake and fontTools through the Python on a Linux desktop, fontc (Google's compiler in Rust) built into the app on Android and on a desktop with no Python, and the same fontc as WebAssembly in the browser. No caller may depend on Python being present, a backend that cannot compile returns an explicit result with a plain sentence rather than any output, and every finished font says which compiler made it (`CompileResult.Success.compiler`).
 
 ## Desktop: `SystemPythonFontmakeBackend`
 
@@ -26,7 +26,7 @@ Real. `native/fontc-jni` is a small Rust crate around fontc 2.0.1 (pinned, `Carg
 
 **Cancelling.** The outline work stops at once. fontc cannot be interrupted once it runs (its scheduler has no way to be stopped), so a cancelled build is left behind on its thread: the caller is free immediately, the result is thrown away and the folder is removed when fontc ends. The next build waits for it.
 
-**Which one the desktop uses** (`DesktopCompileBackend`): fontmake wherever the Python has it, fontc where it does not. `CANDLEPUNCH_COMPILER=fontc` or `=fontmake` fixes the choice. The library is found in the installed app's resources folder, or where `CANDLEPUNCH_FONTC_LIBRARY` points.
+**Which one the desktop uses** (`DesktopCompileBackend`): fontmake wherever the Python has it, fontc where it does not and for every font of several weights. `CANDLEPUNCH_COMPILER=fontc` or `=fontmake` fixes the choice. The library is found in the installed app's resources folder, or where `CANDLEPUNCH_FONTC_LIBRARY` points.
 
 **Building the library.** `native/fontc-jni/build.sh android|desktop` needs Rust (rustup) and, for Android, the NDK. Gradle runs it for `app-android` and `app-desktop`. A debug build on a machine without them goes on without the library and the app says it was built without its compiler; a release build of `app-android` fails instead.
 
@@ -34,7 +34,7 @@ Not hinted: ttfautohint is a separate program that only the fontmake route runs.
 
 ## Web
 
-`HostedEndpointBackend` is real only when an endpoint is configured: it uploads the project over a `fetch()` POST and decodes the response. With none configured, which is the default, it answers `NotImplemented` with "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app." `docs/HOSTED_BUILD_ENDPOINT.md` documents the wire contract and the zero-retention policy, and says plainly that no endpoint is deployed anywhere yet. It has not been run against a server from this repository (law 4).
+`BrowserFontcBackend` builds the font in the tab with fontc as WebAssembly; nothing is sent. A copy of the site without that module says so. `HostedEndpointBackend` is not used by the app; it is real only when an endpoint is configured: it uploads the project over a `fetch()` POST and decodes the response. With none configured, which is the default, it answers `NotImplemented` with "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app." `docs/HOSTED_BUILD_ENDPOINT.md` documents the wire contract and the zero-retention policy, and says plainly that no endpoint is deployed anywhere yet. It has not been run against a server from this repository (law 4).
 
 ## Tests
 

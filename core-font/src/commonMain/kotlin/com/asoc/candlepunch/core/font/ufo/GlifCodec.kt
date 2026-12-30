@@ -333,6 +333,12 @@ private class Vertex(
     val smooth: Boolean,
 )
 
+/** The point two thirds of the way from [end] to [handle]: where the handle of a cubic lies that draws what one shared [handle] draws. */
+private fun twoThirds(
+    end: Point,
+    handle: Point,
+): Point = Point(((end.x + 2 * handle.x) / 3.0).roundToInt(), ((end.y + 2 * handle.y) / 3.0).roundToInt())
+
 /** [raw] as a cubic contour in `core-geometry`'s normal form; see [parseGlif]'s KDoc for the convention this reconstructs. */
 private fun buildCubicContour(raw: List<RawPoint>): Contour {
     val startIndex = raw.indexOfFirst { it.type != null }
@@ -366,14 +372,19 @@ private fun buildCubicContour(raw: List<RawPoint>): Contour {
                     nextIncoming[0] to nextIncoming[1]
                 }
 
-                next.type == "line" && nextIncoming.isEmpty() -> {
+                // UFO 3: a curve with no off-curve points before it is a straight line, and one with a single one is a quadratic curve.
+                nextIncoming.isEmpty() -> {
                     current.point to next.point
+                }
+
+                next.type == "curve" && nextIncoming.size == 1 -> {
+                    twoThirds(current.point, nextIncoming[0]) to twoThirds(next.point, nextIncoming[0])
                 }
 
                 else -> {
                     throw IllegalArgumentException(
                         "<point type=\"${next.type}\"> with ${nextIncoming.size} preceding off-curve points " +
-                            "is not a supported cubic segment (expected 0 for \"line\" or 2 for \"curve\")",
+                            "is not a supported cubic segment (expected 0 for \"line\" and at most 2 for \"curve\")",
                     )
                 }
             }

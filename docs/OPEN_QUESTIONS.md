@@ -4218,3 +4218,13 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     numbers, stay in the sheet's units. A letter's height line reads in the font's. Owner: lead.
 285. **Which files of a repository are the person's**: the description, the authors and an own licence's text, once they say something else than
     the draft. The rest (the metadata, the request, the font and its sources) is written again by each build. Owner: lead.
+286. **A project whose folder is gone is not made again by itself.** The app asks: try again (the drive is back), write the whole project there
+    again, or save a copy. It cannot follow a folder that was moved. What a UFO held that the app does not read is not in what it writes
+    again, because it was never read. Owner: lead.
+287. **A font of several weights goes to fontc on a computer, whatever else is installed**, as it does on the phone and the web. fontmake could
+    build it too and is what Google's pipeline runs; the app runs it on one UFO only. Owner: lead.
+288. **Notes that are no part of the font lie in `build/notes/`**: the feature code that was typed and not saved, checksums of Ship's drafts and the
+    names of the files it wrote. They stay out of a repository, and losing them loses only the comfort. A pen path in progress is not
+    kept that way yet. Owner: lead.
+289. **What an earlier build left in a repository is named and not deleted**, since only the person knows whether somebody still links to it.
+    Owner: lead.

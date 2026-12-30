@@ -35,6 +35,8 @@ data class ImportCandidate(
     val siblings: UfoSiblings? = null,
     /** Every file of a UFO that came out of a zip, by path inside it: the new project's folder gets them as they are, read or not. */
     val whole: Map<String, ByteArray>? = null,
+    /** Reads every file of a UFO on a disk, by path inside it, for a copy of it in a new project; null where there is nothing on a disk. */
+    val readWhole: (() -> Map<String, ByteArray>)? = null,
 )
 
 /**
@@ -45,6 +47,8 @@ data class ImportCandidate(
 data class UfoSiblings(
     val parentPath: String,
     val otherUfos: List<String>,
+    /** Whether the folder is a Candlepunch project already, so that the UFO can only be brought into one of its own. */
+    val holdsProject: Boolean = false,
 )
 
 /** The outcome of reading and auditing one font; it never throws. */
@@ -120,6 +124,8 @@ fun reviewUfoFolder(
     whole: Map<String, ByteArray>? = null,
     /** As for [reviewFontFile]. */
     own: Boolean = false,
+    /** As [ImportCandidate.readWhole]. */
+    readWhole: (() -> Map<String, ByteArray>)? = null,
 ): ImportReview =
     try {
         // As for a font file, the audit is made from the font info alone and a refused UFO's glyphs are never parsed.
@@ -137,6 +143,7 @@ fun reviewUfoFolder(
                 folderName.takeIf { whole == null },
                 siblings,
                 whole,
+                readWhole,
             )
         }
     } catch (e: Exception) {
@@ -151,11 +158,12 @@ private fun reviewed(
     ufoFolder: String?,
     siblings: UfoSiblings?,
     whole: Map<String, ByteArray>? = null,
+    readWhole: (() -> Map<String, ByteArray>)? = null,
 ): ImportReview =
     if (!audit.canImport) {
         ImportReview.Refused(audit)
     } else {
-        ImportReview.Ready(ImportCandidate(fileName, ufo, audit, report, ufoFolder, siblings, whole))
+        ImportReview.Ready(ImportCandidate(fileName, ufo, audit, report, ufoFolder, siblings, whole, readWhole))
     }
 
 private fun damagedMessage(e: Exception): String {
@@ -311,6 +319,8 @@ private fun positioningNote(unread: Set<String>): String? {
 /** The glyph lib keys that are this app's own, which a saved glyph keeps. */
 private val OWN_GLYPH_LIB_KEYS = listOf(LINE_CONTOUR_FORMAT_LIB_KEY, FORMER_LINE_CONTOUR_FORMAT_LIB_KEY)
 
+private val FEATURE_INCLUDE = Regex("""(?m)^\s*include\s*\(""")
+
 private val POINT_NAME = Regex("""<point\s[^>]*\bname=""")
 
 private val DOWNWARD_ADVANCE = Regex("""<advance\s[^>]*\bheight="(?!0")""")
@@ -363,6 +373,12 @@ private fun ufoNotes(
         }
         if (glifs.any(FRACTION::containsMatchIn)) {
             add("Positions between whole units are read as the nearest whole unit, and saved so in the glyphs you edit.")
+        }
+        if (FEATURE_INCLUDE.containsMatchIn(files["features.fea"].orEmpty())) {
+            add(
+                "Its feature code takes in another file with include(). Candlepunch reads features.fea alone, so a build here stops at that line " +
+                    "until you put the other file's text in its place, in Space.",
+            )
         }
         if (otherEntries.any { it.startsWith("images/") || it.startsWith("data/") }) {
             add("The images and data folders are kept in the UFO and not read.")

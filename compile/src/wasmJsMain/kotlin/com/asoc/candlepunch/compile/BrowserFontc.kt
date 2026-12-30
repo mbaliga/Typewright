@@ -49,7 +49,7 @@ internal class BrowserFontcBackend : CompileBackend {
 
     override val location: CompileLocation get() = fontc.location
 
-    override suspend fun compilerName(): String {
+    override suspend fun compilerName(format: OutputFormat): String {
         look()
         return fontc.compilerName()
     }

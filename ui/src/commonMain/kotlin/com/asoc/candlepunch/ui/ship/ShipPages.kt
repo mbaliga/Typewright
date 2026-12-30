@@ -101,7 +101,7 @@ private val FADE = 28.dp
 
 /**
  * The Ready page (S16): the board's rows, the folder as the board's five lines, and, while Check has fails, the ink block that says so, which
- * sits above the lines behind Details so it is on screen at phone size. The rows that are not the board's (category, repository address,
+ * on a phone sits right under the rows, above the folder, so it is on screen however much there is to fix. The rows that are not the board's (category, repository address,
  * vendor ID, the branch and the day for METADATA) are behind Details, with a count of how many still need the person.
  */
 @Composable
@@ -144,13 +144,10 @@ internal fun ChecklistPage(
             if (wide) Details(texture, sheet, details, showDetails, actions)
         },
         side = { wide ->
-            if (wide) trial()
+            if (wide) trial() else Waiting(texture, sheet, actions)
             TargetBlock(texture, sheet, targetLabel, actions)
             ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
-            if (!wide) {
-                Waiting(texture, sheet, actions)
-                Details(texture, sheet, details, showDetails, actions)
-            }
+            if (!wide) Details(texture, sheet, details, showDetails, actions)
             BasicText(text = ShipText.GITHUB_NOTE, style = sentenceStyle(muted, size = 11.5))
         },
         spacing = 15.dp,
@@ -591,6 +588,10 @@ internal fun DonePage(
         if (result.kept.isNotEmpty()) {
             BasicText(text = "LEFT AS YOU WROTE IT", style = labelStyle(muted, size = 9.0), modifier = Modifier.padding(top = 4.dp))
             for (path in result.kept) BasicText(text = ShipText.keptLine(path), style = sentenceStyle(fg, size = 12.0))
+        }
+        if (result.left.isNotEmpty()) {
+            BasicText(text = "LEFT FROM AN EARLIER BUILD", style = labelStyle(muted, size = 9.0), modifier = Modifier.padding(top = 4.dp))
+            for (path in result.left) BasicText(text = ShipText.leftLine(path), style = sentenceStyle(fg, size = 12.0))
         }
         when {
             result.checkLine != null -> {

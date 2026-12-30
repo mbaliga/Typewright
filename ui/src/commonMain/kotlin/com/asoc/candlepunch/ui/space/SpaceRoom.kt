@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,6 +93,8 @@ import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.GridToken
 import com.asoc.candlepunch.ui.tokens.toColor
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlin.math.max
 
 /** The Before the page compares with: the font's master as it stood when the project was opened, or when the person last made a new Before. */
@@ -140,6 +143,16 @@ fun SpaceRoom(
     val session = project?.session
     val state = remember(session) { SpaceRoomState() }
     LaunchedEffect(state) { onState(state) }
+    // Text that was typed and not saved lies with the project, so that closing the app or opening another font loses none of it.
+    LaunchedEffect(session, state) {
+        if (session == null) return@LaunchedEffect
+        val saved = session.state.value.font.defaultMaster?.ufo?.kerningInfo?.features
+        session.note(FEATURES_NOTE)?.let { state.restoreDraft(it, saved) }
+        snapshotFlow { state.featuresDraft.takeIf { state.featuresDirty } }
+            .distinctUntilChanged()
+            .drop(1)
+            .collect { session.keepNote(FEATURES_NOTE, it) }
+    }
     // Each weight has a Before of its own.
     val baselines = remember(session) { HashMap<String, SpaceBaseline>() }
     val baseline = baselines.getOrPut(project?.master?.id.orEmpty()) { SpaceBaseline(project?.master) }
@@ -947,6 +960,9 @@ private fun pageKey(
 private val SPACING_FIELDS = listOf(SpaceField.LEFT, SpaceField.RIGHT, SpaceField.ADVANCE, SpaceField.WORDS)
 private val FEA_OWN_KERN = Regex("""(?m)^\s*feature\s+kern\b""")
 private const val SHIFT_MS = 300
+
+/** What the unsaved `.fea` text is called among the project's notes. */
+private const val FEATURES_NOTE = "features.fea"
 private const val TITLE_LETTERS = 8
 private const val PAGE_GUTTER_DP = 22
 private const val CONTENT_MAX_DP = 720

@@ -840,4 +840,44 @@ class ShipControllerTest {
             assertEquals(listOf("DESCRIPTION.en_us.html"), again.kept)
             assertEquals("<p>What I have to say about it.</p>", description.readText())
         }
+
+    @Test
+    fun aDraftNobodyTouchedFollowsTheFactsAndWhatAnEarlierBuildLeftIsNamed() =
+        runBlocking<Unit> {
+            val folder = File(Files.createTempDirectory("candlepunch-ship-").toFile(), "repo").apply { mkdir() }
+            val notes = HashMap<String, String?>()
+
+            suspend fun build(facts: ShipFacts): ShipResult {
+                val told =
+                    ShipSubject(
+                        check = subject.check,
+                        facts = facts,
+                        font = subject.font,
+                        brief = subject.brief,
+                        categoryReading = subject.categoryReading,
+                        categoryFromClass = subject.categoryFromClass,
+                        ufoFolderName = subject.ufoFolderName,
+                        note = { notes[it] },
+                        keepNote = { name, text -> notes[name] = text },
+                    )
+                val target = ShipTarget("repo", FolderTreeWriter(folder.toPath(), "repo"))
+                val c = controller()
+                c.ship(ShipRequest(told, ShipMode.GOOGLE_FONTS, null, target, cleanReport))
+                return assertIs<ShipRunState.Done>(c.finished()).result
+            }
+            assertEquals(emptyList(), build(subject.facts).left)
+            val description = File(folder, "DESCRIPTION.en_us.html")
+            val first = description.readText()
+
+            val renamed = build(subject.facts.copy(family = "Candle Test"))
+            assertEquals(emptyList(), renamed.kept, "the first draft was ours, and nobody has touched it")
+            assertTrue("Candle Test" in description.readText() && description.readText() != first)
+            assertTrue("fonts/ttf/HyleDeco-Regular.ttf" in renamed.left, "the one under the old name is named: ${renamed.left}")
+            assertTrue(File(folder, "fonts/ttf/HyleDeco-Regular.ttf").isFile, "nothing of it is deleted")
+
+            description.writeText("<p>Mine.</p>")
+            val again = build(subject.facts)
+            assertEquals(listOf("DESCRIPTION.en_us.html"), again.kept)
+            assertTrue("fonts/ttf/HyleDeco-Regular.ttf" !in again.left && "fonts/ttf/CandleTest-Regular.ttf" in again.left, "${again.left}")
+        }
 }

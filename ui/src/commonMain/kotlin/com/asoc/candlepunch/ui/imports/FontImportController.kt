@@ -60,8 +60,8 @@ sealed interface ImportState {
         /** Why the last attempt to import failed, or null. */
         val error: String?,
         /**
-         * For a UFO that reserves a name: whether the person chose a renamed copy in a new project folder,
-         * which leaves the `.ufo` they opened exactly as it is, instead of renaming it where it lies.
+         * For a UFO folder: whether the project is made around a copy of it in a new folder, which leaves the `.ufo` that was opened exactly
+         * as it is, instead of around the `.ufo` where it lies.
          */
         val asCopy: Boolean = false,
         /** Whether the person said that the font is theirs, or theirs to change with leave. */
@@ -74,8 +74,11 @@ sealed interface ImportState {
         /** Whether the font reserves a name, so the project needs a new one. */
         val needsName: Boolean get() = candidate?.audit?.mustRename == true
 
-        /** Whether the choice between renaming the `.ufo` in place and importing a renamed copy is on offer: a UFO folder that reserves a name. */
-        val offersCopy: Boolean get() = needsName && candidate?.ufoFolder != null
+        /** Whether the choice between opening the `.ufo` where it lies and a copy of it is on offer: for every UFO folder. */
+        val offersCopy: Boolean get() = candidate?.ufoFolder != null
+
+        /** Whether only a copy will do: the folder it lies in is a project already, and one folder is one project. */
+        val mustCopy: Boolean get() = offersCopy && candidate?.siblings?.holdsProject == true
 
         /** Whether to ask if the font is the person's own: where its licence refuses others, or asks them for a new name. */
         val asksWhoseItIs: Boolean get() = reread != null && (owned || needsName || review is ImportReview.Refused)
@@ -271,16 +274,10 @@ class FontImportController(
         reread: ((own: Boolean) -> ImportReview)? = null,
     ) {
         val candidate = (review as? ImportReview.Ready)?.candidate
-        // A UFO that is adopted in place needs no folder, but one that reserves a name may be imported as a copy instead.
-        val parent =
-            if (candidate != null &&
-                (candidate.ufoFolder == null || candidate.audit.mustRename)
-            ) {
-                destination.parentFolder()
-            } else {
-                null
-            }
-        val where = if (candidate != null) whereText(candidate, parent, projectNameFor(candidate, ""), asCopy = false) else ""
+        // A UFO that is adopted in place needs no folder, but it may be imported as a copy instead.
+        val parent = if (candidate != null) destination.parentFolder() else null
+        val asCopy = candidate?.siblings?.holdsProject == true
+        val where = if (candidate != null) whereText(candidate, parent, projectNameFor(candidate, ""), asCopy) else ""
         mutableState.value =
             ImportState.Auditing(
                 from,
@@ -291,6 +288,7 @@ class FontImportController(
                 nameProblem = null,
                 where = where,
                 error = null,
+                asCopy = asCopy,
                 owned = owned,
                 reread = reread,
             )
@@ -334,12 +332,12 @@ class FontImportController(
     }
 
     /**
-     * For a UFO that reserves a name: chooses between renaming the `.ufo` where it lies ([asCopy] false, the default) and
-     * importing a renamed copy into a new project folder, which leaves the `.ufo` untouched. Does nothing where the choice is not on offer.
+     * For a UFO folder: chooses between opening the `.ufo` where it lies ([asCopy] false, the default) and importing a copy into a new project
+     * folder, which leaves the `.ufo` untouched. Does nothing where the choice is not on offer.
      */
     fun setAsCopy(asCopy: Boolean) {
         val current = mutableState.value as? ImportState.Auditing ?: return
-        if (!current.offersCopy) return
+        if (!current.offersCopy || current.mustCopy) return
         val candidate = (current.review as ImportReview.Ready).candidate
         mutableState.value =
             current.copy(
@@ -387,7 +385,7 @@ class FontImportController(
         val projectName = projectNameFor(candidate, auditing.newName)
         val newFamily = if (auditing.needsName) auditing.newName.trim() else null
         // A UFO is adopted where it lies, and renamed there when it reserves a name, unless the person chose a copy.
-        if (candidate.ufoFolder != null && !(auditing.needsName && auditing.asCopy)) {
+        if (candidate.ufoFolder != null && !auditing.asCopy) {
             val parentPath =
                 candidate.siblings?.parentPath
                     ?: return ImportOutcome.Failed(
@@ -443,7 +441,7 @@ class FontImportController(
                 destination.describe(parent, projectFolderName(projectName))
             }
 
-            candidate.audit.mustRename && asCopy -> {
+            asCopy -> {
                 copyText(
                     candidate,
                     ufoFolder,
@@ -459,10 +457,8 @@ class FontImportController(
 }
 
 /**
- * What importing a renamed copy of a UFO that reserves a name will do: [destination] says where the new
- * project folder goes, and the original [ufoFolder] is left exactly as it is. The copy holds what Candlepunch
- * reads of a UFO (the default layer's glyphs, font info, groups, kerning, features and lib), so images, data
- * and other layers stay in the original.
+ * What importing a copy of a UFO will do: [destination] says where the new project folder goes, and the original [ufoFolder] is left exactly
+ * as it is. The copy holds every file the original does.
  */
 internal fun copyText(
     candidate: ImportCandidate,
@@ -470,9 +466,12 @@ internal fun copyText(
     destination: String,
 ): String =
     buildString {
-        append("A renamed copy: $ufoFolder is not touched. $destination ")
-        append("The copy holds the default layer's glyphs, font info, groups, kerning, features and lib; ")
-        append("images, data and other layers stay in $ufoFolder.")
+        if (candidate.siblings?.holdsProject == true) {
+            append("The folder $ufoFolder lies in is a Candlepunch project already, so this one gets a folder of its own. ")
+        }
+        append(if (candidate.audit.mustRename) "A renamed copy: " else "A copy: ")
+        append("$ufoFolder is not touched. $destination ")
+        append("The copy holds everything that is in it, other layers and pictures too.")
         val others = candidate.siblings?.otherUfos.orEmpty()
         if (others.isNotEmpty()) append(" The other .ufo folders beside it (${others.joinToString(", ")}) are not read.")
     }
@@ -506,7 +505,8 @@ internal fun adoptionText(
                 "To leave $ufoFolder exactly as it is, choose a renamed copy instead. A glyph in it changes only when you edit that glyph.",
             )
         } else {
-            append("$ufoFolder itself is not rewritten; a glyph in it changes only when you edit that glyph.")
+            append("$ufoFolder itself is not rewritten; a glyph in it changes only when you edit that glyph. ")
+            append("To leave it out of this altogether, choose a copy instead.")
         }
         if (others.isNotEmpty()) {
             append(" That folder also holds ${others.joinToString(", ")}. Only $ufoFolder is imported; ")

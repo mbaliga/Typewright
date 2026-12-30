@@ -70,6 +70,14 @@ A box is ticked when the change is in and its checks pass.
 - [ ] A damaged list beside the font no longer keeps the project, or the app, from opening.
 - [ ] A path that was begun is still there after a change of tool or of letter.
 
+## From the seventh review, 30 December 2026
+
+- [ ] A project whose folder was moved or deleted says so, and is written again as a whole or not at all.
+- [ ] A font of several weights is built on every computer, also one that has fontmake.
+- [ ] A new build brings the description and licence up to date unless you wrote in them, and names what an earlier one left.
+- [ ] A UFO beside a project opens as a copy in a folder of its own.
+- [ ] Feature code that was typed and not saved is there again the next time.
+
 ## After that
 
 - Undo for one letter at a time, from a list.

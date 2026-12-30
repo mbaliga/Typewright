@@ -19,9 +19,10 @@ interface CompileBackend {
 
     /**
      * The compiler a build started now would run, in the words a sentence can carry: "fontmake", "fontc 2.0.1". A finished
-     * build says which one made its font in [CompileResult.Success.compiler].
+     * build says which one made its font in [CompileResult.Success.compiler]. A place with two compilers can use another one for another
+     * [format].
      */
-    suspend fun compilerName(): String = name
+    suspend fun compilerName(format: OutputFormat = OutputFormat.TTF): String = name
 
     /** Whether this backend can compile here, now. Never throws and never installs anything. */
     suspend fun availability(): BackendAvailability

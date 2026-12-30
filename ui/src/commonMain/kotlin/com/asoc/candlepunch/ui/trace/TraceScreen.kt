@@ -245,7 +245,8 @@ internal fun acceptTrace(
     when (val result = project.session.execute(TraceFlow.acceptCommand(project.session.state.value.font, master, source, outcome))) {
         is EditResult.Applied -> {
             val state = project.session.state.value
-            val next = TraceFlow.nextUntraced(sources, source.glyphName) {
+            val next =
+                TraceFlow.nextUntraced(sources, source.glyphName) {
                     TraceFlow.isLocked(state, master.id, it) || TraceFlow.isWorkedOn(state, master.id, it)
                 }
             if (next != null) {

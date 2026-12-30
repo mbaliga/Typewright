@@ -2,6 +2,8 @@
 
 package com.asoc.candlepunch.project.imports
 
+import com.asoc.candlepunch.project.FormerName
+import com.asoc.candlepunch.project.ProjectManifestCodec
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -51,7 +53,18 @@ fun readUfoFolder(ufoDir: Path): UfoFolderRead {
                         Files.size(it) <= MAX_LICENCE_FILE_BYTES
                 }.sorted()
                 .mapNotNull { runCatching { Files.readString(it) }.getOrNull() }
-        UfoFolderRead.Read(UfoFolder(dir.fileName.toString(), parent.toString(), files, others, otherUfos, licenceFiles))
+        UfoFolderRead.Read(
+            UfoFolder(
+                dir.fileName.toString(),
+                parent.toString(),
+                files,
+                others,
+                otherUfos,
+                licenceFiles,
+                besideProject = siblings.any { it.fileName.toString() in PROJECT_RECORDS },
+                readWhole = { (files.keys + others).associateWith { Files.readAllBytes(dir.resolve(it)) } },
+            ),
+        )
     } catch (e: IOException) {
         UfoFolderRead.Failed("That folder couldn't be read: ${e.message ?: e::class.simpleName}.")
     } catch (e: SecurityException) {
@@ -60,3 +73,6 @@ fun readUfoFolder(ufoDir: Path): UfoFolderRead {
         UfoFolderRead.Failed("That folder's path isn't one this computer can open.")
     }
 }
+
+/** What makes a folder a project, by its name now and its former one. */
+private val PROJECT_RECORDS = setOf(ProjectManifestCodec.PATH, FormerName.PROJECT_RECORD)

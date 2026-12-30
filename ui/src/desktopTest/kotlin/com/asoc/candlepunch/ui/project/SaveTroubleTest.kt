@@ -228,4 +228,26 @@ class SaveTroubleTest {
             return ProjectLocation.InMemory(name)
         }
     }
+
+    @Test
+    fun aProjectWhoseFolderIsGoneIsSaidToBeSoAndCanBeWrittenAgain() =
+        runBlocking<Unit> {
+            val session = newProject("Mine")
+            scope.launch { trouble.follow(session) }
+            val store = storage.stores.getValue("Mine").inner
+            for (path in store.list()) store.delete(path)
+            session.edit()
+            session.flush()
+            until("the question comes up") { trouble.question != null }
+            val question = assertNotNull(trouble.question)
+            assertEquals("The project's folder is gone", question.title)
+            assertFalse("Another app" in question.text, question.text)
+            assertEquals(
+                listOf(SaveChoice.TRY_AGAIN, SaveChoice.WRITE_IT_AGAIN, SaveChoice.SAVE_A_COPY, SaveChoice.LATER),
+                question.choices,
+            )
+            trouble.choose(SaveChoice.WRITE_IT_AGAIN)
+            until("the question goes") { trouble.question == null }
+            assertTrue(store.list().size > 5, "the whole project is there again: ${store.list()}")
+        }
 }

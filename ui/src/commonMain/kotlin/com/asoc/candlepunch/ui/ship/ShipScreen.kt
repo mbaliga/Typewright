@@ -23,6 +23,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.compile.BackendAvailability
 import com.asoc.candlepunch.compile.CompileLocation
+import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.compile.platformCompileBackend
 import com.asoc.candlepunch.project.TreeReplacement
 import com.asoc.candlepunch.qa.report.CheckReport
@@ -120,9 +121,10 @@ fun ShipScreen(
         ShipPlatform(where.exit, ShipCapability(false, "Compiling", "Looking for a compiler…"), null),
         where,
         backend,
+        subject?.format,
     ) {
         val availability = backend.availability()
-        val compiler = backend.compilerName()
+        val compiler = backend.compilerName(subject?.format ?: OutputFormat.TTF)
         value =
             ShipPlatform(
                 exit = where.exit,

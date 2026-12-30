@@ -13,6 +13,7 @@ import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
@@ -63,6 +64,13 @@ class UfoFolderReaderTest {
             assertEquals(listOf("images/ref.png"), folder.otherEntries)
             assertTrue("metainfo.plist" in folder.files && "glyphs/contents.plist" in folder.files)
             assertEquals(1, folder.licenceFiles.size)
+
+            assertFalse(folder.besideProject)
+            val whole = folder.readWhole!!()
+            assertEquals(folder.files.keys + "images/ref.png", whole.keys)
+            assertEquals(0x89.toByte(), whole.getValue("images/ref.png").first(), "a picture is read as it is")
+            parent.resolve("candlepunch.json").writeText("{}")
+            assertTrue(assertIs<UfoFolderRead.Read>(readUfoFolder(dir)).folder.besideProject)
 
             val review = folder.review()
             assertIs<ImportReview.Ready>(review)

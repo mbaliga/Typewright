@@ -128,7 +128,14 @@ class ProjectImporter(
             } catch (e: IllegalArgumentException) {
                 return ImportOutcome.Failed(e.message ?: "The font could not be prepared.", restoredPrevious = false)
             }
-        if (candidate.whole != null) return createAround(candidate, parent, spec.name, newFamily, declaredStyleClass)
+        val whole =
+            try {
+                candidate.whole ?: candidate.readWhole?.invoke()
+            } catch (e: Exception) {
+                val why = e.message ?: "it may have been moved"
+                return ImportOutcome.Failed("The UFO could not be read again: $why.", restoredPrevious = false)
+            }
+        if (whole != null) return createAround(candidate, whole, parent, spec.name, newFamily, declaredStyleClass)
         return replacingCurrent { _ ->
             for (attempt in 1..MAX_NAME_ATTEMPTS) {
                 val name = if (attempt == 1) spec.name else "${spec.name} $attempt"
@@ -160,11 +167,12 @@ class ProjectImporter(
     }
 
     /**
-     * Makes the project folder for a UFO that came out of a zip: the UFO goes into it file by file as it was, with the layers, pictures, notes
-     * and data the app does not read, and is then adopted there as [adopt] does with one on a disk.
+     * Makes the project folder for a copy of a UFO, from a zip or a disk: the UFO goes into it file by file as it was ([whole]), with the
+     * layers, pictures, notes and data the app does not read, and is then adopted there as [adopt] does with one where it lies.
      */
     private suspend fun createAround(
         candidate: ImportCandidate,
+        whole: Map<String, ByteArray>,
         parent: ProjectLocation,
         projectName: String,
         newFamily: String?,
@@ -177,7 +185,7 @@ class ProjectImporter(
                 val name = if (attempt == 1) projectName else "$projectName $attempt"
                 val opened =
                     workspace.createAfterPreparing(parent, name) { store ->
-                        for ((path, bytes) in candidate.whole.orEmpty()) {
+                        for ((path, bytes) in whole) {
                             // What another program left half-written is no part of the font, and a store keeps such names for its own.
                             if (runCatching { ProjectPath.validateWritable(path) }.isSuccess) store.writeAtomic("$ufoFolder/$path", bytes)
                         }

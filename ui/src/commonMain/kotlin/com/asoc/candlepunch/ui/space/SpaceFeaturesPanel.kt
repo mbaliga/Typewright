@@ -105,8 +105,8 @@ internal fun SpaceFeaturesPanel(
         if (state.draftKept && dirty) {
             SpaceSentence(
                 text =
-                    "This is the text you had typed when you left. It was kept while this project is open. " +
-                        "It is not in the project until you press Save.",
+                    "This is the text you had typed when you left. It was kept with this project. " +
+                        "It is not in the font until you press Save.",
                 texture = texture,
                 bold = true,
             )

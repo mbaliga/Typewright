@@ -162,3 +162,48 @@ internal fun parseLineContourFormat(
             "$where '$LINE_CONTOUR_FORMAT_LIB_KEY' must be \"quadratic\" or \"cubic\", found \"$value\"",
         )
     }
+
+/**
+ * This lib with every glyph that its public keys name called what [now] says, and out of them where [now] says null: the letters left out of a
+ * build, their names in PostScript, their categories and the ones a variation sequence brings up. What another tool keeps under keys of its
+ * own is not understood, and so not touched.
+ */
+fun UfoLib.namingGlyphs(now: (String) -> String?): UfoLib {
+    fun named(
+        key: String,
+        value: PlistValue,
+    ): PlistValue =
+        when {
+            key == "public.skipExportGlyphs" && value is PlistValue.PArray -> {
+                PlistValue.PArray(value.items.mapNotNull { item -> if (item is PlistValue.PString) item.now(now) else item })
+            }
+
+            (key == "public.postscriptNames" || key == "public.openTypeCategories") && value is PlistValue.PDict -> {
+                PlistValue.PDict(value.entries.mapNotNull { (glyph, said) -> now(glyph)?.let { it to said } })
+            }
+
+            key == "public.unicodeVariationSequences" && value is PlistValue.PDict -> {
+                PlistValue.PDict(
+                    value.entries.map { (selector, glyphs) ->
+                        selector to
+                            if (glyphs is PlistValue.PDict) {
+                                PlistValue.PDict(
+                                    glyphs.entries.mapNotNull { (code, glyph) ->
+                                        (if (glyph is PlistValue.PString) glyph.now(now) else glyph)?.let { code to it }
+                                    },
+                                )
+                            } else {
+                                glyphs
+                            }
+                    },
+                )
+            }
+
+            else -> {
+                value
+            }
+        }
+    return copy(other = PlistValue.PDict(other.entries.map { (key, value) -> key to named(key, value) }))
+}
+
+private fun PlistValue.PString.now(now: (String) -> String?): PlistValue.PString? = now(value)?.let { PlistValue.PString(it) }

@@ -37,6 +37,9 @@ internal enum class SaveChoice(
     /** The whole project as a zip, wherever the platform puts files. */
     SAVE_A_COPY("Save a copy"),
 
+    /** Writes the whole project again where it was. */
+    WRITE_IT_AGAIN("Write it here again"),
+
     /** Puts the question away; the page's menu brings it back. */
     LATER("Later"),
 
@@ -66,6 +69,11 @@ internal fun saveQuestion(
                 "${savedThing(status.path)} could not be saved: ${status.message.trimEnd('.')}." to listOf(SaveChoice.TRY_AGAIN)
             }
 
+            is SaveStatus.Conflict if status.gone -> {
+                "Its folder is not where it was. It may have been moved, renamed or deleted, or its drive is not connected." to
+                    listOf(SaveChoice.TRY_AGAIN, SaveChoice.WRITE_IT_AGAIN)
+            }
+
             is SaveStatus.Conflict -> {
                 "Another app has changed ${filesInWords(status.paths)} since the last save here." to
                     listOf(SaveChoice.KEEP_MINE, SaveChoice.LOAD_THE_OTHER)
@@ -83,7 +91,13 @@ internal fun saveQuestion(
             choices = waysOut - SaveChoice.LOAD_THE_OTHER + listOf(SaveChoice.SAVE_A_COPY, SaveChoice.LEAVE, SaveChoice.STAY),
         )
     }
-    return if (status is SaveStatus.Conflict) {
+    return if (status is SaveStatus.Conflict && status.gone) {
+        SaveQuestion(
+            title = "The project's folder is gone",
+            text = "$what Everything you see is still in the app, but nothing is saved until you choose.",
+            choices = waysOut + listOf(SaveChoice.SAVE_A_COPY, SaveChoice.LATER),
+        )
+    } else if (status is SaveStatus.Conflict) {
         SaveQuestion(
             title = "Which version do you want?",
             text = "$what Nothing is saved until you choose. Loading the other version drops what you did here since that save.",
@@ -203,7 +217,7 @@ internal class SaveTrouble(
         val open = session ?: return
         when (choice) {
             SaveChoice.TRY_AGAIN -> scope.launch { open.flush() }
-            SaveChoice.KEEP_MINE -> scope.launch { open.resolveConflict(keepMine = true) }
+            SaveChoice.KEEP_MINE, SaveChoice.WRITE_IT_AGAIN -> scope.launch { open.resolveConflict(keepMine = true) }
             SaveChoice.LOAD_THE_OTHER -> scope.launch { loadTheOther(open) }
             SaveChoice.SAVE_A_COPY -> scope.launch { copy(open) }
             SaveChoice.LATER -> putAway = true

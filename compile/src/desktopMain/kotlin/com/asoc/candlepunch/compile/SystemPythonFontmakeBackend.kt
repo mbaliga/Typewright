@@ -44,7 +44,7 @@ class SystemPythonFontmakeBackend internal constructor(
     override val location: CompileLocation =
         CompileLocation.OnThisComputer(runtime = "fontmake and fontTools in this computer's Python 3")
 
-    override suspend fun compilerName(): String = COMPILER
+    override suspend fun compilerName(format: OutputFormat): String = COMPILER
 
     override suspend fun availability(): BackendAvailability =
         withContext(Dispatchers.IO) {

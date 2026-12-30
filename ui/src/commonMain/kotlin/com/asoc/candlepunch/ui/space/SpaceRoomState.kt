@@ -110,6 +110,18 @@ class SpaceRoomState {
         draftKept = false
     }
 
+    /** Unsaved `.fea` text of an earlier session, [kept] with the project, is put back unless something is typed here already. */
+    fun restoreDraft(
+        kept: String,
+        saved: String?,
+    ) {
+        if (featuresDraft != null || kept == saved.orEmpty()) return
+        featuresDraft = kept
+        featuresDirty = true
+        draftKept = true
+        if (panel == null) panel = SpacePanel.FEATURES
+    }
+
     /** The page has been opened again: unsaved `.fea` text that is still held is said to have been kept. */
     fun reopened() {
         if (featuresDirty) draftKept = true
@@ -180,10 +192,13 @@ class SpaceRoomState {
 
     /** Leaves the sub-view and drops what it held: the unsaved `.fea` text and the last notice. */
     fun closePanel() {
+        // Text of the editor that is still kept is put away only with the editor.
+        if (panel == SpacePanel.FEATURES) {
+            featuresDirty = false
+            featuresDraft = null
+            draftKept = false
+        }
         panel = null
-        featuresDirty = false
-        featuresDraft = null
-        draftKept = false
         confirmingDiscard = false
         pendingExit = null
         notice = null

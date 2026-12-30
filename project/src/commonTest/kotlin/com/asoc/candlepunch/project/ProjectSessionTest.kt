@@ -542,7 +542,13 @@ class ProjectSessionTest {
             for (path in listOf(ScrapbookManifest.PATH, CaptureManifest.PATH)) store.writeAtomic(path, broken)
             val session = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
             assertEquals(setOf(ScrapbookManifest.PATH, CaptureManifest.PATH), session.openReport.unreadable.toSet())
-            assertEquals(listOf("A", "B", "C"), session.state.value.font.masters.single().ufo.glyphs.map { it.name })
+            assertEquals(
+                listOf("A", "B", "C"),
+                session.state.value.font.masters
+                    .single()
+                    .ufo.glyphs
+                    .map { it.name },
+            )
             session.execute(SetAdvance(ref, 640))
             session.close()
             for (path in listOf(ScrapbookManifest.PATH, CaptureManifest.PATH)) {
@@ -550,7 +556,12 @@ class ProjectSessionTest {
             }
             val next = assertIs<OpenResult.Opened>(ProjectSession.open(store, Fixtures.env(backgroundScope))).session
             assertEquals(emptyList(), next.openReport.unreadable)
-            assertEquals(640, next.state.value.font.glyph(ref)!!.advanceWidth)
+            assertEquals(
+                640,
+                next.state.value.font
+                    .glyph(ref)!!
+                    .advanceWidth,
+            )
         }
 
     @Test

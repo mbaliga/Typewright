@@ -139,7 +139,7 @@ class SpaceExitGuardTest {
         val active = mutableStateOf(true)
         withSpacePage(ufo, active = active) {
             val typed = typeUnsaved()
-            assertNull(visibleText("It was kept while this project is open"), "while the person is typing it is just their text")
+            assertNull(visibleText("It was kept with this project"), "while the person is typing it is just their text")
 
             active.value = false
             rig.frames(8)
@@ -151,8 +151,8 @@ class SpaceExitGuardTest {
             assertEquals(SpacePanel.FEATURES, state.panel, "Space opens on the editor it was left in")
             assertEquals(typed, fieldValues()[0], "with the text that was typed")
             assertTrue(state.draftKept)
-            assertNotNull(visibleText("It was kept while this project is open"), "and says it was kept")
-            assertNotNull(visibleText("It is not in the project until you press Save"), "and that it is not saved")
+            assertNotNull(visibleText("It was kept with this project"), "and says it was kept")
+            assertNotNull(visibleText("It is not in the font until you press Save"), "and that it is not saved")
             assertNull(
                 session.state.value.font
                     .master(master)!!
@@ -167,7 +167,31 @@ class SpaceExitGuardTest {
                     .master(master)!!
                     .ufo.kerningInfo.features,
             )
-            assertNull(visibleText("It was kept while this project is open"), "once saved there is nothing left to say")
+            assertNull(visibleText("It was kept with this project"), "once saved there is nothing left to say")
+        }
+    }
+
+    @Test
+    fun textTypedAndNotSavedIsThereWhenTheProjectIsOpenedOnSpaceAgain() {
+        val workspace = workspaceWith(ufo)
+        var typed = ""
+        withSpacePage(ufo, workspace = workspace) {
+            typed = typeUnsaved()
+            rig.frames(4)
+        }
+        // A page made anew knows nothing of the one before it, as after the app was closed; the project does.
+        withSpacePage(ufo, workspace = workspace) {
+            rig.frames(8)
+            assertEquals(SpacePanel.FEATURES, state.panel)
+            assertEquals(typed, fieldValues()[0])
+            assertTrue(state.draftKept)
+            tapExactly("Save")
+            rig.frames(4)
+            assertNull(state.featuresDraft)
+        }
+        withSpacePage(ufo, workspace = workspace) {
+            rig.frames(8)
+            assertNull(state.panel, "saved text is no draft")
         }
     }
 }

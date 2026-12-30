@@ -647,11 +647,66 @@ class ProjectImporterTest {
 
             assertIs<ImportOutcome.Imported>(ProjectImporter(ws).adopt(candidate, store.location, "Mine"))
             assertEquals(before, fontInfoOnDisk(store))
-            assertTrue(ws.current.value!!.state.value.meta.manifest.brief.own)
+            assertTrue(
+                ws.current.value!!
+                    .state.value.meta.manifest.brief.own,
+            )
 
             // It is in the project's file, so it holds the next time too.
             ws.closeCurrent()
             val again = assertIs<OpenResult.Opened>(ws.open(store.location)).session
             assertTrue(again.state.value.meta.manifest.brief.isTheirs)
         }
+
+    @Test
+    fun aUfoBesideAProjectComesInAsAWholeCopyInAFolderOfItsOwn() =
+        runTest {
+            val storage = SharedNameStorage()
+            val store =
+                ufoStore(
+                    "fonts",
+                    Fixtures.ufoProject(listOf("A", "B", "n")),
+                    extra = mapOf("candlepunch.json" to "{ damaged", "Fixture-Regular.ufo/images/sketch.png" to "a picture"),
+                )
+            storage.stores[store.location] = store
+            val before = filesOf(store)
+            val prefix = "Fixture-Regular.ufo/"
+            val inside = before.filterKeys { it.startsWith(prefix) }.mapKeys { it.key.removePrefix(prefix) }
+            val folder =
+                UfoFolder(
+                    "Fixture-Regular.ufo",
+                    "fonts",
+                    inside - "images/sketch.png",
+                    listOf("images/sketch.png"),
+                    emptyList(),
+                    emptyList(),
+                    besideProject = true,
+                    readWhole = { inside.mapValues { it.value.encodeToByteArray() } },
+                )
+            val candidate = assertIs<ImportReview.Ready>(folder.review()).candidate
+            assertEquals(true, candidate.siblings?.holdsProject)
+            val ws = workspace(backgroundScope, storage)
+            assertIs<ImportOutcome.Failed>(ProjectImporter(ws).adopt(candidate, store.location, "Fixture"))
+
+            val session = assertIs<ImportOutcome.Imported>(ProjectImporter(ws).create(candidate, root, "Fixture")).session
+            assertEquals(before, filesOf(store), "where it came from is as it was")
+            assertEquals("a picture", session.store.read("Fixture-Regular.ufo/images/sketch.png")?.decodeToString())
+            assertEquals(
+                listOf("A", "B", "n"),
+                session.state.value.font.masters
+                    .single()
+                    .ufo.glyphs
+                    .map { it.name },
+            )
+        }
+
+    @Test
+    fun aUfoWhoseFeaturesTakeInAnotherFileSaysSo() {
+        val files = writeUfoProject(Fixtures.ufoProject(listOf("A")))
+        val notes = { fea: String ->
+            assertIs<ImportReview.Ready>(reviewUfoFolder("Fixture-Regular.ufo", files + ("features.fea" to fea))).candidate.report.notes
+        }
+        assertTrue(notes("languagesystem DFLT dflt;\ninclude(../shared.fea);\n").any { "include()" in it })
+        assertTrue(notes("# include(../shared.fea)\n").none { "include()" in it })
+    }
 }

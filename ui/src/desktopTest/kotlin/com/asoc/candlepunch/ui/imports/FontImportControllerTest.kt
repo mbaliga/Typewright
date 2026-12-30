@@ -304,7 +304,10 @@ class FontImportControllerTest {
             h.awaitState { it is ImportState.Auditing && it.owned }
             h.controller.confirm()
             h.awaitImported(1)
-            assertTrue(h.workspace.current.value!!.state.value.meta.manifest.brief.own)
+            assertTrue(
+                h.workspace.current.value!!
+                    .state.value.meta.manifest.brief.own,
+            )
         }
 
     @Test
@@ -318,8 +321,16 @@ class FontImportControllerTest {
             assertFalse(own.needsName)
             h.controller.confirm()
             h.awaitImported(1)
-            val font = h.workspace.current.value!!.state.value.font
-            assertTrue("Limelight" in font.masters.single().ufo.fontInfo.familyName.orEmpty())
+            val font =
+                h.workspace.current.value!!
+                    .state.value.font
+            assertTrue(
+                "Limelight" in
+                    font.masters
+                        .single()
+                        .ufo.fontInfo.familyName
+                        .orEmpty(),
+            )
         }
 
     @Test
@@ -556,7 +567,7 @@ class FontImportControllerTest {
         }
 
     @Test
-    fun theChoiceBetweenInPlaceAndACopyIsOfferedOnlyToAUfoThatReservesAName() =
+    fun theChoiceBetweenInPlaceAndACopyIsOfferedOnlyToAUfo() =
         runBlocking {
             // A TrueType font that reserves a name always becomes a new project folder: there is no .ufo of the person's to edit.
             val h = Harness(picking(fontBytes("data/learn-faces/limelight/Limelight-Regular.ttf"), "Limelight-Regular.ttf"))
@@ -586,4 +597,34 @@ class FontImportControllerTest {
         assertTrue("HyleDeco-Regular.ufo itself is not rewritten" in text, text)
         assertTrue("HyleDeco-Bold.ufo" in text && "Only HyleDeco-Regular.ufo is imported" in text, text)
     }
+
+    @Test
+    fun aUfoInAFolderThatIsAProjectAlreadyComesInAsACopyWithoutAsking() =
+        runBlocking {
+            val parent = Files.createTempDirectory("candlepunch-ufo-beside-").toFile()
+            val files = writeUfoProject(readSfntFont(fontBytes("fonts/HyleDeco-Regular.ttf")).toUfoProject())
+            for ((path, text) in files) File(parent, "HyleDeco-Italic.ufo/$path").apply { parentFile.mkdirs() }.writeText(text)
+            File(parent, "candlepunch.json").writeText("{ damaged")
+            val before = snapshot(parent)
+            val out = Files.createTempDirectory("candlepunch-ufo-beside-out-").toFile()
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val folder = assertIs<UfoFolderRead.Read>(readUfoFolder(File(parent, "HyleDeco-Italic.ufo").toPath())).folder
+            val h =
+                Harness(
+                    FakePicker { PickResult.Ufo(folder) },
+                    FakeDestination(parent = ProjectLocation.FileSystem(out.path)),
+                    scope = scope,
+                    workspace = createProjectWorkspace(scope, storage = DiskStorage()),
+                )
+            h.controller.openUfoFolder(DeckSection.HOME)
+            val audit = h.awaitState { it is ImportState.Auditing } as ImportState.Auditing
+            assertTrue(audit.mustCopy && audit.asCopy)
+            assertTrue("is a Candlepunch project already" in audit.where, audit.where)
+            h.controller.setAsCopy(false)
+            assertTrue((h.stateNow() as ImportState.Auditing).asCopy, "there is no other way in")
+            h.controller.confirm()
+            h.awaitImported(1)
+            assertEquals(before, snapshot(parent), "the folder it came from is as it was")
+            assertTrue(out.listFiles().orEmpty().any { File(it, "HyleDeco-Italic.ufo/metainfo.plist").isFile })
+        }
 }

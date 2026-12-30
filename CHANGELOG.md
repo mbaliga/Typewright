@@ -12,6 +12,19 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **A project whose folder is gone is not half saved.** When the folder was moved, renamed or deleted while the font was open, a save left a new
+  one there with only the files that had changed, and said it was saved. The app now says that the folder is gone, and offers to try again, to
+  write the whole project there again or to save a copy. "Keep mine" after another app's change makes every file yours, not only the ones
+  that differ in your last edit.
+- **A font of several weights is built where fontmake is installed.** The app handed it to fontmake, which it runs on one weight only, and stopped.
+  Its own fontc builds it now.
+- **A new build follows the font.** A description or licence that nobody had touched counted as written by hand once the font had changed, and
+  stayed as it was. Only what you wrote is left alone now. Files an earlier build made under another name or licence are named, not deleted.
+- **A UFO beside a project opens.** One folder holds one project, so a second UFO in it was refused. It comes in as a whole copy in a folder of
+  its own, other layers and pictures too, and any UFO can be opened that way.
+- **Feature code you typed and did not save** is kept with the project when the app closes or another font is opened.
+- Renaming or deleting a letter follows it through the lists a UFO keeps by name, and deleting says when features still name it. A UFO whose curves
+  have one handle or none opens. An import says when feature code takes in another file.
 - **A kerning group is renamed and deleted in every weight.** Its pairs were changed in the open weight only, so the others lost theirs.
 - **Trace asks before it takes the place of your own drawing.** Accepting a trace replaced a letter you had changed by hand and not yet
   approved. It now shows yours dashed over the trace and asks which to keep, and goes on to letters that nobody has worked on.

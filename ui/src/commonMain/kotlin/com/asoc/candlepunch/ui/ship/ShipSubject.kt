@@ -63,6 +63,9 @@ class ShipSubject(
     val location: ProjectLocation? = null,
     /** The project's files with everything its UFOs hold that no build needs: other layers, pictures and data. Saved before they are read. */
     val whole: suspend () -> ProjectDirectory = check.snapshot,
+    /** What Ship remembers with the project between builds, by name, and how it keeps it. */
+    val note: suspend (String) -> String? = { null },
+    val keepNote: (String, String?) -> Unit = { _, _ -> },
 ) {
     /** What the font file is built from: every weight as one font where they match, else the open weight alone. */
     val source: CompileSource get() = weights?.let { CompileSource.Designspace(it.designspacePath) } ?: CompileSource.Ufo(masterPath)
@@ -178,6 +181,8 @@ fun shipSubjectOf(
             project.session.flush()
             project.session.buildSnapshot(includeBuild = false, withKeptFiles = true)
         },
+        note = project.session::note,
+        keepNote = project.session::keepNote,
     )
 }
 

@@ -113,6 +113,8 @@ data class ShipResult(
     val replaced: List<TreeReplacement> = emptyList(),
     /** The files the place already held that are the person's to write ([YOURS_TO_WRITE]) and say something else than the draft: left as they are. */
     val kept: List<String> = emptyList(),
+    /** The files an earlier build put there that this font no longer has, such as one under its former name: still there, and named. */
+    val left: List<String> = emptyList(),
     /**
      * Whether the person closed the build while the folder was being written. The writer finishes a move it has begun, so the folder was
      * written whole; the page says so and does not say it was left as it was.
@@ -513,7 +515,8 @@ class ShipController(
                     )
                 }
             val own = ownUfosIn(plan, request)
-            val kept = writtenByHand(plan, request.target.writer)
+            val drafts = request.subject.note(DRAFTS_NOTE).orEmpty().lines().filterTo(LinkedHashSet()) { it.isNotBlank() }
+            val kept = writtenByHand(plan, request.target.writer, drafts)
             val report =
                 try {
                     request.target.writer.write(
@@ -525,6 +528,9 @@ class ShipController(
                     return
                 }
             set(ShipStep.WRITE, StepState.DONE, writeStart.elapsedNow().inWholeMilliseconds)
+            for (path in YOURS_TO_WRITE - kept.toSet()) plan.files[path]?.let { drafts += draftOf(path, it) }
+            request.subject.keepNote(DRAFTS_NOTE, drafts.joinToString("\n"))
+            val left = leftBehind(plan, own, request)
             val result =
                 ShipResult(
                     target = request.target.label,
@@ -542,6 +548,7 @@ class ShipController(
                     steps = steps.toList(),
                     replaced = report.replacements,
                     kept = kept,
+                    left = left,
                     closedDuringWrite = (mutable.value as? ShipRunState.Building)?.cancelling == true,
                     compiler = compiledWith,
                 )
@@ -588,16 +595,59 @@ private suspend fun ownUfosIn(
     return paths.mapNotNull { request.target.writer.placeOf(location, it.trim('/')) }.filter { it in plan.ownedDirectories }.toSet()
 }
 
-/** The files of [plan] that are the person's to write and that they have written: the place holds them with other words than the draft's. */
+/**
+ * The files of [plan] that are the person's to write and that they have written: the place holds them with other words than the draft's, and
+ * not those of an earlier draft of ours either ([drafts], as [draftOf] writes them down), which nobody has touched and a new one replaces.
+ */
 private suspend fun writtenByHand(
     plan: ShipPlan,
     writer: TreeWriter,
+    drafts: Set<String>,
 ): List<String> =
     YOURS_TO_WRITE.filter { path ->
         val draft = plan.files[path]
         val there = if (draft == null) null else writer.read(path)
-        there != null && !there.contentEquals(draft)
+        there != null && !there.contentEquals(draft) && draftOf(path, there) !in drafts
     }
+
+/** The project's notes of what Ship wrote: the drafts of the files that are the person's to write, and the files of the last build in each place. */
+private const val DRAFTS_NOTE = "ship-drafts"
+private const val WRITTEN_NOTE = "ship-written"
+
+/** One line that stands for the draft [bytes] of the file at [path]: its name and a checksum (FNV-1a). */
+private fun draftOf(
+    path: String,
+    bytes: ByteArray,
+): String {
+    val sum = bytes.fold(0xcbf29ce484222325uL) { sum, byte -> (sum xor byte.toUByte().toULong()) * 0x100000001b3uL }
+    return "$path ${sum.toString(16)}"
+}
+
+/**
+ * What an earlier build put into this place and [plan] no longer has: the font under its former name, the licence it no longer goes by. The
+ * files are left there, since only the person knows whether they still need them. A UFO, which is written whole, is told by its
+ * `metainfo.plist`; one of the project's [own] is no copy. The project's note of what is there is brought up to date.
+ */
+private suspend fun leftBehind(
+    plan: ShipPlan,
+    own: Set<String>,
+    request: ShipRequest,
+): List<String> {
+    val label = request.target.label
+    val ours = { path: String -> own.any { path.startsWith("$it/") } }
+    val inUfo = { path: String -> plan.ownedDirectories.any { path.startsWith("$it/") } }
+    val now = plan.files.keys.filter { !ours(it) && (!inUfo(it) || it.endsWith(UFO_MARK)) }
+    val notes = request.subject.note(WRITTEN_NOTE).orEmpty().lines().filter { '\t' in it }
+    val (here, elsewhere) = notes.partition { it.substringBefore('\t') == label }
+    val left =
+        here
+            .map { it.substringAfter('\t') }
+            .filter { path -> path !in now && !ours(path) && request.target.writer.read(path) != null }
+    request.subject.keepNote(WRITTEN_NOTE, (elsewhere + (now + left).map { "$label\t$it" }).joinToString("\n"))
+    return left.map { if (it.endsWith(UFO_MARK)) it.removeSuffix("metainfo.plist") else it }.sorted()
+}
+
+private const val UFO_MARK = ".ufo/metainfo.plist"
 
 /** `Fontbakery 0.12.10: 0 fail · 12 warn · 147 pass`: the tally of the check on the binary as one line. */
 internal fun layerOneLine(report: LayerOneReport): String {

@@ -47,6 +47,22 @@ class DesktopCompileBackendTest {
     }
 
     @Test
+    fun aFontOfSeveralWeightsGoesToFontcEvenWhereFontmakeIsInstalled() {
+        val several =
+            CompileRequest(
+                fixtureProject(),
+                CompileSource.Designspace("Fixture.designspace"),
+                CompileOptions(formats = setOf(OutputFormat.VARIABLE_TTF)),
+            )
+        val backend = DesktopCompileBackend(Stand("fontmake"), Stand("fontc"), choice = null)
+        runBlocking {
+            assertEquals("fontc", assertIs<CompileResult.Success>(backend.compile(several)).compiler)
+            assertEquals("fontc", backend.compilerName(OutputFormat.VARIABLE_TTF), "and the page says so beforehand")
+        }
+        assertEquals("fontmake", madeBy(backend), "one weight is still fontmake's")
+    }
+
+    @Test
     fun aStatedChoiceIsKept() {
         assertEquals("fontc", madeBy(DesktopCompileBackend(Stand("fontmake"), Stand("fontc"), choice = "fontc")))
         val fontmakeOnly = DesktopCompileBackend(Stand("fontmake", "no Python"), Stand("fontc"), choice = "fontmake")

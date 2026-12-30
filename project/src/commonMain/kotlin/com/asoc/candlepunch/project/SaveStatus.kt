@@ -31,6 +31,8 @@ sealed interface SaveStatus {
     /** One or more of [paths] changed on disk since this session last wrote them (§8.7); see [ProjectSession.resolveConflict]. */
     data class Conflict(
         val paths: List<String>,
+        /** Whether the project is not where it was at all: its folder was moved, renamed or deleted, or lies on a drive that is not in. */
+        val gone: Boolean = false,
     ) : SaveStatus
 
     /** The store is [com.asoc.candlepunch.project.Durability.TAB_ONLY]; [unexportedChanges] says whether a download would differ from the last one. */

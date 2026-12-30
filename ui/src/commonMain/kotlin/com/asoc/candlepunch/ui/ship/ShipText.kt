@@ -180,6 +180,9 @@ object ShipText {
             "$path is as you wrote it. Delete it there to get a new draft."
         }
 
+    /** After a build: a file of an earlier build that this font no longer has. */
+    fun leftLine(path: String): String = "$path is no longer part of this font. Delete it there unless you still need it."
+
     /** Before the first build into a place that holds a copy, however it was chosen. */
     const val HOLDS_A_COPY: String =
         "Nothing is written yet: this folder holds a copy already. What a build replaces is named here. Press build again to go on."

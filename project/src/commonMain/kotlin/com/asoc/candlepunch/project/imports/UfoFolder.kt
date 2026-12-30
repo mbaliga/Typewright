@@ -18,6 +18,10 @@ data class UfoFolder(
     val licenceFiles: List<String>,
     /** Every file of a UFO that lies in no folder, as it was in the zip: a project made from it takes them all along. Null for one on a disk. */
     val whole: Map<String, ByteArray>? = null,
+    /** Whether [parentPath] is a Candlepunch project already. */
+    val besideProject: Boolean = false,
+    /** Reads every file of a UFO on a disk as it is, when a copy of it is asked for. */
+    val readWhole: (() -> Map<String, ByteArray>)? = null,
 ) {
     /** [reviewUfoFolder] over what was read; [own] as there. */
     fun review(own: Boolean = false): ImportReview =
@@ -25,10 +29,11 @@ data class UfoFolder(
             name,
             files,
             otherEntries,
-            parentPath?.let { UfoSiblings(it, otherUfos) },
+            parentPath?.let { UfoSiblings(it, otherUfos, besideProject) },
             licenceFiles,
             whole = whole,
             own = own,
+            readWhole = readWhole,
         )
 }
 

@@ -32,7 +32,7 @@ class FontcBackend internal constructor(
 ) : CompileBackend {
     override val name: String = "fontc (built in)"
 
-    override suspend fun compilerName(): String =
+    override suspend fun compilerName(format: OutputFormat): String =
         withContext(background) {
             if (library.ready() == null) versionedName() else COMPILER
         }

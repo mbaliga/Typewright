@@ -187,7 +187,10 @@ object TraceFlow {
         glyph: String,
     ): Boolean {
         val there = state.font.glyph(GlyphRef(master, glyph)) ?: return false
-        return !isLocked(state, master, glyph) && (there.contours.isNotEmpty() || there.components.isNotEmpty())
+        val lock = state.font.locks[GlyphRef(master, glyph)]
+        if (lock?.state == LockState.LOCKED || (there.contours.isEmpty() && there.components.isEmpty())) return false
+        // Unlocked and still as it was approved: it was unlocked to be drawn anew, and nothing by hand is in it.
+        return lock == null || there.contours != lock.approved.contours || there.components != lock.approved.components
     }
 
     /** Whether [glyph] is locked in [state]'s master [master]. */

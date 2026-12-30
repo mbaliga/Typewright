@@ -44,7 +44,11 @@ class LetterInDrawTest {
     }
 
     private fun slab(name: String): com.asoc.candlepunch.core.geometry.Glyph {
-        val corners = listOf(50 to 0, 350 to 0, 350 to 400, 50 to 400).map { (x, y) -> com.asoc.candlepunch.core.geometry.Point(x, y) }
+        val corners =
+            listOf(50 to 0, 350 to 0, 350 to 400, 50 to 400).map { (x, y) ->
+                com.asoc.candlepunch.core.geometry
+                    .Point(x, y)
+            }
         val points =
             corners.flatMapIndexed { i, p ->
                 listOf(p to true, p to false, corners[(i + 1) % corners.size] to false).map { (at, on) ->
@@ -67,12 +71,18 @@ class LetterInDrawTest {
         val (next, said) = assertNotNull(host.to)
         assertEquals("J", next.glyph)
         assertTrue("I is out of the font" in said, said)
-        assertNull(session.state.value.font.glyph(GlyphRef(next.master, "I")))
+        assertNull(
+            session.state.value.font
+                .glyph(GlyphRef(next.master, "I")),
+        )
 
         val onNext = DrawController(session, DrawTestProjects.editor(session, "J"), host)
         onNext.wentThrough(session.undoStep(), undone = true)
         assertEquals("I", host.to!!.first.glyph)
-        assertNotNull(session.state.value.font.glyph(GlyphRef(next.master, "I")))
+        assertNotNull(
+            session.state.value.font
+                .glyph(GlyphRef(next.master, "I")),
+        )
     }
 
     @Test
@@ -81,7 +91,12 @@ class LetterInDrawTest {
         assertTrue("only letter" in assertNotNull(controller.whyNotDeleted()))
         controller.deleteLetter()
         assertNull(host.to)
-        assertEquals(1, session.state.value.font.masters.single().ufo.glyphs.size)
+        assertEquals(
+            1,
+            session.state.value.font.masters
+                .single()
+                .ufo.glyphs.size,
+        )
     }
 
     @Test
@@ -93,6 +108,9 @@ class LetterInDrawTest {
         assertNull(controller.renameLetter("é"))
         assertTrue(!controller.renaming)
         assertEquals("eacute", host.to!!.first.glyph)
-        assertNotNull(session.state.value.font.glyph(host.to!!.first))
+        assertNotNull(
+            session.state.value.font
+                .glyph(host.to!!.first),
+        )
     }
 }

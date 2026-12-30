@@ -51,7 +51,7 @@ object LetterEdits {
         return LetterEdit.Run(
             RemoveGlyph(letter),
             GlyphRef(letter.master, next.name),
-            "${letter.glyph} is out of the font$where.$alone Undo brings it back.",
+            "${letter.glyph} is out of the font$where.$alone Undo brings it back.${stillInFeatures(font, letter)}",
         )
     }
 
@@ -108,21 +108,18 @@ object LetterEdits {
                 unicodes.isEmpty() -> " No character brings it up now, only a feature can."
                 else -> " A reader gets it by typing ${unicodes.joinToString(", ") { characterOf(it) }}."
             }
-        val rules =
-            font
-                .master(letter.master)
-                ?.ufo
-                ?.kerningInfo
-                ?.features
-                .orEmpty()
-        val stillNamed = Regex("""(?<![\w.])${Regex.escape(letter.glyph)}(?![\w.])""").containsMatchIn(rules)
-        val left =
-            if (stillNamed && name != letter.glyph) {
-                " The font's features still say ${letter.glyph}: change it there too, in Space."
-            } else {
-                ""
-            }
+        val left = if (name != letter.glyph) stillInFeatures(font, letter) else ""
         return LetterEdit.Run(commands.singleOrNull() ?: Batch("Rename glyph", commands), to, "${letter.glyph} is $name now.$gets$left")
+    }
+
+    /** What is left to do where the font's feature code names [letter], which a build would stop at; "" where it does not. */
+    private fun stillInFeatures(
+        font: FontState,
+        letter: GlyphRef,
+    ): String {
+        val name = Regex("""(?<![\w.])${Regex.escape(letter.glyph)}(?![\w.])""")
+        val named = font.masters.any { name.containsMatchIn(it.ufo.kerningInfo.features.orEmpty()) }
+        return if (named) " The font's features still say ${letter.glyph}: change it there too, in Space." else ""
     }
 
     /** " in Bold" for the first weight in which [name] is approved, "" where the font has one weight only, null where it is approved in none. */

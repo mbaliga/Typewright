@@ -4,6 +4,7 @@ package com.asoc.candlepunch.project
 
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.font.ufo.UfoProject
+import com.asoc.candlepunch.core.font.ufo.namingGlyphs
 import com.asoc.candlepunch.core.font.ufo.writeGlif
 import com.asoc.candlepunch.core.font.weights.linedUp
 import com.asoc.candlepunch.core.geometry.CurveFormat
@@ -295,7 +296,14 @@ internal object FontCommandEngine {
         val masters =
             font.masters.map { m ->
                 val glyphs = m.ufo.glyphs.filterNot { it.name == ref.glyph }
-                m.copy(ufo = m.ufo.copy(glyphs = glyphs, kerningInfo = withoutInKerning(m.ufo.kerningInfo, ref.glyph)))
+                m.copy(
+                    ufo =
+                        m.ufo.copy(
+                            glyphs = glyphs,
+                            kerningInfo = withoutInKerning(m.ufo.kerningInfo, ref.glyph),
+                            lib = m.ufo.lib.namingGlyphs { it.takeIf { name -> name != ref.glyph } },
+                        ),
+                )
             }
         return RawOutcome.Applied(font.copy(masters = masters, locks = font.locks - refs), refs)
     }
@@ -339,7 +347,14 @@ internal object FontCommandEngine {
                             locks - from + (to to lock.copy(approved = lock.approved.copy(name = command.newName)))
                     }
                 }
-                m.copy(ufo = m.ufo.copy(glyphs = glyphs, kerningInfo = renameInKerning(m.ufo.kerningInfo, ref.glyph, command.newName)))
+                m.copy(
+                    ufo =
+                        m.ufo.copy(
+                            glyphs = glyphs,
+                            kerningInfo = renameInKerning(m.ufo.kerningInfo, ref.glyph, command.newName),
+                            lib = m.ufo.lib.namingGlyphs { if (it == ref.glyph) command.newName else it },
+                        ),
+                )
             }
         return RawOutcome.Applied(font.copy(masters = masters, locks = locks), renamed.keys + renamed.values, renamed)
     }

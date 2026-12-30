@@ -1,9 +1,8 @@
 # Web preview: build and deploy
 
-> Draft for Madhav's edit. The web build is a **Preview**: it cannot compile a font and cannot run Google Fonts'
-> own checks (layer one); it exports the project as UFO and a zip, and the desktop app builds it (`docs/V1_SCOPE.md`,
-> D4). The page says so in a banner above the app and again in About. Nothing here was run against a real static
-> host, and browser behaviour is owner-verified only.
+> Draft for Madhav's edit. The web build makes fonts in the tab with fontc as WebAssembly and sends nothing. It needs the
+> compiler's files beside the page: a copy put online without them says so and exports the project as UFO and a zip instead.
+> Nothing here was run against a real static host, and browser behaviour is owner-verified only.
 
 ## Build
 

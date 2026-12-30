@@ -444,7 +444,7 @@ a switch in the header, its ⋯ is the menu in the header, and its left ‹ is i
 
 ### S14 Check: Report
 - **Deck:** Check; left ‹; toggles **Report · Economy** ‖ **Plain · Raw**; right **↻**.
-- **Content:** the counts ("4 to fix · 4 to look at · 6 fine" of the 15 checks of our own on every
+- **Content:** the counts ("4 to fix · 4 to look at · 6 fine" of the 16 checks of our own on every
   platform; plus Google Fonts' own where they run), with a severity bar (solid, then a
   hatched pattern, never colour); groups (Outlines · Metrics · Provenance · Names · Licence); each item as a
   severity shape, what is the matter in plain words, what to do about it, how many letters, and an accent

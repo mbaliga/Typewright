@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.project
 
+import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.geometry.GlyphComponent
 import kotlin.test.Test
@@ -86,8 +87,18 @@ class LetterEditsTest {
         assertEquals("A is eacute now. A reader gets it by typing é.", edit.said)
         val after = font.after(edit.command)
         for (weight in after.masters) {
-            assertEquals(listOf(0xE9), weight.ufo.glyphs.first { it.name == "eacute" }.unicodes)
-            assertEquals(-30.0, weight.ufo.kerningInfo.kerning.getValue("eacute").getValue("C"))
+            assertEquals(
+                listOf(0xE9),
+                weight.ufo.glyphs
+                    .first { it.name == "eacute" }
+                    .unicodes,
+            )
+            assertEquals(
+                -30.0,
+                weight.ufo.kerningInfo.kerning
+                    .getValue("eacute")
+                    .getValue("C"),
+            )
         }
     }
 
@@ -114,5 +125,51 @@ class LetterEditsTest {
         val rules = font.after(SetFeatures("regular", "feature salt { sub A by A.alt; } salt;"))
         assertTrue("features still say A" in assertIs<LetterEdit.Run>(LetterEdits.rename(rules, ref("A"), "my-letter")).said)
         assertTrue("features" !in assertIs<LetterEdit.Run>(LetterEdits.rename(rules, ref("B"), "my-letter")).said)
+    }
+
+    @Test
+    fun aDeletedLetterThatFeaturesNameIsPointedOutToo() {
+        val rules = font.after(SetFeatures("regular", "feature salt { sub A by B; } salt;"))
+        assertTrue("features still say A" in assertIs<LetterEdit.Run>(LetterEdits.delete(rules, ref("A"))).said)
+        assertTrue("features" !in assertIs<LetterEdit.Run>(LetterEdits.delete(rules, ref("C"))).said)
+    }
+
+    @Test
+    fun whatAFontSourceSaysOfALetterByNameFollowsItOrGoesWithIt() {
+        val lib =
+            PlistValue.PDict(
+                listOf(
+                    "com.other.tool" to PlistValue.PArray(listOf(PlistValue.PString("A"))),
+                    "public.postscriptNames" to PlistValue.PDict(listOf("A" to PlistValue.PString("uni0041"))),
+                    "public.skipExportGlyphs" to PlistValue.PArray(listOf(PlistValue.PString("A"), PlistValue.PString("B"))),
+                ),
+            )
+        val told =
+            font.copy(
+                masters =
+                    font.masters.map {
+                        it.copy(
+                            ufo =
+                                it.ufo.copy(
+                                    lib =
+                                        it.ufo.lib
+                                            .copy(other = lib),
+                                ),
+                        )
+                    },
+            )
+
+        fun FontState.skipped() = masters.map { it.ufo.lib.other["public.skipExportGlyphs"] }
+        val renamed = told.after(RenameGlyph(ref("A"), "my-letter"))
+        val names = PlistValue.PArray(listOf(PlistValue.PString("my-letter"), PlistValue.PString("B")))
+        assertEquals(listOf<PlistValue?>(names, names), renamed.skipped())
+        val first = renamed.masters.first().ufo.lib.other
+        assertEquals(PlistValue.PDict(listOf("my-letter" to PlistValue.PString("uni0041"))), first["public.postscriptNames"])
+        assertEquals(lib["com.other.tool"], first["com.other.tool"], "another tool's own keys are not read, and not touched")
+
+        val without = told.after(RemoveGlyph(ref("A")))
+        val left = PlistValue.PArray(listOf(PlistValue.PString("B")))
+        assertEquals(listOf<PlistValue?>(left, left), without.skipped())
+        assertEquals(PlistValue.PDict(emptyList()), without.masters.first().ufo.lib.other["public.postscriptNames"])
     }
 }

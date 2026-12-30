@@ -330,14 +330,15 @@ class DrawRestPointerTest {
             assertEquals(2, controller.penPoints.size)
             puck.selectTool(Tool.SELECT)
             frames(3)
-            assertTrue(controller.penPath.isEmpty, "the puck's tool change drops the pen's path")
+            assertTrue(controller.penPath.isEmpty, "the puck's tool change puts the pen's path away")
             controller.startKnife()
             assertNotNull(controller.knife)
             puck.selectTool(Tool.PEN)
             frames(3)
             assertNull(controller.knife, "and disarms the knife, so a pen tap is a pen tap")
-            click(font(-60, 100))
-            assertEquals(1, controller.penPoints.size)
+            assertEquals(2, controller.penPoints.size, "the path is there again with the pen")
+            click(font(-160, 250))
+            assertEquals(3, controller.penPoints.size)
             assertEquals(1, glyph("I").contours.size)
         }
 

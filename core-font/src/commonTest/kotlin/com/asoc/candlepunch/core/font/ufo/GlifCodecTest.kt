@@ -207,16 +207,33 @@ class GlifCodecTest {
     }
 
     @Test
-    fun rejectsACurveWithTheWrongNumberOfControls() {
+    fun rejectsACurveWithTooManyControls() {
         val glif =
             """
             <?xml version="1.0"?><glyph name="g" format="2"><outline><contour>
               <point x="0" y="0" type="curve"/>
+              <point x="5" y="0"/>
               <point x="10" y="0"/>
+              <point x="15" y="0"/>
               <point x="20" y="0" type="curve"/>
             </contour></outline></glyph>
             """.trimIndent()
         assertFailsWith<IllegalArgumentException> { parseGlif(glif) }
+    }
+
+    @Test
+    fun aCurveWithNoControlsIsALineAndOneWithOneIsTheQuadraticItStandsFor() {
+        val glif =
+            """
+            <?xml version="1.0"?><glyph name="g" format="2"><outline><contour>
+              <point x="0" y="0" type="curve"/>
+              <point x="30" y="60"/>
+              <point x="60" y="0" type="curve"/>
+            </contour></outline></glyph>
+            """.trimIndent()
+        val points = parseGlif(glif).contours.single().points.map { it.point }
+        assertEquals(listOf(Point(0, 0), Point(20, 40), Point(40, 40), Point(60, 0)), points.take(4), "the handles of the same curve")
+        assertEquals(listOf(Point(60, 0), Point(0, 0)), points.drop(4), "and the way back is straight")
     }
 
     @Test

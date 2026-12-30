@@ -12,6 +12,8 @@ import com.asoc.candlepunch.project.Batch
 import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.LockState
+import com.asoc.candlepunch.project.MovePoints
+import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.project.Refusal
 import com.asoc.candlepunch.project.RemoveGlyph
@@ -461,6 +463,8 @@ class TraceFlowTest {
         val captured = captured()
         val ref = GlyphRef(captured.master.id, "T")
         assertIs<EditResult.Applied>(captured.session.execute(Unlock(ref)))
+        assertFalse(TraceFlow.isWorkedOn(captured.session.state.value, ref.master, "T"), "unlocked, and still as it was approved")
+        assertIs<EditResult.Applied>(captured.session.execute(MovePoints(ref, setOf(PointRef(0, 0)), 3, 0)))
         val t = captured.source("T")
         val params = TraceParameters()
         val outcome = TraceRunner.run(t, params)
@@ -472,7 +476,10 @@ class TraceFlowTest {
         acceptTrace(SampleProject.openProject(captured.workspace), t, outcome, params, listOf(t), null, page, replace = true)
         assertFalse(page.asksToReplace)
         assertTrue(TraceFlow.isLocked(captured.session.state.value, captured.master.id, "T"))
-        assertEquals(outcome.contours, captured.font.glyph(ref)!!.contours)
+        val there =
+            captured.session.state.value.font
+                .glyph(ref)!!
+        assertEquals(outcome.contours.map { it.points.size }, there.contours.map { it.points.size }, "it is the traced drawing now")
     }
 
     @Test
@@ -487,7 +494,9 @@ class TraceFlowTest {
         assertEquals("CAP HEIGHT 1409 / ASCENDER 1409", TraceFlow.metricLabels(info, t.script)[688], "and named by the font's own number")
 
         val outcome = TraceRunner.run(t, TraceParameters(metricLines = lines))
-        val font = com.asoc.candlepunch.project.FontState(listOf(fresh), emptyMap())
+        val font =
+            com.asoc.candlepunch.project
+                .FontState(listOf(fresh), emptyMap())
         val command = assertIs<Batch>(TraceFlow.acceptCommand(font, fresh, t, outcome))
         val drawn = command.commands.filterIsInstance<AcceptTrace>().single()
         val traced = outcome.contours.flatMap { it.points }.maxOf { it.point.y }

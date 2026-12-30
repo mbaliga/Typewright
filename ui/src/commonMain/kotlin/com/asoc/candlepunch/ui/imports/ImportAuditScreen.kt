@@ -496,8 +496,9 @@ private fun NewNameField(
 }
 
 /**
- * For a UFO that reserves a name: rename the `.ufo` where it lies (the only edit made to it is its `fontinfo.plist`) or import a
- * renamed copy and leave the `.ufo` as it is. Two choices with a shape each (● chosen, ○ not), so colour is not the signal.
+ * For a UFO folder: open the `.ufo` where it lies (for one that reserves a name, its `fontinfo.plist` is then edited) or import a copy and
+ * leave the `.ufo` as it is. Two choices with a shape each (● chosen, ○ not), so colour is not the signal. Where the folder is a project
+ * already there is only the copy, and the page says so.
  */
 @Composable
 private fun CopyChoice(
@@ -506,19 +507,35 @@ private fun CopyChoice(
     onInk: Color,
 ) {
     val folder = s.ufoFolder ?: return
+    val note = valueStyle(onInk).copy(fontSize = 12.sp, color = onInk.copy(alpha = VERDICT_ALPHA))
+    if (s.mustCopy) {
+        BasicText(
+            text = "The folder it lies in is a Candlepunch project already, so this makes a copy in a new folder. $folder is not touched.",
+            style = note,
+        )
+        return
+    }
+    val renaming = s.needsName
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        BasicText(text = "THE RENAME", style = Typography.mono(sizeSp = 9.0).copy(color = onInk.copy(alpha = LABEL_ALPHA)))
-        CopyChoiceRow("Rename $folder where it lies (edits its fontinfo.plist)", chosen = !s.asCopy, onInk) { controller.setAsCopy(false) }
-        CopyChoiceRow("Import a renamed copy and leave $folder as it is", chosen = s.asCopy, onInk) { controller.setAsCopy(true) }
+        BasicText(
+            text = if (renaming) "THE RENAME" else "WHERE TO WORK",
+            style = Typography.mono(sizeSp = 9.0).copy(color = onInk.copy(alpha = LABEL_ALPHA)),
+        )
+        val here = if (renaming) "Rename $folder where it lies (edits its fontinfo.plist)" else "In $folder, where it lies"
+        val copy = if (renaming) "Import a renamed copy and leave $folder as it is" else "In a copy, and leave $folder as it is"
+        CopyChoiceRow(here, chosen = !s.asCopy, onInk) { controller.setAsCopy(false) }
+        CopyChoiceRow(copy, chosen = s.asCopy, onInk) { controller.setAsCopy(true) }
         // Said where it cannot scroll away: what the choice does to the person's own folder.
         BasicText(
             text =
                 if (s.asCopy) {
                     "$folder is not touched. The copy goes in a new folder."
+                } else if (!renaming) {
+                    "What you change is saved in $folder itself."
                 } else {
                     "$folder will be edited for the rename: only its fontinfo.plist is rewritten, and no other file in it changes."
                 },
-            style = valueStyle(onInk).copy(fontSize = 12.sp, color = onInk.copy(alpha = VERDICT_ALPHA)),
+            style = note,
             modifier = Modifier.padding(top = 4.dp),
         )
     }
