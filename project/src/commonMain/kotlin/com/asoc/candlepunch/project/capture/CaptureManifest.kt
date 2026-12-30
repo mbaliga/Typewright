@@ -3,6 +3,8 @@
 package com.asoc.candlepunch.project.capture
 
 import com.asoc.candlepunch.project.CanonicalJson
+import com.asoc.candlepunch.project.FontState
+import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.project.ProjectJson
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
@@ -44,6 +46,7 @@ data class CaptureRelabel(
  *   still to come without reading every picture; null for an SVG drawing.
  * - [qualityOverride] is true for a photograph taken with the camera's manual override, which skips the blur, light and angle
  *   limits; reading it again later must skip them too.
+ * - [weight] is the weight it was added to, by its id; null for the one the font opens on. See [CaptureRecord.isOf].
  *
  * Only the source is stored. The cells are read from it again on opening, which is deterministic, so what is on screen is
  * always what the picture says and the project holds nothing a person cannot open.
@@ -61,7 +64,17 @@ data class CaptureRecord(
     val sheet: Int? = null,
     @SerialName("sheet_count") val sheetCount: Int? = null,
     @SerialName("quality_override") val qualityOverride: Boolean = false,
-)
+    val weight: String? = null,
+) {
+    /**
+     * Whether this is a drawing of the weight [master] of [font]. A sheet says which letters are on it and nothing of their weight, so it is of
+     * the weight that was open when it came in. One whose weight has left the font is with the weight the font opens on.
+     */
+    fun isOf(
+        master: Master,
+        font: FontState,
+    ): Boolean = master.id == (font.masters.firstOrNull { it.id == weight } ?: font.defaultMaster ?: master).id
+}
 
 /** A project's `captures/manifest.json`: its [records] in the order they were added. */
 @Serializable

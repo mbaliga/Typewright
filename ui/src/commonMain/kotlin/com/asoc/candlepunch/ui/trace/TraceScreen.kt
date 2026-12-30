@@ -111,21 +111,22 @@ fun TraceScreen(
     val sectionNav = LocalSectionNav.current
     val decoder = LocalImageDecoder.current
     val library: CaptureLibrary? = project?.let { CaptureLibraries.forSession(it.session, decoder) }
-    val items =
+    val every =
         library
             ?.items
             ?.collectAsState()
             ?.value
             .orEmpty()
-    val sources = remember(items) { CaptureLibrary.sourcesOf(items) }
     val master = project?.master
+    val font = project?.state?.font
+    val sources = remember(every, master?.id, font?.masters?.size) { CaptureLibrary.sourcesOf(CaptureLibrary.ofWeight(every, master, font)) }
     val locked: (String) -> Boolean = { name -> master != null && project != null && TraceFlow.isLocked(project.state, master.id, name) }
     val name = TraceFlow.opening(sources, glyphNav?.current, locked)
     val source = sources.lastOrNull { it.glyphName == name }
     // Keyed on what the drawing is, not on the object: the library hands out new objects whenever any capture finishes reading.
     val carried = remember { arrayOfNulls<String>(1) }
     val page =
-        remember(source?.glyphName, source?.origin) {
+        remember(source?.glyphName, source?.origin, master?.id) {
             TracePageState(stage = initialStage).also {
                 it.message = carried[0]
                 carried[0] = null

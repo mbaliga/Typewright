@@ -162,12 +162,14 @@ fun CaptureScreen(
         )
         return
     }
-    val items =
+    val every =
         library
             ?.items
             ?.collectAsState()
             ?.value
             .orEmpty()
+    val font = project?.state?.font
+    val items = remember(every, project?.master?.id, font?.masters?.size) { CaptureLibrary.ofWeight(every, project?.master, font) }
     val failure = library?.failure?.collectAsState()?.value
     val note = library?.note?.collectAsState()?.value
     val again =

@@ -176,28 +176,25 @@ internal fun DrawingCurvesLine(
     texture: CanvasTexture,
     project: OpenProject,
 ) {
-    val master = project.master ?: return
-    val trueType =
-        remember(master.ufo.glyphs) {
-            master.ufo.glyphs.any { glyph ->
-                glyph.contours.any { it.format == CurveFormat.QUADRATIC }
-            }
-        }
+    val masters = project.state.font.masters
+    val drawings = masters.map { it.ufo.glyphs }
+    val trueType = remember(drawings) { drawings.any { all -> all.any { glyph -> glyph.contours.any { it.format == CurveFormat.QUADRATIC } } } }
     if (!trueType) return
-    var refused by remember(master.ufo.glyphs) { mutableStateOf<String?>(null) }
+    var refused by remember(drawings) { mutableStateOf<String?>(null) }
     Column(
         modifier =
             Modifier
                 .fillMaxWidth()
                 .clickable(role = Role.Button) {
-                    refused = (project.session.execute(UseDrawingCurves(master.id)) as? EditResult.Refused)?.refusal?.message
+                    refused = (project.session.execute(UseDrawingCurves) as? EditResult.Refused)?.refusal?.message
                 }.padding(vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
         Words(texture, "Turn its curves into ones to draw with ›", bold = true)
         Words(
             texture,
-            refused ?: "It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme.",
+            refused ?: "It has TrueType curves, many short arcs. This makes each round one curve, from extreme to extreme" +
+                    if (masters.size > 1) ", in every weight alike." else ".",
             quiet = true,
         )
     }

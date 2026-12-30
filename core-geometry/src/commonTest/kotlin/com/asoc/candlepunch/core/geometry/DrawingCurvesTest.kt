@@ -84,4 +84,31 @@ class DrawingCurvesTest {
         val cubic = polygonContour(listOf(Point(0, 0), Point(10, 0), Point(10, 10)), CurveFormat.CUBIC)
         assertSame(cubic, cubic.toDrawingCurves())
     }
+
+    /** A round of eight arcs, [wide] across and [high] up, its points a little off where a circle has them, as a font file rounds them. */
+    private fun round(
+        wide: Double,
+        high: Double,
+        wobble: Double,
+    ): Contour {
+        val points =
+            (0 until 16).map { i ->
+                val angle = i * PI / 8
+                val out = if (i % 2 == 0) 1.0 else 1.0 / cos(PI / 8)
+                val off = if (i % 3 == 0) wobble else 0.0
+                val at = Vec2(wide * out * cos(angle) + off, high * out * sin(angle) - off)
+                ContourPoint(at.roundToPoint(), onCurve = i % 2 == 0)
+            }
+        return Contour(points, CurveFormat.QUADRATIC)
+    }
+
+    @Test
+    fun weightsThatMatchedStillMatchOnceTheyAreTurned() {
+        val weights = listOf(round(250.0, 260.0, 0.0), round(301.0, 268.0, 6.0), round(180.0, 330.0, 11.0))
+        val turned = weights.toDrawingCurvesTogether()
+        assertEquals(1, turned.map { shape -> shape.format to shape.points.map { it.onCurve } }.distinct().size, "point for point")
+        assertEquals(weights.first().toDrawingCurves().points.size, listOf(weights.first()).toDrawingCurvesTogether().single().points.size)
+        val alone = weights.map { it.toDrawingCurves().points.size }
+        assertTrue(alone.distinct().size > 1, "each alone comes out with its own points ($alone), or this test shows nothing")
+    }
 }

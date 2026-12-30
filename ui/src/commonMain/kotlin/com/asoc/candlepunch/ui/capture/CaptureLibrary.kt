@@ -14,6 +14,8 @@ import com.asoc.candlepunch.engine.trace.capture.CellStatus
 import com.asoc.candlepunch.engine.trace.capture.SheetCapture
 import com.asoc.candlepunch.engine.trace.capture.SheetWarp
 import com.asoc.candlepunch.project.EditResult
+import com.asoc.candlepunch.project.FontState
+import com.asoc.candlepunch.project.Master
 import com.asoc.candlepunch.project.MetaChange
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.capture.CaptureKind
@@ -337,6 +339,18 @@ class CaptureLibrary(
         }
     }
 
+    /** The weight a drawing that comes in now is of, as a record has it: null for the one the font opens on. */
+    private fun openWeight(): String? {
+        val font = session.state.value.font
+        return font.masterOrDefault(session.openMaster.value)?.id?.takeIf { it != font.defaultMaster?.id }
+    }
+
+    private fun ofOpenWeight(records: List<CaptureRecord>): List<CaptureRecord> {
+        val font = session.state.value.font
+        val open = font.masterOrDefault(session.openMaster.value) ?: return records
+        return records.filter { it.isOf(open, font) }
+    }
+
     private suspend fun addPicture(
         file: PickedFile,
         source: CaptureSource,
@@ -361,7 +375,7 @@ class CaptureLibrary(
             is CaptureResult.Success -> {
                 val identity = result.sheet.identity
                 val manifest = session.state.value.meta.captures
-                val earlier = manifest.records.filter { it.script == identity.script.name && it.sheet == identity.index }
+                val earlier = ofOpenWeight(manifest.records).filter { it.script == identity.script.name && it.sheet == identity.index }
                 val extension = extensionOf(file.name)
                 val kind = if (source == CaptureSource.CAMERA) CaptureKind.PHOTO else CaptureKind.FILE
                 val id = manifest.nextId()
@@ -377,6 +391,7 @@ class CaptureLibrary(
                         qualityOverride = lenient,
                         // A retake is the same sheet, so the cells the person has already named keep their names.
                         relabels = earlier.lastOrNull()?.relabels.orEmpty(),
+                        weight = openWeight(),
                     )
                 bytesHeld.update { it + (id to file.bytes) }
                 val built = withContext(work) { parse(record, result.sheet, raster) }
@@ -415,7 +430,7 @@ class CaptureLibrary(
             return
         }
         val manifest = session.state.value.meta.captures
-        val sameGlyph = manifest.records.filter { it.kind == CaptureKind.SVG && it.glyph == glyph.glyphName }
+        val sameGlyph = ofOpenWeight(manifest.records).filter { it.kind == CaptureKind.SVG && it.glyph == glyph.glyphName }
         val id = manifest.nextId()
         val record =
             CaptureRecord(
@@ -425,6 +440,7 @@ class CaptureLibrary(
                 imagePath = "captures/$id.svg",
                 batch = batch,
                 glyph = glyph.glyphName,
+                weight = openWeight(),
             )
         bytesHeld.update { it + (id to file.bytes) }
         parsedHeld.update { it + (id to Parsed(svg = reading)) }
@@ -673,6 +689,27 @@ class CaptureLibrary(
         }
 
     companion object {
+        /** What of [items] is a drawing of the weight [open] of [font]: another weight's letters have the same names and are not this one's. */
+        fun ofWeight(
+            items: List<CaptureItem>,
+            open: Master?,
+            font: FontState?,
+        ): List<CaptureItem> {
+            if (open == null || font == null || font.masters.size < 2) return items
+            return items.mapNotNull { item ->
+                when (item) {
+                    is CaptureItem.Sheet -> {
+                        item.takeIf { it.record.isOf(open, font) }
+                    }
+
+                    is CaptureItem.SvgBatch -> {
+                        val cells = item.cells.filter { it.record.isOf(open, font) }
+                        if (cells.isEmpty()) null else CaptureItem.SvgBatch(item.batch, cells)
+                    }
+                }
+            }
+        }
+
         private const val THUMB_PX_PER_MM = 0.4
         private const val THUMB_SIDE = 150
         private const val CELL_OUTLINE_SIDE = 64

@@ -158,13 +158,11 @@ data class ReplaceKerning(
 }
 
 /**
- * Turns every TrueType outline of [master] into the curves a letter is drawn with, as one step: see
- * [com.asoc.candlepunch.core.geometry.toDrawingCurves]. Glyphs built from others follow their parts, and an approved glyph stays approved,
+ * Turns every TrueType outline of the font, in every weight, into the curves a letter is drawn with, as one step: see
+ * [com.asoc.candlepunch.core.geometry.toDrawingCurves]. Weights that matched still match. Glyphs built from others follow their parts, and an approved glyph stays approved,
  * redrawn.
  */
-data class UseDrawingCurves(
-    val master: String,
-) : FontCommand {
+data object UseDrawingCurves : FontCommand {
     override val label: String = "Curves to draw with"
 }
 

@@ -16,21 +16,41 @@ import kotlin.math.sin
  *
  * A cubic contour is given back as it is.
  */
-fun Contour.toDrawingCurves(tolerance: Double = DRAWING_TOLERANCE): Contour {
-    if (format == CurveFormat.CUBIC || points.isEmpty()) return this
+fun Contour.toDrawingCurves(tolerance: Double = DRAWING_TOLERANCE): Contour = listOf(this).toDrawingCurvesTogether(tolerance).single()
+
+/**
+ * The same shape drawn in several weights, each as [toDrawingCurves] has it and with the nodes of all of them at the same places along the
+ * outline, so that weights that matched point for point still do. Shapes that did not match are each turned alone.
+ */
+fun List<Contour>.toDrawingCurvesTogether(tolerance: Double = DRAWING_TOLERANCE): List<Contour> {
+    if (size > 1 && any { !it.sameKindsAs(first()) }) return map { it.toDrawingCurves(tolerance) }
+    if (isEmpty() || first().format == CurveFormat.CUBIC || first().points.isEmpty()) return this
+    val cut = map { it.segments() }
+    val inStep = cut.first().indices.map { i -> cutAtExtremes(cut.map { it[i] }) }
+    // One list of pieces for each weight, the k-th piece of one being the k-th of every other.
     val pieces =
-        segments().flatMap { if (it is CurveSegment.Quadratic) it.cutAtExtremes() else listOf(it) }.filter {
-            (it.end - it.start).length() >
-                TINY
+        indices.map { w -> inStep.flatMap { it[w] } }.let { all ->
+            val worth = all.first().indices.filter { k -> all.any { (it[k].end - it[k].start).length() > TINY } }
+            all.map { weight -> worth.map(weight::get) }
         }
-    if (pieces.isEmpty()) return this
-    val breaks = pieces.indices.filter { breaksAt(pieces[(it - 1 + pieces.size) % pieces.size], pieces[it]) }.ifEmpty { listOf(0) }
-    val made = ArrayList<CurveSegment>()
+    val count = pieces.first().size
+    if (count == 0) return this
+    val breaks = (0 until count).filter { k -> pieces.any { breaksAt(it[(k - 1 + count) % count], it[k]) } }.ifEmpty { listOf(0) }
+    val made = map { ArrayList<CurveSegment>() }
     for ((k, from) in breaks.withIndex()) {
-        val to = breaks[(k + 1) % breaks.size].let { if (it > from) it else it + pieces.size }
-        val run = (from until to).map { pieces[it % pieces.size] }
-        if (run.first() is CurveSegment.Line) made += run else made += redrawn(run, tolerance)
+        val to = breaks[(k + 1) % breaks.size].let { if (it > from) it else it + count }
+        val runs = pieces.map { weight -> (from until to).map { weight[it % count] } }
+        val drawn = if (runs.first().first() is CurveSegment.Line) runs else redrawn(runs, tolerance)
+        made.zip(drawn).forEach { (all, run) -> all += run }
     }
+    return made.map(::drawingOf)
+}
+
+private fun Contour.sameKindsAs(other: Contour): Boolean =
+    format == other.format && points.size == other.points.size && points.indices.all { points[it].onCurve == other.points[it].onCurve }
+
+/** The contour that [made] draws, its nodes marked smooth where a curve goes through them without a corner. */
+private fun drawingOf(made: List<CurveSegment>): Contour {
     val nodes =
         made.flatMap { segment ->
             when (segment) {
@@ -66,20 +86,29 @@ private fun breaksAt(
     return abs(middle.x) < LEVEL || abs(middle.y) < LEVEL
 }
 
-/** [run], arcs that flow into each other, as one cubic, or as two where one is further off than [tolerance]. */
+/**
+ * [runs], arcs that flow into each other in every weight, each as one cubic, or as two where the cubic of any weight is further off than
+ * [tolerance].
+ */
 private fun redrawn(
-    run: List<CurveSegment>,
+    runs: List<List<CurveSegment>>,
     tolerance: Double,
-): List<CurveSegment> {
+): List<List<CurveSegment>> {
+    val fitted = runs.map { redrawn(it) }
+    // A run with no direction to leave or arrive in is no curve; the weights stay alike by all being straight there.
+    if (fitted.any { it == null }) return runs.map { it.map(::straight) }
+    if (runs.first().size == 1 || fitted.all { it!!.error <= tolerance }) return fitted.map { listOf(it!!.curve) }
+    val half = runs.first().size / 2
+    return redrawn(runs.map { it.take(half) }, tolerance).zip(redrawn(runs.map { it.drop(half) }, tolerance)) { a, b -> a + b }
+}
+
+private fun redrawn(run: List<CurveSegment>): TangentFit? {
     val samples = listOf(run.first().start) + run.flatMap { arc -> (1..SAMPLES).map { arc.pointAt(it.toDouble() / SAMPLES) } }
     val first = run.first() as CurveSegment.Quadratic
     val last = run.last() as CurveSegment.Quadratic
-    val leaving = squared((first.control - first.start).direction() ?: (first.end - first.start).direction() ?: return run.map(::straight))
-    val arriving = squared((last.end - last.control).direction() ?: (last.end - last.start).direction() ?: return run.map(::straight))
-    val fitted = fitCubicWithTangents(samples, leaving, arriving)
-    if (fitted.error <= tolerance || run.size == 1) return listOf(fitted.curve)
-    val half = run.size / 2
-    return redrawn(run.take(half), tolerance) + redrawn(run.drop(half), tolerance)
+    val leaving = squared((first.control - first.start).direction() ?: (first.end - first.start).direction() ?: return null)
+    val arriving = squared((last.end - last.control).direction() ?: (last.end - last.start).direction() ?: return null)
+    return fitCubicWithTangents(samples, leaving, arriving)
 }
 
 private fun straight(segment: CurveSegment): CurveSegment = CurveSegment.Line(segment.start, segment.end)
@@ -94,22 +123,27 @@ private fun squared(direction: Vec2): Vec2 =
 
 private fun Vec2.direction(): Vec2? = length().let { if (it < TINY) null else this * (1.0 / it) }
 
-/** This arc cut where it is level or upright, so that every extreme is a node. */
-private fun CurveSegment.Quadratic.cutAtExtremes(): List<CurveSegment> {
-    val places =
-        listOf(
-            start.x - 2 * control.x + end.x to start.x - control.x,
-            start.y - 2 * control.y + end.y to start.y - control.y,
-        ).mapNotNull { (bend, slope) ->
-            if (abs(bend) <
-                TINY
-            ) {
-                null
-            } else {
-                slope / bend
-            }
-        }.filter { it > NEAR_END && it < 1 - NEAR_END }
-            .sorted()
+/**
+ * [same], one arc as each weight has it, cut where it is level or upright, so that every extreme is a node. Each weight is cut at its own
+ * extreme, and only where every weight has one.
+ */
+private fun cutAtExtremes(same: List<CurveSegment>): List<List<CurveSegment>> {
+    val arcs = same.map { it as? CurveSegment.Quadratic ?: return same.map(::listOf) }
+    val places = arcs.map { arc -> listOf(arc.extremeAcross { it.x }, arc.extremeAcross { it.y }) }
+    val shared = places.first().indices.filter { axis -> places.all { it[axis] != null } }
+    // In another order the pieces would not correspond.
+    val inOrder = shared.size < 2 || places.map { it[0]!! < it[1]!! }.distinct().size == 1
+    return arcs.zip(places) { arc, at -> arc.cutAt(if (inOrder) shared.map { at[it]!! }.sorted() else emptyList()) }
+}
+
+/** Where this arc turns back along one axis, if that is well inside it. */
+private inline fun CurveSegment.Quadratic.extremeAcross(axis: (Vec2) -> Double): Double? {
+    val bend = axis(start) - 2 * axis(control) + axis(end)
+    if (abs(bend) < TINY) return null
+    return ((axis(start) - axis(control)) / bend).takeIf { it > NEAR_END && it < 1 - NEAR_END }
+}
+
+private fun CurveSegment.Quadratic.cutAt(places: List<Double>): List<CurveSegment> {
     val cut = ArrayList<CurveSegment>()
     var from = 0.0
     for (to in places + 1.0) {
