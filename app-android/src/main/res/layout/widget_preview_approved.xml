@@ -1,29 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
-<!-- W1 Approved picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
+<!-- W1 Approved picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen.
+     The frame names its own width and height: a widget list reads them with its own resources, where this app's styles don't exist. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     style="@style/CandlepunchWidget.Root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
     android:orientation="vertical">
 
     <TextView
-        style="@style/CandlepunchWidget.Text.Title"
-        android:text="@string/widget_your_font" />
+        style="@style/CandlepunchWidget.Text.Label"
+        android:text="@string/widget_approved_label" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <TextView
-            style="@style/CandlepunchWidget.Text.Number"
-            android:text="@string/widget_preview_approved_value" />
-
-        <TextView
-            style="@style/CandlepunchWidget.Text.Label"
-            android:layout_marginStart="8dp"
-            android:text="@string/widget_approved_label" />
-    </LinearLayout>
+    <TextView
+        style="@style/CandlepunchWidget.Text.Number"
+        android:text="@string/widget_preview_approved_value" />
 
     <ProgressBar
         style="?android:attr/progressBarStyleHorizontal"
@@ -33,9 +26,4 @@
         android:max="338"
         android:progress="52"
         android:progressDrawable="@drawable/widget_bar" />
-
-    <TextView
-        style="@style/CandlepunchWidget.Text.Label"
-        android:layout_marginTop="@dimen/widget_gap"
-        android:text="@string/widget_preview_as_of" />
 </LinearLayout>

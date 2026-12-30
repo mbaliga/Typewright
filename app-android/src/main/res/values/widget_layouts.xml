@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
+<!-- Second names for the widget layouts, one per small shape. A launcher keeps a widget's views while the layout's name stays the
+     same, and a text that shrank for two cells would then stay small in a wider frame; a new name makes it start afresh. -->
+<resources>
+    <item name="widget_approved_narrow" type="layout">@layout/widget_approved</item>
+    <item name="widget_approved_strip" type="layout">@layout/widget_approved</item>
+    <item name="widget_saved_narrow" type="layout">@layout/widget_saved</item>
+    <item name="widget_saved_strip" type="layout">@layout/widget_saved</item>
+    <item name="widget_recents_narrow" type="layout">@layout/widget_recents</item>
+    <item name="widget_recents_strip" type="layout">@layout/widget_recents</item>
+    <item name="widget_workbook_narrow" type="layout">@layout/widget_workbook</item>
+    <item name="widget_workbook_strip" type="layout">@layout/widget_workbook</item>
+    <item name="widget_lineages_narrow" type="layout">@layout/widget_lineages</item>
+    <item name="widget_lineages_strip" type="layout">@layout/widget_lineages</item>
+    <item name="widget_shortcuts_row" type="layout">@layout/widget_shortcuts</item>
+</resources>

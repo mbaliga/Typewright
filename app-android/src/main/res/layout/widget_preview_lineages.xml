@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
-<!-- W5 Lineages picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
+<!-- W5 Lineages picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen.
+     The frame names its own width and height: a widget list reads them with its own resources, where this app's styles don't exist. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
     style="@style/CandlepunchWidget.Root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
     android:orientation="vertical">
 
     <TextView
@@ -29,6 +32,6 @@
     <TextView
         style="@style/CandlepunchWidget.Text.Body"
         android:layout_marginTop="@dimen/widget_gap"
-        android:maxLines="2"
+        android:maxLines="4"
         android:text="@string/widget_preview_era_caption" />
 </LinearLayout>

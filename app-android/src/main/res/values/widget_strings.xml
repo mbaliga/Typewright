@@ -29,6 +29,7 @@
     <!-- W1 Approved. -->
     <string name="widget_approved_label">Approved</string>
     <string name="widget_approved_value">%1$s / %2$s</string>
+    <string name="widget_approved_line">%1$s of %2$s approved</string>
     <string name="widget_approved_spoken">%1$s of %2$s glyphs approved</string>
     <string name="widget_approved_row_approved">Approved</string>
     <string name="widget_approved_row_unlocked">Unlocked for editing</string>
@@ -55,6 +56,7 @@
 
     <!-- W3 Recent projects. -->
     <string name="widget_recents_label">Recent</string>
+    <string name="widget_recents_line">Recent · %1$s</string>
     <string name="widget_recents_opened">opened %1$s</string>
     <string name="widget_recents_opened_title">Opened %1$s</string>
     <string name="widget_recents_meta">%1$s · %2$s</string>
@@ -79,6 +81,8 @@
     <!-- W4 Workbook. -->
     <string name="widget_workbook_label">Workbook · Early</string>
     <string name="widget_workbook_task_of">Task %1$d of %2$d</string>
+    <!-- The same, short enough for two cells; read out as the sentence above. -->
+    <string name="widget_workbook_task_of_short">Task %1$d/%2$d</string>
     <string name="widget_workbook_title">Task %1$d · %2$s</string>
     <string name="widget_workbook_task_done">Task %1$d, done</string>
     <string name="widget_workbook_task_current">Task %1$d, current</string>
@@ -141,8 +145,6 @@
     <string name="widget_preview_recent_title" translatable="false">338 glyphs</string>
     <string name="widget_preview_recent_title_2" translatable="false">212 glyphs</string>
     <string name="widget_preview_approved_value" translatable="false">52 / 338</string>
-    <string name="widget_preview_as_of" translatable="false">as of 4 Nov, 14:02</string>
-    <string name="widget_preview_saved_at" translatable="false">saved 4 Nov, 14:02</string>
     <string name="widget_preview_recent_meta" translatable="false">opened 4 Nov, 14:02</string>
     <string name="widget_preview_recent_meta_2" translatable="false">opened 3 Nov, 09:40</string>
     <string name="widget_preview_task_title" translatable="false">Task 4 · Control characters</string>

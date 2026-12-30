@@ -10,7 +10,11 @@
     <dimen name="widget_touch_target">48dp</dimen>
     <!-- A Shortcuts pad's label inset: the block is the whole pad, so its text needs only a hairline. -->
     <dimen name="widget_pad_inset">2dp</dimen>
+    <!-- The large Shortcuts layout's pads: WORKBOOK whole at a font scale of 1.5. -->
+    <dimen name="widget_pad_width">112dp</dimen>
     <dimen name="widget_bar">4dp</dimen>
+    <!-- The smallest a shrinking text is drawn. In dp, and under every size below even at a small font scale. -->
+    <dimen name="widget_text_floor">8dp</dimen>
     <dimen name="widget_text_title">15sp</dimen>
     <dimen name="widget_text_body">14sp</dimen>
     <dimen name="widget_text_label">12sp</dimen>

@@ -1,20 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
-<!-- W2 Saved picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
+<!-- W2 Saved picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen.
+     The frame names its own width and height: a widget list reads them with its own resources, where this app's styles don't exist. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
     style="@style/CandlepunchWidget.Root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:gravity="center_vertical"
     android:orientation="vertical">
-
-    <TextView
-        style="@style/CandlepunchWidget.Text.Title"
-        android:text="@string/widget_your_font" />
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         tools:ignore="UseCompoundDrawables">
@@ -30,9 +29,4 @@
             style="@style/CandlepunchWidget.Text.State"
             android:text="@string/widget_saved_saved" />
     </LinearLayout>
-
-    <TextView
-        style="@style/CandlepunchWidget.Text.Label"
-        android:layout_marginTop="@dimen/widget_gap"
-        android:text="@string/widget_preview_saved_at" />
 </LinearLayout>
