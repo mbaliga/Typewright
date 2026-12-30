@@ -59,7 +59,12 @@ fun ImportCandidate.toNewProjectSpec(
     val font = fontForProject(newFamily)
     return NewProjectSpec(
         name = projectFolderName(projectName),
-        brief = Brief(source = BriefSource.FONT, styleClass = StyleClass(declared = declaredStyleClass, confirmed = null)),
+        brief =
+            Brief(
+                source = BriefSource.FONT,
+                styleClass = StyleClass(declared = declaredStyleClass, confirmed = null),
+                compiled = report.format == ImportFormat.FONT_FILE,
+            ),
         scripts = report.scriptCodes,
         masters = listOf(NewMaster(styleName = projectFolderName(font.fontInfo.styleName ?: "Regular"), ufo = font)),
         lockGlyphsAs = ApprovalOrigin.IMPORT,

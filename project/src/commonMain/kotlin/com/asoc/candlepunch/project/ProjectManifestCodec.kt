@@ -130,6 +130,7 @@ internal object ProjectManifestCodec {
 
     private fun JsonObjectBuilder.writeBrief(brief: Brief) {
         put("source", brief.source.jsonName())
+        if (brief.compiled) put("compiled", true)
         putJsonObject("intent") {
             put("model", brief.model?.jsonName())
             put("use", brief.use?.jsonName())
@@ -171,6 +172,7 @@ internal object ProjectManifestCodec {
         val declared = styleClass.stringOrNull("declared")
         return Brief(
             source = BriefSource.fromJson(obj.string("source", what)),
+            compiled = (obj["compiled"] as? JsonPrimitive)?.contentOrNull == "true",
             model = intent.stringOrNull("model")?.let(ContrastModel::fromJson),
             use = intent.stringOrNull("use")?.let(Use::fromJson),
             styleClass = StyleClass(declared = declared, confirmed = styleClass.stringOrNull("confirmed")),

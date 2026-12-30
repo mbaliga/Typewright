@@ -62,7 +62,7 @@ fun checkSubjectOf(
                 project = master.ufo,
                 style = style?.let { CheckStyle(it.key, it.name.lowercase(), it.isHeuristic) },
                 corpus = corpus,
-                provenance = importProvenanceOf(master, state.font.locks, project.manifest.brief.source),
+                provenance = importProvenanceOf(master, state.font.locks, project.manifest.brief, state.font.masters),
                 otherMasters = otherMasterNames(state.font.masters, master),
             ),
         masterPath = master.path,

@@ -172,6 +172,8 @@ data class Brief(
     val styleClass: StyleClass = StyleClass(declared = null, confirmed = null),
     val note: String? = null,
     val ethos: Ethos? = null,
+    /** True for a project that began as a font file somebody had compiled, and not as the sources of one. */
+    val compiled: Boolean = false,
 )
 
 /**
