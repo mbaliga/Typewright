@@ -61,30 +61,30 @@ A box is ticked when the change is in and its checks pass.
 
 ## From the sixth review, 30 December 2026
 
-- [ ] Renaming or deleting a kerning group keeps, or clears, its kerning in every weight.
-- [ ] Trace asks before a trace takes the place of a letter you drew yourself.
-- [ ] Building again leaves the description, authors and licence files you wrote.
-- [ ] The owner of a font can open it, and keep its name, whatever its licence says to others.
-- [ ] Letters from a sheet come in at the right size in a font of any units per em.
-- [ ] A letter can be deleted and renamed, and one with nothing drawn does not go out.
-- [ ] A damaged list beside the font no longer keeps the project, or the app, from opening.
-- [ ] A path that was begun is still there after a change of tool or of letter.
+- [x] Renaming or deleting a kerning group keeps, or clears, its kerning in every weight.
+- [x] Trace asks before a trace takes the place of a letter you drew yourself.
+- [x] Building again leaves the description, authors and licence files you wrote.
+- [x] The owner of a font can open it, and keep its name, whatever its licence says to others.
+- [x] Letters from a sheet come in at the right size in a font of any units per em.
+- [x] A letter can be deleted and renamed, and one with nothing drawn does not go out.
+- [x] A damaged list beside the font no longer keeps the project, or the app, from opening.
+- [x] A path that was begun is still there after a change of tool or of letter.
 
 ## From the seventh review, 30 December 2026
 
-- [ ] A project whose folder was moved or deleted says so, and is written again as a whole or not at all.
-- [ ] A font of several weights is built on every computer, also one that has fontmake.
-- [ ] A new build brings the description and licence up to date unless you wrote in them, and names what an earlier one left.
-- [ ] A UFO beside a project opens as a copy in a folder of its own.
-- [ ] Feature code that was typed and not saved is there again the next time.
+- [x] A project whose folder was moved or deleted says so, and is written again as a whole or not at all.
+- [x] A font of several weights is built on every computer, also one that has fontmake.
+- [x] A new build brings the description and licence up to date unless you wrote in them, and names what an earlier one left.
+- [x] A UFO beside a project opens as a copy in a folder of its own.
+- [x] Feature code that was typed and not saved is there again the next time.
 
 ## From the eighth review, 30 December 2026
 
-- [ ] An SVG comes in as it is drawn: rounded corners stay, hidden shapes stay out, and what a font cannot hold is said for each file.
-- [ ] A font that states a height for Windows can be given room for its tallest and deepest letters, in Font info.
-- [ ] A font whose letters all have one width can be marked as monospaced, and an opened one keeps its mark.
-- [ ] A traced letter goes to the glyph the font already has for its character, whatever that glyph is called.
-- [ ] A zip that holds no project is turned away before anything of it is kept.
+- [x] An SVG comes in as it is drawn: rounded corners stay, hidden shapes stay out, and what a font cannot hold is said for each file.
+- [x] A font that states a height for Windows can be given room for its tallest and deepest letters, in Font info.
+- [x] A font whose letters all have one width can be marked as monospaced, and an opened one keeps its mark.
+- [x] A traced letter goes to the glyph the font already has for its character, whatever that glyph is called.
+- [x] A zip that holds no project is turned away before anything of it is kept.
 
 ## After that
 
