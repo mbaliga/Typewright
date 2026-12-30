@@ -520,7 +520,7 @@ fun ConfirmBlock(
                     .padding(horizontal = 18.dp)
                     .widthIn(max = 340.dp)
                     .background(texture.ink.toColor())
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .keepsPresses()
                     .padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {

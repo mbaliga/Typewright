@@ -3,9 +3,7 @@
 package com.asoc.candlepunch.ui.imports
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -66,6 +64,7 @@ import com.asoc.candlepunch.ui.deck.deckKeys
 import com.asoc.candlepunch.ui.project.ProjectFont
 import com.asoc.candlepunch.ui.project.ProjectText
 import com.asoc.candlepunch.ui.shell.SectionToast
+import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -134,7 +133,7 @@ private fun ImportOverlay(
             Modifier
                 .fillMaxSize()
                 .background(texture.canvas.toColor().copy(alpha = SCRIM_ALPHA))
-                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+                .keepsPresses(),
         )
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val maxBlock = (maxHeight - BLOCK_TOP - DECK_CLEARANCE).coerceAtLeast(MIN_BLOCK_HEIGHT)

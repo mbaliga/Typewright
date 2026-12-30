@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.geometry.Glyph
+import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -178,7 +179,7 @@ fun DrawRichMenu(
                         } else {
                             it.background(canvas).border(1.dp, texture.ink.toColor().copy(alpha = HAIRLINE_ALPHA))
                         }
-                    }.clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    }.keepsPresses()
                     .padding(horizontal = if (touch) MENU_GUTTER_DP.dp else 14.dp, vertical = if (touch) 0.dp else 12.dp),
         ) {
             if (touch) Spacer(Modifier.height(FADE_PAD_DP.dp))

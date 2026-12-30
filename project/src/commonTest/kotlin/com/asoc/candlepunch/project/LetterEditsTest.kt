@@ -77,7 +77,7 @@ class LetterEditsTest {
     @Test
     fun anApprovedLetterIsUnlockedBeforeItGoesAndTheWeightIsNamed() {
         val approved = font.after(Approve(GlyphRef("bold", "A"), ApprovalOrigin.TRACE))
-        assertEquals("A is approved in Bold. Unlock it first.", refused(LetterEdits.delete(approved, ref("A"))))
+        assertEquals("It is approved in Bold. Unlock it first.", refused(LetterEdits.delete(approved, ref("A"))))
     }
 
     @Test

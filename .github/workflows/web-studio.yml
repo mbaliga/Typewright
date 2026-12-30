@@ -64,8 +64,9 @@ jobs:
       - name: Pages that only a test can open
         continue-on-error: true
         run: |
-          ./gradlew :ui:desktopTest --tests '*CaptureScreenshotTest' --tests '*NameFirstTest' --tests '*SaveTroubleTest' --tests '*ShipScreenshotTest'
+          ./gradlew :ui:desktopTest --tests '*CaptureScreenshotTest' --tests '*NameFirstTest' --tests '*SaveTroubleTest' --tests '*ShipScreenshotTest' || failed=1
           mkdir -p "$RUNNER_TEMP/preview" && cp -r ui/build/screenshots "$RUNNER_TEMP/preview/pages"
+          exit "${failed:-0}"
       - name: Pictures and site to the preview branch
         run: |
           mkdir -p "$RUNNER_TEMP/preview"

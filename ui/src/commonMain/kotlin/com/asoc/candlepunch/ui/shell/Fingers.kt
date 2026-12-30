@@ -4,6 +4,7 @@ package com.asoc.candlepunch.ui.shell
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
@@ -13,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.platform.ViewConfiguration
 import androidx.compose.ui.semantics.Role
@@ -28,6 +30,12 @@ internal const val FINGER_DP = 44
 
 /** Makes a line of text that is pressed as high as a fingertip, with the text in the middle. It goes after `clickable`, so the whole height is pressed. */
 internal fun Modifier.fingerHigh(): Modifier = heightIn(min = FINGER_DP.dp).wrapContentHeight(Alignment.CenterVertically)
+
+/**
+ * Keeps a press on a panel from reaching the page under it. Not a `clickable` with nothing to do, which a screen reader takes for one thing to
+ * press: it would read the title and all the text under it as a single sentence.
+ */
+internal fun Modifier.keepsPresses(): Modifier = pointerInput(Unit) { detectTapGestures {} }
 
 /** How high a link among other lines is drawn. A finger reaches it from further off: see [aFingersReach]. */
 internal const val LINK_DP = 30

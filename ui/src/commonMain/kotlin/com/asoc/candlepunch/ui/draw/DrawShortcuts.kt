@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.ui.puck.Tool
+import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -111,7 +112,7 @@ fun DrawShortcutSheet(
                     .heightIn(max = 560.dp)
                     .background(texture.canvas.toColor())
                     .border(1.dp, ink.copy(alpha = 0.3f))
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .keepsPresses()
                     .verticalScroll(rememberScrollState())
                     .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),

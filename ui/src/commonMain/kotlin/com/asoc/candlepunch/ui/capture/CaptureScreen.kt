@@ -66,6 +66,7 @@ import com.asoc.candlepunch.ui.shell.RemoveCross
 import com.asoc.candlepunch.ui.shell.SectionScaffold
 import com.asoc.candlepunch.ui.shell.TwoPanes
 import com.asoc.candlepunch.ui.shell.fingerHigh
+import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.CanvasTextures
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -786,7 +787,7 @@ private fun RelabelList(
                     .offset(y = (-40).dp)
                     .width(240.dp)
                     .background(paper)
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .keepsPresses()
                     .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {

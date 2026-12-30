@@ -4,7 +4,6 @@ package com.asoc.candlepunch.ui.project
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,6 +49,7 @@ import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.nameFont
 import com.asoc.candlepunch.ui.deck.ownsDeckKeys
 import com.asoc.candlepunch.ui.shell.fingerHigh
+import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 
@@ -173,7 +173,7 @@ internal fun WrittenAnswerPanel(
         modifier
             .fillMaxSize()
             .background(texture.canvas.toColor().copy(alpha = 0.72f))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+            .keepsPresses()
             .windowInsetsPadding(WindowInsets.statusBars),
         contentAlignment = Alignment.TopCenter,
     ) {

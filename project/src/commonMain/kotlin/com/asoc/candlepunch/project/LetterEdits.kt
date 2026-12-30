@@ -38,7 +38,7 @@ object LetterEdits {
         val at = glyphs.indexOfFirst { it.name == letter.glyph }
         if (at < 0) return LetterEdit.Refused(Refusal.NoSuchGlyph(letter).message)
         if (glyphs.size == 1) return LetterEdit.Refused("It is the only letter in the font. Clear it to start it again.")
-        approvedIn(font, letter.glyph)?.let { return LetterEdit.Refused("${letter.glyph} is approved$it. Unlock it first.") }
+        approvedIn(font, letter.glyph)?.let { return LetterEdit.Refused("It is approved$it. Unlock it first.") }
         val next = glyphs.getOrNull(at + 1) ?: glyphs[at - 1]
         val built = glyphs.count { glyph -> glyph.components.any { it.base == letter.glyph } }
         val alone =

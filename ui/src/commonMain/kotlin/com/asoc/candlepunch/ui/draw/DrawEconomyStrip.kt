@@ -100,7 +100,7 @@ sealed interface EconomyStrip {
                 verdict = verdict,
                 line = word,
                 classLine = "Most of ${box.n} ${style.name} fonts have ${rangeText(box.q1, box.q3)}$origin",
-                shortLine = "Usual: ${rangeText(box.q1, box.q3)}" + if (style.isHeuristic) " (style: our own estimate)" else "",
+                shortLine = "Usual: ${rangeText(box.q1, box.q3)}" + if (style.isHeuristic) " · our estimate" else "",
             )
         }
 

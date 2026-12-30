@@ -4,7 +4,6 @@ package com.asoc.candlepunch.ui.project
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +22,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -36,6 +34,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 
@@ -52,10 +51,9 @@ internal fun SaveTroublePanel(
 ) {
     val question = trouble.question ?: return
     val onInk = texture.canvas.toColor()
-    val press = remember { MutableInteractionSource() }
     val cover =
         if (trouble.isLeaving) {
-            Modifier.background(texture.canvas.toColor().copy(alpha = 0.72f)).clickable(interactionSource = press, indication = null) {}
+            Modifier.background(texture.canvas.toColor().copy(alpha = 0.72f)).keepsPresses()
         } else {
             Modifier
         }
@@ -67,7 +65,7 @@ internal fun SaveTroublePanel(
                     .widthIn(max = MAX_WIDTH_DP.dp)
                     .fillMaxWidth()
                     .background(texture.ink.toColor())
-                    .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
+                    .keepsPresses()
                     .verticalScroll(rememberScrollState())
                     .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)
                     .semantics { liveRegion = LiveRegionMode.Polite },
