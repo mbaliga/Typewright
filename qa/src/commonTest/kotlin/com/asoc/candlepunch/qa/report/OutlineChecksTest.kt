@@ -41,7 +41,7 @@ class OutlineChecksTest {
         // The 10 times is ours and is said so wherever it is used, not only in the code: the basis note names it too.
         assertTrue("more than 10 times the box's largest" in economy.basisNote && "our heuristic" in economy.basisNote, economy.basisNote)
         assertEquals("1 of 1 letters are outliers", economy.detail)
-        assertEquals("See every glyph against its box", economy.action?.label)
+        assertEquals("See each letter against other fonts", economy.action?.label)
         assertEquals(CheckRoute.OpenEconomy, economy.action?.route)
         assertEquals("lots of precision, many nodes", economy.reviewerQuote)
     }
@@ -63,8 +63,8 @@ class OutlineChecksTest {
         val formal = CheckStyle("script-formal", "formal script", heuristic = false)
         val economy = item(ReviewOrder.NODE_ECONOMY, fx.report(glyphs = listOf(tWith(1764)), style = formal))
         assertEquals(Severity.NOT_MEASURED, economy.severity)
-        assertTrue("formal script, has no measured faces" in economy.summary, economy.summary)
-        assertTrue("No style class is set" !in economy.summary, economy.summary)
+        assertTrue("No fonts of this style (formal script) have been measured" in economy.summary, economy.summary)
+        assertTrue("does not name a style" !in economy.summary, economy.summary)
     }
 
     @Test
@@ -183,7 +183,7 @@ class OutlineChecksTest {
     fun withNoClassTheItemSaysItHadNothingToJudgeByAndPointsToTheBrief() {
         val economy = item(ReviewOrder.NODE_ECONOMY, fx.report(style = null))
         assertEquals(Severity.NOT_MEASURED, economy.severity)
-        assertTrue("Declare one in the Brief" in economy.summary, economy.summary)
+        assertTrue("Choose a style in the Brief" in economy.summary, economy.summary)
         assertNull(economy.action)
     }
 

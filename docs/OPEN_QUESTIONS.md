@@ -4153,3 +4153,7 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     The shares are the middle ones over 18 published fonts measured in December 2026 (0.42 of the n, 0.33 of the H); no foundry's rule is
     claimed. While nobody has set or locked it, it follows the letters as they are accepted. A designer who sets text large wants less, and
     one who sets it small wants more: Space is where that is decided. Owner: lead.
+262. **Plain words first, the trade's words one tap away.** Check's findings, its points page and Ship say what is the matter and what to do; the
+    term, the numbers and "our heuristic" are under Details, and where a plain line has to say it, it says "our own estimate" (law 5 is kept in
+    meaning, and in its own words under Details and in Raw). A type designer may want the terms first: a setting could open every Details, as
+    Raw does now. Owner: lead.

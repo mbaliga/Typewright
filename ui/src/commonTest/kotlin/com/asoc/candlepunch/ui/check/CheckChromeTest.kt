@@ -28,7 +28,7 @@ class CheckChromeTest {
     @Test
     fun theReportHasReportAndEconomyThenPlainAndRawInASecondGroup() {
         val c = chrome()
-        assertEquals(listOf("Report", "Economy", "Plain", "Raw"), c.toggles.map { it.label })
+        assertEquals(listOf("Report", "Points", "Plain", "Raw"), c.toggles.map { it.label })
         assertEquals(listOf(true, false, true, false), c.toggles.map { it.on })
         assertEquals(listOf(false, false, true, false), c.toggles.map { it.groupStart })
         assertEquals("Check · Hyle Deco Regular", c.title)
@@ -42,15 +42,15 @@ class CheckChromeTest {
     @Test
     fun economyHidesPlainAndRawAndPressesEconomy() {
         val c = chrome(view = CheckView.ECONOMY)
-        assertEquals(listOf("Report", "Economy"), c.toggles.map { it.label })
+        assertEquals(listOf("Report", "Points"), c.toggles.map { it.label })
         assertEquals(listOf(false, true), c.toggles.map { it.on })
-        assertEquals("Economy · on-curve points", c.title)
-        assertEquals("Your glyph against 30 faces · worst first", c.subtitle)
+        assertEquals("Points · how many each letter has", c.title)
+        assertEquals("Your letters against 30 fonts · worst first", c.subtitle)
     }
 
     @Test
     fun economyWithNoClassSaysSoInsteadOfInventingAFaceCount() {
-        assertEquals("No style class to compare against yet", chrome(view = CheckView.ECONOMY, economy = null).subtitle)
+        assertEquals("No style to compare with yet", chrome(view = CheckView.ECONOMY, economy = null).subtitle)
     }
 
     @Test

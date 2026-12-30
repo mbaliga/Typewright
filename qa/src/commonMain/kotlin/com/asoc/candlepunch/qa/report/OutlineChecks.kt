@@ -69,22 +69,22 @@ internal fun nodeEconomyItem(
             raw = why,
         )
     }
-    if (inputs.corpus == null) return notMeasured("This build cannot read the node-economy data, so the point counts are not judged.")
+    if (inputs.corpus == null) return notMeasured("This copy of the app cannot read the fonts it compares with, so points are not judged.")
     if (style == null) {
         return notMeasured(
-            "No style class is set for this project and none could be read from its letters, so there is no box of real faces " +
-                "to judge the point counts against. Declare one in the Brief.",
+            "The Brief does not name a style yet and too few letters are drawn to estimate one, so there are no fonts to compare " +
+                "the points with. Choose a style in the Brief.",
         )
     }
     if (economy == null) {
         return notMeasured(
-            "The style class for this project, ${style.name}, has no measured faces in the node-economy data, so there is no box of " +
-                "real faces to judge the point counts against. Choose a class that has one in the Brief.",
+            "No fonts of this style (${style.name}) have been measured yet, so there is nothing to compare the points with. " +
+                "Another style can be chosen in the Brief.",
         )
     }
     val judged = economy.glyphs.filter { it.onCurveVerdict != null }
     if (judged.isEmpty()) {
-        return notMeasured("The ${style.name} data has no box for any of this font's glyphs, so none of them could be judged.")
+        return notMeasured("None of this font's letters are in the ${style.name} fonts we measured, so none could be compared.")
     }
 
     val outliers = judged.filter { it.onCurveVerdict == NodeEconomyVerdict.OUTLIER }
@@ -130,7 +130,7 @@ internal fun nodeEconomyItem(
         severity = severity,
         summary = sentence + heuristicNote,
         reviewerQuote = REVIEWER_QUOTE_NODES,
-        action = CheckAction("See every glyph against its box", CheckRoute.OpenEconomy),
+        action = CheckAction("See each letter against other fonts", CheckRoute.OpenEconomy),
         basis = Basis.HEURISTIC,
         plot = worst?.let { ItemPlot(it.glyphName, it.onCurve, it.onCurveBox!!) },
         letters = outliers.size,

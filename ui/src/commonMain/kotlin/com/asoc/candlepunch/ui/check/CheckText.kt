@@ -12,8 +12,8 @@ import com.asoc.candlepunch.ui.deck.DeckToggle
  * what a person is told can be tested without drawing anything.
  */
 object CheckText {
-    /** The Economy page's title (the board's `Economy · on-curve points`). */
-    const val ECONOMY_TITLE = "Economy · on-curve points"
+    /** The Economy page's title (the board's `Points · how many each letter has`). */
+    const val ECONOMY_TITLE = "Points · how many each letter has"
 
     /** What the page says before Google Fonts' checks (layer one, in the code's words) have been looked for. */
     private const val LAYER_TWO_ONLY = "Candlepunch's own checks"
@@ -52,13 +52,13 @@ object CheckText {
         "One of Candlepunch's own checks failed on this project. Nothing in your project was changed. " +
             "Try again; if it stops again, the cause above is what to report."
 
-    /** The Economy page's subtitle: `Your glyph against 30 faces · worst first`, and where the class came from when it is only our reading. */
+    /** The Economy page's subtitle: `Your letters against 30 fonts · worst first`, and where the class came from when it is only our reading. */
     fun economySubtitle(
         faces: Int,
         sort: EconomySort,
         classIsHeuristic: Boolean,
     ): String {
-        val base = "Your glyph against $faces faces · ${sort.label.lowercase()}"
+        val base = "Your letters against $faces fonts · ${sort.label.lowercase()}"
         return if (classIsHeuristic) "$base · style read from your letters, our own estimate" else base
     }
 
@@ -120,7 +120,7 @@ internal fun checkChrome(
 
                 economyView -> {
                     economy?.let { CheckText.economySubtitle(it.faces, sort, it.classIsHeuristic) }
-                        ?: "No style class to compare against yet"
+                        ?: "No style to compare with yet"
                 }
 
                 else -> {
@@ -134,13 +134,13 @@ internal fun checkChrome(
                 }
 
                 economyView -> {
-                    listOf(DeckToggle("Report", on = false), DeckToggle("Economy", on = true))
+                    listOf(DeckToggle("Report", on = false), DeckToggle("Points", on = true))
                 }
 
                 else -> {
                     listOf(
                         DeckToggle("Report", on = true),
-                        DeckToggle("Economy", on = false),
+                        DeckToggle("Points", on = false),
                         DeckToggle("Plain", on = !raw, groupStart = true),
                         DeckToggle("Raw", on = raw),
                     )

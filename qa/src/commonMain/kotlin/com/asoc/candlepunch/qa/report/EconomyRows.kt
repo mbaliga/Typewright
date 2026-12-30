@@ -31,9 +31,9 @@ val NodeEconomyVerdict.shape: String
 val NodeEconomyVerdict.word: String
     get() =
         when (this) {
-            NodeEconomyVerdict.OUTLIER -> "outlier"
-            NodeEconomyVerdict.ABOVE -> "above"
-            NodeEconomyVerdict.IN_RANGE -> "in range"
+            NodeEconomyVerdict.OUTLIER -> "too many"
+            NodeEconomyVerdict.ABOVE -> "a few to spare"
+            NodeEconomyVerdict.IN_RANGE -> "fine"
         }
 
 /** One line of the Economy view: a glyph judged against a box ([EconomyRow]), or one the corpus has no box for ([UnjudgedRow]). */
@@ -66,7 +66,7 @@ data class UnjudgedRow(
 }
 
 /** What a row says about a glyph that has no box in the corpus. */
-const val NO_BOX_SENTENCE: String = "no box for this glyph in the corpus"
+const val NO_BOX_SENTENCE: String = "no other font to compare this one with"
 
 /**
  * Every glyph of the project as a line of the Economy view, in order, and how many of them could be judged.
@@ -88,7 +88,7 @@ class EconomyListing(
     fun coverage(): String = economyCoverage(judged, total)
 }
 
-/** `52 of 338 glyphs are judged against this class's faces. The other 286 have no box in the corpus, so each shows its count and no verdict.` */
+/** `52 of 338 glyphs are compared with other fonts of this style. The other 286 are not in enough of those fonts, so they show only their count.` */
 fun economyCoverage(
     judged: Int,
     total: Int,
@@ -99,16 +99,16 @@ fun economyCoverage(
         }
 
         judged == total -> {
-            "All ${plural(total, "glyph")} are judged against this class's faces."
+            "All ${plural(total, "glyph")} are compared with other fonts of this style."
         }
 
         judged == 0 -> {
-            "None of the ${plural(total, "glyph")} has a box in this class's faces, so none is judged."
+            "None of the ${plural(total, "glyph")} could be compared with other fonts of this style."
         }
 
         else -> {
-            "${judged.withThousands()} of ${plural(total, "glyph")} are judged against this class's faces. " +
-                "The other ${(total - judged).withThousands()} have no box in the corpus, so each shows its count and no verdict."
+            "${judged.withThousands()} of ${plural(total, "glyph")} are compared with other fonts of this style. " +
+                "The other ${(total - judged).withThousands()} are not in enough of those fonts, so they show only their count."
         }
     }
 
@@ -192,9 +192,9 @@ fun faceSpread(
 }
 
 /** The legend line of the Economy view, always visible: what the box, the point, the whiskers and the axis are. */
-fun economyLegend(faces: Int): String = "▮ middle half of the $faces faces · ● your glyph · ─ whiskers: full range · log scale"
+fun economyLegend(faces: Int): String = "▮ the middle half of $faces fonts · ● yours · ─ fewest to most · log scale"
 
 /** The footer sentence that states the fence (brief §8.3), and which part of it is our own. */
 const val ECONOMY_FENCE_SENTENCE: String =
-    "Outlier: above the top of the box by more than 1.5 box-widths or a quarter of its value, whichever is larger. " +
-        "The quarter of its value is our heuristic."
+    "Too many: past the top of the bar by more than 1.5 times its width, or by a quarter, whichever is more. " +
+        "The quarter is our own estimate."

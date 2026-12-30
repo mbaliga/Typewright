@@ -139,7 +139,7 @@ internal fun EconomyPage(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             if (model.selectedKey == null) {
                 BasicText(
-                    text = "Choose a style above to compare your glyphs against its faces.",
+                    text = "Choose a style above to compare your letters with fonts of it.",
                     style = sentenceStyle(texture.fg.toColor(), size = 13.0),
                     modifier = Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
                 )
@@ -278,7 +278,7 @@ private fun UnjudgedRowView(
                 style = labelStyle(paper, size = 9.5, tracking = 0.02),
                 modifier = Modifier.background(ink).padding(horizontal = 4.dp, vertical = 1.dp),
             )
-            BasicText(text = "○ no box", style = labelStyle(muted, size = 8.0, tracking = 0.02))
+            BasicText(text = "○ nothing to compare", style = labelStyle(muted, size = 8.0, tracking = 0.02))
         }
     }
 }

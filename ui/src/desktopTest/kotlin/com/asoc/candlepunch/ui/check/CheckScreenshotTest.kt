@@ -340,8 +340,8 @@ class CheckScreenshotTest {
         assertTrue(abs(sort.center.y - chip.center.y) < 12f, "the sort chip is on its own row: ${sort.center.y} against ${chip.center.y}")
         assertTrue(sort.left > 780f / 2, "the sort order is at the right: ${sort.left}")
         // The legend and the fence sentence stand together just above the deck, below the rows, not at the end of the scrolling list.
-        val fence = page.containing("Outlier: above the top of the box").first().bounds
-        val legend = page.containing("middle half of the 30 faces").first().bounds
+        val fence = page.containing("Too many: past the top of the bar").first().bounds
+        val legend = page.containing("the middle half of 30 fonts").first().bounds
         val deckTop = (1688 - DeckGeometry.frame(390.0, 844.0).height * 2).toFloat()
         assertTrue(fence.bottom <= deckTop, "the fence sentence is under the deck's top: ${fence.bottom} > $deckTop")
         assertTrue(fence.bottom > deckTop - 40f * 2, "and close to it: ${fence.bottom}")
@@ -357,7 +357,7 @@ class CheckScreenshotTest {
         assertTrue(listing.judged < listing.total, "Hyle Deco has glyphs the corpus has no box for")
         assertTrue(page.isVisible(listing.coverage()), "the page says how many of the glyphs are judged: ${listing.coverage()}")
         // In alphabetical order the first glyph, .notdef, has no box, and its row says so rather than being left out.
-        assertTrue(page.isVisible("NO BOX FOR THIS GLYPH IN THE CORPUS"))
+        assertTrue(page.isVisible("NO OTHER FONT TO COMPARE THIS ONE WITH"))
     }
 
     private companion object {

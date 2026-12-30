@@ -150,10 +150,10 @@ fun CheckScreen(
 }
 
 private const val NO_GLYPHS = "This project has no glyphs yet, so there is nothing to check. Draw a letter or open a font, then run Check."
-private const val NO_CORPUS = "This build cannot read the measured faces on this device, so there is nothing to compare against."
+private const val NO_CORPUS = "This copy of the app cannot read the fonts it compares with, so there is nothing to compare."
 private const val NO_CLASS =
-    "No style is chosen and too few letters are drawn to estimate one. Choose one to compare against."
-private const val TAP_A_STYLE = "Tap a style to compare against a different box."
+    "No style is chosen and too few letters are drawn to estimate one. Choose one to compare with."
+private const val TAP_A_STYLE = "Tap a style to compare with another."
 private const val CHOOSE_A_STYLE = "Choose a style above to compare."
 
 /** How wide the page's text and plots grow on a wide screen, so a line stays readable. */
@@ -258,7 +258,7 @@ internal fun CheckFrame(
                     project == null -> {
                         NoProjectState(
                             texture = texture,
-                            what = if (economyView) "your glyphs against real faces" else "its check report",
+                            what = if (economyView) "your letters against other fonts" else "its check report",
                             modifier = Modifier.padding(horizontal = 18.dp),
                         )
                     }
@@ -374,13 +374,13 @@ internal fun economyClassNote(
 
         !hasBoxes -> "${genreNameOf(
             selectedKey,
-        )} has no measured faces in the corpus, so there is no box to judge your glyphs against. $CHOOSE_A_STYLE"
+        )} has no measured fonts yet, so there is nothing to compare your letters with. $CHOOSE_A_STYLE"
 
-        ownKey == null -> "Comparing against ${genreNameOf(selectedKey).lowercase()}, which you chose here."
+        ownKey == null -> "Comparing with ${genreNameOf(selectedKey).lowercase()}, which you chose here."
 
-        selectedKey == ownKey -> "Judged against ${ownName.orEmpty().lowercase()}: $ownProvenance. $TAP_A_STYLE"
+        selectedKey == ownKey -> "Compared with ${ownName.orEmpty().lowercase()}: $ownProvenance. $TAP_A_STYLE"
 
-        else -> "Comparing against ${genreNameOf(selectedKey).lowercase()} instead of your own class, ${ownName.orEmpty().lowercase()}."
+        else -> "Comparing with ${genreNameOf(selectedKey).lowercase()} instead of your own style, ${ownName.orEmpty().lowercase()}."
     }
 
 /** Check could not finish the layer-two report: what stopped it, in the words of the error, and a way to try again. */

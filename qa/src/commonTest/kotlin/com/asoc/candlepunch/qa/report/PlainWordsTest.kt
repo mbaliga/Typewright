@@ -49,9 +49,31 @@ class PlainWordsTest {
     private companion object {
         val TERMS =
             listOf(
-                "node", "anchor", "extrema", "extreme", "collinear", "segment", "polygon", "overshoot", "glyph", "metric", "hhea", "typo ",
-                "fsselection", "ufo", "heuristic", "outlier", "quadratic", "cubic", "off-curve", "on-curve", "binary", "master", "radian",
-                "contour", "composite",
+                "node",
+                "anchor",
+                "extrema",
+                "extreme",
+                "collinear",
+                "segment",
+                "polygon",
+                "overshoot",
+                "glyph",
+                "metric",
+                "hhea",
+                "typo ",
+                "fsselection",
+                "ufo",
+                "heuristic",
+                "outlier",
+                "quadratic",
+                "cubic",
+                "off-curve",
+                "on-curve",
+                "binary",
+                "master",
+                "radian",
+                "contour",
+                "composite",
             )
     }
 }

@@ -60,8 +60,7 @@ class ShipGate(
         }
 
     /** The ink block under the checklist while the build is stopped: `Nothing can be built until Check has nothing to fix. 4 to go.` */
-    fun blockedSentence(): String =
-        "Nothing can be built until Check has " + if (checkRun) "nothing to fix. $failCount to go." else "run."
+    fun blockedSentence(): String = "Nothing can be built until Check has " + if (checkRun) "nothing to fix. $failCount to go." else "run."
 
     /** What a tap on the dimmed build circle says. */
     fun explanation(): String =

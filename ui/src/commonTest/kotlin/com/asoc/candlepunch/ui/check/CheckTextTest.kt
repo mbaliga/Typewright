@@ -47,10 +47,10 @@ class CheckTextTest {
 
     @Test
     fun theEconomySubtitleSaysHowManyFacesAndTheOrder() {
-        assertEquals("Your glyph against 30 faces · worst first", CheckText.economySubtitle(30, EconomySort.WORST_FIRST, false))
-        assertEquals("Your glyph against 8 faces · a–z", CheckText.economySubtitle(8, EconomySort.ALPHABETICAL, false))
+        assertEquals("Your letters against 30 fonts · worst first", CheckText.economySubtitle(30, EconomySort.WORST_FIRST, false))
+        assertEquals("Your letters against 8 fonts · a–z", CheckText.economySubtitle(8, EconomySort.ALPHABETICAL, false))
         assertEquals(
-            "Your glyph against 30 faces · worst first · style read from your letters, our own estimate",
+            "Your letters against 30 fonts · worst first · style read from your letters, our own estimate",
             CheckText.economySubtitle(30, EconomySort.WORST_FIRST, true),
         )
     }

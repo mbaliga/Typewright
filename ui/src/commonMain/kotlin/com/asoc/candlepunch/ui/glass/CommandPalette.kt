@@ -336,7 +336,7 @@ private fun checkEntry(goTo: ((DeckSection) -> Unit)?): List<PaletteEntry> =
             PaletteEntry(
                 id = "gate",
                 label = "Run the gate on this glyph",
-                description = "opens Check: node economy, extrema, tangents",
+                description = "opens Check: what to fix before the font goes out",
                 shortcut = null,
                 run = {
                     goTo(DeckSection.CHECK)

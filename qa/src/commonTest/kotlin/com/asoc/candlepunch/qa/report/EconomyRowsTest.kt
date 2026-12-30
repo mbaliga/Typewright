@@ -64,7 +64,7 @@ class EconomyRowsTest {
         assertEquals(listOf("T", "e", "Z"), listing.entries.map { it.glyph })
         val z = assertIs<UnjudgedRow>(listing.entries.last())
         assertEquals(28, z.count)
-        assertEquals("no box for this glyph in the corpus", z.sentence)
+        assertEquals("no other font to compare this one with", z.sentence)
         assertEquals(listOf("T", "e"), listing.rows.map { it.glyph })
     }
 
@@ -80,12 +80,12 @@ class EconomyRowsTest {
     fun theCoverageSentenceSaysHowManyGlyphsAreJudgedAndWhatBecomesOfTheRest() {
         val listing = economyListing(report("T" to 400, "Z" to 31, "e" to 8), EconomySort.WORST_FIRST)
         assertEquals(
-            "2 of 3 glyphs are judged against this class's faces. " +
-                "The other 1 have no box in the corpus, so each shows its count and no verdict.",
+            "2 of 3 glyphs are compared with other fonts of this style. " +
+                "The other 1 are not in enough of those fonts, so they show only their count.",
             listing.coverage(),
         )
-        assertEquals("All 2 glyphs are judged against this class's faces.", economyCoverage(2, 2))
-        assertEquals("None of the 5 glyphs has a box in this class's faces, so none is judged.", economyCoverage(0, 5))
+        assertEquals("All 2 glyphs are compared with other fonts of this style.", economyCoverage(2, 2))
+        assertEquals("None of the 5 glyphs could be compared with other fonts of this style.", economyCoverage(0, 5))
         assertEquals("This project has no glyphs yet.", economyCoverage(0, 0))
     }
 
@@ -102,7 +102,7 @@ class EconomyRowsTest {
     @Test
     fun theVerdictsHaveAShapeAndTheCorporaWordsNeverFailWarnPass() {
         assertEquals(listOf("●", "◐", "✓"), NodeEconomyVerdict.entries.map { it.shape })
-        assertEquals(listOf("outlier", "above", "in range"), NodeEconomyVerdict.entries.map { it.word })
+        assertEquals(listOf("too many", "a few to spare", "fine"), NodeEconomyVerdict.entries.map { it.word })
     }
 
     // ---- the faces behind a box ---------------------------------------------------------------------
@@ -125,10 +125,10 @@ class EconomyRowsTest {
 
     @Test
     fun theLegendAndFenceSentenceAreTheBoardsWords() {
-        assertEquals("▮ middle half of the 30 faces · ● your glyph · ─ whiskers: full range · log scale", economyLegend(30))
+        assertEquals("▮ the middle half of 30 fonts · ● yours · ─ fewest to most · log scale", economyLegend(30))
         assertTrue(
-            ECONOMY_FENCE_SENTENCE.startsWith("Outlier: above the top of the box by more than 1.5 box-widths or a quarter of its value"),
+            ECONOMY_FENCE_SENTENCE.startsWith("Too many: past the top of the bar by more than 1.5 times its width, or by a quarter"),
         )
-        assertTrue("our heuristic" in ECONOMY_FENCE_SENTENCE)
+        assertTrue("our own estimate" in ECONOMY_FENCE_SENTENCE)
     }
 }
