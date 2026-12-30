@@ -19,6 +19,7 @@ import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.core.geometry.houseSlopes
 import com.asoc.candlepunch.core.geometry.outlineBounds
 import com.asoc.candlepunch.project.Ethos
+import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.ProjectState
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
@@ -162,8 +163,11 @@ fun rememberDrawRoom(
 
     val step: (String) -> Unit = { name -> latestNav?.select?.invoke(name) ?: run { localChoice = name } }
 
+    val latestSession by rememberUpdatedState(session)
+    // What to say once the letter an undo went to is open: it has a controller of its own, which does not know why it was opened.
+    val arriving = remember(session) { mutableStateOf<Pair<GlyphRef, String>?>(null) }
     val host =
-        remember(cameraState, puck) {
+        remember(cameraState, puck, arriving) {
             object : DrawHost {
                 override fun pickTool(tool: Tool) {
                     puck.selectTool(tool)
@@ -186,6 +190,15 @@ fun rememberDrawRoom(
 
                 override fun openPalette(goToGlyph: Boolean) = latestPalette(goToGlyph)
 
+                override fun goTo(
+                    ref: GlyphRef,
+                    said: String,
+                ) {
+                    arriving.value = ref to said
+                    latestSession?.openMaster(ref.master)
+                    step(ref.glyph)
+                }
+
                 override fun showWords() = latestWords()
 
                 override fun showShortcuts() = latestShortcuts()
@@ -205,6 +218,12 @@ fun rememberDrawRoom(
             if (session != null && editor != null) DrawController(session, editor, host, habit) else null
         }
     DisposableEffect(controller) { onDispose { controller?.end() } }
+    LaunchedEffect(controller, arriving.value) {
+        val (ref, said) = arriving.value ?: return@LaunchedEffect
+        if (controller?.editor?.ref != ref) return@LaunchedEffect
+        controller.say(said)
+        arriving.value = null
+    }
 
     // A glyph is fitted once, when it is first on screen at a real size in the Draw room: not on a later resize, and not while the
     // camera is in another room or still flying (the view the person had there is theirs). Coming back to a glyph already fitted

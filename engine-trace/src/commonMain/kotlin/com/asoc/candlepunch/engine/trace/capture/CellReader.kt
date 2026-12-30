@@ -28,7 +28,7 @@ import kotlin.math.sqrt
  * after the threshold (the soft edge of a line, a speck of paper texture) is dropped by lifting everything under
  * [PAPER_FLOOR] to white, so the raster handed on is ink on white, as the trace expects.
  *
- * **Every threshold here is our heuristic** ([GUIDE_CEILING], [PAPER_FLOOR], [MIN_INK_PIXELS], [FAINT_DARKNESS] and the faint-pass
+ * **Every threshold here is our own estimate** ([GUIDE_CEILING], [PAPER_FLOOR], [MIN_INK_PIXELS], [FAINT_DARKNESS] and the faint-pass
  * numbers): they were set by looking at synthetic photographs (ink from 0.25 to 0.65 darkness) and are not measured on real pens,
  * pencils or printers, so a screen that shows one says so. Light pencil is not silently lost: see [readFaint].
  *
@@ -39,7 +39,7 @@ import kotlin.math.sqrt
 internal object CellReader {
     /**
      * How wide, in millimetres, the band round each printed guide is inside which a thin mark is taken for the guide's leftover: the
-     * guide's own width, a printer's wider toner and a few tenths of a millimetre out of register (our heuristic). A pen line that
+     * guide's own width, a printer's wider toner and a few tenths of a millimetre out of register (our own estimate). A pen line that
      * lies wholly inside it is kept all the same when it is [GHOST_MAX_THICKNESS_MM] or more across.
      */
     const val GHOST_BAND_MM: Double = 1.8
@@ -47,7 +47,7 @@ internal object CellReader {
     /**
      * A mark wholly inside the band is the printed guide's leftover only if it is thinner than this: three times the template's 0.3 mm
      * guide is 0.9 mm, the widest the tests print, so a marker line of a millimetre or more on a guide is a drawing. A pen line thinner
-     * than this lying wholly on a guide and touching nothing else is still taken for the guide (our heuristic).
+     * than this lying wholly on a guide and touching nothing else is still taken for the guide (our own estimate).
      */
     const val GHOST_MAX_THICKNESS_MM: Double = 1.0
 
@@ -63,13 +63,13 @@ internal object CellReader {
     /** Ink whose strongest darkness is under this is faint. */
     const val FAINT_DARKNESS: Double = 0.5
 
-    /** The lowest darkness taken as ink when a cell is read again for faint pencil (our heuristic). */
+    /** The lowest darkness taken as ink when a cell is read again for faint pencil (our own estimate). */
     const val FAINT_LEVEL: Double = 0.12
 
-    /** Less ink than this many square millimetres (80 pixels at the default 10 pixels a millimetre), at the faint level, is residue of a printed guide or the paper and not a drawing (our heuristic). */
+    /** Less ink than this many square millimetres (80 pixels at the default 10 pixels a millimetre), at the faint level, is residue of a printed guide or the paper and not a drawing (our own estimate). */
     const val FAINT_MIN_INK_MM2: Double = 0.8
 
-    /** Strokes narrower than this many millimetres are taken for a printed guide's leftovers (our heuristic). */
+    /** Strokes narrower than this many millimetres are taken for a printed guide's leftovers (our own estimate). */
     const val FAINT_MIN_STROKE_MM: Double = 0.4
 
     /** The darkness a faint drawing's strongest pixel is stretched to, so the trace, which wants to see ink, can. */

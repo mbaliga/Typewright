@@ -107,7 +107,7 @@ fun TraceCanvas(
         fun at(p: Vec2) = Offset(sx(p.x), sy(p.y))
 
         // Metric lines and advance lines first, so the drawing sits on top of them. Full strength everywhere.
-        val labelStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.5.sp, color = muted)
+        val labelStyle = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted)
         val lines = metricLines.ifEmpty { outcome?.parameters?.metricLines.orEmpty() }
         for (y in lines) {
             val py = sy(y.toDouble())
@@ -162,7 +162,7 @@ fun TraceCanvas(
                         val label =
                             measurer.measure(
                                 "${moved.size} SNAPPED",
-                                TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.5.sp, color = snap),
+                                TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = snap),
                             )
                         drawText(label, topLeft = Offset(12.dp.toPx(), size.height - label.size.height - 12.dp.toPx()))
                     }

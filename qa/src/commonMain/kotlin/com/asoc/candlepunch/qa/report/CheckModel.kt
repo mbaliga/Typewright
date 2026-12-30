@@ -44,7 +44,7 @@ enum class Basis(
 ) {
     MEASURED("measured"),
     PUBLISHED("published rule"),
-    HEURISTIC("our heuristic"),
+    HEURISTIC("our own estimate"),
 }
 
 /** Where a finding's action goes. A route is data; the screen decides how to get there. */
@@ -118,6 +118,8 @@ data class CheckItem(
     val plot: ItemPlot? = null,
     /** How many of the font's letters it is about, where it is about letters. */
     val letters: Int? = null,
+    /** Whether it fails only by a rule of Google Fonts' own, which a font that goes out under its own licence need not meet. */
+    val googleOnly: Boolean = false,
 ) {
     init {
         // A check that could not judge has no verdict for a reviewer's words to describe, or for a fix to answer.

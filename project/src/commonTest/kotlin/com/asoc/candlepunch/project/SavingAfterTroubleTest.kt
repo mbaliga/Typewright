@@ -278,6 +278,28 @@ class SavingAfterTroubleTest {
         }
 
     @Test
+    fun aProjectThatAnotherWindowHasOpenIsNotDeleted() =
+        runTest {
+            val storage = OneFaultyStorage()
+            storage.keeps = true
+            val workspace = ProjectWorkspace(storage, InMemoryAppConfigStore()) { Fixtures.env(backgroundScope) }
+            val spec = NewProjectSpec("Mine", Fixtures.manifest().brief, listOf("Latn"), listOf(NewMaster(ufo = Fixtures.ufoProject())))
+            assertIs<CreateResult.Created>(workspace.create(ProjectLocation.InMemory("root"), spec))
+            assertTrue(workspace.closeCurrent())
+            val location =
+                workspace.recents.value
+                    .single()
+                    .location
+            val elsewhere = checkNotNull(storage.stores.values.single().acquireWriteLease())
+            assertEquals(ProjectWorkspace.Deletion.OPEN_ELSEWHERE, workspace.delete(location))
+            assertEquals(1, storage.stores.size)
+            assertEquals(1, workspace.recents.value.size)
+            elsewhere.release()
+            assertEquals(ProjectWorkspace.Deletion.DONE, workspace.delete(location))
+            assertTrue(storage.stores.isEmpty())
+        }
+
+    @Test
     fun aProjectTheAppKeepsItselfIsDeletedForGood() =
         runTest {
             val storage = OneFaultyStorage()
@@ -288,10 +310,11 @@ class SavingAfterTroubleTest {
                 workspace.recents.value
                     .single()
                     .location
-            assertFalse(workspace.delete(location), "a folder of the person's own is only taken off the list")
+            val own = "a folder of the person's own is only taken off the list"
+            assertEquals(ProjectWorkspace.Deletion.FAILED, workspace.delete(location), own)
             storage.keeps = true
             session.execute(SetAdvance(a, 600))
-            assertTrue(workspace.delete(location))
+            assertEquals(ProjectWorkspace.Deletion.DONE, workspace.delete(location))
             assertNull(workspace.current.value)
             assertEquals(emptyList(), workspace.recents.value)
             assertEquals(emptyList(), storage.stores.keys.toList())

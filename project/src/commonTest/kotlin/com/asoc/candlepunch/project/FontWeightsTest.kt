@@ -2,10 +2,13 @@
 
 package com.asoc.candlepunch.project
 
+import com.asoc.candlepunch.core.font.ufo.PlistValue
+import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.font.weights.MatchProblem
 import com.asoc.candlepunch.core.font.weights.readDesignspace
 import com.asoc.candlepunch.core.font.weights.weightClass
+import com.asoc.candlepunch.core.font.weights.withWeightClass
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.GlyphComponent
 import com.asoc.candlepunch.core.geometry.Point
@@ -21,7 +24,7 @@ import kotlin.test.assertTrue
 /** A font with several weights: what every weight shares, what each has for itself, whether they match, and what lies between them. */
 class FontWeightsTest {
     private val regular = Fixtures.master()
-    private val bold = FontWeights.copyOf(regular, 700, "Fixture-Bold.ufo")
+    private val bold = FontWeights.copyOf(Fixtures.fontState(regular), regular, 700, "Fixture-Bold.ufo")
     private val two = Fixtures.fontState(regular).after(AddMaster(bold))
 
     @Test
@@ -36,7 +39,7 @@ class FontWeightsTest {
         assertTrue(FontWeights.match(two.masters[0], two.masters[1]).blends)
         assertEquals(listOf(100, 200, 300, 500, 600, 800, 900), FontWeights.toAdd(two))
         val leaning = regular.copy(styleName = "Italic", ufo = regular.ufo.copy(fontInfo = regular.ufo.fontInfo.copy(styleName = "Italic")))
-        assertEquals("Bold Italic", FontWeights.copyOf(leaning, 700, "x.ufo").styleName)
+        assertEquals("Bold Italic", FontWeights.copyOf(Fixtures.fontState(leaning), leaning, 700, "x.ufo").styleName)
     }
 
     @Test
@@ -52,10 +55,70 @@ class FontWeightsTest {
 
     @Test
     fun theWeightsAreKeptLightestFirstAndNoneTwice() {
-        val light = FontWeights.copyOf(regular, 300, "Fixture-Light.ufo")
+        val light = FontWeights.copyOf(Fixtures.fontState(regular), regular, 300, "Fixture-Light.ufo")
         assertEquals(listOf("light", "regular", "bold"), two.after(AddMaster(light)).masters.map { it.id })
         assertIs<Refusal.Invalid>(two.refusal(AddMaster(bold.copy(id = "heavy", path = "Fixture-Heavy.ufo"))))
-        assertIs<Refusal.NameClash>(two.refusal(AddMaster(light.copy(path = "fixture-BOLD.ufo"))))
+        assertTrue("a weight kept as" in two.refusal(AddMaster(light.copy(path = "fixture-BOLD.ufo"))).message, "a weight is not a glyph")
+    }
+
+    @Test
+    fun aFontThatBeganAsAnotherWeightGetsARegularAndCanOpenOnIt() {
+        val style = regular.ufo.fontInfo.copy(styleName = "Light")
+        val began = Fixtures.fontState(regular.copy(styleName = "Light", ufo = regular.ufo.copy(fontInfo = style.withWeightClass(300))))
+        val added = FontWeights.copyOf(began, began.masters.single(), 400, "Second.ufo")
+        assertEquals("regular-2" to "Regular", added.id to added.styleName)
+        val both = began.after(AddMaster(added))
+        assertEquals(listOf("Light", "Regular"), both.masters.map { it.styleName })
+        assertTrue("another weight first" in both.refusal(RemoveMaster("regular")).message)
+        val opens = both.after(OpenOnWeight("regular-2"))
+        assertEquals("Regular", opens.defaultMaster?.styleName)
+        assertEquals(1, opens.masters.count { it.isDefault })
+        assertEquals(400.0, readDesignspace(checkNotNull(FontWeights.designspaceOf(opens, "A project")).second)?.defaultWeight)
+        assertEquals(listOf("Regular"), opens.after(RemoveMaster("regular")).masters.map { it.styleName })
+    }
+
+    @Test
+    fun anItalicIsNoWeightOfAnUprightFont() {
+        val one = Fixtures.fontState(regular)
+        val italic = bold.ufo.copy(fontInfo = bold.ufo.fontInfo.copy(styleName = "Bold Italic"))
+        assertTrue("an italic and this font is upright" in FontWeights.whyNotAWeight(one, italic).orEmpty())
+        val leaning = regular.copy(styleName = "Italic", ufo = regular.ufo.copy(fontInfo = regular.ufo.fontInfo.copy(styleName = "Italic")))
+        assertTrue("upright and this font is an italic" in FontWeights.whyNotAWeight(Fixtures.fontState(leaning), bold.ufo).orEmpty())
+        assertNull(FontWeights.whyNotAWeight(Fixtures.fontState(leaning), italic))
+    }
+
+    @Test
+    fun callingAWeightByAnotherNameMovesItAndNeverOntoAnother() {
+        fun UfoFontInfo.string(key: String) = (other.toMap()[key] as? PlistValue.PString)?.value
+        val named =
+            regular.ufo.fontInfo.copy(
+                familyName = "Tide",
+                postscriptFontName = "Tide-Regular",
+                other =
+                    listOf(
+                        "postscriptFullName" to PlistValue.PString("Tide Regular"),
+                        "styleMapFamilyName" to PlistValue.PString("Tide"),
+                        "styleMapStyleName" to PlistValue.PString("regular"),
+                    ),
+            )
+        val tide = regular.copy(ufo = regular.ufo.copy(fontInfo = named))
+        val font = Fixtures.fontState(tide).let { it.after(AddMaster(FontWeights.copyOf(it, tide, 700, "Tide-Bold.ufo"))) }
+
+        val light = FontWeights.restyled(named, "Light")
+        assertEquals("Light" to 300, light.styleName to light.weightClass)
+        assertEquals("Tide-Light", light.postscriptFontName)
+        assertNull(light.string("styleMapStyleName"), "it would still say regular")
+        assertEquals(300, FontWeights.restyled(light, "Poster").weightClass, "a name that is no weight leaves the weight alone")
+        val moved = font.after(UpdateFontInfo("regular", light))
+        assertEquals("Light" to 300, moved.master("regular")?.let { it.styleName to it.weight })
+        val second700 = UpdateFontInfo("regular", FontWeights.restyled(named, "Bold"))
+        assertEquals("Bold is already the weight 700.", font.refusal(second700).message)
+
+        val surf = font.after(UpdateFontInfo("regular", FontName.called(named, "Surf")))
+        val first = checkNotNull(surf.master("regular")).ufo.fontInfo
+        assertEquals("Surf Regular" to "Surf", first.string("postscriptFullName") to first.string("styleMapFamilyName"))
+        val second = checkNotNull(surf.master("bold")).ufo.fontInfo
+        assertEquals("Surf" to "Surf-Bold", second.familyName to second.postscriptFontName)
     }
 
     @Test
@@ -100,7 +163,7 @@ class FontWeightsTest {
 
     @Test
     fun aWeightIsHeldAgainstTheOneTheFontOpensOn() {
-        val black = FontWeights.copyOf(regular, 900, "Fixture-Black.ufo")
+        val black = FontWeights.copyOf(Fixtures.fontState(regular), regular, 900, "Fixture-Black.ufo")
         val three = two.after(AddMaster(black))
         assertEquals(listOf("bold", "regular", "regular"), three.masters.map { FontWeights.partnerOf(three, it)?.id })
         assertNull(FontWeights.partnerOf(Fixtures.fontState(regular), regular))
@@ -315,7 +378,7 @@ class FontWeightsTest {
                 .masters
                 .first()
                 .copy(isDefault = true)
-        val bold = FontWeights.copyOf(regular, 700, "Bold.ufo")
+        val bold = FontWeights.copyOf(Fixtures.fontState(regular), regular, 700, "Bold.ufo")
         val drawn =
             regular.ufo.glyphs
                 .filter { it.contours.isNotEmpty() && it.components.isEmpty() }

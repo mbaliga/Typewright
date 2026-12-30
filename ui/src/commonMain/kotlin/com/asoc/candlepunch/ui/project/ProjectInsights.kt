@@ -37,7 +37,7 @@ enum class StyleOrigin {
     DECLARED,
 
     /**
-     * The app read it off the project's letters. This is our heuristic: read left one out over the 242 faces of the atlas it puts a
+     * The app read it off the project's letters. This is our own estimate: read left one out over the 242 faces of the atlas it puts a
      * face's own class first 52% of the time and in its top three 83% of the time (`ReadingAccuracyTest`), so it is a reading, never a fact.
      */
     DETECTED,
@@ -64,7 +64,7 @@ data class ProjectStyle(
             when (origin) {
                 StyleOrigin.CONFIRMED -> "confirmed by you"
                 StyleOrigin.DECLARED -> "declared by you"
-                StyleOrigin.DETECTED -> "read from your letters by our heuristic"
+                StyleOrigin.DETECTED -> "read from your letters by our own estimate"
             }
 }
 
@@ -119,7 +119,7 @@ private val countsAnswer = LastAnswer<ProjectCounts>()
 /**
  * The style class [font] is judged against: the one the person confirmed, else the one they
  * declared, else the class the detector reads off the project's own letters (a heuristic, so
- * [ProjectStyle.isHeuristic] is true and every screen that shows it says "our heuristic"). Null when
+ * [ProjectStyle.isHeuristic] is true and every screen that shows it says "our own estimate"). Null when
  * nothing is declared and the detector cannot read: no atlas on this target, or too few letters
  * drawn to measure.
  */
@@ -165,7 +165,7 @@ private fun detectStyleKey(
 /**
  * The node-economy judgment of a project's glyphs against [style]'s box in the corpus (brief §8):
  * how many are outliers, above the box or in range, and each glyph's own verdict. The fence's
- * `0.25 · Q3` minimum is our heuristic and the screens that name the fence say so.
+ * `0.25 · Q3` minimum is our own estimate and the screens that name the fence say so.
  */
 class ProjectEconomy(
     val style: ProjectStyle,

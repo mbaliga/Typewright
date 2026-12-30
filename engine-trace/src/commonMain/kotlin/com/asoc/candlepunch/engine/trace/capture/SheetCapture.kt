@@ -42,10 +42,10 @@ object SheetCapture {
     /** The 10-to-90% width of a step edge blurred by a Gaussian of standard deviation sigma is this many sigmas. */
     private const val EDGE_WIDTH_PER_SIGMA = 2.563
 
-    /** A pixel this bright (of 255) is taken as blown out (our heuristic). */
+    /** A pixel this bright (of 255) is taken as blown out (our own estimate). */
     private const val BLOWN_OUT = 252
 
-    /** If the darkest quarter of the sheet's pixels is brighter than this, the photograph is bright all over and not glared (our heuristic). */
+    /** If the darkest quarter of the sheet's pixels is brighter than this, the photograph is bright all over and not glared (our own estimate). */
     private const val GENERALLY_BRIGHT = 235
 
     /** Reads [photo]. */

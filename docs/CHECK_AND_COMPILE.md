@@ -16,9 +16,9 @@ binary would judge the compiler, not the drawing). The same inputs give an equal
 
 | Group | Check | Basis |
 |---|---|---|
-| Outlines | Node economy; curves are polygons; overshoot; alignment miss; extrema off the curve; collinear segments; jaggy turns; short segments; semi-vertical; anchors | node economy is **measured** against `qa/corpus` (shown as a box, a count and the fence; the fence's `0.25 x Q3` floor is **our heuristic** and says so); the small outline checks use Fontbakery's published thresholds or are marked **our heuristic** |
+| Outlines | Node economy; curves are polygons; overshoot; alignment miss; extrema off the curve; collinear segments; jaggy turns; short segments; semi-vertical; anchors | node economy is **measured** against `qa/corpus` (shown as a box, a count and the fence; the fence's `0.25 x Q3` floor is **our own estimate** and says so); the small outline checks use Fontbakery's published thresholds or are marked **our own estimate** |
 | Metrics | Vertical metrics | Google Fonts' vertical-metrics rules, **published** |
-| Provenance | Source is a fossil | **our heuristic** (see below) |
+| Provenance | Source is a fossil | **our own estimate** (see below) |
 | Names | Family and style names | **published** (Google Fonts name rules; the Reserved Font Names come from the same parser the importer uses) |
 | Licence | Copyright line and OFL strings | **published** (the Open Font License route) |
 
@@ -42,7 +42,7 @@ the item says so; an OTF (cubic) import reads as drawn here. See the open questi
 **A check that could not judge** is ○ not measured and carries no reviewer quote and no action: there is no verdict for a
 reviewer's words to describe or for a fix to answer (`CheckItem` refuses to be built otherwise). When the project's class has
 no box in `qa/corpus` (a hand-edited manifest, an older one), node economy says so in those words, and "Curves are polygons"
-falls back to the round-letters list and says that list is our heuristic; the Economy page says the same.
+falls back to the round-letters list and says that list is our own estimate; the Economy page says the same.
 
 **What the report does not measure** is the last section of the page and is written once in `NotMeasured`: a green
 report means "will not break", not "is good"; tangent continuity, stroke consistency, spacing, terminal style, composite
@@ -125,7 +125,7 @@ special-case "no report"; a skip is never a pass.
   each item as a shape, a mono title, one sentence that quotes the project's own numbers (node economy also draws its box,
   small, under the sentence), what a reviewer wrote when it went wrong, and an accent action that goes where the fix is
   (Economy, Draw on a glyph, Trace, Capture, Ship, or Font info on the value to change). A tool's INFO notes are listed apart
-  as "Notes · not problems", and the checks that passed are counted and listed on request. Plain reads the sentences; **Raw** adds each item's basis (measured, published rule, or our heuristic), the
+  as "Notes · not problems", and the checks that passed are counted and listed on request. Plain reads the sentences; **Raw** adds each item's basis (measured, published rule, or our own estimate), the
   note on what its thresholds rest on, and the raw lines, and prints layer one's results as the tool gave them.
 - **Layer one on the page.** It runs as the page opens if the platform can run it and it has not already run on this
   exact drawing; **Run again** runs both layers whatever has run. While it runs the page shows two stages (compile with
@@ -145,8 +145,8 @@ output; a cancelled run says nothing changed. If one of Candlepunch's own checks
   have no box in the corpus…"). A tap opens a row to show the faces behind its box as dots, with the fewest and the most
   named. The sort order is at the right of the chip line and the legend and the fence sentence stand just above the deck,
   as Economy.dc.html places them; they say what the marks and the line between "above" and "outlier" mean, and that the
-  quarter-of-its-value part is our heuristic. When the project has no
-  class and our heuristic cannot read one, the page says to choose one; it never invents a number.
+  quarter-of-its-value part is our own estimate. When the project has no
+  class and our own estimate cannot read one, the page says to choose one; it never invents a number.
 - **Empty states.** No project: "Open or start a project to see its check report" with a way to Projects. A project with
   no glyphs: it says there is nothing to check yet. The page never draws a stand-in font.
 

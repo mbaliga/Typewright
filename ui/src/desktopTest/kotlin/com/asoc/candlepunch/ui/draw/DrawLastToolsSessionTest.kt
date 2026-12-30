@@ -406,11 +406,11 @@ class DrawLastToolsSessionTest {
     }
 
     @Test
-    fun anXHeightAboveTheCapHeightIsNotedAsOurHeuristicButAllowed() {
+    fun anXHeightAboveTheCapHeightIsNotedAsOurOwnEstimateButAllowed() {
         val session = sessionOf(Glyph("a", 500, emptyList()))
         val editor = DrawTestProjects.editor(session, "a")
         val note = assertIs<EditOutcome.Done>(editor.setMetric(MetricKind.X_HEIGHT, 800)).note.orEmpty()
-        assertTrue(note.contains("our heuristic"), note)
+        assertTrue(note.contains("our own estimate"), note)
         assertEquals(800, session.info().xHeight)
     }
 

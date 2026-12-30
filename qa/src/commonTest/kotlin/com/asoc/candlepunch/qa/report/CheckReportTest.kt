@@ -198,7 +198,7 @@ class CheckReportTest {
         val text = NotMeasured.PARAGRAPHS.joinToString(" ")
         assertTrue("will not break" in text && "not \"is good\"" in text)
         assertTrue("tangent continuity" in text && "spacing" in text)
-        assertTrue("our heuristic" in text)
+        assertTrue("our own estimate" in text)
         assertTrue(NotMeasured.PARAGRAPHS.size == 3 && text.length < 1_500)
     }
 }

@@ -127,12 +127,12 @@ class ShipScreenshotTest {
         assertTrue(page.has("Check has nothing to fix"))
         assertTrue(page.has("No name clash among"), "what was measured, not that the name is unique")
         assertFalse(page.has("Names are unique"), "the check compared a corpus, not every font in the world")
-        assertTrue(page.has("our heuristic"))
+        assertTrue(page.has("our own estimate"))
         assertTrue(page.has("Hyle Deco · Regular · HyleDeco-Regular"), "the names are the project's own")
         assertTrue(page.has("Copyright 2026 The Hyle Deco Project Authors"), "the copyright line is the project's own")
         // The sample states no designer, so the line says so and offers Font info; nothing is invented.
         assertTrue(page.has("Designer is not set"))
-        assertTrue(page.has("METADATA needs one"))
+        assertTrue(page.has("Google Fonts names the designer of every family"))
         assertTrue(page.has("DESCRIPTION.en_us.html"))
         assertTrue(page.has("A draft from your brief, ready to edit"))
         assertTrue(page.has("Compiled on this device"))
@@ -146,7 +146,7 @@ class ShipScreenshotTest {
         assertTrue(page.has("Details"))
         assertFalse(page.has("Category: "), "Category is behind Details")
         assertFalse(page.has("Vendor ID"), "Vendor ID is behind Details")
-        assertTrue(page.has("GitHub push is not in V1".uppercase()), "the one-line note about GitHub")
+        assertTrue(page.has("does not send the folder to GitHub"), "the one-line note about GitHub")
         assertFalse(page.has("The folder waits"), "nothing is blocked")
     }
 

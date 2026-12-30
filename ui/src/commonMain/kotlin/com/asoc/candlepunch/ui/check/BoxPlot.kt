@@ -105,7 +105,7 @@ fun BoxPlotAxis(
 ) {
     val measurer = rememberTextMeasurer()
     val muted = texture.muted.toColor()
-    val style = remember(muted) { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 8.sp, color = muted) }
+    val style = remember(muted) { TextStyle(fontFamily = FontFamily.Monospace, fontSize = 10.sp, color = muted) }
     Canvas(modifier.height(16.dp)) {
         for (tick in LogAxis.TICKS) {
             val label = measurer.measure(LogAxis.label(tick), style)

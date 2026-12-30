@@ -26,6 +26,8 @@ import com.asoc.candlepunch.engine.construct.PenStyle
 import com.asoc.candlepunch.engine.construct.StrokeResult
 import com.asoc.candlepunch.engine.construct.strokePen
 import com.asoc.candlepunch.engine.construct.strokeWidthProblem
+import com.asoc.candlepunch.project.GlyphRef
+import com.asoc.candlepunch.project.HistoryStep
 import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.ui.puck.PrimitiveDragPlan
@@ -120,6 +122,12 @@ interface DrawHost {
     fun stepGlyph(delta: Int)
 
     fun openPalette(goToGlyph: Boolean)
+
+    /** Opens the letter [ref], in its own weight, with [said] on the glass: an undo changed it while another one was open. */
+    fun goTo(
+        ref: GlyphRef,
+        said: String,
+    ) = Unit
 
     fun showWords()
 
@@ -1644,13 +1652,15 @@ class DrawController(
             }
 
             DrawKeyAction.Undo -> {
-                if (!stepBackPen()) editor.undo()
+                val step = if (stepBackPen()) null else editor.undo()
                 afterHistory()
+                wentThrough(step, undone = true)
             }
 
             DrawKeyAction.Redo -> {
-                editor.redo()
+                val step = editor.redo()
                 afterHistory()
+                wentThrough(step, undone = false)
             }
 
             DrawKeyAction.ToggleSmooth -> {
@@ -1821,6 +1831,23 @@ class DrawController(
 
     private fun afterHistory() {
         selection = selection.clippedTo(glyph ?: return)
+    }
+
+    override fun wentThrough(
+        step: HistoryStep?,
+        undone: Boolean,
+    ) {
+        if (step == null || step.letters == listOf(editor.ref)) return
+        val font = session.state.value.font
+        val said = step.said(undone, font)
+        // The open letter is the one to stay on when it changed too; one that an undo took out of the font can't be gone to.
+        val there = if (editor.ref in step.letters) null else step.letters.firstOrNull { font.glyph(it) != null }
+        if (there == null) say(said) else host.goTo(there, said)
+    }
+
+    /** Puts [text] on the glass, as an edit's own note is. */
+    fun say(text: String) {
+        notice = toast(text)
     }
 
     // ---- the inspector's fields ----------------------------------------------------------------
@@ -2161,7 +2188,7 @@ class DrawController(
         /** The tools whose every click is a tap of its own, so the second click of a quick pair is not a double-tap. */
         private val TAP_PER_CLICK_TOOLS = setOf(Tool.BOOLEAN, Tool.STROKE, Tool.ANCHORS, Tool.METRICS)
 
-        /** The width the Stroke tool starts with when the font has no stem to measure, in font units: our heuristic. */
+        /** The width the Stroke tool starts with when the font has no stem to measure, in font units: our own estimate. */
         const val DEFAULT_STROKE_WIDTH = PenHabit.UNMEASURED
 
         private const val ANCHOR_REACH_DP = 11.0

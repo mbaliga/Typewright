@@ -16,7 +16,7 @@ import kotlin.math.floor
 
 /**
  * The Stroke tool's pen as the person left it, kept for the whole font and not for one glyph: a font drawn with one pen has one width.
- * It starts at [stem], the font's own, and where there is none to measure at [UNMEASURED], which is our heuristic.
+ * It starts at [stem], the font's own, and where there is none to measure at [UNMEASURED], which is our own estimate.
  */
 @Stable
 class PenHabit(

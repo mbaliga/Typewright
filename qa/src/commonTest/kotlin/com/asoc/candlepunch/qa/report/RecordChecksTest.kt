@@ -132,7 +132,7 @@ class RecordChecksTest {
     fun theMetricsItemSaysWhichRulesArePublishedAndWhichSeverityIsOurs() {
         val ok = metrics(clean)
         assertEquals(Basis.PUBLISHED, ok.basis)
-        assertTrue("Which of them stops a release is our heuristic" in ok.basisNote, ok.basisNote)
+        assertTrue("Which of them stops a release is our own estimate" in ok.basisNote, ok.basisNote)
         assertEquals(CheckRoute.OpenFontInfo(FontInfoTarget.METRICS), ok.action?.route)
     }
 
@@ -205,10 +205,10 @@ class RecordChecksTest {
     }
 
     @Test
-    fun aPassSaysWhatWasComparedAndThatItIsOurHeuristicNeverThatTheNameIsUniqueInTheWorld() {
+    fun aPassSaysWhatWasComparedAndThatItIsOurOwnEstimateNeverThatTheNameIsUniqueInTheWorld() {
         val ok = names()
         assertTrue("clashes with none of the 4 family names compared in our corpus" in ok.summary, ok.summary)
-        assertTrue("our heuristic" in ok.summary && "not every font in the world" in ok.summary, ok.summary)
+        assertTrue("our own estimate" in ok.summary && "not every font in the world" in ok.summary, ok.summary)
         assertFalse("unique" in ok.summary, ok.summary)
         assertEquals(4, familyNamesCompared(fx.inputs()), "the families of the corpus")
         assertEquals(
@@ -237,6 +237,8 @@ class RecordChecksTest {
         val long = names(clean.copy(familyName = "A Very Long Family Name Indeed", styleName = "Regular"))
         assertEquals(Severity.FAIL, long.severity)
         assertTrue("38 characters" in long.summary, long.summary)
+        assertTrue(long.googleOnly, "the limit is Google's, and stops nobody who ships under their own licence")
+        assertFalse(names(clean.copy(familyName = "Untitled", styleName = "A Style Name As Long As A Family Has")).googleOnly)
         assertEquals(Severity.PASS, names(clean.copy(familyName = "A".repeat(20) + " " + "b".repeat(5), styleName = "Reg")).severity)
     }
 

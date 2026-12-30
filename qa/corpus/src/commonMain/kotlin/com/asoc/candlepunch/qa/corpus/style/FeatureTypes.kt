@@ -65,7 +65,7 @@ enum class TerminalStyle { FLAT, ROUND, ANGLED, UNKNOWN }
  * (1.0 = no flare at all); [bracketScore] is only meaningful when [hasSerif] is true -- `null`
  * otherwise -- and runs roughly 0 (an abrupt, unbracketed step, e.g. a slab serif) to 1 (a smooth,
  * fully bracketed curve, e.g. a garalde serif); see [serifMetrics]'s KDoc for exactly how it is
- * computed and why it is "our heuristic" (law 5). Public (P6, `ui`'s Anatomy Lens): see
+ * computed and why it is "our own estimate" (law 5). Public (P6, `ui`'s Anatomy Lens): see
  * [Storeys]'s KDoc for why.
  */
 data class SerifMetrics(

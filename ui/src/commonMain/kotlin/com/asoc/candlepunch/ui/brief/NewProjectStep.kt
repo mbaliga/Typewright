@@ -249,7 +249,7 @@ private fun fitsIntent(
         else -> group == null || genre.group == group
     }
 
-/** Fewer measured families than this and the line under the chips says the class's boxes are wide: our heuristic, not a measurement. */
+/** Fewer measured families than this and the line under the chips says the class's boxes are wide: our own estimate, not a measurement. */
 internal const val FEW_FAMILIES = 15
 
 /**

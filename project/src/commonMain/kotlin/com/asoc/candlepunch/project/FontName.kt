@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.project
 
+import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 
 /**
@@ -25,7 +26,16 @@ object FontName {
         val old = info.familyName
         val oldInPostScript = old?.let(::inPostScript).orEmpty() + "-"
         val postScript = info.postscriptFontName
+        // A full name starts with the family's, and the one an old menu lists it under may be it alone.
+        val renamed =
+            info.other.map { (key, value) ->
+                val said = (value as? PlistValue.PString)?.value
+                val held = key in HOLDS_THE_FAMILY && !old.isNullOrEmpty() && said?.startsWith(old) == true
+                val rest = if (held) said?.removePrefix(old) else null
+                if (rest != null && (rest.isEmpty() || rest.startsWith(" "))) key to PlistValue.PString(family + rest) else key to value
+            }
         return info.copy(
+            other = renamed,
             familyName = family,
             openTypeNamePreferredFamilyName = info.openTypeNamePreferredFamilyName?.let { if (it == old) family else it },
             postscriptFontName =
@@ -36,6 +46,8 @@ object FontName {
                 },
         )
     }
+
+    private val HOLDS_THE_FAMILY = setOf("postscriptFullName", "styleMapFamilyName", "openTypeNameCompatibleFullName", "macintoshFONDName")
 
     /** A name as a PostScript name holds it: printable ASCII without spaces and without the brackets, slashes and percent signs it reserves. */
     private fun inPostScript(name: String): String = name.filter { it in '!'..'~' && it !in "[](){}<>/%" }

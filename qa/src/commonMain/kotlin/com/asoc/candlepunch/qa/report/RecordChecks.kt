@@ -33,7 +33,7 @@ internal fun metricsItem(inputs: CheckInputs): CheckItem {
     val upm = info.unitsPerEm
     val basisNote =
         "The 120% to 200% span, typo equal to hhea, no line gap and fsSelection bit 7 are Google Fonts' published " +
-            "vertical-metrics rules. Which of them stops a release is our heuristic: Google Fonts' own checks, on the compiled font, " +
+            "vertical-metrics rules. Which of them stops a release is our own estimate: Google Fonts' own checks, on the compiled font, " +
             "gives Fontbakery's own verdicts."
     val problems = mutableListOf<Pair<Severity, String>>()
     val raw = mutableListOf<String>()
@@ -146,7 +146,7 @@ internal fun provenanceItem(inputs: CheckInputs): CheckItem {
     val quadratic = inputs.project.glyphs.count { glyph -> glyph.contours.any { it.format == CurveFormat.QUADRATIC } }
     val basisNote =
         "Whether a source is the origin of the binary is a property of the workflow, not of the outlines; no tool checks it. " +
-            "This reads what the project records about how it began and which glyphs the person has approved since: our heuristic."
+            "This reads what the project records about how it began and which glyphs the person has approved since: our own estimate."
     val raw =
         listOf(
             "began as an imported compiled font: ${provenance?.fromCompiledFont ?: "not recorded"}",
@@ -220,6 +220,7 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
     val family = info.familyName?.trim().orEmpty()
     val style = info.styleName?.trim().orEmpty()
     val problems = mutableListOf<Pair<Severity, String>>()
+    var tooLong = false
     val raw = mutableListOf("family name: ${info.familyName ?: "not set"}", "style name: ${info.styleName ?: "not set"}")
 
     if (family.isEmpty()) {
@@ -232,6 +233,7 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
         problems += Severity.FAIL to
             "\"$family $style\" is ${family.length + style.length + 1} characters; Google Fonts allows " +
             "$MAX_FAMILY_AND_STYLE for a family and its style together."
+        tooLong = true
     }
     val oddities = familyNameOddities(family)
     if (oddities.isNotEmpty()) {
@@ -261,7 +263,7 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
         if (worst == null) {
             "\"$family $style\" is present, within $MAX_FAMILY_AND_STYLE characters, keeps no reserved name, " +
                 "and clashes with none of the ${taken.size.withThousands()} family names compared in our corpus. " +
-                "That is our heuristic: not every font in the world is in it."
+                "That is our own estimate: not every font in the world is in it."
         } else {
             problems.filter { it.first == severity }.joinToString(" ") { it.second }
         }
@@ -283,6 +285,7 @@ internal fun namesItem(inputs: CheckInputs): CheckItem {
             "The 32-character limit and the naming habits to avoid are in Google Fonts' requirements. Uniqueness is checked against the " +
                 "family names in qa/corpus, not against every font in the world.",
         raw = raw.joinToString("\n"),
+        googleOnly = tooLong && problems.count { it.first == Severity.FAIL } == 1,
     )
 }
 

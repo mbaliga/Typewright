@@ -155,7 +155,7 @@ async function walkThrough(walk) {
   await walk.step('second-weight', async () => {
     await walk.press(/^Bold/)
     if (!(await walk.find(/^Weight: Bold/, 60000))) throw new Error('the new weight did not open')
-    if (!(await walk.find(/Every letter matches Regular/, 30000))) throw new Error('a copy does not match what it was copied from')
+    if (!(await walk.find(/Not drawn yet/, 30000))) throw new Error("a copy does not say that it is one")
   })
   await walk.step('info', () => walk.press('Info'))
   await walk.step('overview', () => walk.press('Overview'))

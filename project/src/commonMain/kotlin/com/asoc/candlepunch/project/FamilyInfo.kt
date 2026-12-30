@@ -20,7 +20,9 @@ internal object FamilyInfo {
         val otherBefore = before.other.toMap()
         val otherAfter = after.other.toMap()
         val changed = (otherBefore.keys + otherAfter.keys).filter { it !in WEIGHTS_OWN && otherBefore[it] != otherAfter[it] }.toSet()
-        return info.copy(
+        val family = after.familyName
+        val named = if (family == null || before.familyName == family) info else FontName.called(info, family)
+        return named.copy(
             familyName = field { it.familyName },
             unitsPerEm = field { it.unitsPerEm },
             ascender = field { it.ascender },
@@ -36,7 +38,7 @@ internal object FamilyInfo {
             openTypeNameLicense = field { it.openTypeNameLicense },
             openTypeNameLicenseURL = field { it.openTypeNameLicenseURL },
             openTypeNamePreferredFamilyName = field { it.openTypeNamePreferredFamilyName },
-            postscriptFontName = postScriptName(info, before, after),
+            postscriptFontName = postScriptName(named, before, after),
             openTypeOS2VendorID = field { it.openTypeOS2VendorID },
             openTypeHheaAscender = field { it.openTypeHheaAscender },
             openTypeHheaDescender = field { it.openTypeHheaDescender },
@@ -47,7 +49,7 @@ internal object FamilyInfo {
             openTypeOS2WinAscent = field { it.openTypeOS2WinAscent },
             openTypeOS2WinDescent = field { it.openTypeOS2WinDescent },
             other =
-                (info.other.filterNot { it.first in changed } + otherAfter.filterKeys { it in changed }.toList()).sortedBy { it.first },
+                (named.other.filterNot { it.first in changed } + otherAfter.filterKeys { it in changed }.toList()).sortedBy { it.first },
         )
     }
 

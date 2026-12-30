@@ -112,11 +112,10 @@ class ScanSpacingTest {
         assertEquals(ours.advanceWidth + 10, glyph("i").advanceWidth, "ours, so it is spaced afresh")
 
         does(SetSidebearings(ref("i"), 33, 44))
-        val theirs = glyph("i")
         does(Unlock(ref("i")))
         accept(boxed('i', 0 to 0, 80 to 0, 80 to 500, 0 to 500))
         assertEquals(33, ScanSpacing.sidesOf(glyph("i"))?.left)
-        assertEquals(theirs.advanceWidth, glyph("i").advanceWidth)
+        assertEquals(44, ScanSpacing.sidesOf(glyph("i"))?.right, "the white is what the person set, whatever the new letter's width")
     }
 
     @Test

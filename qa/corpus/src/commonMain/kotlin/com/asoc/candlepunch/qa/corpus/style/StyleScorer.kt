@@ -339,4 +339,4 @@ private fun scoreBlackletter(f: FeatureVector): ClassMatch {
 }
 
 private const val WEAK_CLASS_CONFIDENCE_CAP = 0.7
-private const val WEAK_CLASS_NOTE = "weak signal: none of these 9 features was designed for this class (our heuristic)"
+private const val WEAK_CLASS_NOTE = "weak signal: none of these 9 features was designed for this class (our own estimate)"

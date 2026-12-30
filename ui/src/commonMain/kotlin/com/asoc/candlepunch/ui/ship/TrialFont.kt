@@ -18,6 +18,7 @@ import com.asoc.candlepunch.compile.CompileResult
 import com.asoc.candlepunch.compile.OutputFormat
 import com.asoc.candlepunch.compile.platformCompileBackend
 import com.asoc.candlepunch.project.ProjectSession
+import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.qa.report.oneWidthForAll
 import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter
@@ -38,7 +39,9 @@ internal suspend fun saveTrialFont(
     backend: CompileBackend,
     exporter: FileExporter,
 ): String? {
-    val request = CompileRequest(subject.check.snapshot(), subject.source, CompileOptions(formats = setOf(subject.format)))
+    // The font is the person's, so what it says about being embedded stays as they wrote it, unless its licence is the open one.
+    val options = CompileOptions(formats = setOf(subject.format), freeEmbedding = subject.facts.licence == LicenceKind.OFL)
+    val request = CompileRequest(subject.check.snapshot(), subject.source, options)
     val built =
         when (val result = backend.compile(request)) {
             is CompileResult.NotImplemented -> return "The font was not built. ${result.planned}"

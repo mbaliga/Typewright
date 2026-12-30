@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 /**
  * The typed failure states of the capture, each provoked on a SYNTHETIC photograph (see [PhotoSpec]) and checked for the failure it
  * should be, the plain sentence it carries, and that the same photograph is read when the quality gates are switched off. The
- * limits themselves are "our heuristic" (CLAUDE.md law 5): they are set by looking at the synthetic set, not measured from a corpus
+ * limits themselves are "our own estimate" (CLAUDE.md law 5): they are set by looking at the synthetic set, not measured from a corpus
  * of real photographs, and every sentence says so.
  */
 class CaptureFailureStatesTest {
@@ -81,8 +81,8 @@ class CaptureFailureStatesTest {
         val failure = failureOf(PhotoSpec(seed = 47, blurSigmaPx = 3.4))
         assertIs<CaptureFailure.TooBlurry>(failure)
         assertTrue(failure.measure.value > failure.measure.limit, "${failure.measure}")
-        assertEquals("our heuristic", failure.measure.basis)
-        assertTrue(failure.sentence.contains("our heuristic"), failure.sentence)
+        assertEquals("our own estimate", failure.measure.basis)
+        assertTrue(failure.sentence.contains("our own estimate"), failure.sentence)
         assertPlainSentence(failure.sentence)
     }
 
@@ -139,7 +139,7 @@ class CaptureFailureStatesTest {
         assertIs<CaptureResult.Success>(result)
         val q = result.sheet.quality
         for (measurement in listOf(q.edgeWidth!!, q.perspective, q.glare, q.shadow, q.markContrast)) {
-            assertEquals("our heuristic", measurement.basis)
+            assertEquals("our own estimate", measurement.basis)
             assertNotNull(measurement.unit)
         }
         assertTrue(q.edgeWidth!!.value <= q.edgeWidth!!.limit)

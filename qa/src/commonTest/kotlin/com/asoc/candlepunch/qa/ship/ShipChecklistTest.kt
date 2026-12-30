@@ -135,11 +135,11 @@ class ShipChecklistTest {
     // ---- names: what was measured --------------------------------------------------------------------
 
     @Test
-    fun theNamesLineSaysWhatWasComparedAndThatItIsOurHeuristicNotThatTheNamesAreUnique() {
+    fun theNamesLineSaysWhatWasComparedAndThatItIsOurOwnEstimateNotThatTheNamesAreUnique() {
         val item = list(situation()).getValue(ShipItemId.NAMES)
         assertEquals(ShipMark.DONE, item.mark)
         assertEquals("No name clash among 1,482 families", item.title)
-        assertEquals("In our corpus; our heuristic · Hyle Deco · Regular · HyleDeco-Regular", item.detail)
+        assertEquals("In our corpus; our own estimate · Hyle Deco · Regular · HyleDeco-Regular", item.detail)
         assertFalse(item.title.contains("unique"), "a clash is only ever looked for among the families we hold")
         // The number is the one the check was given.
         assertEquals(
@@ -214,7 +214,7 @@ class ShipChecklistTest {
         val item = list(situation(info = ShipFixtures.completeInfo.copy(openTypeNameDesigner = null))).getValue(ShipItemId.DESIGNER)
         assertEquals(ShipMark.WARN, item.mark)
         assertEquals("Designer is not set", item.title)
-        assertEquals("METADATA needs one", item.detail)
+        assertEquals("Google Fonts names the designer of every family", item.detail)
         assertEquals(ShipRoute.FontInfo(ShipFontInfoField.DESIGNER), item.action?.route)
     }
 
@@ -238,9 +238,9 @@ class ShipChecklistTest {
                 openTypeNameLicenseURL = null,
             )
         val item = list(situation(info = info)).getValue(ShipItemId.LICENCE)
-        assertEquals(ShipMark.WARN, item.mark)
-        assertEquals("Google Fonts takes the Open Font License", item.title)
-        assertEquals("This project's licence reads as the Apache License, so no OFL.txt is written", item.detail)
+        assertEquals(ShipMark.FAIL, item.mark)
+        assertEquals("Google Fonts takes only the Open Font License", item.title)
+        assertEquals("Yours states the Apache License", item.detail)
         assertEquals(ShipRoute.FontInfo(ShipFontInfoField.LICENCE_TEXT), item.action?.route)
     }
 
@@ -276,9 +276,12 @@ class ShipChecklistTest {
             (where as? ShipAction)?.let { assertTrue(it.route is ShipRoute.FontInfo, "${item.id}") }
         }
         assertEquals(
-            setOf(ShipItemId.NAMES, ShipItemId.LICENCE, ShipItemId.DESIGNER, ShipItemId.REPOSITORY),
+            setOf(ShipItemId.NAMES, ShipItemId.DESIGNER, ShipItemId.REPOSITORY),
             items.filter { it.action != null }.map { it.id }.toSet(),
         )
+        val licence = items.single { it.id == ShipItemId.LICENCE }
+        assertEquals(ShipMark.FAIL, licence.mark, "the folder waits for it")
+        assertEquals(listOf(OWN_OFL), licence.choices?.options?.map { it.id }, "and one press gives it")
         assertEquals(
             setOf(ShipItemId.VENDOR_ID, ShipItemId.BRANCH, ShipItemId.DATE_ADDED),
             items.filter { it.input != null }.map { it.id }.toSet(),
@@ -305,7 +308,7 @@ class ShipChecklistTest {
     fun theCategoryLineSaysWhetherItIsOurReadingOrTheirChoice() {
         val read = list(situation()).getValue(ShipItemId.CATEGORY)
         assertEquals("Category: Display", read.title)
-        assertTrue("our heuristic" in read.detail.orEmpty() && "art deco display" in read.detail.orEmpty(), read.detail)
+        assertTrue("our own estimate" in read.detail.orEmpty() && "art deco display" in read.detail.orEmpty(), read.detail)
         val chosen = list(situation(categoryClass = null)).getValue(ShipItemId.CATEGORY)
         assertEquals("You chose it.", chosen.detail)
         assertEquals("DISPLAY", chosen.choices?.chosen)

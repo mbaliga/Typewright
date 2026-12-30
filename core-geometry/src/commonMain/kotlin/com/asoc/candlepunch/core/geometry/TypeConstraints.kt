@@ -332,7 +332,7 @@ private fun snapControlTangent(
  *   segments is *not* [CurveSegment.Cubic.isEffectivelyStraight] — the anchor is genuinely the
  *   peak of a round bulge, not a plain polygon vertex. This is preserved, unsnapped, since a
  *   round top or bottom sitting deliberately a little off the line is exactly what "overshoot" is
- *   (CLAUDE.md law 5's "our heuristic", `com.asoc.candlepunch.qa.OvershootFinding`'s own note that
+ *   (CLAUDE.md law 5's "our own estimate", `com.asoc.candlepunch.qa.OvershootFinding`'s own note that
  *   a designed overshoot is typically several units, well inside this 2-unit band at the small
  *   end of that range).
  * - **sharp corner** (not flat, but every neighbouring segment *is* effectively straight — CLAUDE.md

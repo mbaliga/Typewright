@@ -36,7 +36,7 @@ import kotlin.math.sqrt
  * sheet, because a printer's pale grey is not the nominal one and a sheet printed without guides must not get phantom ones.
  */
 internal object PrintedGuides {
-    /** A strength under this is no guides at all (our heuristic: the pooled estimate on a sheet printed without guides reads about 0.01). */
+    /** A strength under this is no guides at all (our own estimate: the pooled estimate on a sheet printed without guides reads about 0.01). */
     const val MIN_STRENGTH: Double = 0.04
 
     /** The share of full strength beyond which a pixel is taken as lying on a guide when the strength is estimated. */
@@ -184,7 +184,7 @@ internal object PrintedGuides {
         return GrayscaleRaster(w, h, pixels)
     }
 
-    /** The darkness from which a pixel counts towards a mark when ghosts are looked for: well under any pen, over the paper's own texture (our heuristic). */
+    /** The darkness from which a pixel counts towards a mark when ghosts are looked for: well under any pen, over the paper's own texture (our own estimate). */
     private const val GHOST_DARKNESS = 0.12
 
     /** How many pixels round a ghost are painted out with it. */

@@ -182,7 +182,7 @@ data class TraceParameters(
                 1.0,
                 false,
                 "On, the tolerance is raised when the edge of the drawing is rough, so a photograph does not cost a point for every " +
-                    "wobble. How much is our heuristic, not a measured limit.",
+                    "wobble. How much is our own estimate, not a measured limit.",
             ),
             ParameterSpec(
                 "fit.denoise",
@@ -195,7 +195,7 @@ data class TraceParameters(
                 1.0,
                 false,
                 "On, a wobbly edge is smoothed along each side before corners are found, so a photograph's grain is not read as corners. " +
-                    "A clean edge is never touched. How much it smooths is our heuristic.",
+                    "A clean edge is never touched. How much it smooths is our own estimate.",
             ),
             ParameterSpec(
                 "fit.square",
@@ -208,7 +208,7 @@ data class TraceParameters(
                 1.0,
                 false,
                 "On, a tiny rounding between two straight sides is made a sharp corner when the photograph's own softness explains it " +
-                    "(our heuristic). Off keeps every rounding as drawn.",
+                    "(our own estimate). Off keeps every rounding as drawn.",
             ),
             ParameterSpec(
                 "corner.look",
@@ -345,7 +345,7 @@ class GlyphTrace(
  * allowed for ([TraceParameters.denoise], [TraceParameters.adaptTolerance], [TraceParameters.squareCorners]): its wobble widens the tests
  * for a straight side, its grain is smoothed out of each side before corners are found, and a short rounding that the photograph's own
  * softness explains is squared up. Each is a setting the screen can turn off, each says what it did in its stage's sentence, and the
- * amounts are our heuristic, set on synthetic photographs. Review's deviation is the final outline's, measured against the traced boundary.
+ * amounts are our own estimate, set on synthetic photographs. Review's deviation is the final outline's, measured against the traced boundary.
  */
 fun traceCell(
     raster: GrayscaleRaster,
@@ -445,7 +445,7 @@ private fun fitStages(
                 "or more over ${oneDecimal(params.outline.cornerLookUnits)} units." +
                 if (smoothing > 0.0) {
                     " The edge wobbles by about ${oneDecimal(denoised.maxOf { it.noise })} units, so each side was smoothed over " +
-                        "${oneDecimal(smoothing)} first (our heuristic)."
+                        "${oneDecimal(smoothing)} first (our own estimate)."
                 } else {
                     ""
                 },
@@ -500,7 +500,7 @@ private fun fitStages(
                 (
                     if (squaredCorners > 0) {
                         " ${plural(squaredCorners, "rounding")} between straight sides ${if (squaredCorners == 1) "was" else "were"} " +
-                            "squared up into sharp corners because that much rounding is what blur does (our heuristic); " +
+                            "squared up into sharp corners because that much rounding is what blur does (our own estimate); " +
                             "turn \"Square up blurred corners\" off to keep them as traced."
                     } else {
                         ""
@@ -515,7 +515,7 @@ private fun fitStages(
                             } else {
                                 ""
                             }
-                        ) + " (our heuristic: these allowances are multiples of the wobble, not measured limits)."
+                        ) + " (our own estimate: these allowances are multiples of the wobble, not measured limits)."
                 } else {
                     ""
                 },
@@ -884,14 +884,14 @@ private fun inkBounds(
 
 /**
  * The wobble, in font units, under which an edge counts as clean and no allowance is made for it: a render's pixel staircase reads
- * a few tenths of a unit and must keep the strict tests that give a clean drawing its fewest nodes (our heuristic).
+ * a few tenths of a unit and must keep the strict tests that give a clean drawing its fewest nodes (our own estimate).
  */
 private const val WOBBLE_FLOOR = 0.3
 
 /** The most the adaptive tolerance may rise to, in font units: past this a drawing is too rough to fit and the person should redraw or rescan it. */
 private const val MAX_ADAPTED_TOLERANCE = 8.0
 
-/** How many times the measured wobble of an edge the tolerance is raised to (our heuristic, set on the synthetic photographs in the capture tests). */
+/** How many times the measured wobble of an edge the tolerance is raised to (our own estimate, set on the synthetic photographs in the capture tests). */
 private const val TOLERANCE_PER_WOBBLE = 5.0
 
 /** [n] with thousands separators: 1763 reads "1,763". */

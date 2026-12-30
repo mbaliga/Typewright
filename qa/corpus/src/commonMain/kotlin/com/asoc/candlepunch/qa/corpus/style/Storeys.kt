@@ -20,7 +20,7 @@ import kotlin.math.abs
  *   so contour count cannot tell them apart. Instead this reads the ink above the main counter on
  *   a vertical line through it: a two-storey `a` crosses the top of its lower bowl and then the
  *   arm (two runs, with the open aperture between them); a one-storey `a` crosses only the top of
- *   its round bowl. [A_COUNTER_HEIGHT_RATIO_THRESHOLD] and [SINGLE_TOP_STROKE_MAX] (our heuristic,
+ *   its round bowl. [A_COUNTER_HEIGHT_RATIO_THRESHOLD] and [SINGLE_TOP_STROKE_MAX] (our own estimate,
  *   law 5) only break ties when the line meets no ink, or one solid run, above the counter.
  *
  * [combineStoreys] prefers `g`'s answer when available.

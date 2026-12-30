@@ -205,7 +205,7 @@ class LensSceneTest {
                 AnatomyLensValue.TerminalShape(TerminalStyle.FLAT),
                 isHeuristic = true,
             )
-        assertEquals("our heuristic", heuristicCaveat(heuristicWithValue))
+        assertEquals("our own estimate", heuristicCaveat(heuristicWithValue))
 
         val nonHeuristicWithValue =
             AnatomyLensEntry.Measured(AnatomyTerm.CONTRAST, "def", listOf("o"), AnatomyLensValue.Ratio(1.2), isHeuristic = false)
@@ -266,7 +266,7 @@ class LensSceneTest {
                 AnatomyLensValue.TerminalShape(TerminalStyle.FLAT),
                 isHeuristic = true,
             )
-        assertEquals("flat terminal · our heuristic", lensValueLine(heuristic))
+        assertEquals("flat terminal · our own estimate", lensValueLine(heuristic))
 
         val unavailable =
             AnatomyLensEntry.Measured(

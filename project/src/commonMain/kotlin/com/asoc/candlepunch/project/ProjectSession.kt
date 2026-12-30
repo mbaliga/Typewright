@@ -199,25 +199,43 @@ class ProjectSession private constructor(
             cancelGesture(it)
             return true
         }
-        if (readOnly != null) return false
-        val restored = historyStack.undo() ?: return false
-        stateFlow.value = stateFlow.value.copy(font = restored)
-        economyFlow.value = economyCache.recompute(restored)
-        historyFlow.value = historyStack.snapshot()
-        markDirty(immediate = false)
-        return true
+        return undoStep() != null
+    }
+
+    /** [undo], answering what it took back, for a page that has to say so; null when there was nothing to undo, or only a drag to let go of. */
+    fun undoStep(): HistoryStep? {
+        check(!closed) { "This ProjectSession is closed" }
+        openGesture?.let {
+            cancelGesture(it)
+            return null
+        }
+        if (readOnly != null) return null
+        val label = historyFlow.value.undoLabels.lastOrNull() ?: return null
+        return historyStack.undo()?.let { went(label, it) }
     }
 
     /** Redoes the last undone history entry. */
-    fun redo(): Boolean {
+    fun redo(): Boolean = redoStep() != null
+
+    /** [redo], answering what it brought back; null when there was nothing to redo. */
+    fun redoStep(): HistoryStep? {
         check(!closed) { "This ProjectSession is closed" }
-        if (readOnly != null) return false
-        val restored = historyStack.redo() ?: return false
+        if (readOnly != null) return null
+        val label = historyFlow.value.redoLabels.firstOrNull() ?: return null
+        return historyStack.redo()?.let { went(label, it) }
+    }
+
+    /** Makes [restored] the font, and answers what the edit called [label] had changed. */
+    private fun went(
+        label: String,
+        restored: FontState,
+    ): HistoryStep {
+        val from = stateFlow.value.font
         stateFlow.value = stateFlow.value.copy(font = restored)
         economyFlow.value = economyCache.recompute(restored)
         historyFlow.value = historyStack.snapshot()
         markDirty(immediate = false)
-        return true
+        return HistoryStep.between(label, from, restored)
     }
 
     /** [ref]'s lock, or null if it has never been approved. */

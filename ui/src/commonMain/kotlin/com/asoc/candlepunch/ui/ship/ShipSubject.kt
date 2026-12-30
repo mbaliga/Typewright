@@ -44,7 +44,7 @@ class ShipSubject(
     val facts: ShipFacts,
     val font: ShipFont,
     val brief: ShipBrief,
-    /** The category the person's declared or confirmed style class reads as, or null (no class, or a class only our heuristic read). */
+    /** The category the person's declared or confirmed style class reads as, or null (no class, or a class only our own estimate read). */
     val categoryReading: GfCategory?,
     /** The class that reading came from, in words (`art deco display`), for the line that says so. */
     val categoryFromClass: String?,

@@ -125,7 +125,7 @@ data class StyleClassMatch(
 /**
  * The detector's ranking of the ten corpus classes for [measurement], most likely first, with
  * the plain-language evidence behind each score (brief 8.4's "infers a class ... and shows its
- * evidence"). The scorer is a hand-written heuristic, so the UI labels it "our heuristic".
+ * evidence"). The scorer is a hand-written heuristic, so the UI labels it "our own estimate".
  *
  * Superseded by `com.asoc.candlepunch.brief.readAs` (docs/HANDOFF_BRIEF_FOLD.md "one reader"),
  * which reads left one out on the atlas noticeably better (242 corpus faces: this function 36%

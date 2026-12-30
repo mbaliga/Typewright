@@ -154,7 +154,7 @@ private fun CurveSegment.Quadratic.cutAt(places: List<Double>): List<CurveSegmen
     return cut
 }
 
-/** How far a redrawn curve may be from the outline it came from, in font units: our heuristic, under what shows at any reading size. */
+/** How far a redrawn curve may be from the outline it came from, in font units: our own estimate, under what shows at any reading size. */
 const val DRAWING_TOLERANCE: Double = 1.2
 
 private const val TINY = 1e-9

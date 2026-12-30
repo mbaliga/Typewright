@@ -243,6 +243,13 @@ data class RemoveMaster(
     override val label: String = "Remove weight"
 }
 
+/** Makes [master] the weight the font opens on, in place of the one it opened on so far. No letter changes. */
+data class OpenOnWeight(
+    val master: String,
+) : FontCommand {
+    override val label: String = "Open on another weight"
+}
+
 /**
  * Puts the shapes of the letters of [master] in the order, direction and starting point the same letters have in [reference], so that the two
  * weights blend ([com.asoc.candlepunch.core.font.weights.linedUp]). No point moves, so an approved letter stays approved. [glyphs] names the

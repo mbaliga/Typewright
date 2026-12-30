@@ -16,6 +16,8 @@ import com.asoc.candlepunch.core.geometry.withSmooth
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectSession
+import com.asoc.candlepunch.project.SetAdvance
+import com.asoc.candlepunch.project.UpdateFontInfo
 import com.asoc.candlepunch.ui.puck.Tool
 import com.asoc.candlepunch.ui.sheet.Room
 import com.asoc.candlepunch.ui.sheet.SheetCamera
@@ -112,6 +114,45 @@ class DrawReviewFixesSessionTest {
         val commands = rig.commandsFor(controller.selection)
         val addNode = commands.single { it.id == "add-node" }
         assertFalse(addNode.enabled, "with no segment to add a node to it says so")
+    }
+
+    /** Where the page was sent, and with what on the glass. */
+    private class GoingHost : DrawHost by QuietHost() {
+        var went: Pair<GlyphRef, String>? = null
+
+        override fun goTo(
+            ref: GlyphRef,
+            said: String,
+        ) {
+            went = ref to said
+        }
+    }
+
+    @Test
+    fun anUndoInALetterThatIsNotOpenGoesThereAndOneInThisLetterStays() {
+        val session = DrawTestProjects.session(DrawTestProjects.small(slab(), slab("H")), 1_000L)
+        val here = DrawTestProjects.editor(session, "I")
+        val host = GoingHost()
+        val controller = DrawController(session, here, host)
+        assertIs<EditOutcome.Done>(here.addNode(SegmentKey(0, 3), 0.5))
+        controller.onKey(DrawKeyAction.Undo, frame())
+        assertNull(host.went, "the letter on screen shows it")
+        assertNull(controller.notice)
+
+        val elsewhere = session.state.value.font.masters.single().let { m -> GlyphRef(m.id, m.ufo.glyphs.first { it.name != "I" }.name) }
+        session.execute(SetAdvance(elsewhere, 777))
+        controller.onKey(DrawKeyAction.Undo, frame())
+        assertEquals(elsewhere to "Undone: Set advance in ${elsewhere.glyph}.", host.went)
+        controller.onKey(DrawKeyAction.Redo, frame())
+        assertEquals("Done again: Set advance in ${elsewhere.glyph}.", host.went?.second)
+
+        // What changed no letter is only said.
+        host.went = null
+        val master = session.state.value.font.masters.single()
+        session.execute(UpdateFontInfo(master.id, master.ufo.fontInfo.copy(copyright = "Copyright 2026 X")))
+        controller.onKey(DrawKeyAction.Undo, frame())
+        assertNull(host.went)
+        assertNotNull(controller.notice)
     }
 
     @Test

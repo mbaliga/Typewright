@@ -59,7 +59,7 @@ data class KerningProposal(
  * the eye reads, counting a deep hollow (the side of a T, the inside of a c) only so far in. What is right is measured on the font itself,
  * as the white between two of its n's, and between two of its H's for capitals, so a tight font stays tight.
  *
- * The rest are our heuristics, each a share of the em so that they mean the same in every font: how deep a hollow counts
+ * The rest are our own estimates, each a share of the em so that they mean the same in every font: how deep a hollow counts
  * ([HOLLOW]), how much of a difference is put right by kerning ([CLOSE], [OPEN]: closing a gap shows less than opening one), the smallest
  * kern worth having, the largest, and the least white two letters may keep between them ([CLEAR]). They are the ones Hyle Deco was
  * spaced with.

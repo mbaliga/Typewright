@@ -108,6 +108,18 @@ class FontInfoEditorTest {
     }
 
     @Test
+    fun aStyleThatIsAWeightTakesTheWeightWithItAndSaysSo() {
+        val session = session(blankWorkspace("Quill"))
+        val editor = editor(session)
+        val light = assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.STYLE, "Light"))
+        assertEquals("Its weight is 300 now, to go with the name.", light.note)
+        assertEquals("Light" to 300, session.state.value.font.masters.single().let { it.styleName to it.weight })
+        val poster = assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.STYLE, "Poster"))
+        assertNull(poster.note, "a name that is no weight leaves the weight as it was")
+        assertEquals(300, session.state.value.font.masters.single().weight)
+    }
+
+    @Test
     fun eachEditIsOneUndoStepAndUndoPutsTheOldValueBack() {
         val session = session(blankWorkspace())
         val editor = editor(session)

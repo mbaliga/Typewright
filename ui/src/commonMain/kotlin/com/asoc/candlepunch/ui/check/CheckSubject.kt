@@ -41,7 +41,7 @@ class CheckSubject(
 
 /**
  * Check's view of [project]: its open weight's font, judged against [ProjectStyle] (the class the person
- * confirmed or declared, else the one the detector reads, which every line that uses it calls our heuristic),
+ * confirmed or declared, else the one the detector reads, which every line that uses it calls our own estimate),
  * with what the project records of where its outlines began. Null when the project has no master font.
  */
 fun checkSubjectOf(

@@ -242,14 +242,22 @@ class ProjectWorkspace(
     /** Whether the project at [location] lives only in the app's own storage, so that the list offers to delete it ([StorageProvider.keepsItself]). */
     fun keepsItself(location: ProjectLocation): Boolean = storage.keepsItself(location)
 
-    /** Deletes the project at [location] for good and takes it off the list; one that is open is closed first. False when it could not be deleted. */
-    suspend fun delete(location: ProjectLocation): Boolean {
-        if (!storage.keepsItself(location)) return false
+    /**
+     * Deletes the project at [location] for good and takes it off the list; one that is open here is closed first. One that is open in another
+     * window stays: that window would go on drawing on a font that is no longer there.
+     */
+    suspend fun delete(location: ProjectLocation): Deletion {
+        if (!storage.keepsItself(location)) return Deletion.FAILED
         if (currentFlow.value?.store?.location == location) closeAsItIs()
-        if (!storage.remove(location)) return false
+        val store = (storage.storeFor(location) as? StoreLookup.Available)?.store
+        if (store != null) store.acquireWriteLease()?.release() ?: return Deletion.OPEN_ELSEWHERE
+        if (!storage.remove(location)) return Deletion.FAILED
         forget(location)
-        return true
+        return Deletion.DONE
     }
+
+    /** What came of [delete]. */
+    enum class Deletion { DONE, OPEN_ELSEWHERE, FAILED }
 
     // ---- internals -------------------------------------------------------------------------------
 

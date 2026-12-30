@@ -25,6 +25,9 @@ import androidx.compose.ui.unit.sp
  * has no CSS `text-transform` equivalent on [TextStyle].
  */
 object Typography {
+    /** No label is set smaller than this, whatever a page asks for: at 8 and 9 sp the monospaced lines were hard to read on a phone. */
+    private const val SMALLEST_SP = 10.0
+
     /** UI_SPEC §2: "Sentences: system UI sans ... 12.5-13 sp, line-height 1.45". */
     val sentence: TextStyle =
         TextStyle(
@@ -34,7 +37,7 @@ object Typography {
         )
 
     /**
-     * UI_SPEC §2: "Labels, numbers, chips: monospace ... 9.5-11 sp, uppercase, letter-spacing
+     * UI_SPEC §2: "Labels, numbers, chips: monospace ... 10-11 sp, uppercase, letter-spacing
      * 0.14 em, tabular numerals." [fontFeatureSettings] requests the OpenType `tnum` feature;
      * whether the resolved system font actually has tabular-numeral glyphs is outside this app's
      * control (CLAUDE.md law 4 spirit: this is a request to the font, not a guarantee).
@@ -46,7 +49,7 @@ object Typography {
     ): TextStyle =
         TextStyle(
             fontFamily = FontFamily.Monospace,
-            fontSize = sizeSp.sp,
+            fontSize = maxOf(sizeSp, SMALLEST_SP).sp,
             fontWeight = weight,
             letterSpacing = 0.14.em,
             fontFeatureSettings = "tnum",

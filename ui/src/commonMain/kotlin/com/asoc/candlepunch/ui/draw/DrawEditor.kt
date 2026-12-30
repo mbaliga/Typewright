@@ -52,6 +52,7 @@ import com.asoc.candlepunch.project.FontCommand
 import com.asoc.candlepunch.project.Gesture
 import com.asoc.candlepunch.project.GlyphLock
 import com.asoc.candlepunch.project.GlyphRef
+import com.asoc.candlepunch.project.HistoryStep
 import com.asoc.candlepunch.project.LockState
 import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectSession
@@ -114,7 +115,7 @@ sealed interface EditPlan {
 
 /**
  * A tidy worked out but not made: the plan that would make it and the [report] that measured it. [text] is the
- * line shown before it is applied ("1,252 → 12 nodes · outline within 1.5 units (our heuristic)").
+ * line shown before it is applied ("1,252 → 12 nodes · outline within 1.5 units (our own estimate)").
  */
 data class TidyPreview(
     val report: TidyReport,
@@ -123,7 +124,7 @@ data class TidyPreview(
     val text: String
         get() =
             "${grouped(report.before.onCurveEquivalent)} → ${grouped(report.after.onCurveEquivalent)} nodes · " +
-                "outline within ${report.toleranceUnits} units (our heuristic)"
+                "outline within ${report.toleranceUnits} units (our own estimate)"
 
     private fun grouped(n: Int): String {
         val digits = n.toString()
@@ -891,7 +892,7 @@ class DrawEditor(
 
     /**
      * The tidy of the selected contours worked out on a copy, with the count before and after and how far the
-     * shape would move (measured, within [TIDY_TOLERANCE_UNITS], which is our heuristic), or null when there is nothing to tidy.
+     * shape would move (measured, within [TIDY_TOLERANCE_UNITS], which is our own estimate), or null when there is nothing to tidy.
      */
     fun tidyPreview(selection: DrawSelection): TidyPreview? {
         val plan = planTidy(selection) as? EditPlan.Change ?: return null
@@ -1350,7 +1351,7 @@ class DrawEditor(
         val after = info?.with(kind, value)
         val x = after?.xHeight
         val cap = after?.capHeight
-        val odd = if (x != null && cap != null && x > cap) " An x-height above the cap height is unusual (our heuristic)." else ""
+        val odd = if (x != null && cap != null && x > cap) " An x-height above the cap height is unusual (our own estimate)." else ""
         return "${kind.label.replaceFirstChar { it.uppercase() }} is now $value. $METRIC_EFFECT$odd"
     }
 
@@ -1403,9 +1404,9 @@ class DrawEditor(
 
     // ---- undo and redo ---------------------------------------------------------------------
 
-    fun undo(): Boolean = session.undo()
+    fun undo(): HistoryStep? = session.undoStep()
 
-    fun redo(): Boolean = session.redo()
+    fun redo(): HistoryStep? = session.redoStep()
 
     val canUndo: Boolean get() = session.history.value.canUndo || isDragging
 
@@ -1501,7 +1502,7 @@ class DrawEditor(
         /** How far a node may be from a metric line, in font units, and still align to it (the V1 menu says "within 20 units"). */
         const val ALIGN_WITHIN_UNITS: Double = 20.0
 
-        /** How far, at most, tidying may move the outline, in font units: our heuristic (not a measured distribution). */
+        /** How far, at most, tidying may move the outline, in font units: our own estimate (not a measured distribution). */
         const val TIDY_TOLERANCE_UNITS: Double = DEFAULT_SIMPLIFY_TOLERANCE_UNITS
 
         private const val MIN_INSERT_T = 0.04

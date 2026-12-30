@@ -49,10 +49,21 @@ A box is ticked when the change is in and its checks pass.
 - [x] What Check only estimates can be looked at and let stand.
 - [x] Less motion, where the device asks for it.
 
+## From the fifth review, 30 December 2026
+
+- [x] A folder for Google Fonts is written only for a font under the Open Font License, and says only what the font says.
+- [x] A font that began as another weight can get a Regular and open on it.
+- [x] An italic is not taken in as an upright weight.
+- [x] Renaming the family or the style changes every name that holds it, and the weight with the style.
+- [x] An undo goes to the letter it changed and says what it was.
+- [x] A letter traced again keeps the white around it, and a project open in another window is not deleted.
+- [x] No label is smaller than 10 sp.
+
 ## After that
 
+- Undo for one letter at a time, from a list.
+- An upright and its italic side by side in one project.
 - Choosing between two photographs of a sheet letter by letter.
-
 - Opening a zip that holds a font's weights all at once.
 - One page of Check for every weight of a font together.
 - Accepting every clean letter of a sheet at once, with the doubtful ones held back.

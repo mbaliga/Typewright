@@ -37,7 +37,7 @@ sealed interface StrokeResult {
 /** The narrowest stroke that survives rounding to whole font units. */
 const val MIN_STROKE_WIDTH_UNITS: Double = 2.0
 
-/** The widest stroke accepted, in font units: our heuristic, a stroke wider than two ems is a typing slip, not a letter. */
+/** The widest stroke accepted, in font units: our own estimate, a stroke wider than two ems is a typing slip, not a letter. */
 const val MAX_STROKE_WIDTH_UNITS: Double = 2000.0
 
 /** Why [widthUnits] cannot be a stroke width, in a sentence, or null when it can. */

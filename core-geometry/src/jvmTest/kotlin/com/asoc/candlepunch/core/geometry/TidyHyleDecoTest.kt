@@ -12,7 +12,7 @@ import kotlin.test.assertTrue
 /**
  * Tidy on the real Hyle Deco glyphs (`fonts/HyleDeco-Regular.ttf`): for every glyph the font holds, the tidy
  * keeps the outline within the stated tolerance (measured as [outlineDistance], not assumed), the bounds
- * within the same tolerance, and never adds a node. The tolerance itself is our heuristic
+ * within the same tolerance, and never adds a node. The tolerance itself is our own estimate
  * ([DEFAULT_SIMPLIFY_TOLERANCE_UNITS]), not a measured distribution.
  */
 class TidyHyleDecoTest {

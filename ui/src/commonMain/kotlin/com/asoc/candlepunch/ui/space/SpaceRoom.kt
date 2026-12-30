@@ -62,6 +62,7 @@ import com.asoc.candlepunch.project.KernSource
 import com.asoc.candlepunch.project.KerningGroups
 import com.asoc.candlepunch.project.KerningTable
 import com.asoc.candlepunch.project.Master
+import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.SpaceGlyph
 import com.asoc.candlepunch.ui.deck.ControlDeck
 import com.asoc.candlepunch.ui.deck.DeckGeometry
@@ -807,6 +808,15 @@ internal fun SpaceOutcome.toNotice(): SpaceNotice? =
         is SpaceOutcome.Locked -> SpaceNotice(message, unlockGlyph = glyph)
     }
 
+/** Undoes or redoes one step and says which, since it can be an edit made on another page and in letters that are not in the line. */
+private fun SpaceRoomState.step(
+    session: ProjectSession,
+    undone: Boolean,
+) {
+    val step = (if (undone) session.undoStep() else session.redoStep()) ?: return
+    notice = SpaceNotice(step.said(undone, session.state.value.font))
+}
+
 /** The line that says a selected glyph is approved and what spacing does to it, or null. */
 private fun lockNote(
     editor: SpaceEditor,
@@ -837,8 +847,8 @@ private fun menuItems(
     val features = kerning.features
     return listOf(
         PageMenuItem("Command…", "Ctrl or ⌘ K") { onOpenPalette() },
-        PageMenuItem("Undo", history.undoLabels.lastOrNull() ?: "Nothing to undo") { session.undo() },
-        PageMenuItem("Redo", history.redoLabels.lastOrNull() ?: "Nothing to redo") { session.redo() },
+        PageMenuItem("Undo", history.undoLabels.lastOrNull() ?: "Nothing to undo") { state.step(session, undone = true) },
+        PageMenuItem("Redo", history.redoLabels.firstOrNull() ?: "Nothing to redo") { state.step(session, undone = false) },
         PageMenuItem("Suggest spacing and kerning", "From the white between your own letters") {
             state.requestPanel(SpacePanel.SUGGEST)
         },
@@ -874,7 +884,7 @@ private fun pageKey(
     event: KeyEvent,
     state: SpaceRoomState,
     editor: SpaceEditor?,
-    session: com.asoc.candlepunch.project.ProjectSession?,
+    session: ProjectSession?,
     leave: () -> Unit,
 ): Boolean {
     if (event.type != KeyEventType.KeyDown) return false
@@ -884,7 +894,7 @@ private fun pageKey(
         return true
     }
     if (command && (event.key == Key.Z || event.key == Key.Y) && session != null) {
-        if (event.key == Key.Y || event.isShiftPressed) session.redo() else session.undo()
+        state.step(session, undone = event.key == Key.Z && !event.isShiftPressed)
         return true
     }
     if (command || state.editingField) return false

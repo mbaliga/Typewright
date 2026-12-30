@@ -344,7 +344,7 @@ class DrawToolsSessionTest {
             assertEquals(before, session.glyph(name), "$name: a preview changes nothing")
             assertEquals(before.count().onCurveEquivalent, preview.report.before.onCurveEquivalent)
             assertTrue(preview.report.after.onCurveEquivalent < preview.report.before.onCurveEquivalent, "$name loses nodes")
-            assertTrue(preview.text.contains("→") && preview.text.contains("our heuristic"), preview.text)
+            assertTrue(preview.text.contains("→") && preview.text.contains("our own estimate"), preview.text)
             assertTrue(preview.report.maxShift <= DrawEditor.TIDY_TOLERANCE_UNITS, "$name moved ${preview.report.maxShift}")
             assertIs<EditOutcome.Done>(editor.perform(preview.plan))
             val after = session.glyph(name)

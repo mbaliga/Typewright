@@ -11,14 +11,14 @@ import com.asoc.candlepunch.scripts.sheets.SheetIdentity
 import com.asoc.candlepunch.scripts.sheets.SheetLayout
 
 /**
- * One measured quantity and the limit the capture holds it to. Every limit here is [basis] "our heuristic": none of them
+ * One measured quantity and the limit the capture holds it to. Every limit here is [basis] "our own estimate": none of them
  * comes from a measured distribution of photographs (CLAUDE.md law 5), so the screen says so wherever it shows one.
  */
 data class Measurement(
     val value: Double,
     val limit: Double,
     val unit: String,
-    val basis: String = "our heuristic",
+    val basis: String = "our own estimate",
 )
 
 /** The kinds of bad light the capture names. */
@@ -144,14 +144,14 @@ enum class UncertainReason(
     val sentence: String,
 ) {
     TOUCHES_EDGE("The ink runs into the edge of its box, so part of it may be cut off or belong to a neighbour."),
-    FAINT("The ink is very faint, so it is shown at full strength here; it may be a stray mark and not the glyph (our heuristic)."),
+    FAINT("The ink is very faint, so it is shown at full strength here; it may be a stray mark and not the glyph (our own estimate)."),
 }
 
 /** What a list of relabel candidates is ranked by. */
 enum class RankBasis(
     val sentence: String,
 ) {
-    SHAPE_SIMILARITY("Ranked by how closely each looks like what you drew in this cell (our heuristic, not a probability)."),
+    SHAPE_SIMILARITY("Ranked by how closely each looks like what you drew in this cell (our own estimate, not a probability)."),
     MANIFEST_ORDER("Ranked by position in the template: the nearest cells first (no other drawing to compare with)."),
 }
 

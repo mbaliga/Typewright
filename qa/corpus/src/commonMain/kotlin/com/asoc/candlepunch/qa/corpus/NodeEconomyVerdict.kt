@@ -24,9 +24,9 @@ enum class NodeEconomyVerdict {
  * sans-geometric T's Q1 and Q3 are both 8), which would otherwise put almost every count above
  * Q3 outside the fence.
  *
- * Per law 5 ("if a check has no measurement behind it, its UI says 'our heuristic'") and
+ * Per law 5 ("if a check has no measurement behind it, its UI says 'our own estimate'") and
  * docs/ARCHITECTURE_REVIEW.md section 5 item 17, any UI-facing text that names this fence must
- * call the 0.25 * Q3 minimum **our heuristic**, never "the standard fence" -- the explorer
+ * call the 0.25 * Q3 minimum **our own estimate**, never "the standard fence" -- the explorer
  * currently makes that wrong claim ("the standard fence. Not a threshold we invented.") and is
  * due to be corrected under law 6, but that correction is out of this module's scope. This
  * function's own contract: the minimum below is Candlepunch's, not a textbook one.

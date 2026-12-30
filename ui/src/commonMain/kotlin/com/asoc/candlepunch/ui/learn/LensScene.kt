@@ -218,10 +218,10 @@ fun formatAnatomyLensValue(value: AnatomyLensValue): String =
         }
     }
 
-/** `"our heuristic"` (CLAUDE.md law 5's own phrase) when [entry] is a measured, heuristic entry that actually produced a value; `null` otherwise -- a caller shows this next to the value, never in place of a missing one (see [unavailableReasonOf] for that case). */
+/** `"our own estimate"` (CLAUDE.md law 5's own phrase) when [entry] is a measured, heuristic entry that actually produced a value; `null` otherwise -- a caller shows this next to the value, never in place of a missing one (see [unavailableReasonOf] for that case). */
 fun heuristicCaveat(entry: AnatomyLensEntry): String? {
     val measured = entry as? AnatomyLensEntry.Measured ?: return null
-    return "our heuristic".takeIf { measured.isHeuristic && measured.value != null }
+    return "our own estimate".takeIf { measured.isHeuristic && measured.value != null }
 }
 
 /** [entry]'s own real "why not" when a measured term's value could not be produced; `null` when [entry] has a value, or is [AnatomyLensEntry.DefinitionOnly]. */
@@ -229,10 +229,10 @@ fun unavailableReasonOf(entry: AnatomyLensEntry): String? = (entry as? AnatomyLe
 
 /**
  * [entry]'s one-line value readout for the definitions list: the real formatted value plus, when
- * present, [heuristicCaveat] (` · our heuristic`); the real [unavailableReasonOf] prefixed
+ * present, [heuristicCaveat] (` · our own estimate`); the real [unavailableReasonOf] prefixed
  * `not measured:` when a measured term genuinely has no value; `null` for
  * [AnatomyLensEntry.DefinitionOnly] (no number to show at all, so no line -- CLAUDE.md law 5's
- * "our heuristic" caveat is for a number the app judges the user by, and a purely structural term
+ * "our own estimate" caveat is for a number the app judges the user by, and a purely structural term
  * has none).
  */
 fun lensValueLine(entry: AnatomyLensEntry): String? {

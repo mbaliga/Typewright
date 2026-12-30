@@ -11,7 +11,7 @@ import com.asoc.candlepunch.core.geometry.Glyph
  * positive, or no throat was found at all (an outline with fewer usable sample points than
  * [narrowestThroat] needs).
  *
- * Known limitation (law 5, "our heuristic"): in a very high-contrast face, a hairline's own
+ * Known limitation (law 5, "our own estimate"): in a very high-contrast face, a hairline's own
  * thinnest point can be narrower than the true aperture and win this search instead, since
  * nothing here distinguishes "two points across a counter" from "two points across a thin
  * stroke" beyond [narrowestThroat]'s topological-separation filter. [extractFeatures] mitigates

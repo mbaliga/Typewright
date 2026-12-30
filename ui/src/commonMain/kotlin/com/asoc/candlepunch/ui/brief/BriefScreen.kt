@@ -1664,7 +1664,7 @@ private fun TargetsTable(
             val evidence =
                 when {
                     origin.faces > 0 -> "${origin.faces} faces measured"
-                    target.range != null -> "our heuristic"
+                    target.range != null -> "our own estimate"
                     else -> null
                 }
             val firm = if (origin.kind == OriginKind.ANSWER && target.firm) "firm" else null

@@ -4,6 +4,7 @@ package com.asoc.candlepunch.ui.draw
 
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.engine.construct.BooleanOp
+import com.asoc.candlepunch.project.HistoryStep
 
 /** The scope a command acts on, which is also the section of the rich menu it sits in (INTERACTION_V1 §5). */
 enum class DrawScope(
@@ -47,6 +48,12 @@ data class DrawCommand(
 interface DrawHooks {
     /** An edit finished: select what it says, and show its note, or the lock prompt, or its reason. */
     fun applied(outcome: EditOutcome)
+
+    /** An undo (or a redo) went through [step]: go to the letter it changed when that is not the open one, and say what it was. */
+    fun wentThrough(
+        step: HistoryStep?,
+        undone: Boolean,
+    ) = Unit
 
     fun fitGlyph()
 
@@ -321,7 +328,7 @@ object DrawCommands {
                 id = "stroke",
                 label = if (ctx.hooks.centrelineInProgress()) "Stroke the centreline" else "Stroke this contour into a ring",
                 scope = DrawScope.CONTOUR,
-                consequence = "a closed outline of the width in the Stroke tool (our heuristic: no measurement says how wide)",
+                consequence = "a closed outline of the width in the Stroke tool (our own estimate: no measurement says how wide)",
                 reason =
                     when {
                         locked -> LOCKED_REASON
@@ -450,8 +457,9 @@ object DrawCommands {
                 TWO_FINGER_TAP,
                 false,
             ) {
-                if (!ctx.hooks.stepBackPen()) editor.undo()
+                val step = if (ctx.hooks.stepBackPen()) null else editor.undo()
                 ctx.hooks.applied(EditOutcome.Done(ctx.selection))
+                ctx.hooks.wentThrough(step, undone = true)
             }
         out +=
             DrawCommand(
@@ -464,8 +472,9 @@ object DrawCommands {
                 THREE_FINGER_TAP,
                 false,
             ) {
-                editor.redo()
+                val step = editor.redo()
                 ctx.hooks.applied(EditOutcome.Done(ctx.selection))
+                ctx.hooks.wentThrough(step, undone = false)
             }
         if (ctx.hooks.penInProgress()) {
             out +=

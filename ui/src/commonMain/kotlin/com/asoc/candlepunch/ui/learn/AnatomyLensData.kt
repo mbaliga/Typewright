@@ -26,7 +26,7 @@ import kotlin.math.roundToInt
  * `ui/candlepunch-explorer.html`'s `#ln-lens` tab; docs/LESSONS_SCAFFOLD.md section 3), wired to
  * real measurements rather than invented placeholder numbers (CLAUDE.md law 5): "any number the
  * app judges a user by comes from `qa/corpus`... if a check has no measurement behind it, its UI
- * says 'our heuristic'".
+ * says 'our own estimate'".
  *
  * **What "the user's own letter" means here.** A letter of the open project
  * ([AnatomyLensGlyphSet.fromProject]); [AnatomyLensGlyphSet.fromSfntFont] reads a font file for a
@@ -191,7 +191,7 @@ sealed interface AnatomyLensEntry {
      * needed glyph was missing from the font, or the probe found no usable geometry -- the
      * underlying function's own "never guessed, return `null`" convention, carried through
      * unchanged rather than papered over with a fallback number). [isHeuristic] is `true` exactly
-     * when the `qa/corpus` function backing [term] calls itself "our heuristic" in its own KDoc
+     * when the `qa/corpus` function backing [term] calls itself "our own estimate" in its own KDoc
      * (law 5's own phrase) rather than a settled measurement; a caller displaying this entry
      * should show that caveat when it is `true`.
      */
@@ -207,7 +207,7 @@ sealed interface AnatomyLensEntry {
     /**
      * A term with no measured feature behind it: a purely structural or located anatomical part
      * (a stem, a counter, a spur -- something the lens *labels*, not something it *scores*).
-     * CLAUDE.md law 5's "our heuristic" caveat is for a number the app judges the user by; a term
+     * CLAUDE.md law 5's "our own estimate" caveat is for a number the app judges the user by; a term
      * with no number here needs no such caveat, so this variant carries none.
      */
     data class DefinitionOnly(
@@ -531,7 +531,7 @@ private const val SERIF_BRACKET_THRESHOLD = 0.5
  * preferring `g`'s answer when it is not [Storeys.UNKNOWN] -- the same preference `qa/corpus`'s
  * own (internal) `combineStoreys` uses, and for the same reason its KDoc gives: `g`'s
  * three-contours-or-two topological signal is reliable, while `a`'s counter-height-ratio signal is
- * this file's own inherited heuristic ([storeysFromA]'s KDoc: "our heuristic, law 5"). Flagged
+ * this file's own inherited heuristic ([storeysFromA]'s KDoc: "our own estimate, law 5"). Flagged
  * heuristic exactly when the `a`-derived answer is the one actually returned.
  */
 fun storeysEntry(
@@ -567,7 +567,7 @@ fun terminalEntry(glyph: Glyph?): AnatomyLensEntry {
 /**
  * [AnatomyTerm.APERTURE] on [glyph] (a `c`/`e`/`s`-shaped glyph) against [xHeight], via
  * [apertureOpenness]'s own real signature. Flagged heuristic: its own KDoc says so explicitly
- * ("Known limitation (law 5, 'our heuristic')"). Unlike `qa/corpus`'s own `extractFeatures`, this
+ * ("Known limitation (law 5, 'our own estimate')"). Unlike `qa/corpus`'s own `extractFeatures`, this
  * does not average over every one of `c`/`e`/`s` present -- the lens shows one real measurement on
  * one of the user's own letters at a time, not a font-wide average for classification.
  */

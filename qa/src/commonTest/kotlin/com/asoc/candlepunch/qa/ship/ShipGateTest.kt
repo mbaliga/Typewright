@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.qa.ship
 
+import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.qa.CheckOutcome
 import com.asoc.candlepunch.qa.CheckStatus
 import com.asoc.candlepunch.qa.LayerOneReport
@@ -171,6 +172,29 @@ class ShipGateTest {
         val judged = shipGate(report.copy(items = report.items.dropLast(1)), forGoogleFonts = false)
         assertFalse(judged.blocked)
         assertEquals("Check found 2 things for you to judge", judged.title(), "and nothing is hidden")
+    }
+
+    @Test
+    fun aFolderForGoogleFontsWaitsForTheOpenFontLicense() {
+        val nothing = CheckReport(emptyList(), null, null)
+        for (licence in LicenceKind.entries - LicenceKind.OFL) {
+            val gate = shipGate(nothing, judged = true, licence = licence)
+            assertEquals("Google Fonts takes only the Open Font License", gate.blockers.single().title)
+            assertFalse(gate.canBeJudged, "a licence is no estimate")
+            assertEquals("Check has nothing to fix", gate.title(), "it is not Check that found it")
+            assertEquals("The folder waits for a licence that Google Fonts takes.", gate.blockedSentence())
+            assertFalse(shipGate(nothing, forGoogleFonts = false, licence = licence).blocked, "it is theirs to choose anywhere else")
+        }
+        assertFalse(shipGate(nothing, licence = LicenceKind.OFL).blocked)
+    }
+
+    @Test
+    fun aRuleThatIsOnlyGooglesDoesNotStopTheirOwnLicence() {
+        val long = CheckReport(listOf(fail(ReviewOrder.NAMES).copy(googleOnly = true)), null, null)
+        assertTrue(shipGate(long).blocked)
+        val own = shipGate(long, forGoogleFonts = false)
+        assertFalse(own.blocked)
+        assertEquals(1, own.toJudge.size)
     }
 
     @Test

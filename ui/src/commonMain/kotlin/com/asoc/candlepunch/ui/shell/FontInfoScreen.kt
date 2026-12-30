@@ -208,7 +208,7 @@ private fun FontInfoPage(
                     when (val outcome = editor.chooseLicence(choice)) {
                         is FontInfoOutcome.Done -> {
                             notice =
-                                Notice(FontInfoSection.PEOPLE_AND_LICENCE, "The ${choice.label} lines are written to name IDs 13 and 14.")
+                                Notice(FontInfoSection.PEOPLE_AND_LICENCE, "The ${choice.label} lines are written into the font.")
                             editing = null
                         }
 

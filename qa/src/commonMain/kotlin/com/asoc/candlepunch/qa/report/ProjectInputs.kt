@@ -18,7 +18,7 @@ import com.asoc.candlepunch.project.Master
  * Three things bear on it: that the project began from a font the person brought ([Brief.source] is [BriefSource.FONT]); that it was a compiled
  * file and not a UFO ([Brief.compiled]); and, per glyph, who approved the outline ([ApprovalOrigin.IMPORT] for the import itself). A project
  * made before the second was recorded still shows it by the one trace a TrueType file leaves in the outlines it was imported with, quadratic
- * curves, until they are turned into others: there [ImportProvenance.fromCompiledFont] is our heuristic, and the check that uses it says so.
+ * curves, until they are turned into others: there [ImportProvenance.fromCompiledFont] is our own estimate, and the check that uses it says so.
  *
  * A glyph is "still as imported" when its approval came from the import and its outline is the one that was approved, turned into other curves
  * or not. So is one of a weight that began as a copy of another of the [masters], while it has the outline of such a glyph.

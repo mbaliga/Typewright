@@ -309,6 +309,8 @@ private val OWN_GLYPH_LIB_KEYS = listOf(LINE_CONTOUR_FORMAT_LIB_KEY, FORMER_LINE
 
 private val POINT_NAME = Regex("""<point\s[^>]*\bname=""")
 
+private val DOWNWARD_ADVANCE = Regex("""<advance\s[^>]*\bheight="(?!0")""")
+
 private val HINTING_TABLES = setOf("fpgm", "prep", "cvt ", "gasp")
 private val KERNING_TABLES = setOf("GPOS", "kern")
 private val PICTURE_TABLES = setOf("COLR", "CPAL", "SVG ", "CBDT", "CBLC", "sbix", "EBDT", "EBLC")
@@ -328,12 +330,15 @@ private fun ufoNotes(
             add("Only the default layer is read. Other layers (${layerNames.joinToString(", ")}) are kept in the UFO, untouched.")
         }
         val glifs = files.filterKeys { it.endsWith(".glif") && it.startsWith("glyphs/") }.values
-        val carrying = glifs.count { it.contains("<note") || it.contains("<image") || POINT_NAME.containsMatchIn(it) }
+        val carrying =
+            glifs.count {
+                it.contains("<note") || it.contains("<image") || POINT_NAME.containsMatchIn(it) || DOWNWARD_ADVANCE.containsMatchIn(it)
+            }
         val withLib = glifs.count { it.contains("<lib>") && OWN_GLYPH_LIB_KEYS.none(it::contains) }
         val rewritten = carrying + withLib
         if (rewritten > 0) {
             add(
-                "A glyph you edit is saved without its point names, notes, images and lib data " +
+                "A glyph you edit is saved without its point names, notes, images, height for vertical setting and lib data " +
                     "(${if (carrying > 0) "$carrying glyphs carry some" else "$withLib glyphs carry lib data"}). Glyphs you leave alone are not rewritten.",
             )
         }

@@ -64,7 +64,7 @@ import kotlin.math.roundToInt
  * data API, wired straight through to `qa/corpus`'s style-measurement functions) and shows its
  * real definition, plus its real measured value where one exists -- an unmeasured, purely
  * structural term (stem, bowl, counter) shows the definition alone, with no invented number and no
- * "our heuristic" caveat (that caveat is for a judged number, and a definition-only term has none).
+ * "our own estimate" caveat (that caveat is for a judged number, and a definition-only term has none).
  * [LensScene.kt] and [LensRenderPlan.kt] carry the pure logic behind both of those (which real
  * glyph a term's leader line points at, and where); this file is only the `@Composable` shell
  * around them, kept thin on purpose so that logic stays unit-testable without a Compose test rule.

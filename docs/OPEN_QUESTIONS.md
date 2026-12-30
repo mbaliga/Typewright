@@ -4190,3 +4190,15 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     through once looked at. Owner: lead.
 272. **A sheet belongs to the weight that was open when it came in.** Nothing printed on it says which weight it is for, so a sheet added to the
     wrong one has to be added again. The printed sheets could carry a weight. Owner: lead.
+273. **A folder for Google Fonts waits for the Open Font License.** Google takes new families under no other, so a font that states another
+    licence, or none, is stopped there and pointed to its own-licence repository. Owner: lead.
+274. **Any weight can be the one the font opens on** ("Open the font on this one" in Weights). Google Fonts wants the Regular, and nothing
+    forces it: Ship could say so when it is another. Owner: lead.
+275. **An italic is a font of its own.** A project holds one slant, so an italic is refused as a weight and opened as its own project. Keeping an
+    upright and its italic side by side, with shared spacing and names, is not built. Owner: lead.
+276. **What the app judges by and has not measured is called "our own estimate"** on every screen. The brief's word was "our heuristic", which a
+    designer need not know. Owner: lead.
+277. **One history for the whole font.** An undo takes back the last thing done anywhere, and Draw now goes to where that was. A history for each
+    letter, as a list to step through, would let a person take back one letter's changes and leave the others. Not built. Owner: lead.
+278. **The height some fonts give a letter for vertical setting is not read** and goes when the letter is redrawn; the import says so. It
+    matters for Chinese, Japanese and Korean fonts, which Candlepunch does not draw yet. Owner: lead.

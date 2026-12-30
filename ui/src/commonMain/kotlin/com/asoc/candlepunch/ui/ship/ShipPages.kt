@@ -151,7 +151,7 @@ internal fun ChecklistPage(
                 Waiting(texture, sheet, actions)
                 Details(texture, sheet, details, showDetails, actions)
             }
-            BasicText(text = ShipText.GITHUB_NOTE.uppercase(), style = labelStyle(muted, size = 9.0, tracking = 0.1))
+            BasicText(text = ShipText.GITHUB_NOTE, style = sentenceStyle(muted, size = 11.5))
         },
         spacing = 15.dp,
     )
@@ -637,7 +637,7 @@ internal fun DonePage(
             }
             if (showRequest) RawPanel(texture, text)
         }
-        BasicText(text = ShipText.GITHUB_NOTE.uppercase(), style = labelStyle(muted, size = 9.0, tracking = 0.1))
+        BasicText(text = ShipText.GITHUB_NOTE, style = sentenceStyle(muted, size = 11.5))
     }
 }
 

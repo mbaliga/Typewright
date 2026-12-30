@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.qa.ship
 
+import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.qa.CheckStatus
 import com.asoc.candlepunch.qa.LayerOneReport
 import com.asoc.candlepunch.qa.report.CheckReport
@@ -61,30 +62,37 @@ class ShipGate(
     /** How many fails there are. */
     val failCount: Int get() = blockers.size
 
+    /** How many of them Check found: the font's licence is Ship's own to ask about, since Check does not know where the font is going. */
+    val checkFails: Int get() = blockers.count { it.id != NOT_OFL }
+
+    private val onlyTheLicence: Boolean get() = checkRun && blocked && checkFails == 0
+
     /** The checklist's first line: `Check has 4 things to fix`, `Check has nothing to fix`, or `Check has not run yet`. */
     fun title(): String =
         when {
             !checkRun -> "Check has not run yet"
-            failCount == 0 && toJudge.size == 1 -> "Check found 1 thing for you to judge"
-            failCount == 0 && toJudge.isNotEmpty() -> "Check found ${toJudge.size} things for you to judge"
-            failCount == 0 -> "Check has nothing to fix"
-            failCount == 1 -> "Check has 1 thing to fix"
-            else -> "Check has $failCount things to fix"
+            checkFails == 0 && toJudge.size == 1 -> "Check found 1 thing for you to judge"
+            checkFails == 0 && toJudge.isNotEmpty() -> "Check found ${toJudge.size} things for you to judge"
+            checkFails == 0 -> "Check has nothing to fix"
+            checkFails == 1 -> "Check has 1 thing to fix"
+            else -> "Check has $checkFails things to fix"
         }
 
     /** The ink block under the checklist while the build is stopped: `The folder waits until Check has nothing to fix. 4 to go.` */
     fun blockedSentence(): String =
         when {
             !checkRun -> "The folder waits until Check has run."
+            onlyTheLicence -> "The folder waits for a licence that Google Fonts takes."
             canBeJudged && failCount == 1 -> "The folder waits for you: this is our own estimate, not a rule of Google's."
             canBeJudged -> "The folder waits for you: these are our own estimate, not a rule of Google's."
-            else -> "The folder waits until Check has nothing to fix. $failCount to go."
+            else -> "The folder waits until Check has nothing to fix. $checkFails to go."
         }
 
     /** What a tap on the dimmed build circle says. */
     fun explanation(): String =
         when {
             !checkRun -> "The folder waits until Check has run: it has not looked at this font yet."
+            onlyTheLicence -> "Google Fonts takes only the Open Font License. Choose it, or ship the font under your own licence."
             canBeJudged -> "Look at what Check found first, then press Build it anyway: ${blockers.joinToString(", ") { it.title }}."
             blocked -> "Check has things to fix first: ${blockers.joinToString(", ") { it.title }}. Fix them in Check."
             else -> "Nothing blocks the build."
@@ -96,7 +104,8 @@ class ShipGate(
  * blocks: Check has not run. Every weight that goes into the font file counts, a fail that several have once, with their names. With
  * [forGoogleFonts] false, for a repository under the person's own licence, layer one's fails are not counted, since that profile is for fonts
  * that go to Google Fonts, and of layer two's only [ALWAYS_NEEDED] stop the build. [judged] is whether the person has looked at what is only an
- * estimate of ours and builds anyway.
+ * estimate of ours and builds anyway. [licence] is what the project's own licence lines read as: Google Fonts takes new families under the Open
+ * Font License and no other, and the folder for it must not call a font by a licence it does not have.
  */
 fun shipGate(
     report: CheckReport?,
@@ -104,6 +113,7 @@ fun shipGate(
     forGoogleFonts: Boolean = true,
     embeddingStated: Boolean = false,
     judged: Boolean = false,
+    licence: LicenceKind = LicenceKind.OFL,
 ): ShipGate {
     if (report == null) return ShipGate(emptyList(), checkRun = false)
     val fails =
@@ -126,15 +136,35 @@ fun shipGate(
             }
     val all = fails + report.undrawn.map(::undrawnBlocker)
     if (forGoogleFonts) {
+        val licenceStop = listOfNotNull(notOflBlocker(licence))
         val (estimates, rules) = all.partition { it.id !in ALWAYS_NEEDED && it.id != ReviewOrder.VERTICAL_METRICS }
-        val stops = rules + layerOneBlockers(layerOne, embeddingStated)
+        val stops = licenceStop + rules + layerOneBlockers(layerOne, embeddingStated)
         return when {
             judged -> ShipGate(stops, toJudge = estimates)
-            else -> ShipGate(all + stops.filterNot(rules::contains), canBeJudged = stops.isEmpty() && estimates.isNotEmpty())
+            else -> ShipGate((licenceStop + all + stops).distinct(), canBeJudged = stops.isEmpty() && estimates.isNotEmpty())
         }
     }
-    val (stops, rest) = all.partition { it.id in ALWAYS_NEEDED }
+    val googles =
+        (listOf(report) + report.otherWeights.map { it.report })
+            .flatMap { found -> found.items.filter { it.severity == Severity.FAIL && it.googleOnly } }
+            .mapTo(HashSet()) { it.id }
+    val (stops, rest) = all.partition { it.id in ALWAYS_NEEDED && it.id !in googles }
     return ShipGate(stops, toJudge = rest)
+}
+
+private const val NOT_OFL = "licence/not-ofl"
+
+/** What stops a folder for Google Fonts when the font is not under the Open Font License, or null when it is. */
+private fun notOflBlocker(licence: LicenceKind): ShipBlocker? {
+    if (licence == LicenceKind.OFL) return null
+    val has = if (licence == LicenceKind.NONE) "This font states no licence yet." else "This font states ${licenceWords(licence)}."
+    return ShipBlocker(
+        BlockerSource.LAYER_TWO,
+        NOT_OFL,
+        "Google Fonts takes only the Open Font License",
+        "$has Choose the Open Font License, or ship it under your own licence.",
+        ShipRoute.FontInfo(ShipFontInfoField.LICENCE_TEXT),
+    )
 }
 
 private const val NOT_DRAWN = "weights/not-drawn"

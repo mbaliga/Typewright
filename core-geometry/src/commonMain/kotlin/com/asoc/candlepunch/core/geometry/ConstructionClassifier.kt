@@ -28,7 +28,7 @@ enum class ConstructionKind {
 /**
  * [classifyConstruction]'s result: the decided [kind], plus the measurements it was decided from,
  * so a caller (or a person reading a report) can see the evidence rather than trust a bare label —
- * CLAUDE.md law 5's "our heuristic" spirit, applied to a classifier rather than a numeric check.
+ * CLAUDE.md law 5's "our own estimate" spirit, applied to a classifier rather than a numeric check.
  */
 data class ConstructionClassification(
     val kind: ConstructionKind,

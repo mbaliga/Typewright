@@ -22,6 +22,9 @@ When everything left is an estimate of our own, the block has a way past it: "I 
 drawing as it stands, the checklist goes on showing what was found, and the request text names it. Names, the licence, the vertical metrics, a
 weight that is still a copy of another, and every fail of Google Fonts' profile have no such way.
 
+Google Fonts takes new families only under the Open Font License, so its folder also waits while the project's licence is another or none:
+one press on that line writes the OFL's lines, and neither `METADATA.pb` nor the request names a licence the font does not state.
+
 Under **Own licence** only the names, the licence and a weight nobody has drawn stop the build: a file without them is one nobody can install beside another font, or
 may pass on. Whatever else Check finds is shown as things to judge ("Check found 2 things for you to judge"), with the way to Check, and
 does not stop it. Those are rules for Google Fonts and estimates of our own, and a designer can disagree with them.
@@ -68,7 +71,8 @@ left out, each with its reason, and the page says why in one line.
 
 **Own licence mode** (the second toggle) drops everything that is only for Google Fonts. It writes the font, the sources and the licence
 file the project's licence calls for: `OFL.txt` for the OFL (with the copyright line first), otherwise `LICENSE.txt` made from the licence
-text the project states. The checklist carries a choice (OFL, Proprietary, Other) whose result is the Licence value in Font info.
+text the project states. The checklist carries a choice (OFL, Proprietary, Other) whose result is the Licence value in Font info; the last two
+go there, since the words are the person's to write. Google's limit of 32 characters for a name does not hold here.
 
 ## The build (S17)
 

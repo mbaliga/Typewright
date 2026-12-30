@@ -296,6 +296,11 @@ private fun choice(
                 }
             val outcome = FontInfoEditor(project.session, master.id).chooseLicence(licence)
             page.message = outcome.problem
+            // Candlepunch has no words for these two, so the press goes where the person writes theirs.
+            if (licence != LicenceChoice.OFL) {
+                page.fontInfoField = FontInfoField.LICENCE_TEXT
+                page.view = ShipView.FONT_INFO
+            }
         }
     }
 }

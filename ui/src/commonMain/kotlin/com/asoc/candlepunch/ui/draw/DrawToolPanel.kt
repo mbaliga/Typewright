@@ -48,7 +48,7 @@ object DrawToolPanel {
         }
     }
 
-    /** The line under the tool strip: what the tool does and, where a number has no measurement behind it, that it is our heuristic. */
+    /** The line under the tool strip: what the tool does and, where a number has no measurement behind it, that it is our own estimate. */
     fun hint(
         tool: Tool,
         controller: DrawController,

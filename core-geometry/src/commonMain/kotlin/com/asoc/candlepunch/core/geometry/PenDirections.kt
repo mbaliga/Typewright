@@ -18,7 +18,7 @@ data class SnappedDirection(
 /**
  * The slopes this font keeps coming back to, in degrees from level, the most used first: a face drawn to one angle is only as good as how
  * exactly it keeps it. Every straight slanted side counts by its length, both ways it can lean, in steps of half a degree. A slope is
- * the font's own when it holds [HOUSE_SHARE] of all of them, and at most two are given: both numbers are our heuristic.
+ * the font's own when it holds [HOUSE_SHARE] of all of them, and at most two are given: both numbers are our own estimate.
  */
 fun houseSlopes(glyphs: List<Glyph>): List<Double> {
     val steps = DoubleArray(STEPS)

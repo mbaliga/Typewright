@@ -42,7 +42,7 @@ object ScanSpacing {
 
     /**
      * Places [letter], fresh from its box, among the letters of [ufo]. One that has an outline there already keeps the sides the person gave
-     * it: the new outline goes where the old one stood, in the same width.
+     * it: the white before and after the new outline is what it was, and the width follows from how wide the new one is drawn.
      */
     fun place(
         ufo: UfoProject,
@@ -50,11 +50,8 @@ object ScanSpacing {
     ): Placed {
         val before = suggested(ufo)
         val old = ufo.glyphs.firstOrNull { it.name == letter.name }
-        val standing = old?.outlineBounds()
-        if (old != null && standing != null && sidesOf(old) != before[old.name]) {
-            val drawn = letter.outlineBounds() ?: return Placed(letter)
-            return Placed(GlyphShape.shiftX(letter, standing.xMin - drawn.xMin).copy(advanceWidth = old.advanceWidth))
-        }
+        val own = old?.let(::sidesOf)
+        if (own != null && own != before[letter.name]) return Placed(withSides(letter, own))
         val after = suggested(ufo.copy(glyphs = ufo.glyphs.filterNot { it.name == letter.name } + letter))
         val sides = after[letter.name] ?: return Placed(letter)
         val following =

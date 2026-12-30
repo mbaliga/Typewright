@@ -18,7 +18,7 @@ const val NOISE_SCALE_UNITS: Double = 10.0
 /** Below this noise, in font units, a boundary is clean and [detectOutlineCornersDenoised] leaves it exactly as [detectOutlineCorners] does. */
 const val NOISE_FLOOR_UNITS: Double = 0.8
 
-/** How many units of smoothing each unit of measured noise buys (our heuristic, set on the synthetic photographs in the capture tests). */
+/** How many units of smoothing each unit of measured noise buys (our own estimate, set on the synthetic photographs in the capture tests). */
 const val SMOOTHING_PER_NOISE: Double = 8.0
 
 /** The widest smoothing [detectOutlineCornersDenoised] will apply, in font units: past this a person should redraw or retake instead. */
@@ -27,7 +27,7 @@ const val MAX_SMOOTHING_UNITS: Double = 18.0
 /**
  * The width, in font units, of the Gaussian that picks the slow inward pull of smoothing out of the residuals in
  * [estimateBoundaryNoise]: twice [NOISE_SCALE_UNITS], so the pull of a curve is kept as a whole while grain, which changes from one
- * sample to the next, is not (our heuristic: wider takes less of the grain with it, narrower reads small round shapes as clean sooner).
+ * sample to the next, is not (our own estimate: wider takes less of the grain with it, narrower reads small round shapes as clean sooner).
  */
 private const val PULL_SCALE_UNITS: Double = 2.0 * NOISE_SCALE_UNITS
 

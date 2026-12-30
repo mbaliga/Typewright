@@ -130,6 +130,7 @@ class ShipSheet(
             forGoogleFonts = mode == ShipMode.GOOGLE_FONTS,
             embeddingStated = subject.facts.embeddingStated,
             judged = judged,
+            licence = subject.facts.licence,
         )
 
     /** The category METADATA will carry: the person's choice, else the reading of their style class, else none. */

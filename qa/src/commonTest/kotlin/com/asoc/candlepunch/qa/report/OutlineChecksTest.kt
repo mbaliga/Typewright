@@ -35,11 +35,12 @@ class OutlineChecksTest {
         assertEquals(
             "Your T has 1,764 points. In 4 geometric sans faces a T has 8 to 12.5, at most 28. " +
                 "That is more than 10 times the most any of those faces has: a point at every step of a pixel " +
-                "is the footprint a tracer leaves (our heuristic).",
+                "is the footprint a tracer leaves (our own estimate).",
             economy.summary,
         )
         // The 10 times is ours and is said so wherever it is used, not only in the code: the basis note names it too.
-        assertTrue("more than 10 times the box's largest" in economy.basisNote && "our heuristic" in economy.basisNote, economy.basisNote)
+        assertTrue("more than 10 times the box's largest" in economy.basisNote, economy.basisNote)
+        assertTrue("our own estimate" in economy.basisNote, economy.basisNote)
         assertEquals("1 of 1 letters are outliers", economy.detail)
         assertEquals("See each letter against other fonts", economy.action?.label)
         assertEquals(CheckRoute.OpenEconomy, economy.action?.route)
@@ -74,7 +75,7 @@ class OutlineChecksTest {
         assertEquals(Severity.FAIL, polygons.severity, "an all-polygon o is judged by the round-letters list, not skipped")
         assertEquals(Basis.HEURISTIC, polygons.basis)
         assertTrue("formal script class has no measured faces" in polygons.basisNote, polygons.basisNote)
-        assertTrue("our heuristic" in polygons.basisNote, polygons.basisNote)
+        assertTrue("our own estimate" in polygons.basisNote, polygons.basisNote)
     }
 
     @Test
@@ -190,7 +191,7 @@ class OutlineChecksTest {
     @Test
     fun aClassReadByTheHeuristicIsSaidToBe() {
         val report = fx.report(glyphs = listOf(tWith(1764)), style = fx.style.copy(heuristic = true))
-        assertTrue("read from your letters by our heuristic" in item(ReviewOrder.NODE_ECONOMY, report).summary)
+        assertTrue("read from your letters by our own estimate" in item(ReviewOrder.NODE_ECONOMY, report).summary)
     }
 
     // ---- curves are polygons -----------------------------------------------------------------------
@@ -245,11 +246,11 @@ class OutlineChecksTest {
     }
 
     @Test
-    fun withNoMeasuredBoxTheRoundLettersListIsUsedAndSaidToBeOurHeuristic() {
+    fun withNoMeasuredBoxTheRoundLettersListIsUsedAndSaidToBeOurOwnEstimate() {
         val polygons = item(ReviewOrder.CURVES_ARE_POLYGONS, fx.report(glyphs = listOf(polygonO()), corpus = null, style = null))
         assertEquals(Severity.FAIL, polygons.severity)
         assertEquals(Basis.HEURISTIC, polygons.basis)
-        assertTrue("o c e s O C G S Q: our heuristic" in polygons.basisNote, polygons.basisNote)
+        assertTrue("o c e s O C G S Q: our own estimate" in polygons.basisNote, polygons.basisNote)
     }
 
     @Test

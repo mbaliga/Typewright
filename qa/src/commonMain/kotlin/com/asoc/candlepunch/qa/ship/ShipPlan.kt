@@ -14,7 +14,7 @@ enum class ShipMode(
 
 /**
  * The five categories Google Fonts' `METADATA.pb` accepts for a family (Fontbakery's `metadata/category` check lists exactly these).
- * [fromStyleKey] is Candlepunch's own reading of a style class, which the screen calls our heuristic: the person can choose another.
+ * [fromStyleKey] is Candlepunch's own reading of a style class, which the screen calls our own estimate: the person can choose another.
  */
 enum class GfCategory(
     val protoName: String,

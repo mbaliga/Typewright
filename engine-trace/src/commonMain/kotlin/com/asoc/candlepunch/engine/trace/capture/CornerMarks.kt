@@ -91,25 +91,25 @@ fun findCornerMarks(
     return if (relaxed.complete) relaxed else strict
 }
 
-/** The most elongated a mark's box may look: a square seen at 45 degrees is 1.4 to 1, and perspective adds to that (our heuristic). */
+/** The most elongated a mark's box may look: a square seen at 45 degrees is 1.4 to 1, and perspective adds to that (our own estimate). */
 private const val MAX_BOX_ASPECT = 3.0
 
-/** A blob this round is surely a square seen from not too far to the side; a corner reported missing is judged from such blobs only (our heuristic). */
+/** A blob this round is surely a square seen from not too far to the side; a corner reported missing is judged from such blobs only (our own estimate). */
 private const val CONFIDENT_ISOTROPY = 0.5
 
-/** The least round a mark may look, as the ratio of the smaller to the larger principal moment: a square seen from 45 degrees off its normal at the sheet's far edge is about 0.25 (our heuristic). */
+/** The least round a mark may look, as the ratio of the smaller to the larger principal moment: a square seen from 45 degrees off its normal at the sheet's far edge is about 0.25 (our own estimate). */
 private const val MIN_ISOTROPY = 0.22
 
-/** A pixel at least this much darker than its paper can be part of a mark (our heuristic). */
+/** A pixel at least this much darker than its paper can be part of a mark (our own estimate). */
 private const val MARK_DARKNESS = 0.45
 
-/** A mark's pixels are on average at least this dark against their paper (our heuristic). */
+/** A mark's pixels are on average at least this dark against their paper (our own estimate). */
 private const val MARK_MEAN_DARKNESS = 0.65
 
-/** [MARK_DARKNESS] for the second look at a washed-out photograph (our heuristic). */
+/** [MARK_DARKNESS] for the second look at a washed-out photograph (our own estimate). */
 private const val FAINT_MARK_DARKNESS = 0.2
 
-/** [MARK_MEAN_DARKNESS] for the second look at a washed-out photograph (our heuristic). */
+/** [MARK_MEAN_DARKNESS] for the second look at a washed-out photograph (our own estimate). */
 private const val FAINT_MARK_MEAN_DARKNESS = 0.28
 
 private fun searchMarks(
@@ -378,7 +378,7 @@ private fun sizesAreConsistent(four: List<Blob>): Boolean {
     return true
 }
 
-/** How far a mark's side may be, as a share of what the other three marks predict (our heuristic). */
+/** How far a mark's side may be, as a share of what the other three marks predict (our own estimate). */
 private const val SIZE_CONSISTENCY = 0.35
 
 /** The value at [at] of the plane `side = a x + b y + c` through three blobs, or null when they are in a line. */

@@ -24,22 +24,22 @@ import com.asoc.candlepunch.qa.corpus.NodeEconomyVerdict
 import kotlin.math.abs
 import kotlin.math.ln
 
-/** The share of judged letters that must be outliers before node economy is a fail rather than a warning: our heuristic. */
+/** The share of judged letters that must be outliers before node economy is a fail rather than a warning: our own estimate. */
 internal const val NODE_ECONOMY_FAIL_SHARE = 0.25
 
-/** The share of curved letters drawn as polygons above which "curves are polygons" is a fail: our heuristic. */
+/** The share of curved letters drawn as polygons above which "curves are polygons" is a fail: our own estimate. */
 internal const val POLYGON_FAIL_SHARE = 0.5
 
 /** Fontbakery stays silent about an outline heuristic that fires more often than this in one font, taking it for design intent. */
 internal const val FONTBAKERY_SILENT_ABOVE = 100
 
-/** An outlier whose count is more than this many times the largest count in the box is what a tracer leaves behind: our heuristic. */
+/** An outlier whose count is more than this many times the largest count in the box is what a tracer leaves behind: our own estimate. */
 private const val TRACER_FOOTPRINT_FACTOR = 10
 
 private const val REVIEWER_QUOTE_NODES = "lots of precision, many nodes"
 private const val REVIEWER_QUOTE_DIACRITICS = "the diacritics may need some work."
 
-/** Letters that are drawn with curves in every style, used only when there is no measured box to say so: our heuristic. */
+/** Letters that are drawn with curves in every style, used only when there is no measured box to say so: our own estimate. */
 private val ROUND_LETTERS = listOf("o", "c", "e", "s", "O", "C", "G", "S", "Q")
 
 private val ACCENTED_RANGES = listOf(0xC0..0xFF, 0x100..0x24F)
@@ -110,13 +110,13 @@ internal fun nodeEconomyItem(
             val tracer =
                 if (worst.onCurve > TRACER_FOOTPRINT_FACTOR * box.max) {
                     " That is more than $TRACER_FOOTPRINT_FACTOR times the most any of those faces has: a point at every step of a " +
-                        "pixel is the footprint a tracer leaves (our heuristic)."
+                        "pixel is the footprint a tracer leaves (our own estimate)."
                 } else {
                     ""
                 }
             facts + tracer
         }
-    val heuristicNote = if (style.heuristic) " The style class was read from your letters by our heuristic." else ""
+    val heuristicNote = if (style.heuristic) " The style class was read from your letters by our own estimate." else ""
     return CheckItem(
         id = ReviewOrder.NODE_ECONOMY,
         group = CheckGroup.OUTLINES,
@@ -137,10 +137,10 @@ internal fun nodeEconomyItem(
         basisNote =
             "Each verdict is measured against the ${judged.first().onCurveBox!!.n} ${style.name} faces in qa/corpus. The fence's " +
                 "minimum slack of a quarter of Q3, the quarter of letters that turns a warning into a fail, and calling a count more " +
-                "than $TRACER_FOOTPRINT_FACTOR times the box's largest a tracer's footprint, are our heuristic.",
+                "than $TRACER_FOOTPRINT_FACTOR times the box's largest a tracer's footprint, are our own estimate.",
         raw =
             rawLines(
-                listOf("style class: ${style.key}${if (style.heuristic) " (read by our heuristic)" else ""}") +
+                listOf("style class: ${style.key}${if (style.heuristic) " (read by our own estimate)" else ""}") +
                     judged.sortedByDescending { it.onCurve }.map(::economyRawLine),
             ),
     )
@@ -211,12 +211,12 @@ internal fun curvesArePolygonsItem(inputs: CheckInputs): CheckItem {
     val basisNote =
         if (measured) {
             "A letter counts as curved when at least three quarters of the ${style!!.name} faces in qa/corpus draw it with an " +
-                "off-curve point (measured). How many polygons make a fail is our heuristic."
+                "off-curve point (measured). How many polygons make a fail is our own estimate."
         } else if (style != null && corpus != null) {
             "The ${style.name} class has no measured faces in qa/corpus, so there is no box to say which letters are curved. " +
-                "The curved letters are taken to be o c e s O C G S Q: our heuristic."
+                "The curved letters are taken to be o c e s O C G S Q: our own estimate."
         } else {
-            "No measured box is available, so the curved letters are o c e s O C G S Q: our heuristic."
+            "No measured box is available, so the curved letters are o c e s O C G S Q: our own estimate."
         }
     val basis = if (measured) Basis.MEASURED else Basis.HEURISTIC
     if (expected.isEmpty()) {
@@ -339,7 +339,7 @@ internal fun overshootItem(inputs: CheckInputs): CheckItem {
         basis = Basis.HEURISTIC,
         basisNote =
             "That a shape is round where its extreme is joined to a curve, and that it should poke about 6 to 20 units past a line at " +
-                "1000 units per em, are our heuristic (there is no published threshold). Flat-topped shapes are exempt.",
+                "1000 units per em, are our own estimate (there is no published threshold). Flat-topped shapes are exempt.",
         raw = rawLines(findings.map { it.message }, empty = "no round shape sits on a metric line"),
         letters = names.size,
     )
@@ -515,7 +515,7 @@ internal fun anchorsItem(inputs: CheckInputs): CheckItem {
     val basisNote =
         "Which letters should carry anchors needs a glyph inventory this app does not have yet, so the check looks at " +
             "the 52 basic Latin letters " +
-            "and counts accented letters by code point: our heuristic."
+            "and counts accented letters by code point: our own estimate."
     if (findings.isEmpty()) {
         return CheckItem(
             id = ReviewOrder.ANCHORS,

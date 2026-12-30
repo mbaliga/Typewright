@@ -112,7 +112,7 @@ object TraceView {
     /**
      * The line under the box plot: how many faces the box is over and what it says about this glyph, and the live count's verdict
      * as a shape and a word, never colour alone. [styleName] is the class the box belongs to; [heuristic] says the class itself
-     * was read by our heuristic (law 5).
+     * was read by our own estimate (law 5).
      */
     fun boxLine(
         glyph: String,

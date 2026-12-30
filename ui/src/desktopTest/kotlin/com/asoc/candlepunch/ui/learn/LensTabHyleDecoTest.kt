@@ -58,7 +58,7 @@ class LensTabHyleDecoTest {
         val entry = assertIs<AnatomyLensEntry.Measured>(scene.entry)
         val value = assertIs<AnatomyLensValue.TerminalShape>(assertNotNull(entry.value))
         assertEquals(TerminalStyle.FLAT, value.style)
-        assertEquals("flat terminal · our heuristic", lensValueLine(scene.entry))
+        assertEquals("flat terminal · our own estimate", lensValueLine(scene.entry))
         assertNotNull(scene.leaderTargetFontUnits)
     }
 
@@ -69,7 +69,7 @@ class LensTabHyleDecoTest {
         val entry = assertIs<AnatomyLensEntry.Measured>(scene.entry)
         val value = assertIs<AnatomyLensValue.Ratio>(assertNotNull(entry.value))
         assertEquals(0.352, value.value, 1e-9)
-        assertEquals("0.35 · our heuristic", lensValueLine(scene.entry))
+        assertEquals("0.35 · our own estimate", lensValueLine(scene.entry))
     }
 
     @Test
@@ -80,7 +80,7 @@ class LensTabHyleDecoTest {
         val value = assertIs<AnatomyLensValue.SerifShape>(assertNotNull(entry.value))
         assertFalse(value.hasSerif)
         assertEquals(SerifKind.NONE, value.kind)
-        assertEquals("no serif · our heuristic", lensValueLine(scene.entry))
+        assertEquals("no serif · our own estimate", lensValueLine(scene.entry))
     }
 
     @Test

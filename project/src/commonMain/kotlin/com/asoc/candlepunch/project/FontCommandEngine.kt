@@ -168,6 +168,7 @@ internal object FontCommandEngine {
             is AcceptTrace -> acceptTrace(font, command, now)
             is AddMaster -> addMaster(font, command, now)
             is RemoveMaster -> removeMaster(font, command)
+            is OpenOnWeight -> openOnWeight(font, command)
             is LineUpOutlines -> lineUpOutlines(font, command)
             is Batch -> batch(font, command, now)
         }
@@ -489,10 +490,28 @@ internal object FontCommandEngine {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
         if (master.ufo.fontInfo == command.info) return RawOutcome.NoChange
         val before = master.ufo.fontInfo
-        return inEveryWeight(font) { weight ->
-            val info = if (weight.id == master.id) command.info else FamilyInfo.carried(weight.ufo.fontInfo, before, command.info)
-            weight.ufo.copy(fontInfo = info)
+        val style = command.info.styleName?.takeIf { it.isNotBlank() && it != before.styleName }
+        val changed = master.copy(styleName = style ?: master.styleName, ufo = master.ufo.copy(fontInfo = command.info))
+        if (changed.weight != master.weight) {
+            font.masters.firstOrNull { it.id != master.id && it.weight == changed.weight }?.let {
+                return RawOutcome.Refused(Refusal.Invalid("${it.styleName} is already the weight ${it.weight}."))
+            }
         }
+        val masters =
+            font.masters
+                .map { weight ->
+                    when {
+                        weight.id == master.id -> {
+                            changed
+                        }
+
+                        else -> {
+                            val info = FamilyInfo.carried(weight.ufo.fontInfo, before, command.info)
+                            if (info == weight.ufo.fontInfo) weight else weight.copy(ufo = weight.ufo.copy(fontInfo = info))
+                        }
+                    }
+                }.sortedBy { it.weight }
+        return RawOutcome.Applied(font.copy(masters = masters), emptySet())
     }
 
     // ---- weights ------------------------------------------------------------------------------
@@ -504,7 +523,7 @@ internal object FontCommandEngine {
     ): RawOutcome {
         val added = command.master.copy(isDefault = font.masters.isEmpty())
         if (font.masters.any { it.id == added.id || it.path.equals(added.path, ignoreCase = true) }) {
-            return RawOutcome.Refused(Refusal.NameClash(added.styleName))
+            return RawOutcome.Refused(Refusal.Invalid("The font has a weight kept as ${added.styleName} already."))
         }
         font.masters.firstOrNull { it.weight == added.weight }?.let {
             return RawOutcome.Refused(Refusal.Invalid("${it.styleName} is already the weight ${added.weight}."))
@@ -523,10 +542,22 @@ internal object FontCommandEngine {
         command: RemoveMaster,
     ): RawOutcome {
         val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
-        if (master.isDefault) return RawOutcome.Refused(Refusal.Invalid("The font opens on ${master.styleName}, so it stays."))
+        if (master.isDefault) {
+            val why = "The font opens on ${master.styleName}, so it stays. Open the font on another weight first."
+            return RawOutcome.Refused(Refusal.Invalid(why))
+        }
         val refs = master.ufo.glyphs.mapTo(HashSet()) { GlyphRef(master.id, it.name) }
         val left = FontState(font.masters - master, font.locks.filterKeys { it.master != master.id })
         return RawOutcome.Applied(left, refs, followed = refs)
+    }
+
+    private fun openOnWeight(
+        font: FontState,
+        command: OpenOnWeight,
+    ): RawOutcome {
+        val master = font.master(command.master) ?: return RawOutcome.Refused(Refusal.Invalid("No master \"${command.master}\""))
+        if (font.defaultMaster?.id == master.id) return RawOutcome.NoChange
+        return RawOutcome.Applied(font.copy(masters = font.masters.map { it.copy(isDefault = it.id == master.id) }), emptySet())
     }
 
     private fun lineUpOutlines(

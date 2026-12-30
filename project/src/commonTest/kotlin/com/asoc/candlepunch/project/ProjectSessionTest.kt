@@ -108,6 +108,27 @@ class ProjectSessionTest {
         }
 
     @Test
+    fun anUndoSaysWhatItTookBackAndInWhichLetter() =
+        runTest {
+            val session = newSession(Fixtures.env(backgroundScope))
+            session.execute(SetAdvance(ref, 600))
+            val back = checkNotNull(session.undoStep())
+            assertEquals(HistoryStep("Set advance", listOf(ref)), back)
+            assertEquals("Undone: Set advance in ${ref.glyph}.", back.said(undone = true, session.state.value.font))
+            val again = checkNotNull(session.redoStep())
+            assertEquals("Done again: Set advance in ${ref.glyph}.", again.said(undone = false, session.state.value.font))
+            assertNull(session.redoStep())
+
+            // An approval changes no outline, and is a change to the letter all the same.
+            session.execute(Approve(ref, ApprovalOrigin.DRAW))
+            assertEquals(listOf(ref), session.undoStep()?.letters)
+            // A weight is not its hundred letters.
+            val font = session.state.value.font
+            session.execute(AddMaster(FontWeights.copyOf(font, font.masters.single(), 700, "Bold.ufo")))
+            assertEquals("Undone: Add Bold.", session.undoStep()?.said(undone = true, session.state.value.font))
+        }
+
+    @Test
     fun undoWithNothingToUndoReturnsFalse() =
         runTest {
             val session = newSession(Fixtures.env(backgroundScope))

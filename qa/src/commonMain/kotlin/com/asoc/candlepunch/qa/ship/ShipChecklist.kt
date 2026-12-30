@@ -222,7 +222,7 @@ private fun ownLicenceChecklist(s: ShipSituation): List<ShipItem> =
 
 private fun checkLine(s: ShipSituation): ShipItem =
     when {
-        s.gate.blocked -> {
+        !s.gate.checkRun || s.gate.checkFails > 0 -> {
             ShipItem(ShipItemId.CHECK, ShipMark.FAIL, s.gate.title(), null, ShipAction("Fix them in Check", ShipRoute.Check))
         }
 
@@ -259,7 +259,7 @@ private fun namesLine(s: ShipSituation): ShipItem {
                     ShipItemId.NAMES,
                     ShipMark.DONE,
                     "No name clash among ${compared.withThousands()} families",
-                    "In our corpus; our heuristic · $names",
+                    "In our corpus; our own estimate · $names",
                 )
             } else {
                 ShipItem(ShipItemId.NAMES, ShipMark.DONE, "Names are set", "Not compared with other families here · $names")
@@ -285,7 +285,29 @@ private fun googleFontsLicenceLine(s: ShipSituation): ShipItem {
     val facts = s.facts
     val copyright = facts.copyright
     val toCopyright = ShipAction("Set it in Font info", ShipRoute.FontInfo(ShipFontInfoField.COPYRIGHT))
+    val only = "Google Fonts takes only the Open Font License"
     return when {
+        facts.licence == LicenceKind.NONE -> {
+            ShipItem(
+                ShipItemId.LICENCE,
+                ShipMark.FAIL,
+                only,
+                "It lets anyone use, change and share your font. Yours states no licence yet",
+                null,
+                ShipChoices(ShipChoices.Kind.LICENCE, listOf(ShipOption(OWN_OFL, "Use the Open Font License")), chosen = null),
+            )
+        }
+
+        facts.licence != LicenceKind.OFL -> {
+            ShipItem(
+                ShipItemId.LICENCE,
+                ShipMark.FAIL,
+                only,
+                "Yours states ${licenceWords(facts.licence)}",
+                ShipAction("Choose the licence in Font info", ShipRoute.FontInfo(ShipFontInfoField.LICENCE_TEXT)),
+            )
+        }
+
         copyright == null -> {
             ShipItem(
                 ShipItemId.LICENCE,
@@ -293,16 +315,6 @@ private fun googleFontsLicenceLine(s: ShipSituation): ShipItem {
                 "OFL.txt needs your copyright line",
                 "Its first line is your copyright line, and none is set",
                 toCopyright,
-            )
-        }
-
-        facts.licence != LicenceKind.OFL -> {
-            ShipItem(
-                ShipItemId.LICENCE,
-                ShipMark.WARN,
-                "Google Fonts takes the Open Font License",
-                "This project's licence reads as ${licenceWords(facts.licence)}, so no OFL.txt is written",
-                ShipAction("Choose the licence in Font info", ShipRoute.FontInfo(ShipFontInfoField.LICENCE_TEXT)),
             )
         }
 
@@ -393,7 +405,7 @@ const val OWN_OFL: String = "ofl"
 const val OWN_PROPRIETARY: String = "proprietary"
 const val OWN_OTHER: String = "other"
 
-private fun licenceWords(kind: LicenceKind): String =
+internal fun licenceWords(kind: LicenceKind): String =
     when (kind) {
         LicenceKind.OFL -> "the SIL Open Font License"
         LicenceKind.APACHE -> "the Apache License"
@@ -412,7 +424,7 @@ private fun designerLine(s: ShipSituation): ShipItem {
             ShipItemId.DESIGNER,
             ShipMark.WARN,
             "Designer is not set",
-            "METADATA needs one",
+            "Google Fonts names the designer of every family",
             ShipAction("Font info", ShipRoute.FontInfo(ShipFontInfoField.DESIGNER)),
         )
     }
@@ -444,7 +456,7 @@ private fun categoryLine(s: ShipSituation): ShipItem {
     return if (s.category != null) {
         val where =
             if (s.categoryClass != null) {
-                "Read from your style class, ${s.categoryClass}, by our heuristic. Choose another if it is wrong."
+                "Read from your style class, ${s.categoryClass}, by our own estimate. Choose another if it is wrong."
             } else {
                 "You chose it."
             }
@@ -454,7 +466,7 @@ private fun categoryLine(s: ShipSituation): ShipItem {
             ShipItemId.CATEGORY,
             ShipMark.WARN,
             "Category is not chosen",
-            "METADATA needs one of these five",
+            "Google Fonts lists every family under one of these five",
             null,
             choices,
             inDetails = true,
@@ -497,7 +509,7 @@ private fun vendorLine(
                 if (s.mode == ShipMode.GOOGLE_FONTS) {
                     "Four letters that are yours; Google Fonts' checker warns on ????"
                 } else {
-                    "Four letters that are yours, in the font's OS/2 table; none is set"
+                    "Four letters that stand for you, kept in the font. None is set"
                 }
             ShipItem(ShipItemId.VENDOR_ID, ShipMark.WARN, "Vendor ID is not set", why, input = input)
         }

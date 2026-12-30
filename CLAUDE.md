@@ -28,7 +28,7 @@ Google Fonts-quality fonts and teaches the user what quality means. Targets: And
    are stubbed, not faked, and the stub says so in the UI.
 5. **Measured, not invented.** Any number the app judges a user by comes from
    `qa/corpus` and is shown as a distribution. If a check has no measurement behind it,
-   its UI says "our heuristic".
+   its UI says it is "our own estimate".
 6. **The design is the UI.** The explorer, `ui/candlepunch-explorer.html` (and `UI_SPEC.md`,
    which describes it), is the look the owner has verified by eye: where it and the V1 canvas
    boards disagree on how something looks, the explorer wins (decision D19). For V1 screens,

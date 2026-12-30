@@ -11,7 +11,7 @@ import com.asoc.candlepunch.qa.ship.ShipMode
 /** The sentences the Ship pages print, kept apart from the screens so what a person is told can be tested without drawing anything. */
 object ShipText {
     /** The page's one line about GitHub, which V1 does not push to. */
-    const val GITHUB_NOTE: String = "GitHub push is not in V1. You push the folder yourself."
+    const val GITHUB_NOTE: String = "Candlepunch does not send the folder to GitHub. You push it yourself."
 
     /** The title of a page for [family]: `Ship · Hyle Deco`. */
     fun title(family: String): String = "Ship · $family"

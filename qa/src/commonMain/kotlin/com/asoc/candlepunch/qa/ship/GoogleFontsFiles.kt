@@ -112,7 +112,11 @@ internal fun metadataPb(
     } else {
         omissions += Omission("METADATA.pb designer", "the project names no designer")
     }
-    text.appendLine("license: ${protoString("OFL")}")
+    if (facts.licence == LicenceKind.OFL) {
+        text.appendLine("license: ${protoString("OFL")}")
+    } else {
+        omissions += Omission("METADATA.pb license", "the project's licence is not the SIL Open Font License")
+    }
     if (inputs.category != null) {
         text.appendLine("category: ${protoString(inputs.category.protoName)}")
     } else {
@@ -228,7 +232,7 @@ internal fun requestText(
     lines += "- Family: $family" + (style?.let { " ($it)" } ?: "")
     facts.designer?.let { lines += "- Designer: $it" }
     inputs.category?.let { lines += "- Category: ${it.label}" }
-    lines += "- Licence: SIL Open Font License 1.1, in `OFL.txt`"
+    if (facts.licence == LicenceKind.OFL) lines += "- Licence: SIL Open Font License 1.1, in `OFL.txt`"
     facts.repositoryUrl?.let { lines += "- Upstream repository: $it" }
     val sources =
         inputs.weights?.let { "`sources/${it.designspaceName}` and the ${it.ufos.size} UFOs beside it" } ?: "`sources/$stem.ufo` (UFO 3)"

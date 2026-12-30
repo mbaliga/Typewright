@@ -11,7 +11,7 @@ import kotlin.math.sqrt
  * the contours it looked at, and how far the shape moved, measured not assumed: [maxShift] is the
  * largest distance between the old and new outlines (sampled, both directions) and [areaChange] the
  * change in signed area, both in font units. [toleranceUnits] is the bound the tidy was asked to keep,
- * which is our heuristic (a fixed one-and-a-half units, not a measured distribution).
+ * which is our own estimate (a fixed one-and-a-half units, not a measured distribution).
  */
 data class TidyReport(
     val contours: List<Contour>,

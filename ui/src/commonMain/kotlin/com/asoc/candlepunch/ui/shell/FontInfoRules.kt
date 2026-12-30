@@ -4,8 +4,11 @@ package com.asoc.candlepunch.ui.shell
 
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.withoutXmlIllegalCharacters
+import com.asoc.candlepunch.core.font.weights.weight
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.sidebearings
+import com.asoc.candlepunch.project.FontName
+import com.asoc.candlepunch.project.FontWeights
 import com.asoc.candlepunch.project.imports.AuditSource
 import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.project.imports.auditLicence
@@ -234,8 +237,8 @@ object FontInfoRules {
     ): FontInfoChange {
         val orNull = text.takeIf { it.isNotEmpty() }
         return when (field) {
-            FontInfoField.FAMILY -> required(text, "family name") { FontInfoChange.Set(info.copy(familyName = it)) }
-            FontInfoField.STYLE -> required(text, "style name") { FontInfoChange.Set(info.copy(styleName = it)) }
+            FontInfoField.FAMILY -> required(text, "family name") { FontInfoChange.Set(FontName.called(info, it)) }
+            FontInfoField.STYLE -> required(text, "style name") { styled(info, it) }
             FontInfoField.VERSION -> version(info, text)
             FontInfoField.DESIGNER -> FontInfoChange.Set(info.copy(openTypeNameDesigner = orNull))
             FontInfoField.DESIGNER_URL -> url(text, "designer's") { FontInfoChange.Set(info.copy(openTypeNameDesignerURL = it)) }
@@ -245,6 +248,16 @@ object FontInfoRules {
             FontInfoField.VENDOR_ID -> vendorId(info, text)
             else -> FontInfoChange.Refused("${field.label} is a number.")
         }
+    }
+
+    private fun styled(
+        info: UfoFontInfo,
+        style: String,
+    ): FontInfoChange {
+        if (style == info.styleName) return FontInfoChange.Set(info)
+        val called = FontWeights.restyled(info, style)
+        val note = "Its weight is ${called.weight()} now, to go with the name.".takeIf { called.weight() != info.weight() }
+        return FontInfoChange.Set(called, note)
     }
 
     private fun required(

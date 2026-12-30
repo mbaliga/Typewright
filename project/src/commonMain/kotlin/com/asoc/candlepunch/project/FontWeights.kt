@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.project
 
+import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.core.font.weights.Designspace
@@ -14,6 +15,7 @@ import com.asoc.candlepunch.core.font.weights.isItalicStyleName
 import com.asoc.candlepunch.core.font.weights.matchProblems
 import com.asoc.candlepunch.core.font.weights.styleNameOf
 import com.asoc.candlepunch.core.font.weights.weight
+import com.asoc.candlepunch.core.font.weights.weightOfStyleName
 import com.asoc.candlepunch.core.font.weights.withWeightClass
 import com.asoc.candlepunch.core.font.weights.writeDesignspace
 import com.asoc.candlepunch.core.geometry.Glyph
@@ -87,16 +89,18 @@ object FontWeights {
     /**
      * A new weight called after [weight], starting as [from] letter for letter, so that it matches it point for point from the first and stays
      * matched as long as points are moved and not added or removed. It is a drawing to work on, never a weight made by thickening: a bold is
-     * drawn (docs/KNOWLEDGE.md B1). [path] is a free folder name ([ProjectSession.freeMasterPath]).
+     * drawn (docs/KNOWLEDGE.md B1). [font] is the one it is for, and [path] a free folder name ([ProjectSession.freeMasterPath]).
      */
     fun copyOf(
+        font: FontState,
         from: Master,
         weight: Int,
         path: String,
     ): Master {
         val italic = isItalicStyleName(from.ufo.fontInfo.styleName ?: from.styleName)
         val style = styleNameOf(weight, italic)
-        return Master(idOf(style), path, style, isDefault = false, ufo = from.ufo.copy(fontInfo = namedAfter(from.ufo, style, weight)))
+        val info = namedAfter(from.ufo.fontInfo, style, weight)
+        return Master(freeId(font, style), path, style, isDefault = false, ufo = from.ufo.copy(fontInfo = info))
     }
 
     /**
@@ -131,6 +135,11 @@ object FontWeights {
         val mine = default.ufo.fontInfo
         val theirs = read.fontInfo
         val family = theirs.familyName ?: "a font with no name"
+        val leans = isItalicStyleName(theirs.styleName.orEmpty())
+        if (leans != isItalicStyleName(mine.styleName ?: default.styleName)) {
+            val (that, ours_lean) = if (leans) "an italic" to "upright" else "upright" to "an italic"
+            return "That file is $that and this font is $ours_lean. An italic is a font of its own, so open it as a project."
+        }
         val sameFamily = mine.familyName != null && plain(mine.familyName) == plain(theirs.familyName)
         val sameOwner = mine.copyright != null && mine.copyright == theirs.copyright
         if (!sameFamily && !sameOwner) return "That file is $family, which is not this font. A weight has to be of the same font."
@@ -165,7 +174,7 @@ object FontWeights {
                 fontInfo = info,
                 kerningInfo = read.kerningInfo.copy(groups = shared.groups, features = shared.features, kerning = pairs),
             )
-        return Master(idOf(style), path, style, isDefault = false, ufo = ufo.copy(fontInfo = namedAfter(ufo, style, weight)))
+        return Master(freeId(font, style), path, style, isDefault = false, ufo = ufo.copy(fontInfo = namedAfter(info, style, weight)))
     }
 
     /** UFO's units per em where a font states none. */
@@ -199,13 +208,24 @@ object FontWeights {
         return font.masters.filter { it.id != open.id }.minByOrNull { abs(it.weight - open.weight) }
     }
 
-    /** The id a weight called [styleName] goes by in the project's record: `extrabold-italic`. */
-    fun idOf(styleName: String): String =
-        styleName
-            .lowercase()
-            .replace(Regex("[^a-z0-9]+"), "-")
-            .trim('-')
-            .ifEmpty { "weight" }
+    /**
+     * The id a new weight called [styleName] goes by in the project's record: `extrabold-italic`, with a number behind it when [font] has that id
+     * already. The first weight of a project is `regular` whatever it is called, and an id never changes, so a font that began as a Light has one
+     * by the time its Regular comes.
+     */
+    fun freeId(
+        font: FontState,
+        styleName: String,
+    ): String {
+        val wanted =
+            styleName
+                .lowercase()
+                .replace(Regex("[^a-z0-9]+"), "-")
+                .trim('-')
+                .ifEmpty { "weight" }
+        val taken = font.masters.mapTo(HashSet()) { it.id }
+        return generateSequence(1) { it + 1 }.map { if (it == 1) wanted else "$wanted-$it" }.first { it !in taken }
+    }
 
     /**
      * The `.designspace` that ties the weights of [font] together, by its file name beside their UFOs, or null for a font of one weight. It is
@@ -235,18 +255,25 @@ object FontWeights {
     fun toAdd(font: FontState): List<Int> = NAMED_WEIGHTS.keys.filter { weight -> font.masters.none { it.weight == weight } }
 
     private fun namedAfter(
-        ufo: UfoProject,
+        info: UfoFontInfo,
         style: String,
         weight: Int,
-    ) = ufo.fontInfo
-        .let { info ->
-            info.copy(
-                styleName = style,
-                openTypeNamePreferredSubfamilyName = info.openTypeNamePreferredSubfamilyName?.let { style },
-                postscriptFontName = info.postscriptFontName?.let { "${it.substringBefore('-')}-${style.replace(" ", "")}" },
-                other = info.other.filterNot { it.first in NAMES_THE_STYLE },
-            )
-        }.withWeightClass(weight)
+    ) = info
+        .copy(
+            styleName = style,
+            openTypeNamePreferredSubfamilyName = info.openTypeNamePreferredSubfamilyName?.let { style },
+            postscriptFontName = info.postscriptFontName?.let { "${it.substringBefore('-')}-${style.replace(" ", "")}" },
+            other = info.other.filterNot { it.first in NAMES_THE_STYLE },
+        ).withWeightClass(weight)
+
+    /**
+     * [info] called [style]. A style name that names a weight sets the weight with it, `Bold` 700, since a menu, a page that asks for bold and the
+     * slider between weights all go by the number; one that does not ([weightOfStyleName]) leaves it as it is.
+     */
+    fun restyled(
+        info: UfoFontInfo,
+        style: String,
+    ): UfoFontInfo = namedAfter(info, style, weightOfStyleName(style) ?: info.weight())
 
     /** Facts that would still say the old style in a copy; a compiler works each out from the style name when it is not stated. */
     private val NAMES_THE_STYLE =

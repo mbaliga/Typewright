@@ -101,11 +101,11 @@ class ProjectFormatTest {
     }
 
     @Test
-    fun theStyleSaysWhereItCameFromAndOnlyADetectedOneIsOurHeuristic() {
+    fun theStyleSaysWhereItCameFromAndOnlyADetectedOneIsOurOwnEstimate() {
         assertEquals("confirmed by you", ProjectStyle("sans-geometric", StyleOrigin.CONFIRMED).provenance)
         assertEquals("declared by you", geometric.provenance)
         val detected = ProjectStyle("sans-geometric", StyleOrigin.DETECTED)
-        assertEquals("read from your letters by our heuristic", detected.provenance)
+        assertEquals("read from your letters by our own estimate", detected.provenance)
         assertTrue(detected.isHeuristic && !geometric.isHeuristic)
         assertEquals("Geometric sans", geometric.name)
     }

@@ -20,6 +20,7 @@ import com.asoc.candlepunch.project.FontCommand
 import com.asoc.candlepunch.project.FontWeights
 import com.asoc.candlepunch.project.LineUpOutlines
 import com.asoc.candlepunch.project.Master
+import com.asoc.candlepunch.project.OpenOnWeight
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.RemoveMaster
 import com.asoc.candlepunch.project.WeightMatch
@@ -66,7 +67,7 @@ internal class WeightsActions(
         scope.launch {
             val font = session.state.value.font
             val from = FontWeights.nearest(font, weight) ?: return@launch
-            val master = FontWeights.copyOf(from, weight, session.freeMasterPath(styleNameOf(weight)))
+            val master = FontWeights.copyOf(font, from, weight, session.freeMasterPath(styleNameOf(weight)))
             if (perform(AddMaster(master), "${master.styleName} is a copy of ${from.styleName} for now. Draw it letter by letter.")) {
                 session.openMaster(master.id)
             }
@@ -118,6 +119,11 @@ internal class WeightsActions(
         ) {
             session.openMaster(master.id)
         }
+    }
+
+    /** Makes [master] the weight the font opens on: what an app shows when it asks for none, and what the others are matched with. */
+    fun openOn(master: Master) {
+        perform(OpenOnWeight(master.id), "The font opens on ${master.styleName} now.")
     }
 
     fun remove(master: Master) {

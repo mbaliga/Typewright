@@ -149,7 +149,12 @@ private fun WeightRow(
                     )
                 }
             name(open && !alone)
-            if (open && !alone && !master.isDefault) ActionLink("Remove", texture, onClick = { actions.remove(master) })
+            if (!alone && master.id == font.defaultMaster?.id) {
+                BasicText("The font opens on this one", style = sentenceStyle(texture.muted.toColor(), size = 11.5))
+            } else if (open && !alone) {
+                ActionLink("Open the font on this one", texture, onClick = { actions.openOn(master) })
+                ActionLink("Remove", texture, onClick = { actions.remove(master) })
+            }
         }
     }
 }

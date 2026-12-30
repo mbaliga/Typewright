@@ -112,7 +112,7 @@ private fun overshootFinding(
             "'$glyphName' is flat-topped/flat-bottomed at $side ($lineName, $lineValue) by design: overshoot does not apply here."
         } else {
             "'$glyphName' has no overshoot: its $side sits exactly on $lineName ($lineValue). A round $side usually " +
-                "reads better a few units beyond the line (about 6-20 units at 1000 UPM is typical -- our heuristic, " +
+                "reads better a few units beyond the line (about 6-20 units at 1000 UPM is typical -- our own estimate, " +
                 "docs/RESEARCH_font_quality.md)."
         }
     return OvershootFinding(glyphName, contourIndex, lineName, lineValue, isFlat, message)

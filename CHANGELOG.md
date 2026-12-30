@@ -12,6 +12,18 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **Google Fonts' folder never calls a font open that is not.** Its metadata and its request named the Open Font License whatever the font
+  itself stated. The folder now waits until the font is under that licence, which one press on Ship can choose, and the text is written from
+  what the font says.
+- **A font that began as a Light gets its Regular.** Adding one was refused, with a sentence about a glyph. Any drawn weight can now be the
+  one the font opens on, so the first can also be taken out.
+- **An italic is not taken in as an upright weight.** It is refused, with the way to open it as a font of its own.
+- **Renaming in Font info renames the whole font.** The family's name changes in every place that holds it and in every weight, and a style
+  name that is a weight sets the weight with it.
+- **An undo shows what it undid.** When the change was in another letter or another weight, Draw goes there and says what it was; Space says it too.
+- A name that is long only for Google Fonts no longer stops a font under your own licence. A letter traced again keeps the white that was set
+  on both its sides. A project open in another window is not deleted. "Save a font to try" keeps what the font says about embedding. Labels
+  are never smaller than 10 sp, and our own estimates are called that.
 - **A letter drawn partly from another letter is safe.** A UFO can keep an Ø as an O with a bar drawn beside it. Such a letter is opened as one
   drawing, and its file now says so from the first save. It still pointed at the O, so renaming the O left a project that did not open, and
   redrawing the O gave a font that did not look like the screen.

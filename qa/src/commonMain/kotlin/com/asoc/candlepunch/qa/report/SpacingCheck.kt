@@ -17,7 +17,10 @@ private fun UfoProject.drawnLetters(): List<Glyph> =
  * to be like that, and one with only a few letters says nothing yet.
  */
 fun oneWidthForAll(project: UfoProject): Int? {
-    val fixed = project.fontInfo.other.firstOrNull { it.first == "postscriptIsFixedPitch" }?.second
+    val fixed =
+        project.fontInfo.other
+            .firstOrNull { it.first == "postscriptIsFixedPitch" }
+            ?.second
     if ((fixed as? PlistValue.PBoolean)?.value == true) return null
     val letters = project.drawnLetters()
     if (letters.size < FEW_LETTERS) return null

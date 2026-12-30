@@ -257,6 +257,7 @@ class ShipController(
             forGoogleFonts = request.mode == ShipMode.GOOGLE_FONTS,
             embeddingStated = request.subject.facts.embeddingStated,
             judged = request.judged,
+            licence = request.subject.facts.licence,
         )
 
     /**

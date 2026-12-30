@@ -139,6 +139,6 @@ object NotMeasured {
                 "terminal style, composite completeness or whether an italic was drawn rather than slanted. " +
                 "Those checks are not built, so they are not in the count.",
             "Point counts are judged against real faces and say how many. Every other threshold is either a published " +
-                "rule or marked as our heuristic on the item that uses it.",
+                "rule or marked as our own estimate on the item that uses it.",
         )
 }
