@@ -515,7 +515,12 @@ class ShipController(
                     )
                 }
             val own = ownUfosIn(plan, request)
-            val drafts = request.subject.note(DRAFTS_NOTE).orEmpty().lines().filterTo(LinkedHashSet()) { it.isNotBlank() }
+            val drafts =
+                request.subject
+                    .note(DRAFTS_NOTE)
+                    .orEmpty()
+                    .lines()
+                    .filterTo(LinkedHashSet()) { it.isNotBlank() }
             val kept = writtenByHand(plan, request.target.writer, drafts)
             val report =
                 try {
@@ -637,7 +642,12 @@ private suspend fun leftBehind(
     val ours = { path: String -> own.any { path.startsWith("$it/") } }
     val inUfo = { path: String -> plan.ownedDirectories.any { path.startsWith("$it/") } }
     val now = plan.files.keys.filter { !ours(it) && (!inUfo(it) || it.endsWith(UFO_MARK)) }
-    val notes = request.subject.note(WRITTEN_NOTE).orEmpty().lines().filter { '\t' in it }
+    val notes =
+        request.subject
+            .note(WRITTEN_NOTE)
+            .orEmpty()
+            .lines()
+            .filter { '\t' in it }
     val (here, elsewhere) = notes.partition { it.substringBefore('\t') == label }
     val left =
         here

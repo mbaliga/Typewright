@@ -66,6 +66,8 @@ class SpaceEditorTest {
         assertEquals(40, session.glyph("n").sidebearings()!!.left)
         assertIs<SpaceOutcome.Done>(editor.setGlyphField(SpaceField.ADVANCE, "n", 500))
         assertEquals(500, session.glyph("n").advanceWidth)
+        assertIs<SpaceOutcome.Refused>(editor.setGlyphField(SpaceField.ADVANCE, "n", -20), "no letter is narrower than nothing")
+        assertEquals(500, session.glyph("n").advanceWidth)
         assertEquals(3, session.undoSteps(), "one undo step for each of the three")
     }
 

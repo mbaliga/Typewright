@@ -139,6 +139,23 @@ object TraceFlow {
             }
 
     /**
+     * [sources] with each drawing under the name its letter has in [master]. A sheet calls a one `one`, and a font that was opened from a file
+     * may call it `uni0031`: the drawing is for that letter, and a second one for the same character would stop every build.
+     */
+    fun inTheFontsNames(
+        sources: List<TraceSource>,
+        master: Master?,
+    ): List<TraceSource> {
+        val glyphs = master?.ufo?.glyphs.orEmpty()
+        val names = glyphs.mapTo(HashSet()) { it.name }
+        return sources.map { source ->
+            val code = source.codePoint
+            if (code == null || source.glyphName in names) return@map source
+            glyphs.firstOrNull { code in it.unicodes }?.let { source.of(it.name) } ?: source
+        }
+    }
+
+    /**
      * What Accept sends the project for [source]'s glyph: the outline replaced and the glyph approved, as one history entry. A
      * glyph the font does not have yet is added first (with its code point, and the advance the trace suggests), in the same
      * entry. A Latin letter gets the sides its shape asks for, and the letters before it follow ([ScanSpacing]): its box says nothing

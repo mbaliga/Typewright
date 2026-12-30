@@ -14,6 +14,7 @@ import kotlin.math.atan2
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
@@ -48,15 +49,18 @@ data class SvgFrame(
  * the picture; when the file's `viewBox` has the template's size ([template]) but a different corner, the difference is taken
  * out, so the baseline lands where it was. A file whose size differs is read as it stands and says so.
  *
- * Read: `path` (every command, including arcs), `rect`, `circle`, `ellipse`, `polygon`, with `transform` on any element or
- * group. Left out, because they are not part of a glyph: the `guides` and `reference_delete_me` groups, text, `defs`, and a
- * shape with no fill (a stroke, which a font cannot hold; the note says to run Outline Stroke).
- * A shape has no fill when its `fill` is `none` by attribute, by `style="..."`, by a class in a `<style>` block, or by a
- * group it sits in.
+ * Read: `path` (every command, including arcs), `rect` with its rounded corners, `circle`, `ellipse`, `polygon` and a filled `polyline`,
+ * with `transform` on any element or group. Left out, because they are not part of a glyph: the `guides` and `reference_delete_me` groups,
+ * text, `defs`, what is hidden (`display`, `visibility` or an opacity of 0), and strokes, which a font cannot hold: a shape with no fill, and
+ * the stroke round a filled one. The notes say how many and to run Outline Stroke.
+ * What holds for a shape can stand in an attribute, in `style="..."`, in a class of a `<style>` block, or on a group it sits in.
  */
 object SvgDrawingReader {
     /** An arc is cut into cubic pieces of at most a quarter turn, where a cubic follows a circle to about one part in ten thousand. */
     private const val ARC_SEGMENT_QUARTER = PI / 2.0
+
+    /** How long the handles of a quarter turn are, against its radius. */
+    private const val QUARTER_HANDLE = 0.5522847498307936
 
     fun read(
         text: String,
@@ -88,15 +92,21 @@ object SvgDrawingReader {
 
         val contours = mutableListOf<List<Seg>>()
         var strokeOnly = 0
+        var alsoStroked = 0
+        var hidden = 0
+        val unread = LinkedHashMap<String, Int>()
         val styles = SvgStyles(tokens.filterIsInstance<XmlToken.Text>().joinToString("\n") { it.text })
 
-        // One frame per open element: the matrix that applies inside it, whether it or an element above it is left out, and the
-        // fill it gives its children (fill is inherited, so a group with fill:none makes every shape inside it a stroke).
+        // One frame per open element: the matrix that applies inside it, whether it or an element above it is left out or not drawn, and
+        // what it hands down to its children (a group with fill:none makes every shape inside it a stroke).
         class Frame(
             val name: String,
             val matrix: Matrix,
             val skipped: Boolean,
+            val hidden: Boolean,
             val fill: String?,
+            val stroke: String?,
+            val visibility: String?,
         )
         val frames = ArrayDeque<Frame>()
         for (token in tokens) {
@@ -106,19 +116,42 @@ object SvgDrawingReader {
                     val matrix =
                         (parent?.matrix ?: Matrix.IDENTITY) * (token.attributes["transform"]?.let { parseTransform(it) } ?: Matrix.IDENTITY)
                     val skipped = (parent?.skipped ?: false) || token.name in SKIPPED || token.attributes["id"] in SKIPPED_IDS
-                    // A style attribute beats the style sheet, which beats the fill attribute; none of them: the parent's.
-                    val own =
-                        token.attributes["style"]?.let { SvgStyles.fillIn(it) }
-                            ?: styles.fillOf(token.name, token.attributes)
-                            ?: token.attributes["fill"]?.trim()?.lowercase()
-                    val fill = if (own == null || own == "inherit") parent?.fill else own
-                    if (!token.selfClosing) frames.addLast(Frame(token.name, matrix, skipped, fill))
+                    // A style attribute beats the style sheet, which beats the attribute of that name; none of them: the parent's.
+                    val declared = token.attributes["style"]?.let { SvgStyles.declared(it) }.orEmpty()
+
+                    fun said(property: String): String? =
+                        declared[property]
+                            ?: styles.of(property, token.name, token.attributes)
+                            ?: token.attributes[property]?.trim()?.lowercase()
+
+                    fun inherited(
+                        property: String,
+                        above: String?,
+                    ): String? = said(property).let { if (it == null || it == "inherit") above else it }
+                    val fill = inherited("fill", parent?.fill)
+                    val stroke = inherited("stroke", parent?.stroke)
+                    val visibility = inherited("visibility", parent?.visibility)
+                    // Nothing inside a group that is not shown is shown; visibility a shape can take back for itself.
+                    val gone = (parent?.hidden ?: false) || said("display") == "none" || isNothing(said("opacity"))
+                    if (!token.selfClosing) frames.addLast(Frame(token.name, matrix, skipped, gone, fill, stroke, visibility))
+                    if (token.name in UNREAD && parent?.skipped != true && !gone) unread[token.name] = (unread[token.name] ?: 0) + 1
                     if (skipped) continue
-                    val shape = shapeOf(token, matrix) ?: continue
-                    if (fill == "none") {
-                        strokeOnly++
-                    } else {
-                        contours += shape
+                    val line = token.name == "line"
+                    val shape = if (line) null else shapeOf(token, matrix) ?: continue
+                    val strokes = stroke != null && stroke != "none" && !isNothing(said("stroke-width"))
+                    when {
+                        gone || visibility == "hidden" || visibility == "collapse" -> {
+                            hidden++
+                        }
+
+                        shape == null || fill == "none" || isNothing(said("fill-opacity")) -> {
+                            if (strokes || !line) strokeOnly++
+                        }
+
+                        else -> {
+                            contours += shape
+                            if (strokes) alsoStroked++
+                        }
                     }
                 }
 
@@ -130,8 +163,17 @@ object SvgDrawingReader {
             }
         }
         if (strokeOnly > 0) {
-            notes += "${plural(strokeOnly, "shape")} had no fill and was left out. A font holds filled shapes only: run Outline Stroke " +
+            notes += "${plural(strokeOnly, "shape")} had no fill and ${if (strokeOnly == 1) "was" else "were"} left out. A font holds filled shapes only: run Outline Stroke " +
                 "in your vector tool before exporting."
+        }
+        if (alsoStroked > 0) {
+            notes += "${plural(alsoStroked, "filled shape")} also had a stroke round it, which was left out, so it is thinner here than " +
+                "in your drawing. Run Outline Stroke before exporting to keep it."
+        }
+        if (hidden > 0) notes += "${plural(hidden, "hidden shape")} ${if (hidden == 1) "was" else "were"} left out."
+        for ((name, count) in unread) {
+            val (one, several, how) = UNREAD.getValue(name)
+            notes += (if (count == 1) "1 $one was" else "$count $several were") + " left out. $how"
         }
         if (contours.isEmpty() && strokeOnly > 0) {
             return SvgReading.Failure(
@@ -152,6 +194,14 @@ object SvgDrawingReader {
     // ---- shapes -----------------------------------------------------------------------------------
 
     private val SKIPPED = setOf("defs", "text", "title", "desc", "style", "metadata", "clipPath", "mask", "pattern", "symbol", "marker")
+
+    /** What a drawing may hold that is not read, as it is called in a note, and what the person can do about it. */
+    private val UNREAD =
+        mapOf(
+            "text" to Triple("piece of text", "pieces of text", "Turn text into outlines before exporting."),
+            "use" to Triple("linked copy", "linked copies", "Unlink or expand copies before exporting."),
+            "image" to Triple("picture", "pictures", "A font holds outlines only: trace a picture as a photo instead."),
+        )
     private val SKIPPED_IDS = setOf("guides", "reference_delete_me")
 
     /** A shape element as subpaths in the file's coordinates after [matrix], each a list of segments; null for an element that is no shape. */
@@ -172,7 +222,18 @@ object SvgDrawingReader {
                     val w = number("width")
                     val h = number("height")
                     if (w <= 0.0 || h <= 0.0) return null
-                    listOf(polygon(listOf(P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h))))
+                    // Corners are rounded by rx and ry; one alone holds for both, and neither goes past the middle of a side.
+                    val across = element.attributes["rx"]?.let { parseNumber(it) }?.takeIf { it >= 0.0 }
+                    val down = element.attributes["ry"]?.let { parseNumber(it) }?.takeIf { it >= 0.0 }
+                    val rx = min(across ?: down ?: 0.0, w / 2)
+                    val ry = min(down ?: across ?: 0.0, h / 2)
+                    listOf(
+                        if (rx > 0.0 && ry > 0.0) {
+                            roundedRect(x, y, w, h, rx, ry)
+                        } else {
+                            polygon(listOf(P(x, y), P(x + w, y), P(x + w, y + h), P(x, y + h)))
+                        },
+                    )
                 }
 
                 "circle" -> {
@@ -188,7 +249,7 @@ object SvgDrawingReader {
                     listOf(ellipse(number("cx"), number("cy"), rx, ry))
                 }
 
-                "polygon" -> {
+                "polygon", "polyline" -> {
                     val n = numbers(element.attributes["points"] ?: return null)
                     if (n.size < 6) return null
                     listOf(polygon(List(n.size / 2) { P(n[2 * it], n[2 * it + 1]) }))
@@ -203,13 +264,37 @@ object SvgDrawingReader {
 
     private fun polygon(points: List<P>): List<Seg> = points.indices.map { Seg.Line(points[it], points[(it + 1) % points.size]) }
 
+    private fun roundedRect(
+        x: Double,
+        y: Double,
+        w: Double,
+        h: Double,
+        rx: Double,
+        ry: Double,
+    ): List<Seg> {
+        val right = x + w
+        val bottom = y + h
+        val kx = rx * (1 - QUARTER_HANDLE)
+        val ky = ry * (1 - QUARTER_HANDLE)
+        return listOf(
+            Seg.Line(P(x + rx, y), P(right - rx, y)),
+            Seg.Cubic(P(right - rx, y), P(right - kx, y), P(right, y + ky), P(right, y + ry)),
+            Seg.Line(P(right, y + ry), P(right, bottom - ry)),
+            Seg.Cubic(P(right, bottom - ry), P(right, bottom - ky), P(right - kx, bottom), P(right - rx, bottom)),
+            Seg.Line(P(right - rx, bottom), P(x + rx, bottom)),
+            Seg.Cubic(P(x + rx, bottom), P(x + kx, bottom), P(x, bottom - ky), P(x, bottom - ry)),
+            Seg.Line(P(x, bottom - ry), P(x, y + ry)),
+            Seg.Cubic(P(x, y + ry), P(x, y + ky), P(x + kx, y), P(x + rx, y)),
+        ).filter { it is Seg.Cubic || it.start != it.end }
+    }
+
     private fun ellipse(
         cx: Double,
         cy: Double,
         rx: Double,
         ry: Double,
     ): List<Seg> {
-        val k = 0.5522847498307936
+        val k = QUARTER_HANDLE
         val right = P(cx + rx, cy)
         val bottom = P(cx, cy + ry)
         val left = P(cx - rx, cy)
@@ -685,6 +770,9 @@ object SvgDrawingReader {
     internal fun numbers(text: String): List<Double> = NUMBER.findAll(text).mapNotNull { it.value.toDoubleOrNull() }.toList()
 
     private fun parseNumber(text: String): Double? = NUMBER.find(text)?.value?.toDoubleOrNull()
+
+    /** Whether [value] is a number and that number is 0, as in `opacity:0`. */
+    private fun isNothing(value: String?): Boolean = value != null && parseNumber(value) == 0.0
 
     private fun fmt(x: Double): String = x.roundToInt().toString()
 

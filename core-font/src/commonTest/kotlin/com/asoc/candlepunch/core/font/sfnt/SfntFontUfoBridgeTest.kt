@@ -206,4 +206,25 @@ class SfntFontUfoBridgeTest {
         assertEquals(44 to 0, read.getValue("n").count().let { it.onCurveEquivalent to it.offCurve })
         assertEquals(1252 to 0, read.getValue("H").count().let { it.onCurveEquivalent to it.offCurve })
     }
+
+    @Test
+    fun theMarksOfACodeFontAndOfTypoLineSpacingComeAlong() {
+        val bytes = HyleDecoRegularTtfBase64.bytes.copyOf()
+        val tables = readSfntTableDirectory(bytes)
+        val os2 = checkNotNull(tables["OS/2"]).offset
+        val panose = listOf(2, 0, 0, 9, 0, 0, 0, 0, 0, 0)
+        panose.forEachIndexed { i, n -> bytes[os2 + PANOSE_AT + i] = n.toByte() }
+        bytes[os2 + SELECTION_AT + 1] = 0xC0.toByte()
+        bytes[checkNotNull(tables["post"]).offset + FIXED_PITCH_AT] = 1
+        val other = readSfntFontInfo(bytes).other.toMap()
+        assertEquals(PlistValue.PBoolean(true), other["postscriptIsFixedPitch"])
+        assertEquals(PlistValue.PArray(panose.map { PlistValue.PInteger(it.toLong()) }), other["openTypeOS2Panose"])
+        assertEquals(PlistValue.PArray(listOf(PlistValue.PInteger(7))), other["openTypeOS2Selection"])
+    }
+
+    private companion object {
+        const val PANOSE_AT = 32
+        const val SELECTION_AT = 62
+        const val FIXED_PITCH_AT = 15
+    }
 }

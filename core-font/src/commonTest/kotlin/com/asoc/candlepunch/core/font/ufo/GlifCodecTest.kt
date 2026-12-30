@@ -231,7 +231,12 @@ class GlifCodecTest {
               <point x="60" y="0" type="curve"/>
             </contour></outline></glyph>
             """.trimIndent()
-        val points = parseGlif(glif).contours.single().points.map { it.point }
+        val points =
+            parseGlif(glif)
+                .contours
+                .single()
+                .points
+                .map { it.point }
         assertEquals(listOf(Point(0, 0), Point(20, 40), Point(40, 40), Point(60, 0)), points.take(4), "the handles of the same curve")
         assertEquals(listOf(Point(60, 0), Point(0, 0)), points.drop(4), "and the way back is straight")
     }

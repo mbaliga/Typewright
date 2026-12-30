@@ -285,4 +285,35 @@ class FontInfoRulesTest {
         assertEquals(FontInfoField.LICENCE_TEXT, FontInfoRules.landing(FontInfoTarget.LICENCE, blank.copy(copyright = "Copyright 2026 X")))
         assertNotNull(FontInfoField.entries.firstOrNull { it == FontInfoRules.landing(FontInfoTarget.LICENCE, blank) })
     }
+
+    @Test
+    fun roomOnWindowsGrowsToTheLettersAndNeverShrinks() {
+        assertNull(FontInfoRules.windowsRoom(blank))
+        val tight = blank.copy(openTypeOS2WinAscent = 700, openTypeOS2WinDescent = 300)
+        assertEquals(700 to 300, FontInfoRules.windowsRoom(tight))
+        val roomy = assertIs<FontInfoChange.Set>(FontInfoRules.withRoomFor(tight, lowest = -210, highest = 940)).info
+        assertEquals(940 to 300, FontInfoRules.windowsRoom(roomy), "taller above; below had more than enough")
+        assertIs<FontInfoChange.Unchanged>(FontInfoRules.withRoomFor(roomy, lowest = -210, highest = 940))
+    }
+
+    @Test
+    fun theMonospacedMarkIsMadeInBothPlacesAndTakenAwayAgain() {
+        val latin = listOf(2L, 11, 5, 3, 0, 0, 0, 0, 0, 0)
+
+        fun with(numbers: List<Long>) =
+            blank.copy(other = listOf("openTypeOS2Panose" to PlistValue.PArray(numbers.map { PlistValue.PInteger(it) })))
+
+        fun numbers(info: UfoFontInfo) =
+            assertIs<PlistValue.PArray>(info.other.toMap()["openTypeOS2Panose"]).items.map { (it as PlistValue.PInteger).value }
+        val marked = FontInfoRules.markedMonospaced(blank, true)
+        assertTrue(FontInfoRules.isMonospaced(marked))
+        assertEquals(listOf(2L, 0, 0, 9, 0, 0, 0, 0, 0, 0), numbers(marked))
+        assertEquals(listOf(2L, 11, 5, 9, 0, 0, 0, 0, 0, 0), numbers(FontInfoRules.markedMonospaced(with(latin), true)), "the rest stays")
+        val symbols = listOf(5L) + List(9) { 1L }
+        assertEquals(symbols, numbers(FontInfoRules.markedMonospaced(with(symbols), true)), "in a symbol font that number means something else")
+        val taken = FontInfoRules.markedMonospaced(marked, false)
+        assertTrue(!FontInfoRules.isMonospaced(taken))
+        assertEquals(0L, numbers(taken)[3])
+        assertEquals(marked, FontInfoRules.markedMonospaced(marked, true))
+    }
 }

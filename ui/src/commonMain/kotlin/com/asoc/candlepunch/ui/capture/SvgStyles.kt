@@ -3,8 +3,8 @@
 package com.asoc.candlepunch.ui.capture
 
 /**
- * The part of CSS an SVG drawing uses to say whether a shape is filled: the `fill` of a `style="..."` attribute and of the rules in a
- * `<style>` element. Inkscape writes `style="fill:none;stroke:#000"` on each shape; Illustrator writes `.cls-1{fill:none;...}` in a
+ * The part of CSS an SVG drawing uses to say whether a shape is drawn and filled: the properties of a `style="..."` attribute and of the
+ * rules in a `<style>` element. Inkscape writes `style="fill:none;stroke:#000"` on each shape; Illustrator writes `.cls-1{fill:none;...}` in a
  * `<style>` block and gives the shape a class. Only simple selectors are read (`tag`, `.class`, `#id` and combinations of these, in
  * comma lists); a rule with a descendant or child selector is not, and a shape that depends on one reads as filled.
  */
@@ -15,7 +15,7 @@ internal class SvgStyles(
         val tag: String?,
         val classes: List<String>,
         val id: String?,
-        val fill: String,
+        val says: Map<String, String>,
         val order: Int,
     ) {
         val specificity: Int get() = (if (id != null) ID_WEIGHT else 0) + classes.size * CLASS_WEIGHT + (if (tag != null) 1 else 0)
@@ -24,10 +24,11 @@ internal class SvgStyles(
     private val rules: List<Rule> = parse(css)
 
     /**
-     * The `fill` this element is given by the style sheet, lower-case; null when no rule gives it one. The most specific rule wins,
-     * and the later of two equally specific ones.
+     * What the style sheet gives this element for [property] (`fill`), lower-case; null when no rule gives it one. The most specific rule
+     * wins, and the later of two equally specific ones.
      */
-    fun fillOf(
+    fun of(
+        property: String,
         name: String,
         attributes: Map<String, String>,
     ): String? {
@@ -36,11 +37,13 @@ internal class SvgStyles(
         val id = attributes["id"]
         return rules
             .filter { r ->
-                (r.tag == null || r.tag == name) &&
+                property in r.says &&
+                    (r.tag == null || r.tag == name) &&
                     r.classes.all { it in classes } &&
                     (r.id == null || r.id == id)
             }.maxWithOrNull(compareBy<Rule> { it.specificity }.thenBy { it.order })
-            ?.fill
+            ?.says
+            ?.get(property)
     }
 
     companion object {
@@ -48,21 +51,21 @@ internal class SvgStyles(
         private const val CLASS_WEIGHT = 10
         private val SIMPLE = Regex("^([A-Za-z][A-Za-z0-9_-]*)?((?:\\.[A-Za-z0-9_-]+)*)(#[A-Za-z0-9_-]+)?$")
 
-        /** The `fill` value written in a declaration list such as `fill:none;stroke:#000`, lower-case; null when it has none. */
-        fun fillIn(declarations: String): String? {
-            var found: String? = null
+        /** The properties of a declaration list such as `fill:none;stroke:#000`, lower-case; the later of two for one property holds. */
+        fun declared(declarations: String): Map<String, String> {
+            val found = LinkedHashMap<String, String>()
             for (declaration in declarations.split(';')) {
                 val colon = declaration.indexOf(':')
                 if (colon < 0) continue
-                if (declaration.substring(0, colon).trim().lowercase() != "fill") continue
-                found =
+                val value =
                     declaration
                         .substring(colon + 1)
                         .substringBefore("!important")
                         .trim()
                         .lowercase()
+                if (value.isNotEmpty()) found[declaration.substring(0, colon).trim().lowercase()] = value
             }
-            return found?.takeIf { it.isNotEmpty() }
+            return found
         }
 
         private fun parse(css: String): List<Rule> {
@@ -88,14 +91,15 @@ internal class SvgStyles(
                 val body = rest.substring(open + 1, close)
                 rest = rest.substring(close + 1)
                 if (selectors.trimStart().startsWith("@")) continue
-                val fill = fillIn(body) ?: continue
+                val says = declared(body)
+                if (says.isEmpty()) continue
                 for (selector in selectors.split(',')) {
                     val match = SIMPLE.matchEntire(selector.trim()) ?: continue
                     val tag = match.groupValues[1].ifEmpty { null }
                     val classes = match.groupValues[2].split('.').filter { it.isNotEmpty() }
                     val id = match.groupValues[3].removePrefix("#").ifEmpty { null }
                     if (tag == null && classes.isEmpty() && id == null) continue
-                    out += Rule(tag, classes, id, fill, out.size)
+                    out += Rule(tag, classes, id, says, out.size)
                 }
             }
             return out

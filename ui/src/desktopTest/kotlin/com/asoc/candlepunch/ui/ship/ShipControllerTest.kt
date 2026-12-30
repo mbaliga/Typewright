@@ -24,6 +24,7 @@ import com.asoc.candlepunch.qa.LayerOneRuntime
 import com.asoc.candlepunch.qa.report.CheckReport
 import com.asoc.candlepunch.qa.report.Severity
 import com.asoc.candlepunch.qa.report.buildCheckReport
+import com.asoc.candlepunch.qa.ship.ShipFacts
 import com.asoc.candlepunch.qa.ship.ShipMode
 import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter

@@ -139,7 +139,7 @@ fun reviewUfoFolder(
                 folderName,
                 ufo,
                 audit,
-                reportFor(ImportFormat.UFO, ufo, ufoNotes(files, otherEntries)),
+                reportFor(ImportFormat.UFO, ufo, ufoNotes(files, otherEntries) + listOfNotNull(sharedCharacters(ufo))),
                 folderName.takeIf { whole == null },
                 siblings,
                 whole,
@@ -293,6 +293,9 @@ private fun fontFileNotes(
         ) {
             add("The font's kerning could not be read, so the project starts with none.")
         }
+        if ("kern" in font.tableTags && font.gpos?.kerning?.isEmpty() == true) {
+            add("The font keeps its kerning in an old table (kern) that is not read, so the project starts with none.")
+        }
         font.gpos
             ?.unread
             ?.let(::positioningNote)
@@ -318,6 +321,20 @@ private fun positioningNote(unread: Set<String>): String? {
 
 /** The glyph lib keys that are this app's own, which a saved glyph keeps. */
 private val OWN_GLYPH_LIB_KEYS = listOf(LINE_CONTOUR_FORMAT_LIB_KEY, FORMER_LINE_CONTOUR_FORMAT_LIB_KEY)
+
+/** What to say where two letters of [ufo] are both given to one character, which no font can hold; null where none are. */
+private fun sharedCharacters(ufo: UfoProject): String? {
+    val twice =
+        ufo.glyphs
+            .flatMap { glyph -> glyph.unicodes.distinct().map { it to glyph.name } }
+            .groupBy({ it.first }, { it.second })
+            .filterValues { it.size > 1 }
+    val (code, names) = twice.entries.minByOrNull { it.key } ?: return null
+    val more = if (twice.size > 1) ", and ${twice.size - 1} more like it" else ""
+    val character = "U+" + code.toString(16).uppercase().padStart(4, '0')
+    return "One character is given to two letters: $character to ${names.joinToString(" and ")}$more. " +
+        "A font can only bring up one of them, so no build works until one is renamed or deleted, in Draw."
+}
 
 private val FEATURE_INCLUDE = Regex("""(?m)^\s*include\s*\(""")
 

@@ -709,4 +709,16 @@ class ProjectImporterTest {
         assertTrue(notes("languagesystem DFLT dflt;\ninclude(../shared.fea);\n").any { "include()" in it })
         assertTrue(notes("# include(../shared.fea)\n").none { "include()" in it })
     }
+
+    @Test
+    fun aUfoWithTwoLettersForOneCharacterSaysSo() {
+        val sound = Fixtures.ufoProject(listOf("A", "B"))
+        val twice = sound.copy(glyphs = sound.glyphs.map { it.copy(unicodes = listOf(0x41)) })
+        val notes = { ufo: UfoProject ->
+            assertIs<ImportReview.Ready>(reviewUfoFolder("Fixture-Regular.ufo", writeUfoProject(ufo))).candidate.report.notes
+        }
+        val said = notes(twice).single { "two letters" in it }
+        assertTrue("U+0041 to A and B" in said, said)
+        assertTrue(notes(sound).none { "two letters" in it })
+    }
 }

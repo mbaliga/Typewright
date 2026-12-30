@@ -3637,12 +3637,10 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     brief asked, though D19 says the explorer wins where they disagree on look. Confirm which, and amend the other.
     Owner: Madhav.
 
-184. **Font info cannot set fsSelection bit 7 or the Windows metrics (Check fix pass).** The Metrics item warns when
-    "use typo metrics" is not set and fails when the Windows ascent and descent cut off ink, but Font info edits
-    only ascender, descender, cap height, x-height and line gap (an ascender or descender also moves the hhea and typo
-    values the font already states, so Google Fonts' "typo equals hhea" holds). A font drawn from scratch can clear
-    every Check fail from the page, but not the bit-7 warning. Decide whether Font info offers a "Use typo metrics"
-    switch, and whether the Windows ascent and descent are derived from the ink on Ship or typed. Owner: Madhav.
+184. **Font info has no switch for "use typo metrics" (fsSelection bit 7).** An opened font keeps the one it has, and one made here is built
+    without it, so the Metrics item warns. The Windows ascent and descent are settled: where a font states them and some letter goes past,
+    Font info offers to make room for the tallest and deepest letter of every weight, and where it states none the build works them out.
+    Decide whether a new font sets the bit by itself. Owner: Madhav.
 
 185. **A proprietary or other licence writes nothing, and Check can only pass the Open Font License route (Check fix
     pass).** Font info's OFL and Apache choices write the standard name-table lines (IDs 13 and 14); Proprietary and
@@ -4228,3 +4226,11 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     kept that way yet. Owner: lead.
 289. **What an earlier build left in a repository is named and not deleted**, since only the person knows whether somebody still links to it.
     Owner: lead.
+290. **What an SVG may hold and a font may not is left out and said, not guessed.** A stroke is never turned into an outline, because its joins,
+    ends and dashes are the drawing program's to work out; a half-transparent shape comes in whole. Clips and masks are not read,
+    and that is not said yet, because many programs put a clip round the whole page. Owner: lead.
+291. **A font is called monospaced on the person's word.** Font info offers the mark where nearly every letter has one width, and Check asks
+    about a font of twenty letters or more that all have it. Making one, with every letter set to one width at once, is not built.
+    Owner: lead.
+292. **A letter that only stands elsewhere between its sides is still a copy.** The weights compare the drawing and leave the spacing out, so a
+    Bold spaced by hand and never drawn still says so. Owner: lead.

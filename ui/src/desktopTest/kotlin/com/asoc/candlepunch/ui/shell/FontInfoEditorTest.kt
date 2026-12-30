@@ -222,4 +222,17 @@ class FontInfoEditorTest {
         assertEquals(designerBefore, info(session).openTypeNameDesigner)
         assertNotNull(info(session).familyName)
     }
+
+    @Test
+    fun markingAFontAsMonospacedAndMakingRoomAreOneStepEach() {
+        val session = session(blankWorkspace())
+        val editor = editor(session)
+        assertIs<FontInfoOutcome.Done>(editor.markMonospaced(true))
+        assertTrue(FontInfoRules.isMonospaced(info(session)))
+        assertIs<FontInfoOutcome.Unchanged>(editor.markMonospaced(true))
+        assertEquals(1, session.history.value.undoLabels.size)
+        assertTrue(session.undo())
+        assertTrue(!FontInfoRules.isMonospaced(info(session)))
+        assertIs<FontInfoOutcome.Unchanged>(editor.makeRoom(), "nothing is drawn in a blank font")
+    }
 }

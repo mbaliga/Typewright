@@ -195,6 +195,7 @@ class SpaceEditor(
                 }
 
                 SpaceField.ADVANCE -> {
+                    if (units < 0) return SpaceOutcome.Refused("A letter cannot be narrower than nothing.")
                     SetAdvance(ref, units)
                 }
 
@@ -481,7 +482,7 @@ class SpaceEditor(
         endScrub(commit = true)
         val count = kerning.kerning.values.sumOf { it.size }
         val result = session.execute(ReplaceKerning(master, kerning.groups, kerning.kerning))
-        return outcome(result, "", "The kerning is like this already.", note = "$count pairs are in. Undo takes them all out again.")
+        return outcome(result, "", "The kerning is like this already.", note = "The kerning is $count pairs now. Undo puts it back as it was.")
     }
 
     /** Gives every glyph of [bearings] its suggested sides, as one undo step; letters built on them move along. */

@@ -125,7 +125,9 @@ fun TraceScreen(
     val master = project?.master
     val font = project?.state?.font
     val sources =
-        remember(every, master?.id, font?.masters?.size) { CaptureLibrary.sourcesOf(CaptureLibrary.ofWeight(every, master, font)) }
+        remember(every, master?.id, font?.masters?.size, master?.ufo?.glyphs?.map { it.name }) {
+            TraceFlow.inTheFontsNames(CaptureLibrary.sourcesOf(CaptureLibrary.ofWeight(every, master, font)), master)
+        }
     val locked: (String) -> Boolean = { name -> master != null && project != null && TraceFlow.isLocked(project.state, master.id, name) }
     val done: (String) -> Boolean =
         { name -> master != null && project != null && (locked(name) || TraceFlow.isWorkedOn(project.state, master.id, name)) }

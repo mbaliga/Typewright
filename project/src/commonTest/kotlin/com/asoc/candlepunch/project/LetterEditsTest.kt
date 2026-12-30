@@ -163,13 +163,21 @@ class LetterEditsTest {
         val renamed = told.after(RenameGlyph(ref("A"), "my-letter"))
         val names = PlistValue.PArray(listOf(PlistValue.PString("my-letter"), PlistValue.PString("B")))
         assertEquals(listOf<PlistValue?>(names, names), renamed.skipped())
-        val first = renamed.masters.first().ufo.lib.other
+        val first =
+            renamed.masters
+                .first()
+                .ufo.lib.other
         assertEquals(PlistValue.PDict(listOf("my-letter" to PlistValue.PString("uni0041"))), first["public.postscriptNames"])
         assertEquals(lib["com.other.tool"], first["com.other.tool"], "another tool's own keys are not read, and not touched")
 
         val without = told.after(RemoveGlyph(ref("A")))
         val left = PlistValue.PArray(listOf(PlistValue.PString("B")))
         assertEquals(listOf<PlistValue?>(left, left), without.skipped())
-        assertEquals(PlistValue.PDict(emptyList()), without.masters.first().ufo.lib.other["public.postscriptNames"])
+        assertEquals(
+            PlistValue.PDict(emptyList()),
+            without.masters
+                .first()
+                .ufo.lib.other["public.postscriptNames"],
+        )
     }
 }

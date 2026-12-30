@@ -9,6 +9,7 @@ import com.asoc.candlepunch.core.font.weights.MatchProblem
 import com.asoc.candlepunch.core.font.weights.readDesignspace
 import com.asoc.candlepunch.core.font.weights.weightClass
 import com.asoc.candlepunch.core.font.weights.withWeightClass
+import com.asoc.candlepunch.core.geometry.ContourPoint
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.GlyphComponent
 import com.asoc.candlepunch.core.geometry.Point
@@ -388,26 +389,13 @@ class FontWeightsTest {
         assertEquals(drawn, copy.letters)
         assertNull(FontWeights.stillCopied(FontState(listOf(regular, bold), emptyMap()), regular))
         val (first, rest) = bold.ufo.glyphs.partition { it.name == drawn.first() }
-        val moved =
-            first.map { g ->
-                g.copy(
-                    contours =
-                        g.contours.map { c ->
-                            c.copy(
-                                points =
-                                    c.points.map {
-                                        it.copy(
-                                            point =
-                                                it.point.copy(
-                                                    x =
-                                                        it.point.x + 9,
-                                                ),
-                                        )
-                                    },
-                            )
-                        },
-                )
-            }
+
+        fun List<Glyph>.with(change: (Int, ContourPoint) -> ContourPoint): List<Glyph> =
+            map { g -> g.copy(contours = g.contours.map { c -> c.copy(points = c.points.mapIndexed(change)) }) }
+        val shifted = first.with { _, p -> p.copy(point = p.point.copy(x = p.point.x + 9)) }
+        val spaced = bold.copy(ufo = bold.ufo.copy(glyphs = shifted + rest))
+        assertEquals(true, FontWeights.stillCopied(FontState(listOf(regular, spaced), emptyMap()), spaced)?.all, "room at the side is no drawing")
+        val moved = first.with { i, p -> if (i == 0) p.copy(point = p.point.copy(x = p.point.x + 9)) else p }
         val begun = bold.copy(ufo = bold.ufo.copy(glyphs = moved + rest))
         val left = FontWeights.stillCopied(FontState(listOf(regular, begun), emptyMap()), begun)
         assertEquals(drawn.drop(1), left?.letters)

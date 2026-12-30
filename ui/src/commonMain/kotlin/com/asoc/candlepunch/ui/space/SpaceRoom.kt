@@ -146,7 +146,11 @@ fun SpaceRoom(
     // Text that was typed and not saved lies with the project, so that closing the app or opening another font loses none of it.
     LaunchedEffect(session, state) {
         if (session == null) return@LaunchedEffect
-        val saved = session.state.value.font.defaultMaster?.ufo?.kerningInfo?.features
+        val saved =
+            session.state.value.font.defaultMaster
+                ?.ufo
+                ?.kerningInfo
+                ?.features
         session.note(FEATURES_NOTE)?.let { state.restoreDraft(it, saved) }
         snapshotFlow { state.featuresDraft.takeIf { state.featuresDirty } }
             .distinctUntilChanged()

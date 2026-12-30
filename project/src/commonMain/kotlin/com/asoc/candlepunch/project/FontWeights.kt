@@ -18,6 +18,7 @@ import com.asoc.candlepunch.core.font.weights.weight
 import com.asoc.candlepunch.core.font.weights.weightOfStyleName
 import com.asoc.candlepunch.core.font.weights.withWeightClass
 import com.asoc.candlepunch.core.font.weights.writeDesignspace
+import com.asoc.candlepunch.core.geometry.Contour
 import com.asoc.candlepunch.core.geometry.Glyph
 import kotlin.math.abs
 
@@ -118,10 +119,34 @@ object FontWeights {
             .distinctBy { it.id }
             .map { other ->
                 val theirs = other.ufo.glyphs.associateBy { it.name }
-                CopiedLetters(other, drawn.filter { it.contours == theirs[it.name]?.contours }.map { it.name }, drawn.size)
+                CopiedLetters(
+                    other,
+                    drawn.filter { drawing -> theirs[drawing.name]?.let { sameDrawing(drawing, it) } == true }.map { it.name },
+                    drawn.size,
+                )
             }.maxByOrNull { it.letters.size }
             ?.takeIf { it.letters.isNotEmpty() }
     }
+
+    /** Whether [one] is drawn as [other] is, wherever each stands between its sides: room at the side is spacing, not drawing. */
+    private fun sameDrawing(
+        one: Glyph,
+        other: Glyph,
+    ): Boolean {
+        if (one.contours == other.contours) return true
+        val by = (one.contours.firstPoint() ?: return false) - (other.contours.firstPoint() ?: return false)
+        return one.contours ==
+            other.contours.map { contour ->
+                contour.copy(points = contour.points.map { it.copy(point = it.point.copy(x = it.point.x + by)) })
+            }
+    }
+
+    private fun List<Contour>.firstPoint(): Int? =
+        firstOrNull()
+            ?.points
+            ?.firstOrNull()
+            ?.point
+            ?.x
 
     /**
      * Why [read], a font opened from a file, cannot become a weight of [font], in a sentence, or null when it can. A weight comes from the same

@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
+import com.asoc.candlepunch.qa.report.widthOfNearlyAll
+import com.asoc.candlepunch.ui.check.ActionLink
 import com.asoc.candlepunch.ui.check.SegmentChip
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
@@ -190,6 +192,15 @@ private fun FontInfoPage(
                 editing,
                 requesters,
                 notice?.takeIf { it.section == FontInfoSection.METRICS }?.text,
+                onDone = { outcome ->
+                    val said =
+                        when (outcome) {
+                            is FontInfoOutcome.Done -> outcome.note
+                            is FontInfoOutcome.Unchanged -> outcome.reason
+                            is FontInfoOutcome.Refused -> outcome.message
+                        }
+                    notice = said?.let { Notice(FontInfoSection.METRICS, it) }
+                },
             ) { field, typed ->
                 commit(field, typed)
             }
@@ -247,6 +258,7 @@ private fun Metrics(
     editing: FontInfoField?,
     requesters: Map<FontInfoField, BringIntoViewRequester>,
     notice: String?,
+    onDone: (FontInfoOutcome) -> Unit,
     commit: (FontInfoField, String) -> String?,
 ) {
     val ascender = FontInfoRules.ascenderOf(info)
@@ -312,7 +324,52 @@ private fun Metrics(
             )
         }
         Muted(texture, "A number, or = and a name: =xheight, =capheight/2, =n.rsb+4.")
+        WindowsRoom(texture, editor, info, font, onDone)
+        OneWidth(texture, editor, info, font, onDone)
         notice?.let { Muted(texture, it) }
+    }
+}
+
+/** Said only where the font states a height for Windows that some letter goes past, with the way to put it right. */
+@Composable
+private fun WindowsRoom(
+    texture: CanvasTexture,
+    editor: FontInfoEditor,
+    info: UfoFontInfo,
+    font: ProjectFont,
+    onDone: (FontInfoOutcome) -> Unit,
+) {
+    val (above, below) = FontInfoRules.windowsRoom(info) ?: return
+    val (lowest, highest) = remember(font.master) { editor.inkReach() } ?: return
+    if (highest <= above && -lowest <= below) return
+    Muted(
+        texture,
+        "● Windows draws $above above the baseline and $below below it, and your letters reach $highest and ${-lowest}. " +
+            "The rest is cut off.",
+    )
+    ActionLink("Make room for every letter", texture, onClick = { onDone(editor.makeRoom()) })
+}
+
+/** The mark of a font whose letters all have one width: offered where they do, and taken away where it stands. */
+@Composable
+private fun OneWidth(
+    texture: CanvasTexture,
+    editor: FontInfoEditor,
+    info: UfoFontInfo,
+    font: ProjectFont,
+    onDone: (FontInfoOutcome) -> Unit,
+) {
+    val monospaced = FontInfoRules.isMonospaced(info)
+    val width = remember(font.master) { widthOfNearlyAll(font.master.ufo) }
+    if (monospaced) {
+        Muted(texture, "✓ Marked as monospaced, which is how programs know a font for code.")
+        ActionLink("Not monospaced", texture, onClick = { onDone(editor.markMonospaced(false)) })
+    } else if (width != null) {
+        Muted(
+            texture,
+            "Nearly every letter is $width wide. A font that is meant to be monospaced has to say so, or programs do not list it as one.",
+        )
+        ActionLink("Mark as monospaced", texture, onClick = { onDone(editor.markMonospaced(true)) })
     }
 }
 

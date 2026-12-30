@@ -125,7 +125,11 @@ object TraceRunner {
                 emptyList(),
                 drawn,
                 drawnCount,
-                "Your SVG already has its curves, so they are kept exactly as drawn: ${points(drawnCount)}.",
+                if (source.notes.isEmpty()) {
+                    "Your SVG already has its curves, so they are kept exactly as drawn: ${points(drawnCount)}."
+                } else {
+                    "Your SVG already has its curves, so they are kept: ${points(drawnCount)}. ${source.notes.joinToString(" ")}"
+                },
                 emptyList(),
             )
         stages +=

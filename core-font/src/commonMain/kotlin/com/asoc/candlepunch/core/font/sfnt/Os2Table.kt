@@ -34,6 +34,8 @@ data class Os2Table(
     // version >= 5
     val usLowerOpticalPointSize: Int?,
     val usUpperOpticalPointSize: Int?,
+    /** The ten numbers of PANOSE; empty where they were not read. */
+    val panose: List<Int> = emptyList(),
 )
 
 /** Parses an `OS/2` table from a cursor positioned at its start. */
@@ -60,7 +62,7 @@ fun readOs2Table(cursor: ByteCursor): Os2Table {
     cursor.skip(2 * 2) // ySuperscriptXOffset, ySuperscriptYOffset
     cursor.skip(2 * 2) // yStrikeoutSize, yStrikeoutPosition
     cursor.skip(2) // sFamilyClass
-    cursor.skip(10) // panose[10]
+    val panose = List(PANOSE_NUMBERS) { cursor.u8() }
     cursor.skip(4 * 4) // ulUnicodeRange1-4
     val achVendId = cursor.tag()
     val fsSelection = cursor.u16()
@@ -121,5 +123,8 @@ fun readOs2Table(cursor: ByteCursor): Os2Table {
         usMaxContext = usMaxContext,
         usLowerOpticalPointSize = usLowerOpticalPointSize,
         usUpperOpticalPointSize = usUpperOpticalPointSize,
+        panose = panose,
     )
 }
+
+private const val PANOSE_NUMBERS = 10

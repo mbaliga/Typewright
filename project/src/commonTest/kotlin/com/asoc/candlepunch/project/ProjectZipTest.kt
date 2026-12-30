@@ -35,6 +35,25 @@ class ProjectZipTest {
         }
 
     @Test
+    fun aZipThatIsNoProjectIsRefusedInPlainWords() =
+        runTest {
+            suspend fun refusal(bytes: ByteArray): String =
+                assertFailsWith<IllegalArgumentException> { ProjectZip.readProject(bytes, inflate = { it }) }.message.orEmpty()
+
+            fun zipOf(vararg files: Pair<String, String>) =
+                InMemoryProjectFiles("Other", files.associate { it.first to it.second.encodeToByteArray() })
+            assertEquals(
+                project.files.keys,
+                ProjectZip.readProject(ProjectZip.write(project, "Hyle Deco", deflate = null), inflate = { it }).keys,
+            )
+            val photos = refusal(ProjectZip.write(zipOf("one.jpg" to "1", "two.jpg" to "2"), "Photos", deflate = null))
+            assertEquals("that zip holds no Candlepunch project. Nothing of it was kept.", photos)
+            val source = refusal(ProjectZip.write(zipOf("A.ufo/metainfo.plist" to "x", "read.me" to "y"), "Fonts", deflate = null))
+            assertTrue("open it as a UFO" in source, source)
+            assertTrue("could not be read" in refusal("not a zip at all, only text".encodeToByteArray()))
+        }
+
+    @Test
     fun entriesAreSortedWithDirectoryEntriesForParentsAndTheEmptyFolders() =
         runTest {
             val names = centralDirectory(ProjectZip.write(project, "Hyle Deco", deflate = null)).map { it.name }

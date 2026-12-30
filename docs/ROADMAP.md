@@ -78,6 +78,14 @@ A box is ticked when the change is in and its checks pass.
 - [ ] A UFO beside a project opens as a copy in a folder of its own.
 - [ ] Feature code that was typed and not saved is there again the next time.
 
+## From the eighth review, 30 December 2026
+
+- [ ] An SVG comes in as it is drawn: rounded corners stay, hidden shapes stay out, and what a font cannot hold is said for each file.
+- [ ] A font that states a height for Windows can be given room for its tallest and deepest letters, in Font info.
+- [ ] A font whose letters all have one width can be marked as monospaced, and an opened one keeps its mark.
+- [ ] A traced letter goes to the glyph the font already has for its character, whatever that glyph is called.
+- [ ] A zip that holds no project is turned away before anything of it is kept.
+
 ## After that
 
 - Undo for one letter at a time, from a list.

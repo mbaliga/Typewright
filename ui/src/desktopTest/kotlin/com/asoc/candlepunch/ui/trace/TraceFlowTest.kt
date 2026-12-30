@@ -507,4 +507,16 @@ class TraceFlowTest {
         val advance = checkNotNull(drawn.advanceWidth)
         assertTrue(advance > wide && wide > 700, "the width is in the font's units too: $advance for $wide")
     }
+
+    @Test
+    fun aDrawingGoesToTheLetterTheFontAlreadyHasForItsCharacterWhateverThatIsCalled() {
+        val captured = captured()
+        val drawings = listOf("o", "T").map { captured.source(it) }
+        val master = captured.master
+        val renamed =
+            master.copy(ufo = master.ufo.copy(glyphs = master.ufo.glyphs.map { if (it.name == "o") it.copy(name = "uni006F") else it }))
+        assertEquals(listOf("uni006F", "T"), TraceFlow.inTheFontsNames(drawings, renamed).map { it.glyphName })
+        assertEquals(listOf("o", "T"), TraceFlow.inTheFontsNames(drawings, master).map { it.glyphName })
+        assertEquals(listOf("o", "T"), TraceFlow.inTheFontsNames(drawings, null).map { it.glyphName })
+    }
 }

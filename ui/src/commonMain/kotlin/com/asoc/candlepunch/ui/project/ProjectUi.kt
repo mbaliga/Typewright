@@ -279,6 +279,8 @@ suspend fun openPickedProject(
             picker.pickProjectToOpen()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
+        } catch (refused: IllegalArgumentException) {
+            return "Open project…: ${refused.message}"
         } catch (error: Exception) {
             return "Open project…: the folder picker could not be shown (${error.message ?: error::class.simpleName})."
         } ?: return "Open project…: nothing to open yet."

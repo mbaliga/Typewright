@@ -3,6 +3,7 @@
 package com.asoc.candlepunch.ui.capture
 
 import com.asoc.candlepunch.core.geometry.Contour
+import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.Direction
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.direction
@@ -216,7 +217,8 @@ class SvgDrawingReaderTest {
                     "<path fill=\"#000\" d=\"M 10 -10 L 50 -10 L 50 -50 Z\"/></g>",
             )
         assertEquals(2, d.contours.size, "the box, and the one shape inside the group that has its own fill")
-        assertTrue(d.notes.single().startsWith("2 shapes had no fill"), d.notes.toString())
+        assertTrue(d.notes.any { it.startsWith("2 shapes had no fill") }, d.notes.toString())
+        assertTrue(d.notes.any { it.startsWith("1 filled shape also had a stroke") }, "the group strokes that one too: ${d.notes}")
         // A group styled by class, and a group that is closed again: what follows it is no longer inside.
         val byClass = usable("<style>.g{fill:none}</style><g class=\"g\"><path d=\"$pen\"/></g><path d=\"M 10 -10 L 50 -10 L 50 -50 Z\"/>")
         assertEquals(2, byClass.contours.size)
@@ -239,6 +241,58 @@ class SvgDrawingReaderTest {
     }
 
     /** Segments of a cubic contour that are straight and that are curved. */
+    @Test
+    fun aRectKeepsItsRoundedCornersAndOneRadiusHoldsForBoth() {
+        val round = drawing("<rect x=\"0\" y=\"-700\" width=\"400\" height=\"700\" rx=\"50\"/>").contours.single()
+        assertEquals(8, round.points.count { it.onCurve }, "two points at each corner")
+        assertEquals(16, round.points.count { !it.onCurve }, "and the handles of four corners and four sides")
+        assertEquals(CurveFormat.CUBIC, round.format)
+        val bounds = boundsOf(listOf(round))
+        assertEquals(listOf(0, 0, 400, 700), listOf(bounds.xMin, bounds.yMin, bounds.xMax, bounds.yMax))
+        assertTrue(round.points.none { it.point.x == 0 && it.point.y == 0 }, "no corner is left square")
+        // A radius past the middle of a side stops there: a pill, with no straight part of no length.
+        val pill = drawing("<rect x=\"0\" y=\"-700\" width=\"400\" height=\"100\" ry=\"900\"/>").contours.single()
+        assertEquals(4, pill.points.count { it.onCurve }, "a ry on its own rounds both ways, up to the middle of each side")
+        assertEquals(4, drawing("<rect x=\"0\" y=\"-700\" width=\"400\" height=\"100\"/>").contours.single().points.count { it.onCurve })
+    }
+
+    @Test
+    fun whatIsNotShownIsLeftOutAndCounted() {
+        val hidden =
+            listOf(
+                "<path d=\"$box\" style=\"display:none\"/>",
+                "<g display=\"none\"><path d=\"$box\"/></g>",
+                "<g visibility=\"hidden\"><path d=\"$box\"/></g>",
+                "<g opacity=\"0\"><path d=\"$box\"/></g>",
+                "<style>.off{display:none}</style><path class=\"off\" d=\"$box\"/>",
+            )
+        for (body in hidden) {
+            val d = usable(body)
+            assertEquals(1, d.contours.size, body)
+            assertEquals("1 hidden shape was left out.", d.notes.single(), body)
+        }
+        assertEquals(2, usable("<g visibility=\"hidden\"><path visibility=\"visible\" d=\"$box\"/></g>").contours.size)
+        assertEquals(2, usable("<path opacity=\"0.5\" d=\"$box\"/>").contours.size)
+    }
+
+    @Test
+    fun whatIsNotReadIsNamedWithTheWayToKeepIt() {
+        val d = usable("<text x=\"0\" y=\"0\">a</text><use href=\"#x\"/><use href=\"#x\"/><g id=\"guides\"><text>x-height</text></g>")
+        assertEquals(1, d.contours.size)
+        assertEquals(listOf("1 piece of text was", "2 linked copies were"), d.notes.map { it.substringBefore(" left out") })
+    }
+
+    @Test
+    fun aStrokeRoundAFilledShapeAndALineAreSaidAndAFilledPolylineIsAShape() {
+        val both = drawing("<path d=\"$box\" stroke=\"#000\" stroke-width=\"20\"/>")
+        assertEquals(1, both.contours.size)
+        assertTrue(both.notes.single().startsWith("1 filled shape also had a stroke round it"), both.notes.toString())
+        assertEquals(emptyList(), drawing("<path d=\"$box\" stroke=\"#000\" stroke-width=\"0\"/>").notes)
+        val line = usable("<line x1=\"0\" y1=\"0\" x2=\"90\" y2=\"0\" stroke=\"#000\"/>")
+        assertTrue(line.notes.single().contains("Outline Stroke"), line.notes.toString())
+        assertEquals(2, usable("<polyline points=\"0,0 90,0 90,-90\"/>").contours.size)
+    }
+
     private data class CurveCount(
         val curved: Int,
         val straight: Int,

@@ -653,9 +653,16 @@ private fun SvgRow(
             BasicText(item.title, style = sentence(fg, 15.0, FontWeight.SemiBold))
             BasicText(item.summary.uppercase(), style = mono(fg, 9.5))
             BasicText(item.sourceLine.uppercase(), style = mono(muted, 9.0))
+            val notes = item.notes
+            for (note in notes.take(NOTES_SHOWN)) BasicText(note, style = sentence(fg, 12.0))
+            if (notes.size > NOTES_SHOWN) {
+                BasicText("And ${notes.size - NOTES_SHOWN} more. Trace says it for each letter.", style = sentence(muted, 12.0))
+            }
         }
     }
 }
+
+private const val NOTES_SHOWN = 4
 
 // ---- Cells ----------------------------------------------------------------------------------------
 

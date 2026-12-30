@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.ui.shell
 
+import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.withoutXmlIllegalCharacters
 import com.asoc.candlepunch.core.font.weights.weight
@@ -94,6 +95,12 @@ object LicenceStrings {
  */
 object FontInfoRules {
     private const val MAX_VENDOR_ID = 4
+    private const val FIXED_PITCH = "postscriptIsFixedPitch"
+    private const val PANOSE = "openTypeOS2Panose"
+    private const val PANOSE_NUMBERS = 10
+    private const val PANOSE_PROPORTION = 3
+    private const val PANOSE_LATIN_TEXT = 2L
+    private const val PANOSE_ONE_WIDTH = 9L
     private const val MAX_VERSION_DIGITS = 4
     private const val VERSION_MINOR_DIGITS = 3
     private const val UNITS_PER_EM_FALLBACK = 1000
@@ -178,6 +185,53 @@ object FontInfoRules {
                 }
             }
         return if (set == info) FontInfoChange.Unchanged("That is the licence already.") else FontInfoChange.Set(set)
+    }
+
+    /**
+     * How far above and below the baseline Windows draws of a font with [info], where it states that; null where the build works it out.
+     * Ink past it is cut off.
+     */
+    fun windowsRoom(info: UfoFontInfo): Pair<Int, Int>? {
+        val above = info.openTypeOS2WinAscent ?: return null
+        return above to (info.openTypeOS2WinDescent ?: return null)
+    }
+
+    /** [info] with room on Windows for letters that reach from [lowest] to [highest]. Room the font has already is not taken away. */
+    fun withRoomFor(
+        info: UfoFontInfo,
+        lowest: Int,
+        highest: Int,
+    ): FontInfoChange {
+        val above = maxOf(info.openTypeOS2WinAscent ?: 0, highest, 0)
+        val below = maxOf(info.openTypeOS2WinDescent ?: 0, -lowest, 0)
+        val set = info.copy(openTypeOS2WinAscent = above, openTypeOS2WinDescent = below)
+        if (set == info) return FontInfoChange.Unchanged("There is room for every letter already.")
+        return FontInfoChange.Set(set, "Windows now draws $above above the baseline and $below below it, so nothing is cut off.")
+    }
+
+    /** Whether [info] marks the font as one whose letters all have one width, which is how programs know it for a code font. */
+    fun isMonospaced(info: UfoFontInfo): Boolean =
+        (info.other.firstOrNull { it.first == FIXED_PITCH }?.second as? PlistValue.PBoolean)?.value == true
+
+    /** [info] marked as monospaced or not, in both places a font says it: `post` and PANOSE, whose other numbers stay. */
+    fun markedMonospaced(
+        info: UfoFontInfo,
+        monospaced: Boolean,
+    ): UfoFontInfo {
+        val numbers =
+            (info.other.firstOrNull { it.first == PANOSE }?.second as? PlistValue.PArray)
+                ?.items
+                ?.mapNotNull { (it as? PlistValue.PInteger)?.value }
+                ?.takeIf { it.size == PANOSE_NUMBERS }
+        val before = numbers ?: listOf(PANOSE_LATIN_TEXT) + List(PANOSE_NUMBERS - 1) { 0L }
+        val proportion = if (monospaced) PANOSE_ONE_WIDTH else before[PANOSE_PROPORTION].takeIf { it != PANOSE_ONE_WIDTH } ?: 0L
+        // The numbers mean something else in a font that is not for Latin text, so there only the plain mark is made.
+        val after = if (before[0] == PANOSE_LATIN_TEXT) before.toMutableList().also { it[PANOSE_PROPORTION] = proportion } else before
+        val rest = info.other.filterNot { it.first == FIXED_PITCH || it.first == PANOSE }
+        val panose = PANOSE to PlistValue.PArray(after.map { PlistValue.PInteger(it) })
+        val mark = FIXED_PITCH to PlistValue.PBoolean(true)
+        val said = after.drop(1).any { it != 0L } || numbers != null
+        return info.copy(other = (rest + listOfNotNull(panose.takeIf { said }, mark.takeIf { monospaced })).sortedBy { it.first })
     }
 
     /** The licence [info] states, as the importer's audit reads it, or null when it states none. */

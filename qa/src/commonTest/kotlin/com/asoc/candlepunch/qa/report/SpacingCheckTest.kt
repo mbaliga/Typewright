@@ -47,4 +47,16 @@ class SpacingCheckTest {
         val alike = "oedc".map { stem(it, 300, 400) }
         assertEquals(Severity.PASS, item(alike).severity, "letters drawn as wide as one another may well have one width")
     }
+
+    @Test
+    fun aFontOfOneWidthThatDoesNotSaySoIsAskedAboutIt() {
+        val code = ('a'..'z').map { stem(it, 400 + (it - 'a'), 600) }
+        val unsaid = item(code)
+        assertEquals(Severity.WARN, unsaid.severity, unsaid.summary)
+        assertTrue("does not say that it is monospaced" in unsaid.summary, unsaid.summary)
+        assertEquals(CheckRoute.OpenFontInfo(FontInfoTarget.METRICS), unsaid.action?.route)
+        assertEquals(Severity.PASS, item(code, monospaced = true).severity)
+        assertEquals(600, widthOfNearlyAll(fx.project(code)))
+        assertNull(widthOfNearlyAll(fx.project(code.map { it.copy(advanceWidth = it.advanceWidth + it.name[0].code) })))
+    }
 }

@@ -184,6 +184,28 @@ object ProjectZip {
         return result
     }
 
+    /**
+     * [read] for a zip that has to be a project, checked before anything of it is kept. Throws [IllegalArgumentException] with a sentence for
+     * the person when it is not one.
+     */
+    suspend fun readProject(
+        bytes: ByteArray,
+        inflate: suspend (ByteArray) -> ByteArray,
+    ): Map<String, ByteArray> {
+        val files =
+            try {
+                read(bytes, inflate)
+            } catch (e: IllegalArgumentException) {
+                throw IllegalArgumentException("that zip could not be read (${e.message}). Nothing of it was kept.", e)
+            }
+        require(PROJECT_RECORD in files || FormerName.PROJECT_RECORD in files) {
+            val sources = files.keys.any { it.substringBefore('/').endsWith(UFO_SUFFIX, ignoreCase = true) }
+            val instead = if (sources) ", but a font source: open it as a UFO" else ""
+            "that zip holds no Candlepunch project$instead. Nothing of it was kept."
+        }
+        return files
+    }
+
     // Whether every path sits in one shared top folder that is a project root or holds UFOs.
     private fun isZippedProjectFolder(paths: List<String>): Boolean {
         val top = paths.map { it.substringBefore('/', missingDelimiterValue = "") }.toSet().singleOrNull()

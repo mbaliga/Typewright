@@ -118,7 +118,13 @@ object LetterEdits {
         letter: GlyphRef,
     ): String {
         val name = Regex("""(?<![\w.])${Regex.escape(letter.glyph)}(?![\w.])""")
-        val named = font.masters.any { name.containsMatchIn(it.ufo.kerningInfo.features.orEmpty()) }
+        val named =
+            font.masters.any {
+                name.containsMatchIn(
+                    it.ufo.kerningInfo.features
+                        .orEmpty(),
+                )
+            }
         return if (named) " The font's features still say ${letter.glyph}: change it there too, in Space." else ""
     }
 

@@ -12,6 +12,17 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **An SVG comes in as it is drawn.** Rounded corners of a rectangle were squared, and hidden shapes were filled in. Corners stay round now, what is
+  hidden stays out, and a stroke round a filled shape, which a font cannot hold, is said for each file on Capture and in Trace.
+- **Nothing is cut off on Windows.** Check said that a font's Windows heights cut off its tallest letters, and nothing could change them. Font
+  info now makes room for every letter in one step.
+- **A font for code can say that it is one.** Font info marks a font as monospaced, which is how programs find it, an opened font keeps its
+  mark, and Check asks about a font of one width that has none.
+- **One character, one letter.** In a font whose glyphs have names like uni0031, Trace made a second glyph for the same character, and no build
+  worked after it. The drawing now goes to the letter that is there. A UFO that already gives one character to two letters says so.
+- **A zip that is no project is turned away** in the browser version before anything of it is kept.
+- A letter cannot be made narrower than nothing. An opened font says when its kerning is in a table that is not read. A weight whose letters were
+  only spaced, not drawn, still says that it is a copy.
 - **A project whose folder is gone is not half saved.** When the folder was moved, renamed or deleted while the font was open, a save left a new
   one there with only the files that had changed, and said it was saved. The app now says that the folder is gone, and offers to try again, to
   write the whole project there again or to save a copy. "Keep mine" after another app's change makes every file yours, not only the ones

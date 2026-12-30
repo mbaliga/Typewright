@@ -137,6 +137,16 @@ sealed interface CaptureItem {
         val usable: Int get() = cells.count { it.reading is SvgReading.Drawing }
         val summary: String get() = "$usable of ${cells.size} ready to fit"
         val sourceLine: String get() = "From files · start at Fit"
+
+        /** What reading them left out or could not tell, file by file, so nobody finds out in the font. */
+        val notes: List<String>
+            get() =
+                cells.flatMap { cell ->
+                    when (val reading = cell.reading) {
+                        is SvgReading.Drawing -> reading.notes.map { "${cell.record.name}: $it" }
+                        is SvgReading.Failure -> listOf("${cell.record.name}: ${reading.sentence}")
+                    }
+                }
     }
 }
 
@@ -227,7 +237,16 @@ sealed interface TraceSource {
         override val codePoint: Int?,
         override val origin: String,
         val contours: List<Contour>,
+        /** What reading the file left out ([SvgReading.Drawing.notes]). */
+        val notes: List<String> = emptyList(),
     ) : TraceSource
+
+    /** This drawing for the letter [name]. */
+    fun of(name: String): TraceSource =
+        when (this) {
+            is Raster -> Raster(name, script, codePoint, origin, raster, frame)
+            is Vector -> Vector(name, script, codePoint, origin, contours, notes)
+        }
 }
 
 /**
@@ -762,7 +781,14 @@ class CaptureLibrary(
                             val drawing = cell.reading as? SvgReading.Drawing ?: return@mapNotNull null
                             val glyph = cell.glyphName ?: return@mapNotNull null
                             val (script, printGlyph) = TemplatePack.glyphForFileName(cell.record.name) ?: return@mapNotNull null
-                            TraceSource.Vector(glyph, script, printGlyph.codePoint, "SVG · ${cell.record.name}", drawing.contours)
+                            TraceSource.Vector(
+                                glyph,
+                                script,
+                                printGlyph.codePoint,
+                                "SVG · ${cell.record.name}",
+                                drawing.contours,
+                                drawing.notes,
+                            )
                         }
                     }
                 }

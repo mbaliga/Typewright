@@ -112,7 +112,7 @@ internal fun metricsItem(inputs: CheckInputs): CheckItem {
         if ((winAscent != null && winAscent < yMax) || (winDescent != null && winDescent < -yMin)) {
             problems += Severity.FAIL to
                 "The Windows ascent and descent (${winAscent ?: "not set"} and ${winDescent ?: "not set"}) " +
-                "cut off ink that reaches $yMax and $yMin."
+                "cut off ink that reaches $yMax and $yMin. Font info can make room for it."
         }
     }
 

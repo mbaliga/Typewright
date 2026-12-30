@@ -148,7 +148,14 @@ private fun ufoFontInfoOf(
         if (embeddingBits.isNotEmpty()) {
             other += "openTypeOS2Type" to PlistValue.PArray(embeddingBits.map { PlistValue.PInteger(it.toLong()) })
         }
+        if (table.fsSelection and (1 shl USE_TYPO_METRICS) != 0) {
+            other += "openTypeOS2Selection" to PlistValue.PArray(listOf(PlistValue.PInteger(USE_TYPO_METRICS.toLong())))
+        }
+        if (table.panose.any { it != 0 }) {
+            other += "openTypeOS2Panose" to PlistValue.PArray(table.panose.map { PlistValue.PInteger(it.toLong()) })
+        }
     }
+    if (post?.isFixedPitch == true) other += "postscriptIsFixedPitch" to PlistValue.PBoolean(true)
     post?.takeIf { it.italicAngle != 0.0 }?.let { other += "italicAngle" to PlistValue.PReal(it.italicAngle) }
 
     val revision = head.fontRevision
@@ -210,6 +217,9 @@ private val RIBBI_STYLES = setOf("regular", "italic", "bold", "bold italic")
 
 /** The `fsType` bits UFO's `openTypeOS2Type` can name: 1 restricted, 2 preview and print, 3 editable, 8 no subsetting, 9 bitmap only. */
 private val FS_TYPE_BITS = listOf(1, 2, 3, 8, 9)
+
+/** The bit of `fsSelection` that says lines are set by the typo metrics; the others follow from the style's name. */
+private const val USE_TYPO_METRICS = 7
 
 /** UFO's `versionMinor` counts thousandths of the revision, so `1.024` is major 1, minor 24. */
 private const val VERSION_MINOR_SCALE = 1000.0

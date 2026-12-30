@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.input.key.Key
 import com.asoc.candlepunch.core.font.ufo.UfoKerning
 import com.asoc.candlepunch.ui.deck.DeckSection
+import com.asoc.candlepunch.ui.draw.workspaceWith
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

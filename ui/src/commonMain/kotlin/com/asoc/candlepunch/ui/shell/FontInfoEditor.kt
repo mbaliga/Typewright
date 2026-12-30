@@ -3,6 +3,8 @@
 package com.asoc.candlepunch.ui.shell
 
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
+import com.asoc.candlepunch.core.geometry.outlineBounds
+import com.asoc.candlepunch.project.Batch
 import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.UpdateFontInfo
@@ -64,6 +66,48 @@ class FontInfoEditor(
 
     /** Writes the standard lines of [choice] when it has them; the person's own words ([LicenceChoice.PROPRIETARY], [LicenceChoice.OTHER]) are typed in the fields. */
     fun chooseLicence(choice: LicenceChoice): FontInfoOutcome = apply(FontInfoRules.chooseLicence(info(), choice))
+
+    /** The lowest and the highest ink of every letter in every weight, or null while nothing is drawn. */
+    fun inkReach(): Pair<Int, Int>? {
+        val drawn =
+            session.state.value.font.masters
+                .flatMap { it.ufo.glyphs }
+                .mapNotNull { it.outlineBounds() }
+        if (drawn.isEmpty()) return null
+        return drawn.minOf { it.yMin } to drawn.maxOf { it.yMax }
+    }
+
+    /** Gives the font room on Windows for its lowest and its highest letter. */
+    fun makeRoom(): FontInfoOutcome {
+        val (lowest, highest) = inkReach() ?: return FontInfoOutcome.Unchanged("Nothing is drawn yet.")
+        return apply(FontInfoRules.withRoomFor(info(), lowest, highest))
+    }
+
+    /** Marks the font, in every weight, as one whose letters all have one width, or takes the mark away: one step to undo. */
+    fun markMonospaced(monospaced: Boolean): FontInfoOutcome {
+        val changes =
+            session.state.value.font.masters.mapNotNull { weight ->
+                val marked = FontInfoRules.markedMonospaced(weight.ufo.fontInfo, monospaced)
+                UpdateFontInfo(weight.id, marked).takeIf { marked != weight.ufo.fontInfo }
+            }
+        if (changes.isEmpty()) return FontInfoOutcome.Unchanged("The font says so already.")
+        val label = if (monospaced) "Mark as monospaced" else "Not monospaced"
+        return when (val result = session.execute(Batch(label, changes))) {
+            is EditResult.Applied -> {
+                FontInfoOutcome.Done(
+                    if (monospaced) "Programs that list code fonts will find it now." else "It is a font with widths of its own now.",
+                )
+            }
+
+            EditResult.NoChange -> {
+                FontInfoOutcome.Unchanged("The font says so already.")
+            }
+
+            is EditResult.Refused -> {
+                FontInfoOutcome.Refused(result.refusal.message)
+            }
+        }
+    }
 
     private fun apply(change: FontInfoChange): FontInfoOutcome =
         when (change) {
