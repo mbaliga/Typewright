@@ -326,6 +326,21 @@ internal fun drawComponents(glyphs: List<Glyph>): List<Glyph> {
 fun readGlyphFileNames(files: Map<String, String>): Map<String, String> =
     readContents(files, readDefaultLayerDirectory(files["layercontents.plist"]))
 
+/**
+ * The `layercontents.plist` to save a UFO with whose other layers stay where they are: the one in [files] as it is, when it lists more
+ * than the default layer, and null when [writeUfoProject]'s own says all there is to say. A default layer kept somewhere else than in
+ * `glyphs` is listed there, where [writeUfoProject] writes it.
+ */
+fun keptLayerContents(files: Map<String, String>): String? {
+    val xml = files["layercontents.plist"] ?: return null
+    val layers = readLayers(xml)
+    val default = readDefaultLayerDirectory(xml)
+    if (layers.size < 2) return null
+    if (default == DEFAULT_LAYER_DIRECTORY) return xml
+    val moved = layers.map { (name, directory) -> listOf(name, if (directory == default) DEFAULT_LAYER_DIRECTORY else directory) }
+    return writePlist(PlistValue.PArray(moved.map { layer -> PlistValue.PArray(layer.map { PlistValue.PString(it.orEmpty()) }) }))
+}
+
 private fun readContents(
     files: Map<String, String>,
     layerDirectory: String,
@@ -357,19 +372,33 @@ private fun orderGlyphs(
     return glyphs.sortedBy { rank[it.name] ?: Int.MAX_VALUE }
 }
 
-private fun readDefaultLayerDirectory(layerContentsXml: String?): String {
+/**
+ * The directory of the default layer in a UFO whose `layercontents.plist` is [layerContentsXml]: that of `public.default`, or `glyphs`
+ * under whatever name a tool gave it, as the spec allows, and `glyphs` when there is no such file. Throws [IllegalArgumentException] when
+ * the file names no default layer, or keeps another layer in `glyphs`, which the spec has for the default one.
+ */
+fun readDefaultLayerDirectory(layerContentsXml: String?): String {
     if (layerContentsXml == null) return DEFAULT_LAYER_DIRECTORY
+    val layers = readLayers(layerContentsXml)
+    val inGlyphs = layers.any { it.second == DEFAULT_LAYER_DIRECTORY }
+    val named =
+        layers.firstOrNull { (name, directory) -> name == DEFAULT_LAYER_NAME && directory != null }?.second
+            ?: DEFAULT_LAYER_DIRECTORY.takeIf { inGlyphs }
+            ?: throw IllegalArgumentException("layercontents.plist has no entry for the default layer ('$DEFAULT_LAYER_NAME')")
+    require(named == DEFAULT_LAYER_DIRECTORY || !inGlyphs) { "layercontents.plist keeps a layer that is not the default one in 'glyphs'" }
+    return named
+}
+
+/** The layers `layercontents.plist` lists, as layer name and directory, in order. */
+private fun readLayers(layerContentsXml: String): List<Pair<String?, String?>> {
     val root = parsePlist(layerContentsXml)
     require(root is PlistValue.PArray) { "layercontents.plist's root must be an <array>" }
-    for (entry in root.items) {
+    return root.items.map { entry ->
         require(entry is PlistValue.PArray && entry.items.size == 2) {
             "layercontents.plist entries must be a 2-item <array> of [layer name, directory name]"
         }
-        val layerName = (entry.items[0] as? PlistValue.PString)?.value
-        val directory = (entry.items[1] as? PlistValue.PString)?.value
-        if (layerName == DEFAULT_LAYER_NAME && directory != null) return directory
+        (entry.items[0] as? PlistValue.PString)?.value to (entry.items[1] as? PlistValue.PString)?.value
     }
-    throw IllegalArgumentException("layercontents.plist has no entry for the default layer ('$DEFAULT_LAYER_NAME')")
 }
 
 /** The modelled `<string>` keys of `fontinfo.plist`, each with its [UfoFontInfo] property. */

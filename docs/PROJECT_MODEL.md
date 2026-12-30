@@ -92,7 +92,7 @@ Hyle Deco/                              the project directory; name as typed, wi
 - All JSON is UTF-8 without a BOM, 2-space indent, keys in schema order, `\n` line endings, a trailing newline, and nulls written explicitly.
 - Timestamps are UTC, whole seconds, ISO-8601 with `Z`. Every timestamp in a file comes from state, set by the command that caused it. Saving never mints a timestamp.
 - Optional files are absent rather than empty.
-- The session only ever writes or deletes paths it produced. That means the encoder's output for the current state, plus the last-written set, plus scrapbook images it copied in. It never touches `.git/`, a README, or unmodelled UFO content such as `images/`, `data/` or other layers.
+- The session only ever writes or deletes paths it produced. That means the encoder's output for the current state, plus the last-written set, plus scrapbook images it copied in. It never touches `.git/`, a README, or unmodelled UFO content such as `images/`, `data/` or other layers. A UFO's `layercontents.plist` keeps listing its other layers, and "Save a copy" takes all of it along; a build leaves it out.
 - Navigation state is **not** in the project. The section, master and glyph (J5) live in the app's recent-projects file (§5.4). That keeps the project free of churn in git, and saving with no changes stays byte-identical.
 
 ### 3.1 `candlepunch.json` (format_version 1)

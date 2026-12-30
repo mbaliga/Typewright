@@ -2,7 +2,9 @@
 
 package com.asoc.candlepunch.project
 
+import com.asoc.candlepunch.core.font.ufo.keptLayerContents
 import com.asoc.candlepunch.core.font.ufo.parseGlif
+import com.asoc.candlepunch.core.font.ufo.readDefaultLayerDirectory
 import com.asoc.candlepunch.core.font.ufo.readGlyphFileNames
 import com.asoc.candlepunch.core.font.ufo.readUfoProject
 import com.asoc.candlepunch.core.font.ufo.writeGlif
@@ -230,7 +232,7 @@ class ProjectSession private constructor(
     /** Re-encodes every owned file from scratch, ignoring the encode cache; a repair tool, and the golden-path ⚑ that this gives byte-identical output. */
     suspend fun rewriteAll(): SaveStatus {
         cancelScheduledSaves()
-        caches = EncodeCaches.EMPTY
+        caches = EncodeCaches(layerContents = caches.layerContents)
         changes++
         dirty = true
         return performSave()
@@ -247,11 +249,23 @@ class ProjectSession private constructor(
 
     /**
      * An in-memory, consistent snapshot of every project file, for a build to read without racing autosave, with the designspace a font of
-     * several weights is built from ([FontWeights.designspaceOf]).
+     * several weights is built from ([FontWeights.designspaceOf]). A UFO's other layers, pictures and data are left out of it and of its
+     * list of layers, as no build needs them, unless [withKeptFiles] asks for them: a copy of the project is not whole without them.
      */
-    suspend fun buildSnapshot(includeBuild: Boolean): ProjectFiles {
-        val encoded = ProjectEncoder.encode(stateFlow.value, caches.copy(images = images))
+    suspend fun buildSnapshot(
+        includeBuild: Boolean,
+        withKeptFiles: Boolean = false,
+    ): ProjectFiles {
+        val state = stateFlow.value
+        val layerContents = if (withKeptFiles) caches.layerContents else emptyMap()
+        val encoded = ProjectEncoder.encode(state, caches.copy(images = images, layerContents = layerContents))
         val files = encoded.files.toMutableMap()
+        if (withKeptFiles) {
+            for (path in store.list()) {
+                if (path in files || ProjectLayout.isFormatPath(path) || state.font.masters.none { path.startsWith("${it.path}/") }) continue
+                store.read(path)?.let { files[path] = it }
+            }
+        }
         FontWeights.designspaceOf(stateFlow.value.font, stateFlow.value.meta.manifest.name)?.let { (path, text) ->
             files[path] = text.encodeToByteArray()
         }
@@ -899,14 +913,21 @@ private suspend fun loadProject(
     val lastWritten = mutableMapOf<String, ByteArray>(manifestPath to manifestBytes)
     val glyphFiles = mutableMapOf<String, Pair<Glyph, ByteArray>>()
     val fileNameHints = mutableMapOf<String, Map<String, String>>()
+    val layerContents = mutableMapOf<String, String>()
     val masters = mutableListOf<Master>()
     for (decodedMaster in decoded.masters) {
         val prefix = "${decodedMaster.path}/"
         val ufoTexts = mutableMapOf<String, String>()
+        val listing = store.read("${prefix}layercontents.plist")?.decodeToString()
+        val layer = prefix + (runCatching { readDefaultLayerDirectory(listing) }.getOrNull() ?: "glyphs") + "/"
         for (path in allPaths.filter { it.startsWith(prefix) }) {
+            val ours = ProjectLayout.isFormatPath(path)
+            if (!ours && !path.startsWith(layer)) continue
             val bytes = store.read(path) ?: continue
             ufoTexts[path.removePrefix(prefix)] = bytes.decodeToString()
-            lastWritten[path] = bytes
+            // Only what the project writes. A UFO's other layers, its images and its data are someone else's, and a file in here that the
+            // next save does not write is deleted.
+            if (ours) lastWritten[path] = bytes
         }
         val ufo =
             try {
@@ -916,6 +937,7 @@ private suspend fun loadProject(
             }
         val hints = readGlyphFileNames(ufoTexts)
         fileNameHints[decodedMaster.id] = hints
+        keptLayerContents(ufoTexts)?.let { layerContents[decodedMaster.id] = it }
         for (glyph in ufo.glyphs) {
             val fileName = hints[glyph.name] ?: continue
             val path = "${prefix}glyphs/$fileName"
@@ -1011,6 +1033,6 @@ private suspend fun loadProject(
 
     val meta = ProjectMeta(decoded.manifest, scrapbook, lessons, decoded.unknownKeys, captures)
     val state = ProjectState(FontState(masters, locks), meta)
-    val caches = EncodeCaches(glyphFiles, fileNameHints, lockStemHints, images)
+    val caches = EncodeCaches(glyphFiles, fileNameHints, lockStemHints, images, layerContents)
     return LoadOutcome.Opened(state, caches, lastWritten, externalEdits, migratedFrom = null)
 }

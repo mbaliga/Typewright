@@ -12,6 +12,11 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ### Fixed
 
+- **Working on a UFO in its own folder leaves everything in it that Candlepunch does not read.** The first save on a computer deleted
+  the UFO's other layers, its pictures and its data, which the app had said it would leave alone, and its list of layers named only one.
+  They now stay as they are and stay listed, and a copy of the project takes them along. Phones and browsers work on a copy and were
+  never affected.
+- A UFO whose default layer goes by another name than `public.default`, as some tools write it, opens.
 - **A save that failed half way no longer blocks every later one.** The app took its own half-written files for somebody else's change
   and stopped saving. It now goes on where it stopped, tries again by itself, and says on screen what is wrong, with ways out: try again,
   keep mine, load the other version, save a copy. Closing the window or opening another project asks first when something is not saved.

@@ -14,6 +14,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /** The task's required round-trip test: build synthetic [Glyph]s, write as a UFO project, read back, assert equality. */
@@ -286,6 +287,33 @@ class UfoProjectTest {
             )
         assertEquals(project, readUfoProject(remapped))
         assertEquals(mapOf("A" to "A_.glif"), readGlyphFileNames(remapped))
+    }
+
+    private fun layers(vararg layers: Pair<String, String>): Map<String, String> =
+        mapOf(
+            "layercontents.plist" to
+                writePlist(
+                    PlistValue.PArray(
+                        layers.map { (name, directory) -> PlistValue.PArray(listOf(PlistValue.PString(name), PlistValue.PString(directory))) },
+                    ),
+                ),
+        )
+
+    @Test
+    fun aListOfSeveralLayersIsKeptAsItIs() {
+        val several = layers("foreground" to "glyphs", "sketches" to "glyphs.sketches")
+        assertEquals(several.getValue("layercontents.plist"), keptLayerContents(several))
+        assertEquals("glyphs", readDefaultLayerDirectory(several["layercontents.plist"]))
+        assertNull(keptLayerContents(layers("public.default" to "glyphs")))
+        assertNull(keptLayerContents(emptyMap()))
+    }
+
+    @Test
+    fun aDefaultLayerKeptElsewhereIsListedWhereItWillBeWritten() {
+        val elsewhere = layers("public.default" to "letters", "sketches" to "glyphs.sketches")
+        val moved = layers("public.default" to "glyphs", "sketches" to "glyphs.sketches")
+        assertEquals(moved.getValue("layercontents.plist"), keptLayerContents(elsewhere))
+        assertFailsWith<IllegalArgumentException> { keptLayerContents(layers("public.default" to "letters", "old" to "glyphs")) }
     }
 
     // --- Curve formats across a whole project ---------------------------------------------------

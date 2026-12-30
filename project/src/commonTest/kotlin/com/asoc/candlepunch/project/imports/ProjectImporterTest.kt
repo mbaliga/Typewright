@@ -9,6 +9,7 @@ import com.asoc.candlepunch.core.font.ufo.readUfoProject
 import com.asoc.candlepunch.core.font.ufo.writeUfoProject
 import com.asoc.candlepunch.project.ApprovalOrigin
 import com.asoc.candlepunch.project.BriefSource
+import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.Fixtures
 import com.asoc.candlepunch.project.GlyphRef
 import com.asoc.candlepunch.project.InMemoryAppConfigStore
@@ -18,9 +19,13 @@ import com.asoc.candlepunch.project.MovePoints
 import com.asoc.candlepunch.project.OpenResult
 import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.project.ProjectLocation
+import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.ProjectWorkspace
+import com.asoc.candlepunch.project.SaveStatus
+import com.asoc.candlepunch.project.SetAdvance
 import com.asoc.candlepunch.project.StorageProvider
 import com.asoc.candlepunch.project.StoreLookup
+import com.asoc.candlepunch.project.Unlock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -291,6 +296,66 @@ class ProjectImporterTest {
                     .path,
             )
             assertTrue(session.openReport.externalEdits.isEmpty(), "adoption must not read as an external edit")
+        }
+
+    @Test
+    fun aSaveLeavesTheOtherLayersPicturesAndDataOfAnAdoptedUfoAsTheyWere() =
+        runTest {
+            val folder = "Fixture-Regular.ufo"
+            val theirs =
+                mapOf(
+                    "$folder/layercontents.plist" to
+                        "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<plist version=\"1.0\"><array>" +
+                        "<array><string>foreground</string><string>glyphs</string></array>" +
+                        "<array><string>sketches</string><string>glyphs.sketches</string></array></array></plist>\n",
+                    "$folder/glyphs/layerinfo.plist" to "<plist version=\"1.0\"><dict/></plist>",
+                    "$folder/glyphs.sketches/contents.plist" to
+                        "<plist version=\"1.0\"><dict><key>A</key><string>A_.glif</string></dict></plist>",
+                    "$folder/glyphs.sketches/A_.glif" to "<glyph name=\"A\" format=\"2\"><outline/></glyph>",
+                    "$folder/images/a photo.png" to "not really a picture",
+                    "$folder/data/com.example.tool/settings.json" to "{}",
+                )
+            val storage = SharedNameStorage()
+            val ufo = Fixtures.ufoProject(listOf("A", "B", "n"))
+            val store = ufoStore("fonts", ufo, extra = theirs)
+            storage.stores[store.location] = store
+            val ws = workspace(backgroundScope, storage)
+
+            suspend fun checkTheirs(after: String) {
+                for ((path, text) in theirs) assertEquals(text, store.read(path)?.decodeToString(), "$path after $after")
+            }
+            val session = assertIs<ImportOutcome.Imported>(ProjectImporter(ws).adopt(candidateFor(ufo), store.location, "Fixture")).session
+
+            suspend fun widen(
+                session: ProjectSession,
+                width: Int,
+            ) {
+                val b =
+                    GlyphRef(
+                        session.state.value.font.masters
+                            .single()
+                            .id,
+                        "B",
+                    )
+                if (session.lockOf(b)?.state == LockState.LOCKED) session.execute(Unlock(b))
+                assertIs<EditResult.Applied>(session.execute(SetAdvance(b, width)))
+                assertIs<SaveStatus.TabOnly>(session.flush(), "saved, in a store that lives in memory")
+            }
+            widen(session, 700)
+            checkTheirs("an edit")
+            assertIs<SaveStatus.TabOnly>(session.rewriteAll())
+            checkTheirs("writing every file again")
+
+            val copy = session.buildSnapshot(includeBuild = false, withKeptFiles = true)
+            for ((path, text) in theirs) assertEquals(text, copy.readBytes(path).decodeToString(), "$path in a copy of the project")
+            val build = session.buildSnapshot(includeBuild = false)
+            assertTrue(build.listFiles().none { it in theirs && !it.endsWith("layercontents.plist") }, "a build takes only the letters")
+            assertTrue("sketches" !in build.readBytes("$folder/layercontents.plist").decodeToString())
+
+            ws.closeCurrent()
+            val again = assertIs<OpenResult.Opened>(ws.open(store.location)).session
+            widen(again, 730)
+            checkTheirs("opening the project again and another edit")
         }
 
     @Test

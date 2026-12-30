@@ -27,6 +27,8 @@ internal data class EncodeCaches(
     val fileNameHints: Map<String, Map<String, String>> = emptyMap(),
     val lockStemHints: Map<String, Map<String, String>> = emptyMap(),
     val images: Map<String, ByteArray> = emptyMap(),
+    /** By master, the `layercontents.plist` of a UFO that has layers Candlepunch does not read ([keptLayerContents]). */
+    val layerContents: Map<String, String> = emptyMap(),
 ) {
     companion object {
         val EMPTY: EncodeCaches = EncodeCaches()
@@ -99,7 +101,7 @@ internal object ProjectEncoder {
             files[WorkbookLessonsCodec.path(key)] = WorkbookLessonsCodec.encode(lessons).encodeToByteArray()
         }
 
-        return EncodedProject(files, EncodeCaches(newGlyphFiles, newFileNameHints, newLockStemHints, usedImages))
+        return EncodedProject(files, EncodeCaches(newGlyphFiles, newFileNameHints, newLockStemHints, usedImages, caches.layerContents))
     }
 
     private fun encodeMaster(
@@ -115,7 +117,8 @@ internal object ProjectEncoder {
     ) {
         val lineDefault = master.ufo.lib.lineContourFormat
         val hints = caches.fileNameHints[master.id].orEmpty()
-        val ufoFiles = writeUfoProject(master.ufo, hints, curves)
+        val written = writeUfoProject(master.ufo, hints, curves)
+        val ufoFiles = caches.layerContents[master.id]?.let { written + ("layercontents.plist" to it) } ?: written
         val fileNames = readGlyphFileNames(ufoFiles)
         newFileNameHints[master.id] = fileNames
         val glyphNameByFileName = fileNames.entries.associate { (name, fileName) -> fileName to name }

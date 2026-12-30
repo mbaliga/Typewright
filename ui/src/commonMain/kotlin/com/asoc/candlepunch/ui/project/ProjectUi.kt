@@ -329,7 +329,7 @@ internal suspend fun exportProjectZip(
     session: ProjectSession,
     exporter: FileExporter,
 ): ExportOutcome {
-    val bytes = ProjectZip.write(session.buildSnapshot(includeBuild = false), root = "", deflate = null)
+    val bytes = ProjectZip.write(session.buildSnapshot(includeBuild = false, withKeptFiles = true), root = "", deflate = null)
     return exporter.export("${session.state.value.meta.manifest.name}.zip", "application/zip", bytes)
 }
 
