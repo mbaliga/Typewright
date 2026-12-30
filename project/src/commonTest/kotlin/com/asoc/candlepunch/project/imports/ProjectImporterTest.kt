@@ -328,7 +328,11 @@ class ProjectImporterTest {
             val importer = ProjectImporter(ws)
             val session = assertIs<ImportOutcome.Imported>(importer.create(candidate, ProjectLocation.InMemory("fonts"), "Fixture")).session
             for ((path, bytes) in files) assertContentEquals(bytes, session.store.read("Fixture-Regular.ufo/$path"), path)
-            assertEquals(LockState.LOCKED, session.lockOf(GlyphRef(checkNotNull(session.openMaster.value), "A"))?.state, "what came in is approved, as from a folder")
+            assertEquals(
+                LockState.LOCKED,
+                session.lockOf(GlyphRef(checkNotNull(session.openMaster.value), "A"))?.state,
+                "what came in is approved, as from a folder",
+            )
 
             val b = GlyphRef(checkNotNull(session.openMaster.value), "B")
             session.execute(Unlock(b))

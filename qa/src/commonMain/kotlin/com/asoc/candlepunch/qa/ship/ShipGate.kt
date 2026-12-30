@@ -103,7 +103,13 @@ fun shipGate(
                 val route =
                     (item.action?.route as? CheckRoute.OpenFontInfo)?.let { open -> ShipRoute.FontInfoAt(open.target) } ?: ShipRoute.Check
                 val where = if (report.otherWeights.isEmpty()) "" else same.joinToString(", ", prefix = " · ") { it.first }
-                ShipBlocker(BlockerSource.LAYER_TWO, item.id, item.plain.title + where, item.plain.advice ?: firstSentence(item.summary), route)
+                ShipBlocker(
+                    BlockerSource.LAYER_TWO,
+                    item.id,
+                    item.plain.title + where,
+                    item.plain.advice ?: firstSentence(item.summary),
+                    route,
+                )
             }
     if (forGoogleFonts) return ShipGate(fails + layerOneBlockers(layerOne, embeddingStated))
     val (stops, judged) = fails.partition { it.id in ALWAYS_NEEDED }

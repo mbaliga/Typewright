@@ -48,7 +48,13 @@ class ProjectInputsTest {
     @Test
     fun quadraticOutlinesImportedFromAFontAreACompiledFontsAndStillAsImported() {
         val m = master(ReportFixtures.cleanGlyphs)
-        val p = importProvenanceOf(m, imported(ReportFixtures.cleanT, ReportFixtures.cleanO), Brief(BriefSource.FONT), sourceFileName = "HyleDeco-Regular.ttf")
+        val p =
+            importProvenanceOf(
+                m,
+                imported(ReportFixtures.cleanT, ReportFixtures.cleanO),
+                Brief(BriefSource.FONT),
+                sourceFileName = "HyleDeco-Regular.ttf",
+            )
         assertEquals(ImportProvenance(true, 2, 2, "HyleDeco-Regular.ttf"), p)
     }
 
@@ -110,7 +116,8 @@ class ProjectInputsTest {
     @Test
     fun theProvenanceFeedsTheFossilCheckEndToEnd() {
         val m = master(ReportFixtures.cleanGlyphs)
-        val p = importProvenanceOf(m, imported(ReportFixtures.cleanT, ReportFixtures.cleanO), Brief(BriefSource.FONT), sourceFileName = "X.ttf")
+        val p =
+            importProvenanceOf(m, imported(ReportFixtures.cleanT, ReportFixtures.cleanO), Brief(BriefSource.FONT), sourceFileName = "X.ttf")
         val report = ReportFixtures.report(provenance = p)
         assertEquals(Severity.FAIL, report.item(ReviewOrder.SOURCE_FOSSIL)?.severity)
         val drawn = importProvenanceOf(master(ReportFixtures.cleanGlyphs), emptyMap(), Brief(BriefSource.FONT))

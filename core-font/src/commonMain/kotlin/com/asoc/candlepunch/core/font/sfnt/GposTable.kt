@@ -66,7 +66,11 @@ private class GposReader(
         val byScript =
             featuresOfScripts(scripts).map { wanted ->
                 val byTag = HashMap<String, LinkedHashSet<Int>>()
-                for (index in wanted) lookupsOf.getOrNull(index)?.let { (tag, lookups) -> byTag.getOrPut(tag) { LinkedHashSet() } += lookups }
+                for (index in wanted) {
+                    lookupsOf.getOrNull(index)?.let { (tag, lookups) ->
+                        byTag.getOrPut(tag) { LinkedHashSet() } += lookups
+                    }
+                }
                 byTag
             }
         // The scripts of a font mostly share their kerning, so each set of lookups is read once.

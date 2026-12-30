@@ -280,7 +280,10 @@ private fun fontFileNotes(
         ) {
             add("The font's kerning could not be read, so the project starts with none.")
         }
-        font.gpos?.unread?.let(::positioningNote)?.let(::add)
+        font.gpos
+            ?.unread
+            ?.let(::positioningNote)
+            ?.let(::add)
         if (font.tableTags.any { it in PICTURE_TABLES }) add("Colour, SVG and bitmap glyphs are not read.")
         if (renamedGlyphs > 0) add("$renamedGlyphs glyphs were renamed: the font had no names for them, or gave two glyphs one name.")
     }

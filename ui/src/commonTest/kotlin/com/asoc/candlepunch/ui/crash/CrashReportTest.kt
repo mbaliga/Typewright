@@ -15,7 +15,10 @@ class CrashReportTest {
         assertTrue("Platform: Android 14" in report)
         assertTrue("Thread: main" in report)
         assertTrue("IllegalStateException" in report)
-        assertFalse("glyph" in report || "Secret" in report, "the policy promises no glyphs, file names, paths or project contents: $report")
+        assertFalse(
+            "glyph" in report || "Secret" in report,
+            "the policy promises no glyphs, file names, paths or project contents: $report",
+        )
         assertTrue("Left out" in report, "and the report says that something is left out")
     }
 
@@ -23,7 +26,10 @@ class CrashReportTest {
     fun aCauseIsNamedByItsKindAndNoneOfItsWordsAreKept() {
         val inner = IllegalArgumentException("Invalid project path fonts/Marigold.ufo\nglyphs/n.glif: no\n  at home")
         val report = buildCrashReport(RuntimeException("outer Marigold", inner), "t", "v", "p", "w")
-        assertTrue("RuntimeException" in report && "IllegalArgumentException" in report, "the root cause appears, not only the wrapper: $report")
+        assertTrue(
+            "RuntimeException" in report && "IllegalArgumentException" in report,
+            "the root cause appears, not only the wrapper: $report",
+        )
         assertFalse("Marigold" in report || "glif" in report || "outer" in report, report)
     }
 }

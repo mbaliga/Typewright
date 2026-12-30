@@ -845,7 +845,13 @@ private fun RelabelList(
             if (typed.isNotBlank()) {
                 val meant = TemplatePack.typedGlyph(script, typed)
                 val said =
-                    if (meant.codePoint != null) "It will be called ${meant.name}." else "No key brings up a glyph called ${meant.name}; a font feature can."
+                    if (meant.codePoint !=
+                        null
+                    ) {
+                        "It will be called ${meant.name}."
+                    } else {
+                        "No key brings up a glyph called ${meant.name}; a font feature can."
+                    }
                 BasicText(said, style = sentence(muted, 11.5))
             }
             if (cell.relabelled) {

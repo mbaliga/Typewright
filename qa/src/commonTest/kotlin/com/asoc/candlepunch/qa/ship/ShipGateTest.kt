@@ -178,7 +178,10 @@ class ShipGateTest {
         val regular = CheckReport(listOf(fail(ReviewOrder.ANCHORS)), null, null, weight = "Regular")
         val gate = shipGate(regular.copy(otherWeights = listOf(WeightReport("Bold", bold))))
         assertEquals(listOf(ReviewOrder.ANCHORS, ReviewOrder.EXTREMA), gate.blockers.map { it.id })
-        assertTrue(gate.blockers[0].title.endsWith(" · Regular, Bold") && gate.blockers[1].title.endsWith(" · Bold"), gate.blockers.toString())
+        assertTrue(
+            gate.blockers[0].title.endsWith(" · Regular, Bold") && gate.blockers[1].title.endsWith(" · Bold"),
+            gate.blockers.toString(),
+        )
         assertFalse("Regular" in shipGate(regular).blockers.single().title, "a font of one weight is not told its weight")
     }
 

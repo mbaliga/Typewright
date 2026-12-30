@@ -67,8 +67,9 @@ private fun sidesOf(
     val inGroups = groups.keys.filter { KerningGroups.sideOf(it) == side }.sorted()
     val grouped =
         inGroups
-            .map { group -> Side(group, groups.getValue(group).filter { it in present && new.groupOf(it, side) == group }.distinct(), true) }
-            .filter { group -> group.glyphs.any { it in kerned } }
+            .map { group ->
+                Side(group, groups.getValue(group).filter { it in present && new.groupOf(it, side) == group }.distinct(), true)
+            }.filter { group -> group.glyphs.any { it in kerned } }
     val alone = kerned.filter { it in present && new.groupOf(it, side) == null }.sorted().map { Side(it, listOf(it), false) }
     return grouped + alone
 }

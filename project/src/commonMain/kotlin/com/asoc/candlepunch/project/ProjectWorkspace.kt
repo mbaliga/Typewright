@@ -150,7 +150,9 @@ class ProjectWorkspace(
         try {
             prepare(store)
         } catch (e: Throwable) {
-            withContext(NonCancellable) { for (path in runCatching { store.list() }.getOrDefault(emptyList())) runCatching { store.delete(path) } }
+            withContext(NonCancellable) {
+                for (path in runCatching { store.list() }.getOrDefault(emptyList())) runCatching { store.delete(path) }
+            }
             throw e
         }
         return open(location)

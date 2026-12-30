@@ -148,7 +148,11 @@ object ShipText {
     fun replacingWarning(replacements: List<TreeReplacement>): String? =
         replacements.takeIf { it.isNotEmpty() }?.let { list ->
             val drawings =
-                if (list.any { it.directory }) "the drawings in sources (anything in them that this project does not hold is removed) and " else ""
+                if (list.any(TreeReplacement::directory)) {
+                    "the drawings in sources (anything in them that this project does not hold is removed) and "
+                } else {
+                    ""
+                }
             "This folder already holds ${replacedWords(list)}. Building replaces ${drawings}those files with the new ones. " +
                 "Everything else in the folder is left alone."
         }

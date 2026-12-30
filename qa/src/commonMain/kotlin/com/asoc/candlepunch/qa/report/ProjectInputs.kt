@@ -52,7 +52,13 @@ fun importProvenanceOf(
             }
         }
     val quadratic =
-        outlined.any { glyph -> imported(glyph, master)?.approved?.contours.orEmpty().any { it.format == CurveFormat.QUADRATIC } }
+        outlined.any { glyph ->
+            imported(glyph, master)
+                ?.approved
+                ?.contours
+                .orEmpty()
+                .any { it.format == CurveFormat.QUADRATIC }
+        }
     return ImportProvenance(
         fromCompiledFont = brief.compiled || quadratic,
         untouchedGlyphs = untouched,

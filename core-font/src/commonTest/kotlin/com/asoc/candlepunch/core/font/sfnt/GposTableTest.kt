@@ -91,7 +91,8 @@ class GposTableTest {
             words(2) + tag("cyrl") + words(14) + tag("latn") + words(28) +
                 words(4, 0) + words(0, 0xFFFF, 2, 1, 2) + words(4, 0) + words(0, 0xFFFF, 1, 0)
         val features =
-            words(3) + tag("kern") + words(20) + tag("kern") + words(26) + tag("mkmk") + words(32) + words(0, 1, 0) + words(0, 1, 1) + words(0, 0)
+            words(3) + tag("kern") + words(20) + tag("kern") + words(26) + tag("mkmk") + words(32) + words(0, 1, 0) + words(0, 1, 1) +
+                words(0, 0)
         val cyrillic = words(1, 22, 4, 0, 1, 12) + words(2) + words(3, -5 and 0xFFFF, 8, -30 and 0xFFFF) + words(1, 1, 1)
         val first = words(2, 0, 1) + words(8) + single
         val second = words(2, 0, 1) + words(8) + cyrillic

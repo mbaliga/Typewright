@@ -150,7 +150,13 @@ fun shipSubjectOf(
             },
         otherWeights = {
             // Weights that don't match go out one by one, so only this one is in the file.
-            val others = if (unmatched == null) project.state.font.masters.filter { it.id != master.id } else emptyList()
+            val others =
+                if (unmatched == null) {
+                    project.state.font.masters
+                        .filter { it.id != master.id }
+                } else {
+                    emptyList()
+                }
             others.mapNotNull { other ->
                 checkSubjectOf(OpenProject(project.session, project.state, other.id), corpus, atlas)?.let { other.styleName to it.inputs }
             }

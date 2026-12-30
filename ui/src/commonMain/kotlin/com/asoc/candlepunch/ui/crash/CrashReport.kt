@@ -36,9 +36,18 @@ private fun placesOnly(error: Throwable): String {
         .mapIndexedNotNull { i, line ->
             val start = ERROR_LINE.find(line)
             when {
-                PLACE_LINE.containsMatchIn(line) -> line
-                start == null || (i > 0 && start.groupValues[1].isBlank()) -> null
-                else -> start.groupValues[1] + (start.groupValues[2].takeIf { it.substringAfterLast('.').substringAfterLast('$') in names } ?: "an error")
+                PLACE_LINE.containsMatchIn(line) -> {
+                    line
+                }
+
+                start == null || (i > 0 && start.groupValues[1].isBlank()) -> {
+                    null
+                }
+
+                else -> {
+                    start.groupValues[1] +
+                        (start.groupValues[2].takeIf { it.substringAfterLast('.').substringAfterLast('$') in names } ?: "an error")
+                }
             }
         }.joinToString("\n")
 }

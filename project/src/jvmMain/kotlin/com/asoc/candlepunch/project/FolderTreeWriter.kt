@@ -82,7 +82,12 @@ class FolderTreeWriter(
             try {
                 // By real path, so that a link or another spelling of the same folder is seen for what it is.
                 val place = target.toRealPath()
-                val own = Path.of(location.path).toRealPath().resolve(path).toRealPath()
+                val own =
+                    Path
+                        .of(location.path)
+                        .toRealPath()
+                        .resolve(path)
+                        .toRealPath()
                 if (own != place && own.startsWith(place)) place.relativize(own).joinToString("/") { it.toString() } else null
             } catch (e: IOException) {
                 null

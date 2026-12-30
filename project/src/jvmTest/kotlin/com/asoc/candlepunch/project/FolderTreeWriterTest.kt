@@ -79,7 +79,10 @@ class FolderTreeWriterTest {
             val writer = FolderTreeWriter(File(parent, "repo").toPath())
             val sources = ProjectLocation.FileSystem(File(parent, "repo/sources").path)
             assertEquals("sources/F-Regular.ufo", writer.placeOf(sources, "F-Regular.ufo"))
-            assertEquals("sources/F-Regular.ufo", writer.placeOf(ProjectLocation.FileSystem(File(parent, "repo/../repo/sources").path), "F-Regular.ufo"))
+            assertEquals(
+                "sources/F-Regular.ufo",
+                writer.placeOf(ProjectLocation.FileSystem(File(parent, "repo/../repo/sources").path), "F-Regular.ufo"),
+            )
             assertEquals(null, writer.placeOf(sources, "G-Regular.ufo"), "there is no such UFO")
             File(parent, "elsewhere/F-Regular.ufo").mkdirs()
             assertEquals(null, writer.placeOf(ProjectLocation.FileSystem(File(parent, "elsewhere").path), "F-Regular.ufo"))

@@ -157,7 +157,12 @@ class ShipControllerTest {
             controller.ship(ShipRequest(subjectWithMore(), ShipMode.GOOGLE_FONTS, null, ShipTarget("spy", around), cleanReport))
             assertIs<ShipRunState.Done>(controller.finished())
             assertEquals(emptyList(), around.owned, "nothing is replaced whole")
-            assertEquals(first.files.keys.filterNot { it.startsWith("$ufo/") }.toSet(), around.files.keys)
+            assertEquals(
+                first.files.keys
+                    .filterNot { it.startsWith("$ufo/") }
+                    .toSet(),
+                around.files.keys,
+            )
         }
 
     private fun controller(

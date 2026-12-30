@@ -300,7 +300,7 @@ class ShipScreenshotTest {
             listOf(TreeReplacement("OFL.txt", directory = false), TreeReplacement("sources/HyleDeco-Regular.ufo", directory = true))
         val page = shot("ship-replace-phone", replacements = replacements)
         assertTrue(page.has("This folder already holds OFL.txt, sources/HyleDeco-Regular.ufo/"))
-        assertTrue(page.has("anything in it that this project does not hold is removed"))
+        assertTrue(page.has("anything in them that this project does not hold is removed"))
     }
 
     @Test
