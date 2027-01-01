@@ -47,7 +47,7 @@ jobs:
       - name: compileKotlinIosArm64 and the iOS test sources
         run: >
           ./gradlew --continue compileKotlinIosArm64 compileTestKotlinIosArm64
-          -Ptypewright.ios=true -Pkotlin.native.enableKlibsCrossCompilation=true
+          -Pcandlepunch.ios=true -Pkotlin.native.enableKlibsCrossCompilation=true
 
   cores:
     name: pure modules on the iOS simulator
@@ -72,15 +72,15 @@ jobs:
           name="$(xcrun simctl list devices available | sed -n 's/^ *\(iPhone [^(]*[^( ]\) (.*/\1/p' | head -n 1)"
           test -n "$name"
           echo "Using simulator: $name"
-          echo "TYPEWRIGHT_IOS_SIM=$name" >> "$GITHUB_ENV"
+          echo "CANDLEPUNCH_IOS_SIM=$name" >> "$GITHUB_ENV"
       - name: Stage the data packs the simulator tests read
         run: |
-          app-ios/scripts/stage-resources.sh "$RUNNER_TEMP/typewright-resources"
-          echo "TYPEWRIGHT_RESOURCES=$RUNNER_TEMP/typewright-resources" >> "$GITHUB_ENV"
+          app-ios/scripts/stage-resources.sh "$RUNNER_TEMP/candlepunch-resources"
+          echo "CANDLEPUNCH_RESOURCES=$RUNNER_TEMP/candlepunch-resources" >> "$GITHUB_ENV"
       - name: Run each pure module's common tests as iosSimulatorArm64Test
         run: >
           env -u ANDROID_HOME -u ANDROID_SDK_ROOT ./gradlew
-          -Ptypewright.android=false -Ptypewright.ios=true --continue
+          -Pcandlepunch.android=false -Pcandlepunch.ios=true --continue
           :core-geometry:iosSimulatorArm64Test
           :core-font:iosSimulatorArm64Test
           :engine-trace:iosSimulatorArm64Test
@@ -119,13 +119,13 @@ jobs:
           restore-keys: fontc-ios-
       - name: fontc for the iOS simulator
         run: |
-          TYPEWRIGHT_FONTC_SDKS=iphonesimulator native/fontc-jni/build.sh ios
+          CANDLEPUNCH_FONTC_SDKS=iphonesimulator native/fontc-jni/build.sh ios
           name="$(xcrun simctl list devices available | sed -n 's/^ *\(iPhone [^(]*[^( ]\) (.*/\1/p' | head -n 1)"
           test -n "$name"
-          echo "TYPEWRIGHT_IOS_SIM=$name" >> "$GITHUB_ENV"
-          echo "TYPEWRIGHT_FONTC_IOS=$PWD/native/fontc-jni/out/ios/iphonesimulator" >> "$GITHUB_ENV"
+          echo "CANDLEPUNCH_IOS_SIM=$name" >> "$GITHUB_ENV"
+          echo "CANDLEPUNCH_FONTC_IOS=$PWD/native/fontc-jni/out/ios/iphonesimulator" >> "$GITHUB_ENV"
       - name: A project becomes a font on the iOS simulator
-        run: ./gradlew :compile:iosSimulatorArm64Test -Ptypewright.ios=true
+        run: ./gradlew :compile:iosSimulatorArm64Test -Pcandlepunch.ios=true
       - name: Install XcodeGen
         run: brew install xcodegen
       - name: Generate the Xcode project
@@ -136,7 +136,7 @@ jobs:
       - name: Build for the iOS simulator, unsigned
         run: >
           xcodebuild build
-          -project app-ios/iosApp/Typewright.xcodeproj -scheme Typewright
+          -project app-ios/iosApp/Candlepunch.xcodeproj -scheme Candlepunch
           -configuration Debug -sdk iphonesimulator
           -destination 'generic/platform=iOS Simulator'
           -derivedDataPath "$RUNNER_TEMP/dd-sim"
@@ -144,31 +144,31 @@ jobs:
       - name: Build for an iPhone and iPad, unsigned (compile and link only)
         run: >
           xcodebuild build
-          -project app-ios/iosApp/Typewright.xcodeproj -scheme Typewright
+          -project app-ios/iosApp/Candlepunch.xcodeproj -scheme Candlepunch
           -configuration Release -sdk iphoneos
           -destination 'generic/platform=iOS'
           -derivedDataPath "$RUNNER_TEMP/dd-dev"
           CODE_SIGNING_ALLOWED=NO
       - name: The data packs and privacy manifest are in the bundle
         run: |
-          app="$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/Typewright.app"
-          test -f "$app/typewright-resources/typewright/learn-faces/manifest.json"
-          test -f "$app/typewright-resources/typewright/corpus/style-atlas-latin.json"
-          test -f "$app/typewright-resources/campaign/workbook-latin.yaml"
+          app="$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/Candlepunch.app"
+          test -f "$app/candlepunch-resources/candlepunch/learn-faces/manifest.json"
+          test -f "$app/candlepunch-resources/candlepunch/corpus/style-atlas-latin.json"
+          test -f "$app/candlepunch-resources/campaign/workbook-latin.yaml"
           test -f "$app/PrivacyInfo.xcprivacy"
           plutil -lint "$app/Info.plist"
           /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist"
       - name: The font compiler is linked into both builds
         run: |
-          for app in "$RUNNER_TEMP"/dd-sim/Build/Products/Debug-iphonesimulator/Typewright.app "$RUNNER_TEMP"/dd-dev/Build/Products/Release-iphoneos/Typewright.app; do
+          for app in "$RUNNER_TEMP"/dd-sim/Build/Products/Debug-iphonesimulator/Candlepunch.app "$RUNNER_TEMP"/dd-dev/Build/Products/Release-iphoneos/Candlepunch.app; do
             # A debug build keeps the app's code in a library beside the launcher.
-            strings "$app"/Typewright* 2>/dev/null | grep -q "the paths could not be read" || { echo "no fontc in $app"; ls -l "$app"; exit 1; }
+            strings "$app"/Candlepunch* 2>/dev/null | grep -q "the paths could not be read" || { echo "no fontc in $app"; ls -l "$app"; exit 1; }
           done
-          ls -l "$RUNNER_TEMP/dd-dev/Build/Products/Release-iphoneos/Typewright.app/Typewright"
+          ls -l "$RUNNER_TEMP/dd-dev/Build/Products/Release-iphoneos/Candlepunch.app/Candlepunch"
       # A smoke check, not a UI test: the app starts on a simulated iPad and iPhone and is still running half a minute later.
       - name: The app starts on an iPad and an iPhone simulator
         run: |
-          app="$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/Typewright.app"
+          app="$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator/Candlepunch.app"
           id="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")"
           mkdir -p build/ios
           for kind in iPad iPhone; do
@@ -177,13 +177,13 @@ jobs:
             xcrun simctl boot "$udid" || true # the tests above may have left it running
             xcrun simctl bootstatus "$udid"
             xcrun simctl install "$udid" "$app"
-            xcrun simctl launch --stderr="$RUNNER_TEMP/typewright-stderr.txt" "$udid" "$id"
+            xcrun simctl launch --stderr="$RUNNER_TEMP/candlepunch-stderr.txt" "$udid" "$id"
             sleep 30
             xcrun simctl io "$udid" screenshot "build/ios/$kind.png"
             if ! xcrun simctl spawn "$udid" launchctl list | grep "$id"; then
-              echo "Typewright is not running any more on the $kind; what it printed, then its crash report, if any:" >&2
-              head -c 6000 "$RUNNER_TEMP/typewright-stderr.txt" >&2 || true
-              find ~/Library/Logs/DiagnosticReports -name 'Typewright*' -exec head -c 6000 {} \; >&2
+              echo "Candlepunch is not running any more on the $kind; what it printed, then its crash report, if any:" >&2
+              head -c 6000 "$RUNNER_TEMP/candlepunch-stderr.txt" >&2 || true
+              find ~/Library/Logs/DiagnosticReports -name 'Candlepunch*' -exec head -c 6000 {} \; >&2
               exit 1
             fi
             xcrun simctl shutdown "$udid"
@@ -201,12 +201,12 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: |
           cd "$RUNNER_TEMP/dd-sim/Build/Products/Debug-iphonesimulator"
-          ditto -c -k --keepParent Typewright.app "$GITHUB_WORKSPACE/Typewright-simulator-UNSIGNED.zip"
+          ditto -c -k --keepParent Candlepunch.app "$GITHUB_WORKSPACE/Candlepunch-simulator-UNSIGNED.zip"
       - name: Upload the unsigned simulator app (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         continue-on-error: true # the account's artifact storage has been full before
         with:
-          name: Typewright-simulator-UNSIGNED
-          path: Typewright-simulator-UNSIGNED.zip
+          name: Candlepunch-simulator-UNSIGNED
+          path: Candlepunch-simulator-UNSIGNED.zip
           if-no-files-found: error

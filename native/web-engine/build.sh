@@ -21,6 +21,6 @@ fi
 mkdir -p out
 for part in compile check; do
   cargo build --release --locked --target wasm32-wasip1 --no-default-features --features "$part"
-  cp "${CARGO_TARGET_DIR:-target}/wasm32-wasip1/release/typewright_web_engine.wasm" "out/$part.wasm"
+  cp "${CARGO_TARGET_DIR:-target}/wasm32-wasip1/release/candlepunch_web_engine.wasm" "out/$part.wasm"
 done
 ls -l out

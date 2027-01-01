@@ -1,9 +1,9 @@
-# Typewright privacy policy
+# Candlepunch privacy policy
 
 > **Draft for Madhav's edit.** Written from the code as it stands at 1.0.0-rc1 (`CLAUDE.md` law 3).
 > Have the lawyer who reads `docs/LICENSING.md` read this too before 1.0.0, and check the contact line.
 
-**Typewright collects nothing.** It has no accounts, no analytics, no advertising, no telemetry and no
+**Candlepunch collects nothing.** It has no accounts, no analytics, no advertising, no telemetry and no
 crash-reporting service. Nothing about you, your drawings or your fonts is sent to A System of Cells or to
 anyone else.
 
@@ -12,8 +12,19 @@ Last updated: for version 1.0.0-rc1. Publisher: Madhav Baliga, as A System of Ce
 ## What stays on your device
 
 Your projects (UFO and JSON files), the photographs you take of a sheet, the fonts you open or make, your
-settings and your themes are files on your own device, in the places you chose. On the web preview they live in
-the browser tab, and a project you do not download is gone when the tab closes. We never see any of it.
+settings and your themes are files on your own device, in the places you chose. We never see any of it.
+
+**In the browser version** they are kept by the browser itself, in the storage it gives this site on that device, so
+that a project is still there after you close the tab. That holds on a shared or borrowed computer too: whoever uses the
+same browser after you can open what you left. The app keeps:
+
+- your projects, with their letters, their photographs of sheets and your notes;
+- the list of recent projects, your settings and your themes.
+
+To delete one project, press the cross beside it in Projects and choose "Delete". To delete everything, clear
+this site's data in the browser's settings, or work in a private window, which clears it when you close it. The browser can also
+clear it by itself: Safari does after about seven days without a visit, and any browser may when it needs the room.
+Download a copy of what you want to keep.
 
 Android's home-screen widgets show counts, times and lesson titles from the project you have open. They never show
 its name, its letters or where it is kept, and what they show is held in the app's own private storage.
@@ -40,7 +51,7 @@ its name, its letters or where it is kept, and what they show is held in the app
 Android asks for the **camera** permission only when you open Capture's camera to photograph a printed sheet.
 The picture is read on the device to find the cells and trace the letters, and is stored only inside your
 project if you keep it. It is not uploaded. On desktop and web you give the app a picture file you chose;
-nothing else is read. Typewright asks for no location, contacts, microphone, storage-wide or account access.
+nothing else is read. Candlepunch asks for no location, contacts, microphone, storage-wide or account access.
 
 ## Crashes
 
@@ -51,7 +62,7 @@ sent automatically.
 
 ## Children, sale of data, advertising
 
-Typewright is not directed at children, sells nothing, and shows no ads. There is no data to sell, share or
+Candlepunch is not directed at children, sells nothing, and shows no ads. There is no data to sell, share or
 delete, because we hold none.
 
 ## Fonts you make

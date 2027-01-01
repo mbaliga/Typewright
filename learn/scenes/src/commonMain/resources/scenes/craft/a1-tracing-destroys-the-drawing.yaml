@@ -2,7 +2,7 @@
 # Craft strand (docs/LESSONS_SCAFFOLD.md section 4, row A1; docs/KNOWLEDGE.md A1). This is the
 # Craft-strand extension's own worked case (Scene.kt's KDoc on FaceRef.source/Stage.pipeline):
 # `from`/`to` are not two independent typefaces but this project's own T before and after
-# Typewright's fit pipeline, so both `faces` entries use `source: project`.
+# Candlepunch's fit pipeline, so both `faces` entries use `source: project`.
 #
 # Live measure, wired to REAL pipeline output rather than restated prose (P6 content-authoring
 # task's own instruction) -- every number below is read off an actual run, not invented:
@@ -38,7 +38,7 @@ faces:
     source: project
     path: fonts/HyleDeco-Regular.ttf
   - key: fitted
-    family: "Hyle Deco Regular -- fitted T (Typewright's own fit pipeline)"
+    family: "Hyle Deco Regular -- fitted T (Candlepunch's own fit pipeline)"
     source: project
 stage:
   sample: "T"
@@ -47,10 +47,10 @@ stage:
   to: fitted
   pipeline: core-geometry.fitPolylineToFinishedContour
 caption:
-  tool: "corner detection + Schneider cubic fit + the Snap stage's type-constraint pass (TYPEWRIGHT_BUILD_BRIEF.md section 7)"
+  tool: "corner detection + Schneider cubic fit + the Snap stage's type-constraint pass (CANDLEPUNCH_BUILD_BRIEF.md section 7)"
   text: >
     The shipped T has 1,763 on-curve points and 0 off-curve -- every curve a polygon standing
-    in for a curve (docs/KNOWLEDGE.md A1). Typewright's fit pipeline reduces the same drawing to
+    in for a curve (docs/KNOWLEDGE.md A1). Candlepunch's fit pipeline reduces the same drawing to
     8 on-curve points, exactly the target, keeping the stem's own off-centre position and
     snapping its foot to the baseline rather than pulling it toward symmetry. Node economy tells
     the on-curve half of the story as a distribution, not a threshold: against the sans-geometric

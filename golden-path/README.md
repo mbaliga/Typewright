@@ -48,7 +48,7 @@ prints and writes `build/golden-path/summary.txt`. `./gradlew :golden-path:golde
 enforces the ratchet (CI runs both; only the ratchet can fail the build).
 
 Steps 4 (Check), 5 (Compile) and 6 (Ship) run the real fontmake and the real Fontbakery, so they need a
-Python that has both. Point `TYPEWRIGHT_PYTHON` at it (otherwise `python3` on `PATH` is used) after
+Python that has both. Point `CANDLEPUNCH_PYTHON` at it (otherwise `python3` on `PATH` is used) after
 `pip install -r tools/requirements-golden-path.txt`, ideally in a virtualenv. Without that Python
 these three steps fail and name what is missing (the backend's own sentence, with the pip command);
 they never pass on a fixture. The rest of the steps do not need Python.

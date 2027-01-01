@@ -10,8 +10,8 @@ sandbox.
 
 Decisions that are the owner's:
 
-- **App id** `com.asoc.Typewright` is a placeholder. It needs a NAMES.md row first (plan rule R11); then rename
-  the three `com.asoc.Typewright.*` files and the ids inside them together.
+- **App id** `com.asoc.Candlepunch` is a placeholder. It needs a NAMES.md row first (plan rule R11); then rename
+  the three `com.asoc.Candlepunch.*` files and the ids inside them together.
 - **Filesystem grant.** `--filesystem=home` lets the Swing folder chooser browse the home folder. The
   picker already skips `zenity`/`kdialog` inside a sandbox (`LinuxSandbox`), because the runtime has neither.
   A portal-aware picker would let the grant shrink; AWT is not portal-aware, so that is new code.

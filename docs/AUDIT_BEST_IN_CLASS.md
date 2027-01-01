@@ -1,23 +1,23 @@
-# Audit: does Typewright match and beat the best in class?
+# Audit: does Candlepunch match and beat the best in class?
 
 Written 7 October 2026. Competitor facts below were gathered from public sources during the
 audit and should be re-checked before they are quoted outside the repository.
 
 ## Verdict
 
-Typewright's *thesis* (the user's drawing is the truth, and the app teaches what quality means) is
+Candlepunch's *thesis* (the user's drawing is the truth, and the app teaches what quality means) is
 ahead of every tool surveyed. Its *breadth* is behind the desktop editors (Glyphs, FontLab,
 RoboFont) and its *input* side is on par with the handwriting-to-font web tools only once Capture
 and Trace are on a device. No tool in the field answers "what do you want this font to be?" before
 the first letter is drawn, then keeps that answer beside the drawing. That is now built (the Brief,
-docs/BRIEF.md), and it is the largest single gap the audit found that Typewright could close alone.
+docs/BRIEF.md), and it is the largest single gap the audit found that Candlepunch could close alone.
 
 ## Capability matrix (aggregated across the field)
 
 "Field" is the best of: Calligraphr / YourFonts (handwriting to font), Glyphs 4 / FontLab / RoboFont
 (editors), fontc + Fontspector + Font Bakery (build and QA), and the Google Fonts onboarding path.
 
-| Capability | Best in the field | Typewright | Standing |
+| Capability | Best in the field | Candlepunch | Standing |
 |---|---|---|---|
 | Handwriting capture to glyphs | template scan, web | Capture + Trace (device verification owner-only, CLAUDE.md law 4) | par, unverified on device |
 | Outline fitting | editors' tools, hand-tuned | cubic fitter targeted at fewer points, not yet meeting its target | behind |
@@ -35,7 +35,7 @@ docs/BRIEF.md), and it is the largest single gap the audit found that Typewright
 
 ## Findings that need action
 
-Ranked by how much each moves Typewright toward the front of the field.
+Ranked by how much each moves Candlepunch toward the front of the field.
 
 1. **Web cannot read data packs the Brief needs.** `loadStyleAtlas()` fails in a browser
    (OPEN_QUESTIONS item 131). Same root cause as other data packs on web. Highest-value fix: it
@@ -55,10 +55,10 @@ Ranked by how much each moves Typewright toward the front of the field.
 7. **Language coverage nudges.** Hyperglot/shaperglot data can say "with these letters you also
    cover Polish and Czech": cheap, motivating, measurable.
 8. **Learn faces use default instances** for some variable fonts (item 133).
-9. **Competition.** Glyphs 4 narrows the editor gap on price and polish. Typewright should not
+9. **Competition.** Glyphs 4 narrows the editor gap on price and polish. Candlepunch should not
    compete on tool depth; it should compete on intent, teaching and reach.
 
-## Where Typewright already beats the field
+## Where Candlepunch already beats the field
 
 - It treats the user's drawing as inviolable and shows a diff for every edit.
 - It shows quality as distributions from a corpus, not a pass/fail from a rule list.

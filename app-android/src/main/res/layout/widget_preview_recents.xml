@@ -3,11 +3,11 @@
 <!-- W3 Recent projects picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <TextView
-        style="@style/TypewrightWidget.Text.Label"
+        style="@style/CandlepunchWidget.Text.Label"
         android:text="@string/widget_recents_label" />
 
     <LinearLayout
@@ -25,16 +25,16 @@
             android:orientation="vertical">
 
             <TextView
-                style="@style/TypewrightWidget.Text.Title"
+                style="@style/CandlepunchWidget.Text.Title"
                 android:text="@string/widget_preview_recent_title" />
 
             <TextView
-                style="@style/TypewrightWidget.Text.Label"
+                style="@style/CandlepunchWidget.Text.Label"
                 android:text="@string/widget_preview_recent_meta" />
         </LinearLayout>
 
         <TextView
-            style="@style/TypewrightWidget.Text.Block"
+            style="@style/CandlepunchWidget.Text.Block"
             android:layout_marginStart="8dp"
             android:text="@string/widget_recents_open" />
     </LinearLayout>
@@ -47,11 +47,11 @@
         android:orientation="vertical">
 
         <TextView
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:text="@string/widget_preview_recent_title_2" />
 
         <TextView
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:text="@string/widget_preview_recent_meta_2" />
     </LinearLayout>
 </LinearLayout>

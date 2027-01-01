@@ -1,4 +1,4 @@
-# Typewright on a Mac and on Windows
+# Candlepunch on a Mac and on Windows
 
 The desktop app is one program; `desktop-mac-windows.yml` makes a `.dmg` for Apple silicon Macs and a `.msi` for 64-bit
 Windows, installs each on a clean GitHub machine and starts it. Both carry fontc, so a font is built with no Python
@@ -10,8 +10,8 @@ account and a Windows code-signing certificate, which are the owner's to get.
 
 | | Mac | Windows |
 |---|---|---|
-| File | `Typewright-mac-arm64-UNSIGNED.dmg` | `Typewright-windows-x64-UNSIGNED.msi`, for the current user, no administrator needed |
-| Settings, recent projects | `~/Library/Application Support/Typewright` | `%APPDATA%\Typewright` |
+| File | `Candlepunch-mac-arm64-UNSIGNED.dmg` | `Candlepunch-windows-x64-UNSIGNED.msi`, for the current user, no administrator needed |
+| Settings, recent projects | `~/Library/Application Support/Candlepunch` | `%APPDATA%\Candlepunch` |
 | Needs | macOS 12 or later, Apple silicon | Windows 10 or later, 64-bit |
 
 Not there: an Intel Mac build, updates from inside the app, and Google Fonts' own checks without a Python that has them.

@@ -3,7 +3,7 @@
 
 [fontc](https://github.com/googlefonts/fontc), Google's font compiler in Rust, behind one call: a UFO's path in, a TrueType font out. `:compile`'s `FontcBackend` calls it on Android, on iPhone and iPad, and on a desktop whose Python has no fontmake.
 
-- `src/lib.rs`: `compile(source, output)` returns a report (written, failed or broken down, plus fontc's warnings); two JNI functions put it in front of `FontcNative.kt`, and on iOS three C functions (`include/typewright_fontc.h`) in front of the app's Swift shell, which hands them to `IosFontc`. Nothing panics across the boundary: every build runs under `catch_unwind`, and fontc's own jobs report a panic as an error. A running build cannot be interrupted, because fontc offers no way to; see `FontcBackend` for what cancelling does instead.
+- `src/lib.rs`: `compile(source, output)` returns a report (written, failed or broken down, plus fontc's warnings); two JNI functions put it in front of `FontcNative.kt`, and on iOS three C functions (`include/candlepunch_fontc.h`) in front of the app's Swift shell, which hands them to `IosFontc`. Nothing panics across the boundary: every build runs under `catch_unwind`, and fontc's own jobs report a panic as an error. A running build cannot be interrupted, because fontc offers no way to; see `FontcBackend` for what cancelling does instead.
 - `tests/compile.rs`: real builds of a two-glyph UFO, a broken one and a missing one.
 - `build.sh android|desktop [--optional]`: builds the libraries into `out/`. Android libraries are for arm64-v8a, armeabi-v7a and x86_64, linked for 16 KB pages, and `check_elf.py` refuses one that is not.
 - `build.sh ios`: static libraries for iPhones and for the simulator, one a time from Xcode's build (`app-ios/iosApp/project.yml`).

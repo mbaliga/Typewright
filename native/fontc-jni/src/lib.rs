@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 
-//! One UFO in, one TrueType font out, for `FontcNative.kt` in Typewright's `:compile` module and the iPhone and iPad app.
+//! One UFO in, one TrueType font out, for `FontcNative.kt` in Candlepunch's `:compile` module and the iPhone and iPad app.
 //!
 //! [`compile`] is the whole of it and knows nothing of Java or Swift; the modules at the end put it behind JNI, for
-//! Android and the desktop, and behind three C functions, for iOS (`include/typewright_fontc.h`). A build
+//! Android and the desktop, and behind three C functions, for iOS (`include/candlepunch_fontc.h`). A build
 //! never panics across the boundary: fontc's own jobs report a panic as an error, and everything else runs under
 //! [`std::panic::catch_unwind`]. The answer is a [`Report`], written as lines of text ([`Report::to_wire`]) so the
 //! boundary carries one string and no Java objects.
@@ -227,13 +227,13 @@ pub mod checks {
     }
 
     /// Every check's findings on the font at `font`, which the checks are to know by `name`: the lines of
-    /// `typewright_gf_check::Line::to_wire`, then `\u{0}`, then the ids of the checks that broke down, one a line. A run that
+    /// `candlepunch_gf_check::Line::to_wire`, then `\u{0}`, then the ids of the checks that broke down, one a line. A run that
     /// could not start, or was stopped, answers `\u{0}error ` and why. `each` is told how many checks are done, of how many.
     pub fn check(font: &Path, name: &str, mut each: impl FnMut(usize, usize)) -> String {
         STOP.store(false, Ordering::Relaxed);
         let run = fs::read(font)
             .map_err(|error| format!("the font could not be read: {error}"))
-            .and_then(|bytes| typewright_gf_check::Run::new(vec![(name.to_string(), bytes)]));
+            .and_then(|bytes| candlepunch_gf_check::Run::new(vec![(name.to_string(), bytes)]));
         let run = match run {
             Ok(run) => run,
             Err(error) => return format!("\0error {error}"),
@@ -247,7 +247,7 @@ pub mod checks {
             let ended = catch_unwind(AssertUnwindSafe(|| {
                 run.run(from, |done, total, id, lines| {
                     if begun.as_ref().is_some_and(|(_, open)| open == id) {
-                        said.extend(lines.iter().map(typewright_gf_check::Line::to_wire));
+                        said.extend(lines.iter().map(candlepunch_gf_check::Line::to_wire));
                         begun = None;
                     } else {
                         begun = Some((done, id.to_string()));
@@ -281,10 +281,10 @@ mod java {
         sys::jstring,
     };
 
-    /// `external fun compile(source: String, output: String): String` of `com.asoc.typewright.compile.FontcNative`.
+    /// `external fun compile(source: String, output: String): String` of `com.asoc.candlepunch.compile.FontcNative`.
     /// Answers [`Report::to_wire`]; null only when Java could not make the string, with its exception pending.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_compile<'local>(
+    pub extern "system" fn Java_com_asoc_candlepunch_compile_FontcNative_compile<'local>(
         mut env: JNIEnv<'local>,
         _this: JObject<'local>,
         source: JString<'local>,
@@ -309,17 +309,17 @@ mod java {
 
     /// `external fun version(): String`: fontc's own version, which it also writes in the font's version string.
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_version<'local>(
+    pub extern "system" fn Java_com_asoc_candlepunch_compile_FontcNative_version<'local>(
         env: JNIEnv<'local>,
         _this: JObject<'local>,
     ) -> jstring {
         new_string(&env, &fontc::version())
     }
 
-    /// `external fun check(font: String, name: String): String?` of `com.asoc.typewright.compile.FontcNative`: [`checks::check`].
+    /// `external fun check(font: String, name: String): String?` of `com.asoc.candlepunch.compile.FontcNative`: [`checks::check`].
     #[cfg(feature = "check")]
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_check<'local>(
+    pub extern "system" fn Java_com_asoc_candlepunch_compile_FontcNative_check<'local>(
         mut env: JNIEnv<'local>,
         _this: JObject<'local>,
         font: JString<'local>,
@@ -339,7 +339,7 @@ mod java {
     /// `external fun stopChecking()`: [`checks::stop`].
     #[cfg(feature = "check")]
     #[unsafe(no_mangle)]
-    pub extern "system" fn Java_com_asoc_typewright_compile_FontcNative_stopChecking<'local>(
+    pub extern "system" fn Java_com_asoc_candlepunch_compile_FontcNative_stopChecking<'local>(
         _env: JNIEnv<'local>,
         _this: JObject<'local>,
     ) {
@@ -353,7 +353,7 @@ mod java {
     }
 }
 
-/// The functions `include/typewright_fontc.h` declares, which the iPhone and iPad app calls from Swift. Built for the
+/// The functions `include/candlepunch_fontc.h` declares, which the iPhone and iPad app calls from Swift. Built for the
 /// tests as well, so they are tried on every machine.
 #[cfg(any(target_os = "ios", test))]
 mod c {
@@ -361,12 +361,12 @@ mod c {
     use std::ffi::{CStr, CString, c_char};
 
     /// Compiles the UFO at `source` and writes the font to `output`, both UTF-8 paths. Answers [`Report::to_wire`],
-    /// which the caller gives back to [`typewright_fontc_free`]; null only when the answer could not be made.
+    /// which the caller gives back to [`candlepunch_fontc_free`]; null only when the answer could not be made.
     ///
     /// # Safety
     /// `source` and `output` must each be null or a NUL-terminated string that lives until this returns.
     #[unsafe(no_mangle)]
-    pub unsafe extern "C" fn typewright_fontc_compile(
+    pub unsafe extern "C" fn candlepunch_fontc_compile(
         source: *const c_char,
         output: *const c_char,
     ) -> *mut c_char {
@@ -390,9 +390,9 @@ mod c {
         give(report.to_wire())
     }
 
-    /// fontc's own version, to be given back to [`typewright_fontc_free`].
+    /// fontc's own version, to be given back to [`candlepunch_fontc_free`].
     #[unsafe(no_mangle)]
-    pub extern "C" fn typewright_fontc_version() -> *mut c_char {
+    pub extern "C" fn candlepunch_fontc_version() -> *mut c_char {
         give(fontc::version())
     }
 
@@ -403,7 +403,7 @@ mod c {
     /// `font` and `name` must each be null or a NUL-terminated string that lives until this returns.
     #[cfg(feature = "check")]
     #[unsafe(no_mangle)]
-    pub unsafe extern "C" fn typewright_fontc_check(
+    pub unsafe extern "C" fn candlepunch_fontc_check(
         font: *const c_char,
         name: *const c_char,
     ) -> *mut c_char {
@@ -424,10 +424,10 @@ mod c {
         give(answer.replace('\0', "\u{1}"))
     }
 
-    /// Asks a run of [`typewright_fontc_check`] to end after the check it is on.
+    /// Asks a run of [`candlepunch_fontc_check`] to end after the check it is on.
     #[cfg(feature = "check")]
     #[unsafe(no_mangle)]
-    pub extern "C" fn typewright_fontc_stop_checking() {
+    pub extern "C" fn candlepunch_fontc_stop_checking() {
         checks::stop();
     }
 
@@ -436,7 +436,7 @@ mod c {
     /// # Safety
     /// `text` must be null or come from one of the other functions, and be given back once.
     #[unsafe(no_mangle)]
-    pub unsafe extern "C" fn typewright_fontc_free(text: *mut c_char) {
+    pub unsafe extern "C" fn candlepunch_fontc_free(text: *mut c_char) {
         if !text.is_null() {
             // SAFETY: made by `CString::into_raw` in `give`, and not freed before.
             drop(unsafe { CString::from_raw(text) });
@@ -490,17 +490,17 @@ mod tests {
             // SAFETY: from one of the functions under test, read once and then given back.
             unsafe {
                 let owned = CStr::from_ptr(text).to_str().unwrap().to_string();
-                c::typewright_fontc_free(text);
+                c::candlepunch_fontc_free(text);
                 owned
             }
         };
-        assert_eq!(read(c::typewright_fontc_version()), fontc::version());
+        assert_eq!(read(c::candlepunch_fontc_version()), fontc::version());
         let nowhere = CString::new("/nowhere/at/all.ufo").unwrap();
         // SAFETY: a NUL-terminated string that outlives the calls, and null, which is allowed.
         let (missing, null) = unsafe {
             (
-                c::typewright_fontc_compile(nowhere.as_ptr(), nowhere.as_ptr()),
-                c::typewright_fontc_compile(std::ptr::null(), nowhere.as_ptr()),
+                c::candlepunch_fontc_compile(nowhere.as_ptr(), nowhere.as_ptr()),
+                c::candlepunch_fontc_compile(std::ptr::null(), nowhere.as_ptr()),
             )
         };
         assert!(read(missing).starts_with("error "));
@@ -509,7 +509,7 @@ mod tests {
             "error the paths could not be read: a path is missing"
         );
         // SAFETY: null is allowed.
-        unsafe { c::typewright_fontc_free(std::ptr::null_mut()) };
+        unsafe { c::candlepunch_fontc_free(std::ptr::null_mut()) };
     }
 
     #[cfg(feature = "check")]

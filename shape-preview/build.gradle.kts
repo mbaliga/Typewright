@@ -3,7 +3,7 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 
 plugins {
-    id("typewright.kmp.platform")
+    id("candlepunch.kmp.platform")
 }
 
 kotlin {

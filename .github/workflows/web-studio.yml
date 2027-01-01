@@ -5,12 +5,8 @@ name: Web studio
 # pictures and the built site go to the branch web-studio-preview, for looking at; nothing is deployed.
 on:
   push:
-    branches: ["claude/hone-typewright**"]
+    branches: ["claude/*candlepunch**"]
   workflow_dispatch:
-
-concurrency:
-  group: web-studio-${{ github.ref }}
-  cancel-in-progress: true
 
 permissions:
   contents: write
@@ -19,6 +15,10 @@ jobs:
   web:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    # On this job and not on the whole run: a Mac can be waited for longer than a build takes, and must not hold the next one up.
+    concurrency:
+      group: web-studio-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
       - uses: actions/cache/restore@v4
@@ -60,6 +60,20 @@ jobs:
           npx playwright install --with-deps chromium webkit > /dev/null
           WALK_FONT="$GITHUB_WORKSPACE/fonts/HyleDeco-Regular.ttf" NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
             "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/shots"
+      # Pages the walk cannot reach: they need a photographed sheet, a project without a name, a check that fails.
+      - name: A walk from nothing to a first font
+        id: newcomer
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/walk"
+          WALK_AS=newcomer NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
+            "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/first" phone tablet desktop
+      - name: Pages that only a test can open
+        continue-on-error: true
+        run: |
+          ./gradlew :ui:desktopTest --tests '*CaptureScreenshotTest' --tests '*NameFirstTest' --tests '*SaveTroubleTest' --tests '*ShipScreenshotTest' || failed=1
+          mkdir -p "$RUNNER_TEMP/preview" && cp -r ui/build/screenshots "$RUNNER_TEMP/preview/pages"
+          exit "${failed:-0}"
       - name: Pictures and site to the preview branch
         run: |
           mkdir -p "$RUNNER_TEMP/preview"
@@ -72,7 +86,7 @@ jobs:
             commit -q -m "Web studio at ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" web-studio-preview
       - name: The walk's verdict
-        if: steps.walk.outcome != 'success'
+        if: steps.walk.outcome != 'success' || steps.newcomer.outcome != 'success'
         run: exit 1
 
   safari:
@@ -81,6 +95,9 @@ jobs:
     if: always() && needs.web.result != 'cancelled'
     runs-on: macos-26
     timeout-minutes: 20
+    concurrency:
+      group: web-studio-safari-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - uses: actions/checkout@v7
       - name: A walk through every screen

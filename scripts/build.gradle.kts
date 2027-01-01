@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 plugins {
-    id("typewright.kmp.pure")
+    id("candlepunch.kmp.pure")
 }
 
 kotlin {
@@ -16,7 +16,7 @@ kotlin {
 
 // The sheet-writer tests that need no Python run with everything else. The one that opens the exported PDF with pypdf and
 // pdfinfo (*PythonIntegrationTest) is its own task, so the SDK-free CI job and a machine without Python keep a green
-// `jvmTest`; `pythonIntegrationTest` fails with the pip command when TYPEWRIGHT_PYTHON does not point at a Python with pypdf.
+// `jvmTest`; `pythonIntegrationTest` fails with the pip command when CANDLEPUNCH_PYTHON does not point at a Python with pypdf.
 tasks.named<Test>("jvmTest") {
     filter { excludeTestsMatching("*PythonIntegrationTest") }
 }
@@ -24,7 +24,7 @@ tasks.named<Test>("jvmTest") {
 val jvmTestCompilation = kotlin.targets.getByName("jvm").compilations.getByName("test")
 
 tasks.register<Test>("pythonIntegrationTest") {
-    description = "Opens the exported template PDF with pypdf from the Python TYPEWRIGHT_PYTHON names; fails, never skips, without one."
+    description = "Opens the exported template PDF with pypdf from the Python CANDLEPUNCH_PYTHON names; fails, never skips, without one."
     group = "verification"
     testClassesDirs = jvmTestCompilation.output.classesDirs
     classpath = files(jvmTestCompilation.output.allOutputs, jvmTestCompilation.runtimeDependencyFiles)

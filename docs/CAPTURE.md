@@ -13,7 +13,7 @@ camera at a chosen tilt (up to 25 degrees) and roll (including held sideways and
 shadow, glare), blurred, noisy, JPEG-quantised, printed on tinted paper, with printed guides that are darker or lighter, wider or
 narrower, or a quarter of a millimetre out of register against the template's. That is a lot of what a phone does to a page. It is not
 printer black, paper grain, lens distortion, a phone's own sharpening, or a real pen or pencil. Real printed-sheet photographs are an
-owner-supplied fixture that is still owed (open question 214), and **every threshold below is "our heuristic" until they are**.
+owner-supplied fixture that is still owed (open question 214), and **every threshold below is "our own estimate" until they are**.
 
 ## The pipeline
 
@@ -58,30 +58,30 @@ A reading is accepted only when the start pattern and the CRC both hold, so a mi
 ## Where each number comes from
 
 Nothing below was measured on real photographs. Law 5 (CLAUDE.md) says a number the app judges a person by comes from `qa/corpus`;
-none of these does, so every screen that shows one says "our heuristic".
+none of these does, so every screen that shows one says "our own estimate".
 
 | number | value | what it does | basis |
 |---|---|---|---|
-| corner-mark search: `MARK_DARKNESS`, `MARK_MEAN_DARKNESS`, `FAINT_MARK_*`, `MIN_ISOTROPY`, `CONFIDENT_ISOTROPY`, `MAX_BOX_ASPECT`, `MAX_AREA_RATIO`, `SIZE_CONSISTENCY` | 0.45, 0.65, 0.2 and 0.28, 0.22, 0.5, 3.0, 6.0, 0.35 | how dark, how square and how alike four blobs must be to be the marks | our heuristic |
-| `maxEdgeWidthMm` | 1.0 mm | a softer 10-90% edge on the corner marks is "too blurry" | our heuristic |
-| `maxPerspective` | 1.8 | longer over shorter opposite edge, as seen | our heuristic |
-| `maxGlareFraction` | 0.08 | share of the sheet blown out to white | our heuristic |
-| `maxShadowDepth` | 0.45 | darkest twentieth against the median paper | our heuristic |
-| `minMarkContrast` | 0.45 | how much darker the marks are than the paper | our heuristic |
-| `GUIDE_CEILING`, `PAPER_FLOOR` | 0.33, 0.28 | lowest darkness taken as pen ink; below this a cell's pixels are paper | our heuristic, set on ink from 0.25 to 0.65 darkness |
-| `MIN_INK_PIXELS` | 40 | fewer than this is not a drawing | our heuristic |
-| `FAINT_DARKNESS` | 0.5 | ink fainter than this is flagged faint | our heuristic |
-| `FAINT_LEVEL`, `FAINT_MIN_INK_MM2`, `FAINT_MIN_STROKE_MM` | 0.12, 0.8 mm², 0.4 mm | the second reading for light pencil (areas and widths in millimetres, so they do not change with the pixels a millimetre) | our heuristic |
-| `GHOST_BAND_MM`, `GHOST_MAX_THICKNESS_MM`, `GHOST_DARKNESS` | 1.8 mm, 1.0 mm, 0.12 | what counts as a guide's leftover: wholly inside the band and thinner than this (three times the template's 0.3 mm guide is the widest printed in the tests, 0.9 mm) | our heuristic |
-| `PrintedGuides.MIN_STRENGTH` | 0.04 | guides fainter than this are no guides | our heuristic |
+| corner-mark search: `MARK_DARKNESS`, `MARK_MEAN_DARKNESS`, `FAINT_MARK_*`, `MIN_ISOTROPY`, `CONFIDENT_ISOTROPY`, `MAX_BOX_ASPECT`, `MAX_AREA_RATIO`, `SIZE_CONSISTENCY` | 0.45, 0.65, 0.2 and 0.28, 0.22, 0.5, 3.0, 6.0, 0.35 | how dark, how square and how alike four blobs must be to be the marks | our own estimate |
+| `maxEdgeWidthMm` | 1.0 mm | a softer 10-90% edge on the corner marks is "too blurry" | our own estimate |
+| `maxPerspective` | 1.8 | longer over shorter opposite edge, as seen | our own estimate |
+| `maxGlareFraction` | 0.08 | share of the sheet blown out to white | our own estimate |
+| `maxShadowDepth` | 0.45 | darkest twentieth against the median paper | our own estimate |
+| `minMarkContrast` | 0.45 | how much darker the marks are than the paper | our own estimate |
+| `GUIDE_CEILING`, `PAPER_FLOOR` | 0.33, 0.28 | lowest darkness taken as pen ink; below this a cell's pixels are paper | our own estimate, set on ink from 0.25 to 0.65 darkness |
+| `MIN_INK_PIXELS` | 40 | fewer than this is not a drawing | our own estimate |
+| `FAINT_DARKNESS` | 0.5 | ink fainter than this is flagged faint | our own estimate |
+| `FAINT_LEVEL`, `FAINT_MIN_INK_MM2`, `FAINT_MIN_STROKE_MM` | 0.12, 0.8 mm², 0.4 mm | the second reading for light pencil (areas and widths in millimetres, so they do not change with the pixels a millimetre) | our own estimate |
+| `GHOST_BAND_MM`, `GHOST_MAX_THICKNESS_MM`, `GHOST_DARKNESS` | 1.8 mm, 1.0 mm, 0.12 | what counts as a guide's leftover: wholly inside the band and thinner than this (three times the template's 0.3 mm guide is the widest printed in the tests, 0.9 mm) | our own estimate |
+| `PrintedGuides.MIN_STRENGTH` | 0.04 | guides fainter than this are no guides | our own estimate |
 | `EDGE_WIDTH_PER_SIGMA` | 2.563 | 10-90% width of a Gaussian-blurred step edge, in standard deviations | mathematics, not a measurement |
-| `NOISE_SCALE_UNITS`, `NOISE_FLOOR_UNITS`, `PULL_SCALE_UNITS` | 10, 0.8, 20 | the scale an edge's grain is separated from its shape at, the grain below which an edge is left alone, and the width at which the slow inward pull smoothing gives any curve is separated from grain, so a clean circle of radius 30 or more reads below the floor | our heuristic |
-| `SMOOTHING_PER_NOISE`, `MAX_SMOOTHING_UNITS` | 8, 18 | how wide a Gaussian each side is smoothed by, per unit of grain | our heuristic |
-| `LINE_TOLERANCE_WOBBLES`, `BOW_TOLERANCE_WOBBLES`, `TRIM_TOLERANCE_WOBBLES`, `CURVE_TOLERANCE_WOBBLES` | 4, 2.5, 2, 1.5 | how far the tests for a straight side and the curve fit widen with the edge's measured wobble | our heuristic |
-| `LINE_SLOPE_FRACTION` | 0.01 | a side may drift a hundredth of its length and still be one line | our heuristic |
-| `FILLET_SOFTNESS_LENGTHS`, `FILLET_DEVIATION_SOFTNESS` | 5, 1.0 | the size of rounding, in edge-softnesses, that is squared up into a corner | our heuristic |
-| `WOBBLE_FLOOR` | 0.3 units | under this an edge is clean and none of the above applies | our heuristic |
-| `TOLERANCE_PER_WOBBLE`, `MAX_ADAPTED_TOLERANCE` | 5, 8 units | the fit tolerance is raised to this many times the wobble, at most this | our heuristic |
+| `NOISE_SCALE_UNITS`, `NOISE_FLOOR_UNITS`, `PULL_SCALE_UNITS` | 10, 0.8, 20 | the scale an edge's grain is separated from its shape at, the grain below which an edge is left alone, and the width at which the slow inward pull smoothing gives any curve is separated from grain, so a clean circle of radius 30 or more reads below the floor | our own estimate |
+| `SMOOTHING_PER_NOISE`, `MAX_SMOOTHING_UNITS` | 8, 18 | how wide a Gaussian each side is smoothed by, per unit of grain | our own estimate |
+| `LINE_TOLERANCE_WOBBLES`, `BOW_TOLERANCE_WOBBLES`, `TRIM_TOLERANCE_WOBBLES`, `CURVE_TOLERANCE_WOBBLES` | 4, 2.5, 2, 1.5 | how far the tests for a straight side and the curve fit widen with the edge's measured wobble | our own estimate |
+| `LINE_SLOPE_FRACTION` | 0.01 | a side may drift a hundredth of its length and still be one line | our own estimate |
+| `FILLET_SOFTNESS_LENGTHS`, `FILLET_DEVIATION_SOFTNESS` | 5, 1.0 | the size of rounding, in edge-softnesses, that is squared up into a corner | our own estimate |
+| `WOBBLE_FLOOR` | 0.3 units | under this an edge is clean and none of the above applies | our own estimate |
+| `TOLERANCE_PER_WOBBLE`, `MAX_ADAPTED_TOLERANCE` | 5, 8 units | the fit tolerance is raised to this many times the wobble, at most this | our own estimate |
 | `TraceTargets.hardClaim` | per glyph | the claim for the hardest photographs (below): the most points each glyph got on the three of them | set after measuring; stated as such |
 
 A clean render, whose edge shows less than `WOBBLE_FLOOR` of wobble and no softness, is traced with none of the allowances and gives the

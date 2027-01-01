@@ -28,7 +28,7 @@ done
 rm -rf "$out"
 mkdir -p "$out/assets"
 cp -a "$www" "$out/www"
-cp "$here/manifest.json" "$here/typewright-preview.apparmor.json" "$here/typewright-preview.desktop" "$out/"
+cp "$here/manifest.json" "$here/candlepunch-preview.apparmor.json" "$here/candlepunch-preview.desktop" "$out/"
 cp "$here/preview-launch.sh" "$here/clickable.yaml" "$out/"
 cp "$parent/assets-icon.png" "$out/assets/icon.png"
 chmod +x "$out/preview-launch.sh"

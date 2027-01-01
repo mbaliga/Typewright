@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The page's side of the compiler and the checker: globalThis.typewrightEngine, which BrowserFontc.kt (:compile) and
+// The page's side of the compiler and the checker: globalThis.candlepunchEngine, which BrowserFontc.kt (:compile) and
 // BrowserFontspector.kt (:qa) call. Files cross as text, "path NUL base64 NUL path NUL base64", the bridge the rest of
 // the app uses for bytes. Everything runs in a worker of this page, from files this site serves.
 ;(function () {
@@ -65,7 +65,7 @@
       .then((response) => response.ok)
       .catch(() => false)
 
-  globalThis.typewrightEngine = {
+  globalThis.candlepunchEngine = {
     /** Whether this site has the module `name` ("compile" or "check"). Asked once, without downloading it. */
     has(name) {
       this.known = this.known || {}

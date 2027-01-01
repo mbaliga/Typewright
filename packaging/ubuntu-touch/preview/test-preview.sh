@@ -10,10 +10,10 @@ fail() { echo "test-preview: FAIL: $1" >&2; exit 1; }
 mkdir -p "$scratch/www"
 echo '<!doctype html>' > "$scratch/www/index.html"
 "$here/preview-stage.sh" --www "$scratch/www" --out "$scratch/stage" > /dev/null
-for f in manifest.json typewright-preview.apparmor.json typewright-preview.desktop preview-launch.sh clickable.yaml assets/icon.png www/index.html; do
+for f in manifest.json candlepunch-preview.apparmor.json candlepunch-preview.desktop preview-launch.sh clickable.yaml assets/icon.png www/index.html; do
   [ -e "$scratch/stage/$f" ] || fail "stage missing $f"
 done
-out="$(TYPEWRIGHT_DRY_RUN=1 sh "$scratch/stage/preview-launch.sh")"
+out="$(CANDLEPUNCH_DRY_RUN=1 sh "$scratch/stage/preview-launch.sh")"
 [ "$out" = "webapp-container --webapp file://$scratch/stage/www/index.html" ] || fail "unexpected launch line: $out"
 if "$here/preview-stage.sh" --www "$scratch/none" --out "$scratch/s2" > /dev/null 2>&1; then fail "accepted a missing dist"; fi
 echo "test-preview: ok"

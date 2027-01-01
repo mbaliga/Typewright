@@ -4,7 +4,7 @@ plugins {
     `kotlin-dsl`
 }
 
-group = "com.asoc.typewright.buildlogic"
+group = "com.asoc.candlepunch.buildlogic"
 
 dependencies {
     // compileOnly: the root build puts these plugins on the classpath with `apply false`.
@@ -18,20 +18,20 @@ dependencies {
 gradlePlugin {
     plugins {
         register("lint") {
-            id = "typewright.lint"
-            implementationClass = "com.asoc.typewright.buildlogic.LintConventionPlugin"
+            id = "candlepunch.lint"
+            implementationClass = "com.asoc.candlepunch.buildlogic.LintConventionPlugin"
         }
         register("kmpPure") {
-            id = "typewright.kmp.pure"
-            implementationClass = "com.asoc.typewright.buildlogic.KmpPureConventionPlugin"
+            id = "candlepunch.kmp.pure"
+            implementationClass = "com.asoc.candlepunch.buildlogic.KmpPureConventionPlugin"
         }
         register("kmpPlatform") {
-            id = "typewright.kmp.platform"
-            implementationClass = "com.asoc.typewright.buildlogic.KmpPlatformConventionPlugin"
+            id = "candlepunch.kmp.platform"
+            implementationClass = "com.asoc.candlepunch.buildlogic.KmpPlatformConventionPlugin"
         }
         register("jvm") {
-            id = "typewright.jvm"
-            implementationClass = "com.asoc.typewright.buildlogic.JvmConventionPlugin"
+            id = "candlepunch.jvm"
+            implementationClass = "com.asoc.candlepunch.buildlogic.JvmConventionPlugin"
         }
     }
 }

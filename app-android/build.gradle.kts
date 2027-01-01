@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import com.asoc.typewright.buildlogic.BuildFontcTask
+import com.asoc.candlepunch.buildlogic.BuildFontcTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.util.Properties
 
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
-    id("typewright.lint")
+    id("candlepunch.lint")
 }
 
 // The one version file (version.properties at the repository root) feeds versionName and versionCode here,
@@ -17,26 +17,26 @@ val versionFile =
         load(providers.fileContents(isolated.rootProject.projectDirectory.file("version.properties")).asText.get().reader())
     }
 
-// Which store the build is for: -Ptypewright.channel=play for the Google Play bundle (no support link in About),
+// Which store the build is for: -Pcandlepunch.channel=play for the Google Play bundle (no support link in About),
 // github (the default) for the APK that is downloaded directly. Anything else is refused.
-val channel = providers.gradleProperty("typewright.channel").orElse("github").get()
-require(channel == "play" || channel == "github") { "typewright.channel must be play or github, not '$channel'" }
+val channel = providers.gradleProperty("candlepunch.channel").orElse("github").get()
+require(channel == "play" || channel == "github") { "candlepunch.channel must be play or github, not '$channel'" }
 
 // Release signing comes from the environment (CI secrets), never from a file in the repository.
 // With none of it set the release APK is built unsigned, and says so; it cannot be installed until signed.
 fun signingEnv(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
-val releaseKeystore = signingEnv("TYPEWRIGHT_KEYSTORE_FILE")
-val releaseKeystorePassword = signingEnv("TYPEWRIGHT_KEYSTORE_PASSWORD")
-val releaseKeyAlias = signingEnv("TYPEWRIGHT_KEY_ALIAS")
-val releaseKeyPassword = signingEnv("TYPEWRIGHT_KEY_PASSWORD") ?: releaseKeystorePassword
+val releaseKeystore = signingEnv("CANDLEPUNCH_KEYSTORE_FILE")
+val releaseKeystorePassword = signingEnv("CANDLEPUNCH_KEYSTORE_PASSWORD")
+val releaseKeyAlias = signingEnv("CANDLEPUNCH_KEY_ALIAS")
+val releaseKeyPassword = signingEnv("CANDLEPUNCH_KEY_PASSWORD") ?: releaseKeystorePassword
 val canSignRelease = releaseKeystore != null && releaseKeystorePassword != null && releaseKeyAlias != null
 
 android {
-    namespace = "com.asoc.typewright.app.android"
+    namespace = "com.asoc.candlepunch.app.android"
     compileSdk = libs.versions.android.compileSdk.get().toInt()
 
     defaultConfig {
-        applicationId = "com.asoc.typewright"
+        applicationId = "com.asoc.candlepunch"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = versionFile.getProperty("VERSION_CODE").toInt()
@@ -79,7 +79,7 @@ android {
                 signingConfig = signingConfigs.getByName("release")
             } else {
                 logger.warn(
-                    "app-android: no TYPEWRIGHT_KEYSTORE_FILE / TYPEWRIGHT_KEYSTORE_PASSWORD / TYPEWRIGHT_KEY_ALIAS in the " +
+                    "app-android: no CANDLEPUNCH_KEYSTORE_FILE / CANDLEPUNCH_KEYSTORE_PASSWORD / CANDLEPUNCH_KEY_ALIAS in the " +
                         "environment, so the release build is UNSIGNED and cannot be installed or uploaded. See docs/release/RELEASE_CHECKLIST.md.",
                 )
             }
@@ -112,7 +112,7 @@ androidComponents {
                 crate = crateDirectory
                 sources.from(crateDirectory.asFileTree.matching { exclude("target/**", "out/**", "__pycache__/**") })
                 kind = "android"
-                abis = providers.environmentVariable("TYPEWRIGHT_FONTC_ABIS")
+                abis = providers.environmentVariable("CANDLEPUNCH_FONTC_ABIS")
                 required = variant.buildType == "release"
             }
         variant.sources.jniLibs?.addGeneratedSourceDirectory(buildFontc) { it.libraries }
@@ -137,7 +137,7 @@ dependencies {
     implementation(project(":core-geometry"))
     // The Camera hands the capture engine's grey rasters to the shared code (CameraFeed.analyse), so its type is on this classpath too.
     implementation(project(":engine-trace"))
-    // P11 WP5's Android bridge: TypewrightApplication builds a real ProjectWorkspace over SAF
+    // P11 WP5's Android bridge: CandlepunchApplication builds a real ProjectWorkspace over SAF
     // storage, and MainActivity's picker is AndroidFolderPicker.
     implementation(project(":project"))
     implementation(project(":project:storage"))

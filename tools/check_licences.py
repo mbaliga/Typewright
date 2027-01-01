@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: Apache-2.0
-"""Checks Typewright's licence split (docs/LICENSING.md).
+"""Checks Candlepunch's licence split (docs/LICENSING.md).
 
 1. Every source file names its licence in an SPDX line: the first line, or the second after a
    shebang. App directories carry FSL-1.1-ALv2; engine, build and tooling directories carry
@@ -59,30 +59,30 @@ LICENCE_BY_DIR = {
     "app-web/src/wasmJsMain/resources/engine": APACHE,
     "data/scripts": APACHE,
 }
-# Other people's source, kept as its authors published it but for what its README-TYPEWRIGHT.md names: no header is added.
+# Other people's source, kept as its authors published it but for what its README-CANDLEPUNCH.md names: no header is added.
 VENDORED = "native/vendor/"
 ROOT_BUILD_FILES = {"settings.gradle.kts": APACHE, "build.gradle.kts": APACHE}
 
 # Exact repo-relative path -> SPDX expression. This exists for the rare source file that is not
-# Typewright's own code under its directory's licence: third-party material embedded directly in
+# Candlepunch's own code under its directory's licence: third-party material embedded directly in
 # a source file (font bytes encoded as a base64 constant, or an algorithm ported line-for-line
 # from another project). It overrides LICENCE_BY_DIR, so licence_for() checks it first.
 LICENCE_BY_FILE = {
     # Hyle Deco Regular, base64-embedded as core-font's own commonTest cross-check fixture.
-    "core-font/src/commonTest/kotlin/com/asoc/typewright/core/font/sfnt/HyleDecoRegularTtfBase64.kt": OFL,
+    "core-font/src/commonTest/kotlin/com/asoc/candlepunch/core/font/sfnt/HyleDecoRegularTtfBase64.kt": OFL,
     # Hyle Deco Regular, base64-embedded and shipped in the app itself as the "Try the sample" font.
-    "ui/src/commonMain/kotlin/com/asoc/typewright/ui/imports/BundledSampleFont.kt": OFL,
+    "ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/imports/BundledSampleFont.kt": OFL,
     # The Brief's cue faces, subset and renamed Modified Versions of OFL families (THIRD_PARTY.md).
-    "ui/src/commonMain/kotlin/com/asoc/typewright/ui/brief/BriefCueFontData.kt": OFL,
+    "ui/src/commonMain/kotlin/com/asoc/candlepunch/ui/brief/BriefCueFontData.kt": OFL,
     # Hyle Deco Regular, base64-embedded wasmJsTest fixture for the browser shaping preview.
-    "shape-preview/src/wasmJsTest/kotlin/com/asoc/typewright/shape/preview/EmbeddedTestFontBytes.kt": OFL,
+    "shape-preview/src/wasmJsTest/kotlin/com/asoc/candlepunch/shape/preview/EmbeddedTestFontBytes.kt": OFL,
     # Noto Sans Devanagari Regular, base64-embedded wasmJsTest fixture (real conjunct shaping).
-    "shape-preview/src/wasmJsTest/kotlin/com/asoc/typewright/shape/preview/EmbeddedNotoSansDevanagariBytes.kt": OFL,
+    "shape-preview/src/wasmJsTest/kotlin/com/asoc/candlepunch/shape/preview/EmbeddedNotoSansDevanagariBytes.kt": OFL,
     # UnifrakturMaguntia Book, base64-embedded wasmJsTest fixture (Learn face font resolution).
-    "ui/src/wasmJsTest/kotlin/com/asoc/typewright/ui/learn/EmbeddedTestFontBytes.kt": OFL,
+    "ui/src/wasmJsTest/kotlin/com/asoc/candlepunch/ui/learn/EmbeddedTestFontBytes.kt": OFL,
     # Line-for-line port of fontTools.ufoLib.filenames (MIT) and ufoLib (BSD-3-Clause); both
     # notices are reproduced in full in the file's own header, above its package line.
-    "core-font/src/commonMain/kotlin/com/asoc/typewright/core/font/ufo/GlyphFileNames.kt": UFO_PORT,
+    "core-font/src/commonMain/kotlin/com/asoc/candlepunch/core/font/ufo/GlyphFileNames.kt": UFO_PORT,
 }
 
 COMMENT_BY_SUFFIX = {".kt": "//", ".kts": "//", ".mjs": "//", ".cjs": "//", ".js": "//", ".py": "#", ".sh": "#", ".swift": "//", ".rs": "//"}

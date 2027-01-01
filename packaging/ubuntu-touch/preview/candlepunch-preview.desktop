@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Candlepunch Preview
+Comment=Preview build in a web container. Not the Candlepunch app.
+Exec=sh preview-launch.sh
+Icon=assets/icon.png
+Terminal=false
+X-Lomiri-Touch=true
+X-Ubuntu-Touch=true

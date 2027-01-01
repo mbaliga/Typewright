@@ -14,7 +14,7 @@ For every `.ufo` under the given directory:
     the `expectations.json` the Kotlin writer left beside its `.ufo`.
 
 It also, for every sample directory that has one:
-  - loads `typewright.json`, `scrapbook/manifest.json` and `lessons/*.json` and checks their
+  - loads `candlepunch.json`, `scrapbook/manifest.json` and `lessons/*.json` and checks their
     `format`/`format_version`, and that every path they name (a master's `.ufo`, a lock's
     approved snapshot and diffs, a workbook's lessons file, a scrapbook pin's image) exists;
   - parses every `locks/**/*.glif` with `glifLib.readGlyphFromString(validate=True)`, through a
@@ -153,7 +153,7 @@ def validate_ufo(ufo_path: Path, problems: list[str]) -> None:
         validate_glyph(ufo_path, glyph_set, name, expected_glyphs[name], problems)
 
 
-# ---- Project-level: typewright.json, scrapbook, lessons, locks ------------------------------
+# ---- Project-level: candlepunch.json, scrapbook, lessons, locks ------------------------------
 
 
 def load_json(path: Path, problems: list[str]) -> dict | None:
@@ -236,7 +236,7 @@ def validate_open_diff(
         return
     master = next((m for m in manifest.get("masters", []) if m.get("id") == master_id), None)
     if master is None:
-        problems.append(f"{sample_dir}/typewright.json: lock names master \"{master_id}\", which is not in masters[]")
+        problems.append(f"{sample_dir}/candlepunch.json: lock names master \"{master_id}\", which is not in masters[]")
         return
     ufo_dir = sample_dir / master["path"]
     current_path = glyph_file_path(ufo_dir, glyph_name, problems)
@@ -273,11 +273,11 @@ def validate_locks_glifs(sample_dir: Path, problems: list[str]) -> None:
 
 
 def validate_project(sample_dir: Path, problems: list[str]) -> None:
-    manifest_path = sample_dir / "typewright.json"
+    manifest_path = sample_dir / "candlepunch.json"
     manifest = load_json(manifest_path, problems)
     if manifest is None:
         return
-    check_format(manifest, manifest_path, "typewright-project", problems)
+    check_format(manifest, manifest_path, "candlepunch-project", problems)
 
     for master in manifest.get("masters", []):
         require_path(sample_dir, master.get("path", ""), f"{manifest_path}'s masters[]", problems)
@@ -302,7 +302,7 @@ def validate_project(sample_dir: Path, problems: list[str]) -> None:
             continue
         lessons = load_json(lessons_path, problems)
         if lessons is not None:
-            check_format(lessons, lessons_path, "typewright-lessons", problems)
+            check_format(lessons, lessons_path, "candlepunch-lessons", problems)
 
     scrapbook_path = sample_dir / "scrapbook" / "manifest.json"
     if scrapbook_path.is_file():
@@ -349,7 +349,7 @@ def main(argv: list[str]) -> int:
 
     project_count = 0
     for sample_dir in sample_dirs:
-        if (sample_dir / "typewright.json").is_file():
+        if (sample_dir / "candlepunch.json").is_file():
             project_count += 1
             validate_project(sample_dir, problems)
 
@@ -361,7 +361,7 @@ def main(argv: list[str]) -> int:
 
     print(
         f"ufoLib validation OK: {len(sample_dirs)} sample(s), {ufo_count} .ufo(s), "
-        f"{project_count} full project(s) (typewright.json/scrapbook/lessons/locks)."
+        f"{project_count} full project(s) (candlepunch.json/scrapbook/lessons/locks)."
     )
     return 0
 

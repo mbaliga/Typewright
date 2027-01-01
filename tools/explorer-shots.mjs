@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Renders every screen of ui/typewright-explorer.html to PNG, so a build agent without a
+// Renders every screen of ui/candlepunch-explorer.html to PNG, so a build agent without a
 // touch device can compare its Compose output against the source of truth.
 // Usage: node tools/explorer-shots.mjs [outDir]   (defaults to build/explorer-shots)
 import { createRequire } from 'node:module';
@@ -13,7 +13,7 @@ const { chromium } = require(require.resolve('playwright', { paths: [process.cwd
 
 const out = resolve(process.argv[2] ?? 'build/explorer-shots');
 mkdirSync(out, { recursive: true });
-const url = 'file://' + resolve('ui/typewright-explorer.html');
+const url = 'file://' + resolve('ui/candlepunch-explorer.html');
 const screens = ['home', 'capture', 'trace', 'economy', 'draw', 'space', 'learn', 'check', 'ship', 'workbook', 'desktop'];
 const textures = ['paper', 'vellum', 'blueprint', 'dark', 'light'];
 

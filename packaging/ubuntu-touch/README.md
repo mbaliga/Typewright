@@ -13,5 +13,5 @@ packaging/ubuntu-touch/stage.sh
 cd build/ubuntu-touch/stage && clickable build --arch arm64
 ```
 
-Click names (`typewright.asoc`, `typewright-preview.asoc`) are placeholders until a `NAMES.md` row exists; they live
+Click names (`candlepunch.asoc`, `candlepunch-preview.asoc`) are placeholders until a `NAMES.md` row exists; they live
 only in the two `manifest.json` files.

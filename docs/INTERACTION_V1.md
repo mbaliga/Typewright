@@ -1,4 +1,4 @@
-# Typewright V1: interaction model
+# Candlepunch V1: interaction model
 
 Status: V1 canon, 25 Sep 2026. It sits beside `docs/SCREENS_V1.md` and replaces UI_SPEC §3's
 radial dial and the brief's §5.2 and §5.5 wherever they differ. The mockups are the boards

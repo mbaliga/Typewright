@@ -4,11 +4,11 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <TextView
-        style="@style/TypewrightWidget.Text.Title"
+        style="@style/CandlepunchWidget.Text.Title"
         android:text="@string/widget_your_font" />
 
     <LinearLayout
@@ -20,19 +20,19 @@
         tools:ignore="UseCompoundDrawables">
 
         <ImageView
-            style="@style/TypewrightWidget.Mark"
+            style="@style/CandlepunchWidget.Mark"
             android:importantForAccessibility="no"
             android:layout_width="@dimen/widget_mark_large"
             android:layout_height="@dimen/widget_mark_large"
             android:src="@drawable/widget_mark_pass" />
 
         <TextView
-            style="@style/TypewrightWidget.Text.State"
+            style="@style/CandlepunchWidget.Text.State"
             android:text="@string/widget_saved_saved" />
     </LinearLayout>
 
     <TextView
-        style="@style/TypewrightWidget.Text.Label"
+        style="@style/CandlepunchWidget.Text.Label"
         android:layout_marginTop="@dimen/widget_gap"
         android:text="@string/widget_preview_saved_at" />
 </LinearLayout>

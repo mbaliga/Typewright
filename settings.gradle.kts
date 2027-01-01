@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
-rootProject.name = "typewright"
+rootProject.name = "candlepunch"
 
 pluginManagement {
     includeBuild("build-logic")
@@ -48,8 +48,8 @@ include(
 )
 
 // Platform modules and apps: these have an Android target, so they need the Android SDK.
-// `-Ptypewright.android=false` leaves them out; CI's SDK-free `core` job uses it.
-val withAndroid = providers.gradleProperty("typewright.android").orNull?.toBoolean() ?: true
+// `-Pcandlepunch.android=false` leaves them out; CI's SDK-free `core` job uses it.
+val withAndroid = providers.gradleProperty("candlepunch.android").orNull?.toBoolean() ?: true
 if (withAndroid) {
     include(
         ":compile",
@@ -61,15 +61,15 @@ if (withAndroid) {
         ":app-web",
         // golden-path is a plain-JVM test harness with no Android target of its own, but it
         // depends on :compile (a platform module), so it lives in this block, not the pure one
-        // above -- `-Ptypewright.android=false` leaves it out along with :compile.
+        // above -- `-Pcandlepunch.android=false` leaves it out along with :compile.
         ":golden-path",
     )
 }
 
-// The iPad app's Kotlin half (docs/IOS_PORT.md): only with -Ptypewright.ios=true, and only where the
+// The iPad app's Kotlin half (docs/IOS_PORT.md): only with -Pcandlepunch.ios=true, and only where the
 // platform modules above are present, because :ui still carries an Android target. Linking its
 // framework needs macOS and Xcode; the ios.yml workflow does it.
-val withIos = providers.gradleProperty("typewright.ios").orNull?.toBoolean() ?: false
+val withIos = providers.gradleProperty("candlepunch.ios").orNull?.toBoolean() ?: false
 if (withIos && withAndroid) {
     include(":app-ios")
 }

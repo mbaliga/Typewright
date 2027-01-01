@@ -3,7 +3,7 @@
 <!-- W5 Lineages (docs/SCREENS_V1.md §9.2), every size. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <LinearLayout
@@ -14,7 +14,7 @@
 
         <TextView
             android:id="@+id/widget_label"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_marginBottom="2dp"
             android:visibility="gone" />
 
@@ -26,37 +26,37 @@
 
             <TextView
                 android:id="@+id/widget_title"
-                style="@style/TypewrightWidget.Text.Title" />
+                style="@style/CandlepunchWidget.Text.Title" />
 
             <TextView
                 android:id="@+id/widget_era"
-                style="@style/TypewrightWidget.Text.Label"
+                style="@style/CandlepunchWidget.Text.Label"
                 android:layout_marginStart="8dp" />
         </LinearLayout>
 
         <TextView
             android:id="@+id/widget_caption"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="@dimen/widget_gap"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/widget_tags"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_marginTop="@dimen/widget_gap"
             android:maxLines="2"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/widget_tool"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="@dimen/widget_gap"
             android:maxLines="2"
             android:visibility="gone" />
 
         <TextView
             android:id="@+id/widget_scaffold"
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_marginTop="@dimen/widget_gap"
             android:text="@string/widget_scaffold"
             android:visibility="gone" />
@@ -71,12 +71,12 @@
 
         <TextView
             android:id="@+id/widget_message_title"
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:maxLines="2" />
 
         <TextView
             android:id="@+id/widget_message_body"
-            style="@style/TypewrightWidget.Text.Body"
+            style="@style/CandlepunchWidget.Text.Body"
             android:layout_marginTop="2dp" />
     </LinearLayout>
 </LinearLayout>

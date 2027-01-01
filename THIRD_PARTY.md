@@ -1,6 +1,6 @@
 # Third-party software
 
-Every dependency Typewright declares or pulls in, with its licence. Recorded at P0 (scaffold),
+Every dependency Candlepunch declares or pulls in, with its licence. Recorded at P0 (scaffold),
 23 September 2026. **How each licence was verified** is in the last column: *POM* means the
 `<licenses>` element of the artifact's own Maven POM (or its parent POM) in the Gradle cache;
 *file* means the licence file shipped with the tool or, where the artifact ships none, the
@@ -56,7 +56,7 @@ from each upstream repository's licence file, not from a versioned copy.
 | Skia | BSD-3-Clause | file (google/skia `LICENSE`) |
 | HarfBuzz | "Old MIT" | file (harfbuzz `COPYING`) |
 | ICU | Unicode License v3 | file (unicode-org/icu `LICENSE`) |
-| FreeType | FreeType License (FTL) or GPL-2.0, at the user's choice; Typewright uses it under the FTL | file (freetype `LICENSE.TXT`) |
+| FreeType | FreeType License (FTL) or GPL-2.0, at the user's choice; Candlepunch uses it under the FTL | file (freetype `LICENSE.TXT`) |
 | libpng | PNG Reference Library License v2 | file (libpng `LICENSE`) |
 | zlib | Zlib | file (zlib `LICENSE`) |
 | Expat | MIT | file (libexpat `COPYING`) |
@@ -69,7 +69,7 @@ the Android, desktop and web builds alike; it is generated from this file (`tool
 
 ## Inside the app's own font compiler (fontc) and checker (Fontspector)
 
-`libtypewright_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, and Fontspector, Google Fonts' own checks, with
+`libcandlepunch_fontc.so` (`native/fontc-jni`) is fontc, Google's font compiler in Rust, and Fontspector, Google Fonts' own checks, with
 every crate they link, in one library: in the Android app, and in the Linux app for a computer with no Python. The web app carries the same compiler as
 `engine/compile.wasm`, and Google Fonts' own checks, Fontspector, as `engine/check.wasm` (`native/web-engine`). fontc's own
 licence is MIT or Apache-2.0 and Fontspector's is Apache-2.0; they and every crate below that offers Apache-2.0 are used under it (the text is in `LICENSES/`). For a crate
@@ -96,6 +96,8 @@ texts follow the list, so the app shows them too, and are in `LICENSES/`. The li
 | `bytemuck` | 1.25.2 | Zlib OR Apache-2.0 OR MIT |  |
 | `byteorder-lite` | 0.1.0 | Unlicense OR MIT | Copyright (c) 2015 Andrew Gallant |
 | `bytes` | 1.12.2 | MIT | Copyright (c) 2018 Carl Lerche |
+| `candlepunch-fontc` | 1.0.0 | Apache-2.0 |  |
+| `candlepunch-gf-check` | 1.0.0 | Apache-2.0 |  |
 | `cesu8` | 1.1.0 | Apache-2.0 OR MIT |  |
 | `cfg-if` | 1.0.5 | MIT OR Apache-2.0 |  |
 | `chrono` | 0.4.46 | MIT OR Apache-2.0 |  |
@@ -259,8 +261,6 @@ texts follow the list, so the app shows them too, and are in `LICENSES/`. The li
 | `tracing-log` | 0.2.0 | MIT | Copyright (c) 2019 Tokio Contributors |
 | `tracing-subscriber` | 0.3.24 | MIT | Copyright (c) 2019 Tokio Contributors |
 | `typed-path` | 0.13.0 | MIT OR Apache-2.0 |  |
-| `typewright-fontc` | 1.0.0 | Apache-2.0 |  |
-| `typewright-gf-check` | 1.0.0 | Apache-2.0 |  |
 | `ufo2fontir` | 2.0.0 | MIT OR Apache-2.0 |  |
 | `unicode-canonical-combining-class` | 1.0.0 | Apache-2.0 |  |
 | `unicode-joining-type` | 1.0.0 | Apache-2.0 |  |
@@ -381,7 +381,7 @@ copyright holder.
 | Spotless Gradle plugin | 8.10.2 | Apache-2.0 | POM |
 | ktlint (`ktlint-cli`, rule engine, standard rules), run by Spotless | 1.8.0 | MIT | POM |
 | Node.js, downloaded by KGP from nodejs.org for Wasm builds and tests (npm comes with it) | 26.2.0 | MIT (plus the notices of its bundled components in the same file) | file (`LICENSE` in the Node distribution) |
-| Binaryen (`wasm-opt`), downloaded by KGP from Binaryen's GitHub releases, or the npm package `binaryen` when `-Ptypewright.wasmOpt` points at it | version_130 | Apache-2.0 | file (WebAssembly/binaryen `LICENSE`) |
+| Binaryen (`wasm-opt`), downloaded by KGP from Binaryen's GitHub releases, or the npm package `binaryen` when `-Pcandlepunch.wasmOpt` points at it | version_130 | Apache-2.0 | file (WebAssembly/binaryen `LICENSE`) |
 | KGP's npm tooling in `~/.kotlin/kotlin-npm-tooling`: webpack 5, webpack-cli, webpack-dev-server, Karma (JetBrains' fork, `github:Kotlin/karma#6.4.5`), mocha, TypeScript, sass and loaders, 415 packages | pinned by KGP | MIT 330, ISC 32, Apache-2.0 28, BSD-3-Clause 12, BSD-2-Clause 6, BlueOak-1.0.0 4, 0BSD 1, Python-2.0 1 (`argparse`), CC-BY-4.0 1 (`caniuse-lite`, data) | each package's `package.json` |
 | XcodeGen, installed by `brew install` in the iOS workflow to generate the Xcode project from `app-ios/iosApp/project.yml` (build tooling on macOS runners only; not shipped, not pinned by version in the workflow) | unverified | MIT | not checked: this container has no Homebrew access; confirm at first run |
 | appimagetool, downloaded by the Linux workflow to wrap the app-image into an `.AppImage` (pinned by sha256; not shipped) | 1.9.1 | MIT | unverified: licence file not opened |
@@ -398,13 +398,13 @@ copyright holder.
 | GitHub Actions: `actions/cache` v4, `ReactiveCircus/android-emulator-runner` v2 (`fontc` workflow; the cache in the iOS workflow too) | — | MIT; Apache-2.0 | file (each repository's `LICENSE`) |
 | GitHub Actions: `gradle/actions/setup-gradle` v6, used with `cache-provider: basic` | — | MIT for the action and basic caching; its default "enhanced caching" is a proprietary component, which CI does not enable | file (`LICENSE`, `DISTRIBUTION.md`) |
 
-Webpack writes its MIT-licensed runtime bootstrap into `typewright.js`. The production bundle
+Webpack writes its MIT-licensed runtime bootstrap into `candlepunch.js`. The production bundle
 carries no licence banners, which is one more reason the web app needs a licences page.
 
 ## Python tools the desktop app runs (not bundled, not linked)
 
 Check's layer one and the desktop compile run these as separate programs in the Python on the person's own
-computer (`TYPEWRIGHT_PYTHON`, else `python3` on the PATH). Typewright installs none of them, ships none of them
+computer (`CANDLEPUNCH_PYTHON`, else `python3` on the PATH). Candlepunch installs none of them, ships none of them
 in any app and links none of them; the apps only start them and read what they print. The versions below are the
 ones `tools/requirements-golden-path.txt` pins, which CI installs into a virtualenv and the golden path runs.
 Licences were read from each distribution's own metadata and licence file in that virtualenv.
@@ -424,13 +424,13 @@ Licences were read from each distribution's own metadata and licence file in tha
 
 | Component | Source | Licence | Notes |
 |---|---|---|---|
-| UFO glyph-name-to-file-name algorithm (`core-font`'s `com.asoc.typewright.core.font.ufo.userNameToFileName`, `handleFileNameClash1/2`) | `fontTools.ufoLib.filenames` (`fontTools` 4.66.0), itself copied from `ufoLib` (`unified-font-object/ufoLib`, commit `8747da7`) | MIT (fontTools) and BSD-3-Clause (ufoLib) | Ported line-for-line so `core-font`'s UFO writer produces exactly the `.glif` file names a real UFO tool (RoboFont, FontForge) would; both licences' notices (fontTools' MIT notice, copyright 2017 Just van Rossum, and ufoLib's BSD-3-Clause notice, copyright 2005-2016 the RoboFab developers: Erik van Blokland, Tal Leming, Just van Rossum) are reproduced in full in `GlyphFileNames.kt`'s own header, above its `package` line. |
+| UFO glyph-name-to-file-name algorithm (`core-font`'s `com.asoc.candlepunch.core.font.ufo.userNameToFileName`, `handleFileNameClash1/2`) | `fontTools.ufoLib.filenames` (`fontTools` 4.66.0), itself copied from `ufoLib` (`unified-font-object/ufoLib`, commit `8747da7`) | MIT (fontTools) and BSD-3-Clause (ufoLib) | Ported line-for-line so `core-font`'s UFO writer produces exactly the `.glif` file names a real UFO tool (RoboFont, FontForge) would; both licences' notices (fontTools' MIT notice, copyright 2017 Just van Rossum, and ufoLib's BSD-3-Clause notice, copyright 2005-2016 the RoboFab developers: Erik van Blokland, Tal Leming, Just van Rossum) are reproduced in full in `GlyphFileNames.kt`'s own header, above its `package` line. |
 
 ## Fetched for Learn lesson content
 
 Real webfonts, not code, so they get their own section rather than a row in "Shipped inside
 the apps": the seventeen faces `data/scripts/fetch_learn_faces.py` fetches from
-`google/fonts` for the Learn strand's scenes (TYPEWRIGHT_BUILD_BRIEF.md §9,
+`google/fonts` for the Learn strand's scenes (CANDLEPUNCH_BUILD_BRIEF.md §9,
 docs/LESSONS_SCAFFOLD.md §1 — "every example is a real font loaded at build time", never
 bundled as an image of type). Ten are the Lineages on-stage faces (one per era, crossfaded
 live on the scrubber); seven are the "identify-it" exercise-bank faces
@@ -479,7 +479,7 @@ every one of the seventeen through `core-font`'s own production `readSfntFont`.
 The Brief shows each answer in a real typeface (docs/BRIEF.md). `data/scripts/build_brief_cues.py`
 subsets the families fetched from `google/fonts` (the commit pinned in
 `data/brief-cues/manifest.json`) to Basic Latin, instances variable fonts at the weight shown, and
-renames each "Typewright Cue <Key>", a Modified Version under the SIL Open Font License 1.1
+renames each "Candlepunch Cue <Key>", a Modified Version under the SIL Open Font License 1.1
 that keeps any Reserved Font Name off it. The bytes ship as base64 in
 `ui/.../ui/brief/BriefCueFontData.kt` (classified OFL-1.1 in `tools/check_licences.py`);
 each family's licence text is in `data/brief-cues/<family>-OFL.txt`. The generator
@@ -526,7 +526,7 @@ bundle Plex yet (`docs/OPEN_QUESTIONS.md` item 9 and 140).
 
 ## Embedded in the explorer
 
-`ui/typewright-explorer.html` embeds 11 real fonts as base64 `@font-face` rules (licensing pass,
+`ui/candlepunch-explorer.html` embeds 11 real fonts as base64 `@font-face` rules (licensing pass,
 25 Sep 2026): Hyle Deco, this project's own font, and ten subsets of Google Fonts families
 (20-22 glyphs each), subsetted to the explorer's own sample glyphs. Copyright lines are exactly
 as each font's own name ID 0 states them; the full licence text for all 11 is
@@ -578,5 +578,5 @@ Noto Nastaliq Urdu's copyright as given by the review that found this gap. Full 
 | fontTools (used by `data/scripts/build_node_economy_corpus.py` and `data/scripts/build_script_node_economy_corpus.py`) | MIT | Not installed or run by the build. |
 | Playwright (used by `tools/explorer-shots.mjs`) | Apache-2.0 | Resolved from the machine's global install, not a project dependency. |
 | Hyle Deco Regular and Italic in `fonts/` (Copyright 2026 The Hyle Deco Project Authors) | OFL-1.1 | Verified from the fonts' name table (IDs 0 and 13); the full licence text is now in `fonts/OFL.txt`. Regular ships inside the app itself: `ui`'s `imports/BundledSampleFont.kt` embeds a byte-for-byte copy (base64 text, so every target can open it with no file access) in `ui`'s own main source set. It is read only when the person chooses "Try the sample" on Projects, through the same licence check as any font they bring, and opens as an ordinary project in their own folder; no other screen reads it, and a test (`NoFixtureFontInMainSourcesTest`) fails if any other main source file names it. It is also a test fixture (`core-font`'s `HyleDecoRegularTtfBase64.kt`, `commonTest`). Italic is not currently read by any module. |
-| 37 signs from Noto Sans Symbols 2 and Noto Sans Math in `app-web/src/wasmJsMain/resources/fonts/symbols.ttf` (Copyright 2022 The Noto Project Authors, `github.com/notofonts/symbols` and `github.com/notofonts/math`) | OFL-1.1 | Fetched from `google/fonts` (`ofl/notosanssymbols2`, `ofl/notosansmath`, main branch, 24 Dec 2026) and drawn into one small font by `tools/gen_symbols_font.py`, renamed Typewright Signs; no Reserved Font Name is declared. The licence text is in `fonts/OFL.txt`. The web build shows them where its bundled Roboto has none. |
+| 37 signs from Noto Sans Symbols 2 and Noto Sans Math in `app-web/src/wasmJsMain/resources/fonts/symbols.ttf` (Copyright 2022 The Noto Project Authors, `github.com/notofonts/symbols` and `github.com/notofonts/math`) | OFL-1.1 | Fetched from `google/fonts` (`ofl/notosanssymbols2`, `ofl/notosansmath`, main branch, 24 Dec 2026) and drawn into one small font by `tools/gen_symbols_font.py`, renamed Candlepunch Signs; no Reserved Font Name is declared. The licence text is in `fonts/OFL.txt`. The web build shows them where its bundled Roboto has none. |
 | Noto Sans Devanagari Regular and Noto Naskh Arabic Regular in `fonts/` (Copyright 2022 The Noto Project Authors, `github.com/notofonts/devanagari` and `github.com/notofonts/arabic`) | OFL-1.1 | Verified from the fonts' name table (IDs 0 and 13), same method as Hyle Deco above; the full licence text is now in `fonts/OFL.txt`. Added P8 as `SkikoShaperTest`'s real conjunct/joining fixtures (`shape-preview`, `desktopTest`) — the module `docs/ARCHITECTURE_REVIEW.md` section 4.3 already named these two families by name. Test fixtures only (Devanagari also embedded as a `wasmJsTest` fixture, `shape-preview`'s `EmbeddedNotoSansDevanagariBytes.kt`). |

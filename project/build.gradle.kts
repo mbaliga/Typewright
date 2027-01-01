@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 plugins {
-    id("typewright.kmp.pure")
+    id("candlepunch.kmp.pure")
     alias(libs.plugins.kotlin.serialization)
 }
 
@@ -25,6 +25,6 @@ kotlin {
 // UfoLibValidationSamplesTest (docs/PROJECT_MODEL.md §11) writes sample projects here, and CI's
 // tools/validate_ufo.py reads them with fontTools' ufoLib.
 tasks.named<Test>("jvmTest") {
-    systemProperty("typewright.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
-    systemProperty("typewright.ufoValidationDir", layout.buildDirectory.dir("ufo-validation").get().asFile.absolutePath)
+    systemProperty("candlepunch.repoRoot", isolated.rootProject.projectDirectory.asFile.absolutePath)
+    systemProperty("candlepunch.ufoValidationDir", layout.buildDirectory.dir("ufo-validation").get().asFile.absolutePath)
 }

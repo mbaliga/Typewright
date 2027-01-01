@@ -1,4 +1,4 @@
-# Contributing to Typewright
+# Contributing to Candlepunch
 
 > Draft written from `docs/LICENSING.md` §1 and §5. The owner's own draft from the V1 pack
 > replaces this file when it lands.
@@ -36,7 +36,7 @@ By signing off you certify the DCO below for that commit.
 - New source files carry the SPDX line for their directory. `python3 tools/check_licences.py
   --fix` adds it; without `--fix` it checks, as CI does.
 - Run `./gradlew check`. It needs the Android SDK, and, for the browser tests, `CHROME_BIN`
-  pointing at a Chrome or Chromium binary. Without an SDK, `./gradlew -Ptypewright.android=false
+  pointing at a Chrome or Chromium binary. Without an SDK, `./gradlew -Pcandlepunch.android=false
   jvmTest spotlessCheck` is the fallback — it covers the pure modules only.
 - Record any new dependency, with its licence, in `THIRD_PARTY.md`. Nothing GPL or AGPL is
   linked.

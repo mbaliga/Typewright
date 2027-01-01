@@ -11,7 +11,7 @@ fail() { echo "test-metadata: FAIL: $1" >&2; exit 1; }
 ran=0
 
 # The three files share the app id; a rename that misses one is the failure this guards.
-id="$(sed -n 's/^app-id: *//p' "$fp/com.asoc.Typewright.yml")"
+id="$(sed -n 's/^app-id: *//p' "$fp/com.asoc.Candlepunch.yml")"
 [ -n "$id" ] || fail "manifest has no app-id"
 for f in "$id.desktop" "$id.metainfo.xml" "$id.yml"; do [ -f "$fp/$f" ] || fail "missing $f for app id $id"; done
 grep -q "<id>$id</id>" "$fp/$id.metainfo.xml" || fail "metainfo id differs from $id"

@@ -10,7 +10,7 @@ pub struct Error;
 
 impl fmt::Display for Error {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("Typewright's checks do not use the network")
+        f.write_str("Candlepunch's checks do not use the network")
     }
 }
 
@@ -147,7 +147,7 @@ mod tests {
         let why = get("https://example.org").unwrap_err();
         assert_eq!(
             why.to_string(),
-            "Typewright's checks do not use the network"
+            "Candlepunch's checks do not use the network"
         );
         assert!(why.status().is_none());
         assert!(Client::new().head("x").send().is_err());

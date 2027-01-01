@@ -1,4 +1,4 @@
-# Typewright: licensing and money
+# Candlepunch: licensing and money
 
 Decided 25 Sep 2026. Licensor: **Madhav Baliga**, as an individual. "A System of Cells" is
 the studio brand, not a registered entity.
@@ -12,11 +12,11 @@ for the trademark filings read §1 and §5 before v1.0.0 ships.
 
 | Part | Licence | Why |
 |---|---|---|
-| **The app**: `ui`, `learn`, `learn/scenes`, `campaign`, `app-android`, `app-desktop`, `app-web`, and the Workbook and lesson text written for Typewright | **FSL-1.1-ALv2** (Functional Source License 1.1, Apache 2.0 future licence) | Fair source. Anyone may read, use, modify and redistribute the app for any purpose except selling a competing product. Each release automatically becomes Apache-2.0 two years after it's published. |
+| **The app**: `ui`, `learn`, `learn/scenes`, `campaign`, `app-android`, `app-desktop`, `app-web`, and the Workbook and lesson text written for Candlepunch | **FSL-1.1-ALv2** (Functional Source License 1.1, Apache 2.0 future licence) | Fair source. Anyone may read, use, modify and redistribute the app for any purpose except selling a competing product. Each release automatically becomes Apache-2.0 two years after it's published. |
 | **The engine**: `core-geometry`, `core-font`, `engine-trace`, `engine-construct`, `qa`, `qa/corpus`, `scripts`, `shape-preview`, `compile`, `native/fontc-jni`, `build-logic`, `tools`, `data/scripts` | **Apache-2.0** | Already published under Apache-2.0: the repository has had that LICENSE since its first commit, so this code is Apache-2.0 for anyone who has a copy. Keeping it Apache makes it eligible for open-source grants and reusable across the constellation, and it stays consistent with the history. |
 | Template sheets (`scripts/templates`) and the node-economy data packs (`data/*.json`) | **CC0-1.0** | Whatever you draw on a template, and any font you make with the app, carries no conditions from us. The data packs are measurements (point counts). |
 | Bundled fonts | their own licences (OFL-1.1, and Apache-2.0 for Roboto Slab) | unchanged; listed in About (S23) |
-| **Fonts people make with Typewright** | **theirs** | The app claims nothing over its output. Ship offers OFL for Google Fonts, or the user's own licence. |
+| **Fonts people make with Candlepunch** | **theirs** | The app claims nothing over its output. Ship offers OFL for Google Fonts, or the user's own licence. |
 
 ### What FSL does and doesn't stop
 
@@ -25,7 +25,7 @@ for the trademark filings read §1 and §5 before v1.0.0 ships.
   it. Forking it for yourself. Contributing.
 - **Not allowed until a release's two-year date:** taking the app and offering it, or
   something substantially like it, as a **commercial product or service**. That covers a
-  paid rebrand on the Play Store, and a hosted "Typewright-in-the-cloud" that competes with
+  paid rebrand on the Play Store, and a hosted "Candlepunch-in-the-cloud" that competes with
   our hosted builds.
 - **Never granted:** the name. FSL has no trademark grant, and TRADEMARKS.md asks any fork
   to rename.
@@ -63,7 +63,7 @@ The model below never gates a feature.
 
 | Stream | Who pays | When | Notes |
 |---|---|---|---|
-| **Supporters** ("Friends of Typewright") | people who want it to exist | V1 | Pay what you want, one-time or monthly, on the website. **Unlocks nothing.** Supporters are thanked in About if they opt in. The same model as Fonebrew's patronage. |
+| **Supporters** ("Friends of Candlepunch") | people who want it to exist | V1 | Pay what you want, one-time or monthly, on the website. **Unlocks nothing.** Supporters are thanked in About if they opt in. The same model as Fonebrew's patronage. |
 | **Hosted builds** on the web | web users who want a TTF without installing anything | v1.x | The only thing that costs us money to run: fontmake plus fontbakery in a zero-retention container. A small free quota, then credits, or included for supporters. Desktop and Android always build locally for free. This needs law 3's amendment in §4. |
 | **Commercial exception licences** | companies that want to ship the app's code inside their own commercial tool before the two-year conversion | on request | Priced per deal. The engine is already Apache, so this covers the product layer only. |
 | **Grants and commissions** | Google Fonts (script expansion and tooling), FOSS United (India), NLnet/NGI (engine only) | now | Indic and South-East Asian script tooling from Hyderabad makes a strong grant case. |
@@ -78,7 +78,7 @@ The model below never gates a feature.
 - **Nothing is sold inside the Android app, so Google Play Billing isn't needed** and no
   store takes a cut. The Play build's About screen shows no payment link. Supporting happens
   on the website, found through the Play listing's website field.
-- Desktop, web and GitHub-release builds show a "Support Typewright" link in About (S23).
+- Desktop, web and GitHub-release builds show a "Support Candlepunch" link in About (S23).
 - Payments go through a **merchant of record** (Lemon Squeezy, the constellation's default,
   or Paddle), which handles tax for an individual seller in India. It's swappable: no SDK in
   the app, only a link.
@@ -110,6 +110,6 @@ The model below never gates a feature.
 - `TRADEMARKS.md`: how the name may and may not be used.
 - `THIRD_PARTY.md`: unchanged, and it now feeds S23.
 
-**Before tagging v1.0.0:** name clearance for TYPEWRIGHT (Classes 9 and 42 through Shiva,
+**Before tagging v1.0.0:** name clearance for CANDLEPUNCH (Classes 9 and 42 through Shiva,
 as for the other marks). The FSL's protection and TRADEMARKS.md both rest on owning the
 name.

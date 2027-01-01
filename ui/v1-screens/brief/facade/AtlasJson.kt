@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-package com.asoc.typewright.qa.corpus
+package com.asoc.candlepunch.qa.corpus
 
 /**
  * The style atlas decoded with the browser's own JSON parser, for the Brief's design prototype,

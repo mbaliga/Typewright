@@ -3,11 +3,11 @@
 <!-- W5 Lineages picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:orientation="vertical">
 
     <TextView
-        style="@style/TypewrightWidget.Text.Label"
+        style="@style/CandlepunchWidget.Text.Label"
         android:text="@string/widget_preview_era_label" />
 
     <LinearLayout
@@ -17,17 +17,17 @@
         android:orientation="horizontal">
 
         <TextView
-            style="@style/TypewrightWidget.Text.Title"
+            style="@style/CandlepunchWidget.Text.Title"
             android:text="@string/widget_preview_era_title" />
 
         <TextView
-            style="@style/TypewrightWidget.Text.Label"
+            style="@style/CandlepunchWidget.Text.Label"
             android:layout_marginStart="8dp"
             android:text="@string/widget_preview_era_date" />
     </LinearLayout>
 
     <TextView
-        style="@style/TypewrightWidget.Text.Body"
+        style="@style/CandlepunchWidget.Text.Body"
         android:layout_marginTop="@dimen/widget_gap"
         android:maxLines="2"
         android:text="@string/widget_preview_era_caption" />

@@ -10,7 +10,7 @@ How to fill a row: `[x]` only for a pass you watched, `[F]` plus a line of what 
 |---|---|---|---|
 | 1 | Samsung DeX or desktop mode: the app opens in a freeform window at about 900x700 dp | NEEDS-DEVICE-VALIDATION | [ ] |
 | 2 | The window cannot be resized below about 360x480 dp | NEEDS-DEVICE-VALIDATION | [ ] |
-| 3 | Resizing the window keeps the open project (the workspace lives in `TypewrightApplication`, per process; activity recreation on resize is untested) | NEEDS-DEVICE-VALIDATION | [ ] |
+| 3 | Resizing the window keeps the open project (the workspace lives in `CandlepunchApplication`, per process; activity recreation on resize is untested) | NEEDS-DEVICE-VALIDATION | [ ] |
 | 4 | Resizing does not lose an unsaved edit | NEEDS-DEVICE-VALIDATION | [ ] |
 | 5 | Hardware keyboard: Ctrl K opens the command palette | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6 | Hardware keyboard: left and right arrows move between rooms | NEEDS-DEVICE-VALIDATION | [ ] |

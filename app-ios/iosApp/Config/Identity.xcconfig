@@ -4,4 +4,4 @@
 // com.asoc.<appname>.
 // OWNER-FOLLOW-UP: the porting plan, pull request 4, rule R11 wants a NAMES.md row for this id before release;
 // NAMES.md lives outside this repository. Nothing else in the repo may repeat this string.
-PRODUCT_BUNDLE_IDENTIFIER = com.asoc.typewright
+PRODUCT_BUNDLE_IDENTIFIER = com.asoc.candlepunch

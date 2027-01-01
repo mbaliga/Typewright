@@ -11,9 +11,9 @@ How to fill a row: replace `[ ]` with `[x]` only for a pass you watched. For a f
 | # | Check | Evidence class | Result |
 |---|---|---|---|
 | 1.1 | `packaging/linux/install.sh` into the default prefix (`~/.local`) finishes with the "Installed" message | NEEDS-DEVICE-VALIDATION | [ ] |
-| 1.2 | `~/.local/bin/typewright` starts the app and a window appears | NEEDS-DEVICE-VALIDATION | [ ] |
+| 1.2 | `~/.local/bin/candlepunch` starts the app and a window appears | NEEDS-DEVICE-VALIDATION | [ ] |
 | 1.3 | The launcher entry appears in the desktop's application menu with its icon | NEEDS-DEVICE-VALIDATION | [ ] |
-| 1.4 | `install.sh --uninstall` removes `lib/typewright`, `bin/typewright` and the `.desktop` entry, and leaves your projects alone | NEEDS-DEVICE-VALIDATION | [ ] |
+| 1.4 | `install.sh --uninstall` removes `lib/candlepunch`, `bin/candlepunch` and the `.desktop` entry, and leaves your projects alone | NEEDS-DEVICE-VALIDATION | [ ] |
 | 1.5 | Installing twice in a row works (the second run replaces the first) | NEEDS-DEVICE-VALIDATION | [ ] |
 
 ## 2. Save, kill -9, reopen
@@ -71,7 +71,7 @@ Software GL, no Vulkan. Whether an arm64 JVM app starts here at all is unknown, 
 | 6.1 | The `.deb` installs on Ubuntu 24.04 and the entry appears in the menu | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.2 | The `.rpm` installs on Fedora and starts | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.3 | `install.sh` entry shows the icon and groups the window under one taskbar item (`StartupWMClass` is unverified) | NEEDS-DEVICE-VALIDATION | [ ] |
-| 6.4 | `flatpak install --user Typewright-x64.flatpak` works; the window draws (X11 or XWayland, GPU) | NEEDS-DEVICE-VALIDATION | [ ] |
+| 6.4 | `flatpak install --user Candlepunch-x64.flatpak` works; the window draws (X11 or XWayland, GPU) | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.5 | Inside the Flatpak the Swing folder chooser opens and can create and reopen a project under the home folder | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.6 | `kill -TERM` the app after an edit: the edit is on disk (the shutdown hook; `kill -9` is expected to lose it) | NEEDS-DEVICE-VALIDATION | [ ] |
 | 6.7 | arm64 tarball starts on a Raspberry Pi 5 or other arm64 desktop | NEEDS-DEVICE-VALIDATION | [ ] |

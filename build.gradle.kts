@@ -11,7 +11,7 @@ plugins {
     alias(libs.plugins.android.kotlin.multiplatform.library) apply false
     alias(libs.plugins.spotless) apply false
     // ktlint for the root build scripts and build-logic.
-    id("typewright.lint")
+    id("candlepunch.lint")
 }
 
 spotless {
@@ -24,9 +24,9 @@ spotless {
 }
 
 // The committed npm lock (kotlin-js-store/) describes the full build. A reduced build
-// (-Ptypewright.android=false) has fewer npm workspaces, so it must neither fail on the lock
+// (-Pcandlepunch.android=false) has fewer npm workspaces, so it must neither fail on the lock
 // nor overwrite it.
-if (providers.gradleProperty("typewright.android").orNull?.toBoolean() == false) {
+if (providers.gradleProperty("candlepunch.android").orNull?.toBoolean() == false) {
     tasks.matching { it.name == "kotlinWasmStorePackageLock" }.configureEach {
         enabled = false
     }

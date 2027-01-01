@@ -1,6 +1,6 @@
 # V1 screens
 
-The look source for every V1 screen (CLAUDE.md law 6): the owner's design canvas, "Typewright V1
+The look source for every V1 screen (CLAUDE.md law 6): the owner's design canvas, "Candlepunch V1
 screens", exported as it stands. One `*.dc.html` board per screen ID in `docs/SCREENS_V1.md`
 (S01–S24), plus `Deck` (the shared control deck), `DeckStates` and `DesktopDraw`; `canvas.json` is
 the canvas's index (each board's frame, title and order).

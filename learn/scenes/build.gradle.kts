@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
 plugins {
-    id("typewright.kmp.pure")
+    id("candlepunch.kmp.pure")
     alias(libs.plugins.kotlin.serialization)
 }
 
 // Copies data/learn-faces/manifest.json, the font files it names and each family's licence file
 // (OFL.txt, or LICENSE.txt for Roboto Slab) into generated resources under
-// typewright/learn-faces/, so jvm and wasmJs read them with a plain classpath or fetch lookup
+// candlepunch/learn-faces/, so jvm and wasmJs read them with a plain classpath or fetch lookup
 // (LearnFaceResources.kt). The '[' ']' in variable-font file names are literal; none of the
 // include patterns contains one.
 val syncLearnFaceData =
@@ -18,7 +18,7 @@ val syncLearnFaceData =
             include("*/*.ttf")
             include("*/OFL.txt")
             include("*/LICENSE.txt")
-            into("typewright/learn-faces")
+            into("candlepunch/learn-faces")
         }
         into(layout.buildDirectory.dir("generated/learnFaceData"))
     }

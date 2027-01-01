@@ -41,7 +41,7 @@ caption:
   text: >
     docs/KNOWLEDGE.md's own account: accented letters were positioned by copying bounding boxes,
     no anchors, no mark attachment -- and a Google Fonts reviewer flagged the diacritics on
-    sight. What Typewright has built for real: a named anchor (a point, like "top" or "_top") on
+    sight. What Candlepunch has built for real: a named anchor (a point, like "top" or "_top") on
     a Glyph, written and read back byte-for-byte through the UFO .glif codec -- verified directly,
     not merely asserted, by writing Anchor("top", Point(300, 700)) on a base and Anchor("_top",
     Point(300, 0)) on a mark and reading the exact same points back -- and a check that flags any

@@ -65,7 +65,7 @@ async function run() {
           await page.click(".choice");
           await page.click('.dk[aria-label="Done"]');
         } else if (prompt === "What does the wordmark say?") {
-          await page.fill("#wordmark", "Typewright");
+          await page.fill("#wordmark", "Candlepunch");
           await page.click('.dk[aria-label="Set"]');
         } else if (prompt === "What do your letters already say?") {
           const ex = await page.$('button:has-text("Try the example letters")');

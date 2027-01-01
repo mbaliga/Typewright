@@ -43,9 +43,9 @@
   }
 
   const utf8 = (bytes) => new TextDecoder().decode(Uint8Array.from(bytes, (c) => c.charCodeAt(0)))
-  const FACES = 'typewright/learn-faces/'
+  const FACES = 'candlepunch/learn-faces/'
 
-  globalThis.typewrightFiles = {
+  globalThis.candlepunchFiles = {
     text(path) {
       const text = utf8(bytesOf(path))
       // Whoever reads the list of Learn's fonts asks for the fonts next.

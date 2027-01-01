@@ -3,14 +3,14 @@
 <!-- W6 Shortcuts picker preview (docs/SCREENS_V1.md §9.3): the mockups' sample, never on a home screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@android:id/background"
-    style="@style/TypewrightWidget.Root"
+    style="@style/CandlepunchWidget.Root"
     android:gravity="center_vertical"
     android:orientation="horizontal"
     android:paddingTop="0dp"
     android:paddingBottom="0dp">
 
     <TextView
-        style="@style/TypewrightWidget.Text.Block"
+        style="@style/CandlepunchWidget.Text.Block"
         android:layout_width="0dp"
         android:layout_marginStart="0dp"
         android:layout_weight="1"
@@ -22,7 +22,7 @@
         android:textAlignment="center" />
 
     <TextView
-        style="@style/TypewrightWidget.Text.Block"
+        style="@style/CandlepunchWidget.Text.Block"
         android:layout_width="0dp"
         android:layout_marginStart="8dp"
         android:layout_weight="1"
@@ -34,7 +34,7 @@
         android:textAlignment="center" />
 
     <TextView
-        style="@style/TypewrightWidget.Text.Block"
+        style="@style/CandlepunchWidget.Text.Block"
         android:layout_width="0dp"
         android:layout_marginStart="8dp"
         android:layout_weight="1"

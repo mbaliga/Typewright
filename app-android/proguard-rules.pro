@@ -11,10 +11,10 @@
 # kotlinx.serialization: serializers are found by name at run time. The library ships its own consumer
 # rules; these are the ones for classes this app marks @Serializable.
 -keepattributes *Annotation*, InnerClasses
--keepclassmembers class com.asoc.typewright.** {
+-keepclassmembers class com.asoc.candlepunch.** {
     *** Companion;
 }
--keepclasseswithmembers class com.asoc.typewright.** {
+-keepclasseswithmembers class com.asoc.candlepunch.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
@@ -23,7 +23,7 @@
 -keep class io.github.pdvrieze.** { *; }
 
 # fontc's native library finds its two functions by the class's and their own names (compile's FontcNative).
--keep class com.asoc.typewright.compile.FontcNative { native <methods>; }
+-keep class com.asoc.candlepunch.compile.FontcNative { native <methods>; }
 
 # The shared modules are compiled for desktop and the web too, and name classes that Android does not have.
 # R8 only reaches them from code that Android never runs.

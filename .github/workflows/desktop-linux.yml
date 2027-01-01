@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 env:
-  APP_IMAGE: app-desktop/build/compose/binaries/main/app/typewright
+  APP_IMAGE: app-desktop/build/compose/binaries/main/app/candlepunch
   # Highest glibc the app-image may need (Ubuntu 22.04). Raise it deliberately, never to silence a red run.
   MAX_GLIBC: "2.35"
 
@@ -86,17 +86,17 @@ jobs:
       - name: Install into a scratch prefix, then uninstall
         run: |
           packaging/linux/install.sh --prefix "$RUNNER_TEMP/prefix" "$APP_IMAGE"
-          test -x "$RUNNER_TEMP/prefix/bin/typewright"
-          test -f "$RUNNER_TEMP/prefix/share/applications/typewright.desktop"
-          test -f "$RUNNER_TEMP/prefix/share/icons/hicolor/512x512/apps/typewright.png"
+          test -x "$RUNNER_TEMP/prefix/bin/candlepunch"
+          test -f "$RUNNER_TEMP/prefix/share/applications/candlepunch.desktop"
+          test -f "$RUNNER_TEMP/prefix/share/icons/hicolor/512x512/apps/candlepunch.png"
           packaging/linux/install.sh --uninstall --prefix "$RUNNER_TEMP/prefix"
-          test ! -e "$RUNNER_TEMP/prefix/lib/typewright"
+          test ! -e "$RUNNER_TEMP/prefix/lib/candlepunch"
       - name: Launcher starts under a virtual display (a smoke check, not a UI test)
         run: |
           # The window needs a display; xvfb gives one. The app stays up until timeout kills it, which
           # is the pass condition: exit 124. Any earlier exit is a startup crash.
           set +e
-          timeout 20 xvfb-run -a "$APP_IMAGE/bin/typewright"
+          timeout 20 xvfb-run -a "$APP_IMAGE/bin/candlepunch"
           rc=$?
           echo "launcher exit code: $rc (124 = still running when stopped)"
           test "$rc" -eq 124
@@ -105,14 +105,14 @@ jobs:
       - name: Inspect the packages
         run: |
           dpkg-deb --info app-desktop/build/compose/binaries/main/deb/*.deb
-          dpkg-deb --contents app-desktop/build/compose/binaries/main/deb/*.deb | grep -E 'bin/typewright|\.desktop' 
+          dpkg-deb --contents app-desktop/build/compose/binaries/main/deb/*.deb | grep -E 'bin/candlepunch|\.desktop' 
           rpm -qpi app-desktop/build/compose/binaries/main/rpm/*.rpm
       - name: Collect release files, sizes and sha256
         run: |
           mkdir -p build/linux-release
-          tar -czf build/linux-release/typewright-linux-x64.tar.gz -C "$(dirname "$APP_IMAGE")" typewright
+          tar -czf build/linux-release/candlepunch-linux-x64.tar.gz -C "$(dirname "$APP_IMAGE")" candlepunch
           # install.sh reads its icon from icons/ beside itself, so the two travel in one archive.
-          tar -czf build/linux-release/typewright-linux-installer.tar.gz -C packaging/linux install.sh icons
+          tar -czf build/linux-release/candlepunch-linux-installer.tar.gz -C packaging/linux install.sh icons
           cp app-desktop/build/compose/binaries/main/deb/*.deb app-desktop/build/compose/binaries/main/rpm/*.rpm build/linux-release/
           {
             echo '### Linux x64 files (UNSIGNED, never run on a desktop)'
@@ -163,14 +163,14 @@ jobs:
         run: ./gradlew :app-desktop:createDistributable
       - name: The app-image is arm64 and carries the arm64 Skiko native
         run: |
-          file "$APP_IMAGE/bin/typewright" | tee /dev/stderr | grep -q "ARM aarch64"
+          file "$APP_IMAGE/bin/candlepunch" | tee /dev/stderr | grep -q "ARM aarch64"
           packaging/linux/check-skiko-arm64.sh "$APP_IMAGE"
       - name: glibc baseline
         run: packaging/linux/check-glibc.sh --max "$MAX_GLIBC" "$APP_IMAGE" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Tarball, size and sha256
         run: |
           mkdir -p build/linux-release
-          tar -czf build/linux-release/typewright-linux-arm64.tar.gz -C "$(dirname "$APP_IMAGE")" typewright
+          tar -czf build/linux-release/candlepunch-linux-arm64.tar.gz -C "$(dirname "$APP_IMAGE")" candlepunch
           {
             echo '### Linux arm64 file (UNSIGNED, never run on a device)'
             echo '```'
@@ -214,13 +214,13 @@ jobs:
       - name: Build the AppImage
         run: |
           mkdir -p build/app-image build/appimage
-          tar -xzf build/linux-release/typewright-linux-x64.tar.gz -C build/app-image
-          APP_IMAGE="$PWD/build/app-image/typewright" APPIMAGETOOL="$RUNNER_TEMP/appimagetool" \
+          tar -xzf build/linux-release/candlepunch-linux-x64.tar.gz -C build/app-image
+          APP_IMAGE="$PWD/build/app-image/candlepunch" APPIMAGETOOL="$RUNNER_TEMP/appimagetool" \
             APPIMAGE_RUNTIME="$RUNNER_TEMP/runtime-x86_64" tools/release/build_appimage.sh "$PWD/build/appimage"
       - name: The AppImage starts under a virtual display (a smoke check, not a UI test)
         run: |
           set +e
-          timeout 30 xvfb-run -a build/appimage/Typewright-*.AppImage --appimage-extract-and-run
+          timeout 30 xvfb-run -a build/appimage/Candlepunch-*.AppImage --appimage-extract-and-run
           rc=$?
           echo "AppImage exit code: $rc (124 = still running when stopped)"
           test "$rc" -eq 124
@@ -262,28 +262,28 @@ jobs:
       - name: Stage the app-image where the manifest expects it
         run: |
           mkdir -p build/flatpak/app-image
-          tar -xzf build/linux-release/typewright-linux-x64.tar.gz -C build/flatpak/app-image
+          tar -xzf build/linux-release/candlepunch-linux-x64.tar.gz -C build/flatpak/app-image
       - name: Build the bundle
         run: |
-          flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=build/flatpak/repo build/flatpak/build packaging/linux/flatpak/com.asoc.Typewright.yml
-          flatpak build-bundle build/flatpak/repo build/flatpak/Typewright-x64.flatpak com.asoc.Typewright
+          flatpak-builder --user --force-clean --disable-rofiles-fuse --repo=build/flatpak/repo build/flatpak/build packaging/linux/flatpak/com.asoc.Candlepunch.yml
+          flatpak build-bundle build/flatpak/repo build/flatpak/Candlepunch-x64.flatpak com.asoc.Candlepunch
       - name: The sandbox has no network
         run: |
-          ! flatpak-builder --show-manifest packaging/linux/flatpak/com.asoc.Typewright.yml | grep -q 'share=network'
+          ! flatpak-builder --show-manifest packaging/linux/flatpak/com.asoc.Candlepunch.yml | grep -q 'share=network'
       - name: Size and sha256
         run: |
           {
-            echo '### Typewright-x64.flatpak (UNSIGNED, never run on a desktop)'
+            echo '### Candlepunch-x64.flatpak (UNSIGNED, never run on a desktop)'
             echo '```'
-            ls -l build/flatpak/Typewright-x64.flatpak
-            sha256sum build/flatpak/Typewright-x64.flatpak
+            ls -l build/flatpak/Candlepunch-x64.flatpak
+            sha256sum build/flatpak/Candlepunch-x64.flatpak
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the bundle for the release job (short-lived)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: linux-flatpak
-          path: build/flatpak/Typewright-x64.flatpak
+          path: build/flatpak/Candlepunch-x64.flatpak
           retention-days: 7
           if-no-files-found: error
 

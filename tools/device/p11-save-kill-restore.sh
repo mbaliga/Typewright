@@ -22,7 +22,7 @@ if [[ -n "$SERIAL" ]]; then
   ADB=(adb -s "$SERIAL")
 fi
 
-APPLICATION_ID="com.asoc.typewright"
+APPLICATION_ID="com.asoc.candlepunch"
 TEST_APPLICATION_ID="${APPLICATION_ID}.test"
 TEST_RUNNER="androidx.test.runner.AndroidJUnitRunner"
 
@@ -46,7 +46,7 @@ run_instrumented_class() {
   echo "==> Running $class"
   local output
   # -w: wait for the instrumentation to finish before returning, printing its own results.
-  output=$("${ADB[@]}" shell am instrument -w -e class "com.asoc.typewright.app.android.$class" \
+  output=$("${ADB[@]}" shell am instrument -w -e class "com.asoc.candlepunch.app.android.$class" \
     "$TEST_APPLICATION_ID/$TEST_RUNNER" 2>&1)
   echo "$output"
   if echo "$output" | grep -q "FAILURES!!!"; then

@@ -10,12 +10,24 @@ the screens are `ShipScreen.kt` and `ShipPages.kt`, and writing a whole tree at 
 
 ## The block rule
 
-Ship is **blocked while Check has any fail**. Check's fails are the fourteen layer-two checks' fails on the open project, and, once the
-font has been compiled, Google Fonts' own profile's fails on the compiled binary (layer one). `shipGate` is the whole rule, and a warn, a
+Ship is **blocked while Check has any fail**. Check's fails are the sixteen layer-two checks' fails on the open project, and, once the
+font has been compiled, Google Fonts' own profile's fails on the compiled binary (layer one). Every weight that goes into the font file is
+checked, and a fail in one of several is named with its weight. `shipGate` is the whole rule, and a warn, a
 note or a check that could not measure never blocks. A layer one that did not run (a phone, a browser, no Python) contributes nothing,
 and the page says that it did not run instead of calling it a pass. **No report at all blocks** ("Check has not run yet"): a report that
 does not exist is not a clean one, and the controller refuses to build without one. Google Fonts' profile (layer one) is counted only in
 Google Fonts mode; under Own licence the font is not going to Google Fonts and that profile does not stop it.
+
+When everything left is an estimate of our own, the block has a way past it: "I looked, and it is meant so. Build it anyway". It holds for the
+drawing as it stands, the checklist goes on showing what was found, and the request text names it. Names, the licence, the vertical metrics, a
+weight that is still a copy of another, and every fail of Google Fonts' profile have no such way.
+
+Google Fonts takes new families only under the Open Font License, so its folder also waits while the project's licence is another or none:
+one press on that line writes the OFL's lines, and neither `METADATA.pb` nor the request names a licence the font does not state.
+
+Under **Own licence** only the names, the licence and a weight nobody has drawn stop the build: a file without them is one nobody can install beside another font, or
+may pass on. Whatever else Check finds is shown as things to judge ("Check found 2 things for you to judge"), with the way to Check, and
+does not stop it. Those are rules for Google Fonts and estimates of our own, and a designer can disagree with them.
 
 - The primary circle on Ready is dimmed to 35% while blocked. Tapping it says why in a line ("Ship is blocked while Check has fails:
   <titles>. Fix them in Check."), and the ink block under the checklist says "Build is blocked while Check has fails. N to go." The Check
@@ -43,7 +55,7 @@ Font info field that fixes it. Nothing is written for a missing fact.
 |---|---|
 | `OFL.txt` | The project's copyright line, then the Open Font License text exactly as Fontbakery holds it (`OflBody.kt`; its check compares the body). Left out, and an unmet line, when there is no copyright line or the licence is not the OFL. |
 | `AUTHORS.txt` | The designer, when the project names one. |
-| `DESCRIPTION.en_us.html` | A draft written from the project's facts and its brief (genre, uses, scripts, what the font covers), over 200 bytes, with the repository address as a link when the copyright line has one. It is a draft to edit, and the checklist says so. |
+| `DESCRIPTION.en_us.html` | A draft written from the project's facts and its brief (genre, uses, scripts, what the font covers), over 200 bytes, with the repository address as a link when the copyright line has one. It is a draft to edit, and the checklist says so. Once somebody has written in it, a build leaves it as it is and names it (a draft of an earlier build, known by its checksum in `build/notes/`, is replaced); so with `AUTHORS.txt` and an own licence's `LICENSE.txt`. |
 | `METADATA.pb` | Name, style, weight, file name, PostScript name, full name, copyright, category, subsets (`menu`, `latin`, `latin-ext` by what the font maps), the repository when known. `designer`, `category` and `date_added` are left out when unknown: the project does not know the day Google Fonts accepts the family, and the day of the build is not it, so `date_added` is written only when the person types the day on the checklist's Details. |
 | `upstream.yaml` | `name`, `repository_url` when known, `branch` and the `files:` map that says where each file goes in `ofl/<family>/`. Written **only when the person has typed the branch** their repository publishes from (the project is not a git repository and does not know it); without one the file is left out and the checklist says so. |
 | `fonts/ttf/<Family>-<Style>.ttf` | The compiled font. |
@@ -54,12 +66,13 @@ expect them. The names inside the files (`METADATA.pb`, the copyright line, the 
 | `sources/<Family>-<Style>.ufo/` | The project's UFO, byte for byte as the session wrote it (read from the same consistent snapshot the compiler reads). |
 | `documentation/GOOGLE_FONTS_REQUEST.md` | The text to paste into a new issue on the Google Fonts repository: the family, the facts above, what the build found (the tally of the check on the binary) and what is still unmet. |
 
-In a browser there is no compiler (nor in an Android app built without its library), so the font, `METADATA.pb` and `upstream.yaml` (which describe the font file) are
+Where there is no compiler (an app built without its library), the font, `METADATA.pb` and `upstream.yaml` (which describe the font file) are
 left out, each with its reason, and the page says why in one line.
 
 **Own licence mode** (the second toggle) drops everything that is only for Google Fonts. It writes the font, the sources and the licence
 file the project's licence calls for: `OFL.txt` for the OFL (with the copyright line first), otherwise `LICENSE.txt` made from the licence
-text the project states. The checklist carries a choice (OFL, Proprietary, Other) whose result is the Licence value in Font info.
+text the project states. The checklist carries a choice (OFL, Proprietary, Other) whose result is the Licence value in Font info; the last two
+go there, since the words are the person's to write. Google's limit of 32 characters for a name does not hold here.
 
 ## The build (S17)
 
@@ -101,7 +114,7 @@ The first run of Google Fonts' profile on a plain fontmake build of Hyle Deco fo
 owner's: `fstype` (ufo2ft writes `fsType` 4 unless the UFO says otherwise), `gasp` (no table), `os2/use_typo_metrics` (bit 7 of
 `fsSelection` not set) and `smart_dropout` (no `prep` program). The fontc backend makes the same changes in Kotlin (`SfntFixes.kt`), so they
 are made on a phone too. The desktop's fontmake backend (`compile/GoogleFontsFixes.kt`, on by default,
-`CompileOptions.googleFontsFixes`, which Ship turns off under Own licence) opens the compiled font with fontTools and sets `fsType` to 0
+`CompileOptions.googleFontsFixes`, of which Ship keeps, under Own licence, the embedding bits of a free licence and what a font with a weight axis cannot do without) opens the compiled font with fontTools and sets `fsType` to 0
 (installable embedding), sets `USE_TYPO_METRICS`, and, for a font that is not hinted, adds the `gasp` table (grid-fit and smooth at every size) and the standard
 unhinted `prep` (`SCANCTRL`, `SCANTYPE`). **A value the project states is never changed**: when `fontinfo.plist` has `openTypeOS2Type` (an embedding restriction is a licence
 setting) or `openTypeOS2Selection`, the script leaves it, the log says so, and Google Fonts' profile fails on the compiled font with a
@@ -116,8 +129,8 @@ the `PATH`, and the log says "not hinted".
 |---|---|---|
 | Desktop | **↑ Build** | A folder, chosen with the project folder's own picker (`DesktopFolderPicker`: `zenity`, then `kdialog`, then a Swing chooser with the system look; owner-verified only). The last choice is remembered for the session. |
 | Android | **↑ Build** | A folder the person grants through the system's document tree. `MainActivity` connects `AndroidShipSupport.chooseFolder` to `AndroidShipFolderChooser`, which uses the same `AndroidFolderPicker` and `AndroidStorageProvider` as the project folder and writes through `StoreTreeWriter` into the chosen folder itself. Compile-verified (`:app-android:compileDebugKotlin`, `:ui:compileAndroidMain`), and the part that decides the target and the write through a store run in unit tests with an in-memory store; the system picker, the persisted grant and the document-tree writes are **owner-verified only** (no phone here). The font is built by fontc inside the app and is in the folder; the page names the compiler, and says that Google Fonts' own profile on the compiled font needs the desktop app. |
-| iPhone, iPad | **↑ Build** | `Typewright Ship/<name>` in the app's own folder, which the Files app shows under On My iPhone or iPad (`IosShipFolder`). The font is built by fontc inside the app, as on Android. The writes are **owner-verified only**. |
-| Web | **↓ Download** | A zip the browser downloads (`hyle-deco-gf.zip` for Hyle Deco), with the page's line "Builds need the desktop or Android app for now. This exports your UFO and the rest of the folder as a zip; the font is not in it." Browser behaviour is owner-verified only. |
+| iPhone, iPad | **↑ Build** | `Candlepunch Ship/<name>` in the app's own folder, which the Files app shows under On My iPhone or iPad (`IosShipFolder`). The font is built by fontc inside the app, as on Android. The writes are **owner-verified only**. |
+| Web | **↓ Download** | A zip the browser downloads (`hyle-deco-gf.zip` for Hyle Deco), with the font in it: Google's compiler and its checks run in the page. Browser behaviour is owner-verified only. |
 
 ## Acceptance against Google Fonts' own profile
 

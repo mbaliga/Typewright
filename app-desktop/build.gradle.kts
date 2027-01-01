@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: FSL-1.1-ALv2
 
-import com.asoc.typewright.buildlogic.BuildFontcTask
+import com.asoc.candlepunch.buildlogic.BuildFontcTask
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.compose.desktop.application.tasks.AbstractJPackageTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -10,7 +10,7 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.compose.multiplatform)
-    id("typewright.lint")
+    id("candlepunch.lint")
 }
 
 group = "com.asoc"
@@ -44,7 +44,7 @@ dependencies {
 
 compose.desktop {
     application {
-        mainClass = "com.asoc.typewright.app.desktop.MainKt"
+        mainClass = "com.asoc.candlepunch.app.desktop.MainKt"
         nativeDistributions {
             // Linux is the v1 desktop. The main released format is an AppImage (docs/release/LINUX_PACKAGING.md): one file,
             // no root, no sandbox between the app and the Python on the person's machine that runs fontmake. Gradle builds
@@ -54,7 +54,7 @@ compose.desktop {
             // are the Mac's and Windows' installers, unsigned (docs/release/MAC_AND_WINDOWS.md); each is made on its own system.
             targetFormats(TargetFormat.Deb, TargetFormat.Rpm, TargetFormat.AppImage, TargetFormat.Dmg, TargetFormat.Msi)
             // A Linux package and its command are lower case; a Mac and Windows show this name to the person. Windows has no setting of its own.
-            packageName = if (System.getProperty("os.name").startsWith("Linux")) "typewright" else "Typewright"
+            packageName = if (System.getProperty("os.name").startsWith("Linux")) "candlepunch" else "Candlepunch"
             packageVersion = versionName.substringBefore('-')
             description = "Hand-made letterforms to fonts of Google Fonts quality"
             vendor = "A System of Cells"
@@ -63,25 +63,25 @@ compose.desktop {
             // Linux packages carry it; a Mac or Windows installer would stop to have it agreed to, and it ships beside the app anyway.
             if (System.getProperty("os.name").startsWith("Linux")) licenseFile.set(isolated.rootProject.projectDirectory.file("LICENSE"))
             linux {
-                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/app-icon-light.png"))
+                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/app-icon.png"))
                 appCategory = "Graphics"
                 menuGroup = "Graphics"
             }
             macOS {
-                bundleID = "com.asoc.typewright"
-                dockName = "Typewright"
+                bundleID = "com.asoc.candlepunch"
+                dockName = "Candlepunch"
                 appCategory = "public.app-category.graphics-design"
                 minimumSystemVersion = "12.0"
-                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/typewright.icns"))
+                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/candlepunch.icns"))
             }
             windows {
-                menuGroup = "Typewright"
+                menuGroup = "Candlepunch"
                 menu = true
                 shortcut = true
                 perUserInstall = true
                 // Fixed for the life of the app: it is how a new version finds and replaces the one before.
                 upgradeUuid = "192e31e7-3d9a-44f5-9610-d1117b0a8fb0"
-                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/typewright.ico"))
+                iconFile.set(isolated.rootProject.projectDirectory.file("docs/branding/candlepunch.ico"))
             }
             // The bundled runtime holds the modules the app needs and no more; `./gradlew :app-desktop:suggestRuntimeModules` lists them.
             modules("java.instrument", "jdk.unsupported")

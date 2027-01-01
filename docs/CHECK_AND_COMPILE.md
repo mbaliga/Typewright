@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: FSL-1.1-ALv2 -->
 # Check and compile: what runs where, and what each platform says
 
-Check (S14 Report, S15 Economy) judges the open project twice. **Layer two** is Typewright's own fourteen checks
+Check (S14 Report, S15 Economy) judges the open project twice. **Layer two** is Candlepunch's own sixteen checks
 over the project's UFO, written in `qa` and run everywhere. **Layer one** is Google Fonts' own profile
 (Fontspector, or Fontbakery) run on a *compiled binary*, which needs a compiler and a Python on the machine, so it
 runs on a desktop and says so in words everywhere else. This page is the one place that says how each is found,
@@ -16,9 +16,9 @@ binary would judge the compiler, not the drawing). The same inputs give an equal
 
 | Group | Check | Basis |
 |---|---|---|
-| Outlines | Node economy; curves are polygons; overshoot; alignment miss; extrema off the curve; collinear segments; jaggy turns; short segments; semi-vertical; anchors | node economy is **measured** against `qa/corpus` (shown as a box, a count and the fence; the fence's `0.25 x Q3` floor is **our heuristic** and says so); the small outline checks use Fontbakery's published thresholds or are marked **our heuristic** |
+| Outlines | Letters with nothing drawn; node economy; curves are polygons; overshoot; alignment miss; extrema off the curve; collinear segments; jaggy turns; short segments; semi-vertical; anchors | node economy is **measured** against `qa/corpus` (shown as a box, a count and the fence; the fence's `0.25 x Q3` floor is **our own estimate** and says so); the small outline checks use Fontbakery's published thresholds or are marked **our own estimate** |
 | Metrics | Vertical metrics | Google Fonts' vertical-metrics rules, **published** |
-| Provenance | Source is a fossil | **our heuristic** (see below) |
+| Provenance | Source is a fossil | **our own estimate** (see below) |
 | Names | Family and style names | **published** (Google Fonts name rules; the Reserved Font Names come from the same parser the importer uses) |
 | Licence | Copyright line and OFL strings | **published** (the Open Font License route) |
 
@@ -35,14 +35,14 @@ items on every call and are never stored.
 **Provenance.** The project records that it began from a font (`BriefSource.FONT`) and, per glyph, who approved the
 outline (`ApprovalOrigin.IMPORT` for the import itself). It does not record whether that font was a compiled file or a
 UFO folder. `importProvenanceOf` therefore reads the one trace a compiled TrueType font leaves in the outlines it was
-imported with, quadratic curves, which a source drawn in Typewright (cubic) never has. A glyph counts as "still as
+imported with, quadratic curves, which a source drawn in Candlepunch (cubic) never has. A glyph counts as "still as
 imported" while its approval came from the import and its outline is the one that was approved. That is a heuristic and
 the item says so; an OTF (cubic) import reads as drawn here. See the open question on recording the import's origin.
 
 **A check that could not judge** is ○ not measured and carries no reviewer quote and no action: there is no verdict for a
 reviewer's words to describe or for a fix to answer (`CheckItem` refuses to be built otherwise). When the project's class has
 no box in `qa/corpus` (a hand-edited manifest, an older one), node economy says so in those words, and "Curves are polygons"
-falls back to the round-letters list and says that list is our heuristic; the Economy page says the same.
+falls back to the round-letters list and says that list is our own estimate; the Economy page says the same.
 
 **What the report does not measure** is the last section of the page and is written once in `NotMeasured`: a green
 report means "will not break", not "is good"; tangent continuity, stroke consistency, spacing, terminal style, composite
@@ -55,12 +55,12 @@ why not in a sentence the UI shows as it is. `availability()` never throws and n
 
 | Platform | Backend | What it says when it cannot compile |
 |---|---|---|
-| Desktop (Linux, Mac, Windows) | `SystemPythonFontmakeBackend`; where there is no Python with fontmake, `FontcBackend` (the app's own compiler) | with neither: `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
-| Android | `FontcBackend`: fontc 2.0.1 over JNI | only in an app built without its library, which a release build refuses to be: "This copy of Typewright was built without its font compiler, so it cannot make a font here; build in the desktop app." |
+| Desktop (Linux, Mac, Windows) | `SystemPythonFontmakeBackend`; for a font of several weights, and where there is no Python with fontmake, `FontcBackend` (the app's own compiler) | with neither: `Python 3 was not found on this computer (looked at …). Install Python 3, then run: pip install fontmake`, or `Python 3.11 (python3) is missing fontmake, ufo2ft and fontTools. Install them with: pip install fontmake` (the missing packages are named, with the exact pip command, and the interpreter it looked at) |
+| Android | `FontcBackend`: fontc 2.0.1 over JNI | only in an app built without its library, which a release build refuses to be: "This copy of Candlepunch was built without its font compiler, so it cannot make a font here; build in the desktop app." |
 | iPhone, iPad | `FontcBackend`: the same fontc, a static library the Swift shell hands over (`IosFontc`) | the same sentence, only in an app that did not connect it |
-| Web | `HostedEndpointBackend` | "The web preview does not compile (D4); export the UFO and Ship folder and build on the desktop app" (it is real only if an endpoint is configured; none is deployed) |
+| Web | `BrowserFontcBackend`: the same fontc as WebAssembly, in the tab | "This copy of the web app was put online without its font compiler, so it cannot make a font here." |
 
-**Which Python.** `TYPEWRIGHT_PYTHON` (a path to an interpreter) first, then `python3` on the PATH. A path with a directory
+**Which Python.** `CANDLEPUNCH_PYTHON` (a path to an interpreter) first, then `python3` on the PATH. A path with a directory
 part (`.venv/bin/python`) is made absolute once, when it is found, because the build runs from a temporary directory where a
 relative path would name another file. The first one that runs is probed for `fontmake`, `ufo2ft`, `fontTools` and,
 optionally, `pathops` (skia-pathops). One command installs
@@ -74,7 +74,7 @@ with the `googlefonts` extras, versions pinned there).
 autosave can never race a build) is written to a fresh temporary directory and fontmake is run on the chosen UFO
 (`-o ttf`, overlaps removed with pathops when it imports, otherwise kept with a logged warning that says so). The copy and
 the font fontmake writes have plain ASCII names (`source/source.ufo`, `out/font.ttf`, glyph files that are not ASCII renamed
-`typewright-glyph-N.glif` with `contents.plist` rewritten to match) and the binary gets the project's own name back
+`candlepunch-glyph-N.glif` with `contents.plist` rewritten to match) and the binary gets the project's own name back
 (`HyléDeco-Regular.ufo` gives `HyléDeco-Regular.ttf`), so a family with an accent builds in a Java whose file-name encoding is
 ASCII (a desktop launched with `LANG=C`); glyph and family names inside the files are untouched. A real build of that is in
 `:compile:pythonIntegrationTest`, and a child JVM started with `LC_ALL=C` runs the same path against a stand-in interpreter
@@ -86,7 +86,7 @@ project's own files are never written to. A failure is one plain sentence in `Co
 missing, a package missing, a glyph or segment fontmake cannot read, a timeout, or fontmake's own last error line); the
 raw log is kept next to it.
 
-**What a fontc build does** is in `compile/README.md`: the same copy, overlaps joined by Typewright's own geometry, fontc, then the same
+**What a fontc build does** is in `compile/README.md`: the same copy, overlaps joined by Candlepunch's own geometry, fontc, then the same
 Google Fonts fix-ups made in Kotlin.
 
 **Quadratic outlines.** A font opened from a TTF keeps its outlines as quadratic `qcurve` points (OQ 125). fontmake's
@@ -112,7 +112,7 @@ result is tested against a direct `fontbakery` run on the same file: the FAIL, W
 |---|---|
 | Desktop, tool found | "Layer one: Fontbakery 0.12.10 on this computer · layer two here" (the page's subtitle) |
 | Desktop, no tool | "Layer one is not available on this computer", and the body says why, naming the pip command |
-| Android and web | "Layer one needs the desktop app · layer two here". Fontbakery and Fontspector run on a computer, not on this device or in a browser. |
+| Phones, tablets and the web | Fontspector, with Google Fonts' profile, inside the app or the page. An app built without its library says that layer one did not run. |
 
 With no tool at all, `check()` still returns one SKIP outcome that names the pip command, so a caller never has to
 special-case "no report"; a skip is never a pass.
@@ -125,13 +125,13 @@ special-case "no report"; a skip is never a pass.
   each item as a shape, a mono title, one sentence that quotes the project's own numbers (node economy also draws its box,
   small, under the sentence), what a reviewer wrote when it went wrong, and an accent action that goes where the fix is
   (Economy, Draw on a glyph, Trace, Capture, Ship, or Font info on the value to change). A tool's INFO notes are listed apart
-  as "Notes · not problems", and the checks that passed are counted and listed on request. Plain reads the sentences; **Raw** adds each item's basis (measured, published rule, or our heuristic), the
+  as "Notes · not problems", and the checks that passed are counted and listed on request. Plain reads the sentences; **Raw** adds each item's basis (measured, published rule, or our own estimate), the
   note on what its thresholds rest on, and the raw lines, and prints layer one's results as the tool gave them.
 - **Layer one on the page.** It runs as the page opens if the platform can run it and it has not already run on this
   exact drawing; **Run again** runs both layers whatever has run. While it runs the page shows two stages (compile with
   fontmake, check the compiled binary), elapsed time, **Cancel** (the project is untouched) and the compiler's output on
   request. A run that stops shows the cause in one sentence ("Layer one stopped while compiling the project with fontmake") and the
-output; a cancelled run says nothing changed. If one of Typewright's own checks throws, layer two shows "Check stopped:
+output; a cancelled run says nothing changed. If one of Candlepunch's own checks throws, layer two shows "Check stopped:
 <cause>", says nothing in the project changed and offers Try again; it never escapes. Leaving
   the page cancels a run in progress. A finished result is kept for the drawing it ran on, so coming back does not compile
   again.
@@ -145,8 +145,8 @@ output; a cancelled run says nothing changed. If one of Typewright's own checks 
   have no box in the corpus…"). A tap opens a row to show the faces behind its box as dots, with the fewest and the most
   named. The sort order is at the right of the chip line and the legend and the fence sentence stand just above the deck,
   as Economy.dc.html places them; they say what the marks and the line between "above" and "outlier" mean, and that the
-  quarter-of-its-value part is our heuristic. When the project has no
-  class and our heuristic cannot read one, the page says to choose one; it never invents a number.
+  quarter-of-its-value part is our own estimate. When the project has no
+  class and our own estimate cannot read one, the page says to choose one; it never invents a number.
 - **Empty states.** No project: "Open or start a project to see its check report" with a way to Projects. A project with
   no glyphs: it says there is nothing to check yet. The page never draws a stand-in font.
 
@@ -173,13 +173,13 @@ Licence fail through them in `FontInfoEditorTest`.
 ## Golden path
 
 Steps 4 (Check) and 5 (Compile) run the real fontmake and Fontbakery, so they need a Python that has both:
-`pip install -r tools/requirements-golden-path.txt` into a virtualenv and `TYPEWRIGHT_PYTHON=<venv>/bin/python`.
+`pip install -r tools/requirements-golden-path.txt` into a virtualenv and `CANDLEPUNCH_PYTHON=<venv>/bin/python`.
 Without it they **fail with the backend's own sentence** (never skip), so the ratchet in `golden-path/passing-steps.txt`
 can hold them; CI's golden-path job sets this up. Step 4 compares layer one's FAIL count with a direct Fontbakery run on the
 same file even when the platform picked Fontspector (it then runs Fontbakery for the comparison). `:compile:pythonIntegrationTest`,
 `:qa:pythonIntegrationTest` and `:ui:pythonIntegrationTest` run the same tools through the backends' code paths and the
 Check page's controller (including Hyle Deco opened through the importer, compiled, checked, and its FAIL count set against a
-direct `fontbakery` run); they fail with the pip command when `TYPEWRIGHT_PYTHON` is unset, and are separate tasks so the core
+direct `fontbakery` run); they fail with the pip command when `CANDLEPUNCH_PYTHON` is unset, and are separate tasks so the core
 and Android jobs, which have no such Python and run `:ui:desktopTest`, stay green. Measured on a warm machine: the virtualenv
 and pip install 19 s, the golden path 39 s, `:compile:pythonIntegrationTest` 16 s, `:qa:pythonIntegrationTest` 22 s,
 `:ui:pythonIntegrationTest` 44 s.
@@ -197,9 +197,8 @@ and pip install 19 s, the golden path 39 s, `:compile:pythonIntegrationTest` 16 
   compiler fits its own quadratic curves, and fontmake's overlap step also drops points that lie along a straight side. Hyle Deco has many
   of those: 68,303 points and 126 KB from fontc, 27,431 points and 77 KB from fontmake. For Poppins fontc's file is the smaller, 198 KB to
   206 KB.
-- **What still needs a computer.** Google Fonts' own profile (layer one): Fontbakery is Python, and Fontspector is a separate Rust program
-  that is not built into the app. So on a phone Check's layer two and the build run, Ship writes the folder with the font in it, and the
-  page says that the check on the compiled font needs the desktop app. The Google Fonts fix-ups themselves do run on the phone.
+- **Nothing needs a computer any more.** Fontspector, with Google Fonts' profile, is linked into the phone, tablet and desktop apps beside
+  fontc, and runs as WebAssembly in the browser. The checks that would ask a server are skipped everywhere.
 - **Fontspector.** The binary could not be built or run in the development environment, so the Fontspector path is tested
   only against a fake `fontspector` script and its JSON shape is unverified. Fontbakery is what ran for real. If
   Fontspector's profile differs from Fontbakery's on the same file, the two layers would disagree by tool.

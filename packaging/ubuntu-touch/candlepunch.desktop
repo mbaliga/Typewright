@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Candlepunch
+Comment=Hand-made letterforms to fonts of Google Fonts quality
+Exec=sh candlepunch-launch.sh
+Icon=assets/icon.png
+Terminal=false
+X-Lomiri-Touch=true
+X-Ubuntu-Touch=true
+X-Ubuntu-XMir-Enable=true

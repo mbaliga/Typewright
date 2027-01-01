@@ -60,7 +60,7 @@ number in a project.
 
 ## One record
 
-Before the Brief, S02's declared brief (TYPEWRIGHT_BUILD_BRIEF.md 8.4's "declare, infer,
+Before the Brief, S02's declared brief (CANDLEPUNCH_BUILD_BRIEF.md 8.4's "declare, infer,
 confirm") asked the same thing in its own three fields: `model` (serif/sans), `use`
 (text/display) and `styleClass.declared`, set directly from S02's chips. With the Brief in
 place, those fields are no longer a second copy the person could set independently of their
@@ -77,7 +77,7 @@ every write, and every write goes through it (`BriefScreenUiState.persist`).
 
 `styleClass.confirmed` is different: it is never derived, only set by a person's own tap on
 "This is it" under a reading (in the Mirror door, or on the Brief tab once letters exist), through
-`Brief.withConfirmedStyleClass`. The style is never confirmed silently (TYPEWRIGHT_BUILD_BRIEF.md
+`Brief.withConfirmedStyleClass`. The style is never confirmed silently (CANDLEPUNCH_BUILD_BRIEF.md
 8.4's third layer, "the user confirms").
 
 A project declared under the old S02 flow, with `styleClass.declared` set and no ethos at all,
@@ -121,7 +121,7 @@ classes, 40% and 69% across all 23. The app shows the neighbours, not just the v
 that is what the number is really made of.
 
 `readAs` is the Brief's only reader (docs/HANDOFF_BRIEF_FOLD.md "one reader"). `qa:corpus`'s
-older `StyleScorer.rankStyleClasses` (TYPEWRIGHT_BUILD_BRIEF.md 8.4's "small hand-written scorer")
+older `StyleScorer.rankStyleClasses` (CANDLEPUNCH_BUILD_BRIEF.md 8.4's "small hand-written scorer")
 reads left one out on the same 242 corpus faces at 36% top-1 / 76% top-3 -- markedly behind
 `readAs`'s 52% / 83% on the same faces -- and no V1 screen calls it (`docs/V1_TRIAGE.md` item 19).
 It is `@Deprecated` with a pointer to `readAs`, not removed: it needs no style atlas to vote
@@ -167,9 +167,9 @@ can be tried end to end. The prototype keeps answers in the page only.
 
 ## Sources
 
-What the Brief is built from, by pack-1 document and section: `ui/typewright-explorer.html` (each
-screen's Notes) and `UI_SPEC.md` for the look; `TYPEWRIGHT_BUILD_BRIEF.md` §2, §4–§6 and §8–§9 for
-the principles, the glass and the declared brief (§8.4); `docs/TYPEWRIGHT_HANDOFF.md` M4–M6 for
+What the Brief is built from, by pack-1 document and section: `ui/candlepunch-explorer.html` (each
+screen's Notes) and `UI_SPEC.md` for the look; `CANDLEPUNCH_BUILD_BRIEF.md` §2, §4–§6 and §8–§9 for
+the principles, the glass and the declared brief (§8.4); `docs/CANDLEPUNCH_HANDOFF.md` M4–M6 for
 Overlay, the workbook and Task 1; `docs/KNOWLEDGE.md` F1–F4 for what "on target" does not mean
 and for asking what good means before building; `docs/RESEARCH_font_quality.md` "Anatomy,
 critique and sequence" for drawing the control set first; `docs/SCREENS_V1.md` §2 for the deck.

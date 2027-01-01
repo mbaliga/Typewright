@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Candlepunch
+Comment=Hand-made letterforms to fonts of Google Fonts quality
+Exec=candlepunch
+Icon=com.asoc.Candlepunch
+Terminal=false
+Categories=Graphics;2DGraphics;VectorGraphics;
+Keywords=font;type;typeface;letterform;ufo;
+StartupNotify=true

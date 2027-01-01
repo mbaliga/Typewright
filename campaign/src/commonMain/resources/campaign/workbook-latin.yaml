@@ -1,13 +1,13 @@
 # campaign/src/commonMain/resources/campaign/workbook-latin.yaml
 #
-# The twelve-task Latin workbook (docs/TYPEWRIGHT_HANDOFF.md "M5. Campaign, the workbook", still waiting for the Domestika lessons, which
-# is what "scaffold" says; TYPEWRIGHT_BUILD_BRIEF.md 4.3, 9). Parsed by WorkbookYamlParser.kt into WorkbookTask.
+# The twelve-task Latin workbook (docs/CANDLEPUNCH_HANDOFF.md "M5. Campaign, the workbook", still waiting for the Domestika lessons, which
+# is what "scaffold" says; CANDLEPUNCH_BUILD_BRIEF.md 4.3, 9). Parsed by WorkbookYamlParser.kt into WorkbookTask.
 #
 # People read these words in the app, so they name no file of this repository. Where they come from: the tasks are M5's own numbered list,
 # the figures and quotations are in docs/RESEARCH_font_quality.md with their sources, and what is said of Hyle Deco is measured from the
 # bundled font by WorkbookMeasuredNumbersTest. Every "gate" names a real qa function, or says that there is none (WorkbookGates.kt runs them).
 - index: 1
-  title: "Choose your reference"
+  title: "Choose a font to learn from"
   scaffold: true
   why: >
     Pick a font you admire and work out why it looks like itself. Serif or sans, for reading or for headlines, and what gives it
@@ -28,7 +28,7 @@
     In your own words: what makes your example itself? Name its time, its tool, and one or two things you can measure.
 
 - index: 2
-  title: "Read it"
+  title: "Look at it closely"
   scaffold: true
   why: >
     Looking closely gives you words for what you see. The bowl, the counter inside it, the ear and loop of a two-storey g, the apex
@@ -42,8 +42,8 @@
       - "Hyle Deco, Roboto and Libre Baskerville, laid over each other"
       - "stem 44 -- bar 43 -- contrast 1.25, lined up at the height of the capitals"
   task: >
-    Tap through your example with the anatomy lens. Then lay it over two similar fonts, lined up at the height of the capitals, and
-    compare the stem, the bar and the contrast. Write three sentences on what makes yours itself, using what you measured.
+    On the Learn page, tap through your example on Parts. Then lay it over two similar fonts on Compare, lined up at the height of
+    the capitals, and look at the stem, the bar and the contrast of each. Write three sentences on what makes yours itself, using what you measured.
   gate:
     summary: "yours to judge"
     notImplementedReason: >
@@ -52,7 +52,7 @@
     Your three sentences, and the one measurement that made the biggest difference.
 
 - index: 3
-  title: "Set metrics"
+  title: "Set the heights"
   scaffold: true
   why: >
     A few heights hold the whole font together: the capitals, the x, the tall letters and the tails. Set them first, with the width
@@ -73,13 +73,13 @@
     overshoot and look at a word. For o e c s O C S G, ask of each one: is its top a curve, or is it flat?
   gate:
     summary: "round letters go a little past the line"
-    qaFunction: "com.asoc.typewright.qa.checkOvershootPresence"
+    qaFunction: "com.asoc.candlepunch.qa.checkOvershootPresence"
     glyphs: [o, e, c, s, O, C, S, G]
   reflection: >
     How much overshoot did you give the round letters, and which ones needed none?
 
 - index: 4
-  title: "Control characters"
+  title: "The first four letters"
   scaffold: true
   why: >
     Draw n, o, H and O before anything else. They settle the proportions, the weight, the contrast, and how round letters sit beside
@@ -99,13 +99,13 @@
   controlString: "nnonnonon"
   gate:
     summary: "few enough points in n o H O"
-    qaFunction: "com.asoc.typewright.qa.checkNodeEconomy"
+    qaFunction: "com.asoc.candlepunch.qa.checkNodeEconomy"
     glyphs: [n, o, H, O]
   reflection: >
     How did you make round and straight look equally heavy, and why that way?
 
 - index: 5
-  title: "Derive the family"
+  title: "The rest come from those four"
   scaffold: true
   why: >
     Most letters are already inside the four you have. b d p q come from o and the stem, h m u from n, E F L T from H, and C G Q
@@ -123,7 +123,7 @@
     go: one at every highest, lowest and widest place, none on a straight side, and no side that is almost level.
   gate:
     summary: "clean outlines"
-    qaFunction: "com.asoc.typewright.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
+    qaFunction: "com.asoc.candlepunch.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
     glyphs: [b, d, p, q, h, m, u, E, F, L, T, C, G, Q]
   reflection: >
     For one of these letters: what did you copy as it was, what did you change by eye, and why?
@@ -148,7 +148,7 @@
     Draw a e g s, then v w x y k, then the numerals. For each one, note in a line why it didn't follow from n, o, H and O.
   gate:
     summary: "clean outlines"
-    qaFunction: "com.asoc.typewright.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
+    qaFunction: "com.asoc.candlepunch.qa (checkAlignmentMiss, checkCollinearSegments, checkJaggyTurns, checkShortSegments, checkSemiVertical, checkExtremaOnCurve -- GeometricChecks.kt, run together)"
     glyphs: [a, e, g, s, v, w, x, y, k, zero, one, two, three, four, five, six, seven, eight, nine]
   reflection: >
     Which one was hardest, and what did you change to make it work?
@@ -204,11 +204,11 @@
     Which pair needed it most, by how much, and is that less than the sides of the letters?
 
 - index: 9
-  title: "Diacritics and anchors"
+  title: "Accents"
   scaffold: true
   why: >
     Draw each accent once. Give the letter an anchor, a named point where the accent goes, and give the accent the matching one.
-    Typewright then builds every accented letter from the two, and moving an anchor moves them all.
+    Candlepunch then builds every accented letter from the two, and moving an anchor moves them all.
 
     Accents placed one by one can't follow a change, and reviewers at Google Fonts notice it at once.
   demonstration:
@@ -219,12 +219,12 @@
     better with flatter accents of their own. Then move an anchor and watch the accented letters follow.
   gate:
     summary: "an anchor on every letter, A to Z and a to z"
-    qaFunction: "com.asoc.typewright.qa.checkAnchorsPresent"
+    qaFunction: "com.asoc.candlepunch.qa.checkAnchorsPresent"
   reflection: >
     Which letters had no anchor yet, and what changed when you placed one?
 
 - index: 10
-  title: "Extend a script (optional)"
+  title: "Another alphabet (optional)"
   scaffold: true
   why: >
     Devanagari and kana can be drawn on the same idea, first letters first, but with their own lines and proportions. Devanagari has
@@ -248,29 +248,29 @@
     Which letters did you draw first, and what did you have to decide that Latin never asked?
 
 - index: 11
-  title: "Test"
+  title: "Test it"
   scaffold: true
   why: >
-    The Check page runs Google Fonts' own checks on the finished font, and Typewright's on your drawing. They find what would break.
+    The Check page runs Google Fonts' own checks on the finished font, and Candlepunch's on your drawing. They find what would break.
     They can't tell you whether it is good.
 
     For that you read. Set real paragraphs, large and small, dark on light and light on dark.
   demonstration:
     kind: stats
-    label: "Hyle Deco Regular -- Fontbakery googlefonts + Typewright"
+    label: "Hyle Deco Regular -- Fontbakery googlefonts + Candlepunch"
     stats:
       - "4 fail -- 4 warn -- 141 pass, the first time Hyle Deco was checked"
       - "'A green report means will not break, not is good. Your eye, on a rendered proof, is the final gate.'"
   task: >
-    Read your own words on the Proof view of Home, at every size. Then run Check, and go through what it says one line at a time.
+    On the Font page, press In words and read your own words, large and small. Then run Check, and go through what it says one line at a time.
   gate:
     summary: "Google Fonts' own checks"
-    qaFunction: "com.asoc.typewright.qa.LayerOneChecker (platformLayerOneChecker)"
+    qaFunction: "com.asoc.candlepunch.qa.LayerOneChecker (platformLayerOneChecker)"
   reflection: >
     What did the checks find, and what did only your eye catch?
 
 - index: 12
-  title: "Ship"
+  title: "Export it"
   scaffold: true
   why: >
     A font for Google Fonts is a folder with a set shape: the font, its sources, the licence, who made it, and a description. Small
@@ -283,11 +283,11 @@
     stats:
       - "Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/hyle-deco)"
   task: >
-    Choose a name and fill in who made it. The Ship page writes the licence, the description, the details and the folder. It waits
-    while Check has fails. You then put the folder on GitHub yourself.
+    Choose a name and fill in who made it. The Export page writes the licence, the description, the details and the folder. It waits
+    while Check has something to fix. You then put the folder on GitHub yourself.
   gate:
     summary: "the licence, the description and the details"
-    qaFunction: "com.asoc.typewright.qa.ship (gfCopyrightLine, generateOflText, generateDescriptionHtml, generateMetadataPbText)"
+    qaFunction: "com.asoc.candlepunch.qa.ship (gfCopyrightLine, generateOflText, generateDescriptionHtml, generateMetadataPbText)"
   reflection: >
     What is the font called, and is that name free? Family and style together stay within 32 characters, without hyphens,
     abbreviations or capitals in the middle of a word.

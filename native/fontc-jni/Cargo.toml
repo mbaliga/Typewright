@@ -3,21 +3,21 @@
 # fontc (Google's font compiler) behind one call, for Android, iPhone and iPad, and a computer with no Python.
 # Every version is pinned: Cargo.lock is checked in and build.sh builds with --locked.
 [package]
-name = "typewright-fontc"
+name = "candlepunch-fontc"
 version = "1.0.0"
 edition = "2024"
 license = "Apache-2.0"
-description = "Compiles a Typewright project's UFO to a TrueType font with fontc, for the app's Kotlin code."
+description = "Compiles a Candlepunch project's UFO to a TrueType font with fontc, for the app's Kotlin code."
 publish = false
 
 [lib]
-name = "typewright_fontc"
+name = "candlepunch_fontc"
 crate-type = ["cdylib", "rlib"]
 
 [features]
 default = ["rayon", "check"]
 # Links the checker beside the compiler. A browser gets the two apart (native/web-engine), so that it fetches each when it is needed.
-check = ["dep:typewright-gf-check"]
+check = ["dep:candlepunch-gf-check"]
 # Compiles the glyphs on every core the phone has. A browser's build (native/web-engine) leaves it out: it has one thread.
 rayon = ["fontc/rayon"]
 
@@ -28,9 +28,9 @@ fontc = { version = "=2.0.1", default-features = false }
 fontbe = "=2.0.0"
 log = "0.4"
 # Google Fonts' own checks, for the phones and for a computer with no Python.
-typewright-gf-check = { path = "../gf-check", optional = true }
+candlepunch-gf-check = { path = "../gf-check", optional = true }
 
-# iOS has no Java: the app calls the C functions instead (include/typewright_fontc.h). Neither has a browser.
+# iOS has no Java: the app calls the C functions instead (include/candlepunch_fontc.h). Neither has a browser.
 [target.'cfg(not(any(target_os = "ios", target_family = "wasm")))'.dependencies]
 jni = { version = "=0.21.1", default-features = false }
 
