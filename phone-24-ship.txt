@@ -1,0 +1,11 @@
+18,12 86x17 [] Ship · Untitled
+349,4 44x44 [button] Menu
+18,48 357x35 [] This project has no glyphs yet, so there is nothing to ship. Draw a letter or open a font, then come back.
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 130x46 [button] Check
+202,624 119x46 [button] Ship
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

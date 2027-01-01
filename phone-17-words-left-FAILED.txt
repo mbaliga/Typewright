@@ -1,0 +1,17 @@
+1420,440 164x52 [] SPACE
+2700,440 167x52 [] LEARN
+0,0 393x760 [] Drawing: nothing open
+14,12 32x17 [] Draw
+14,31 75x13 [] Untitled · saved
+349,4 44x44 [button] Menu
+36,352 198x18 [] This project has no glyphs yet
+36,376 321x33 [] Add a letter from Home, or trace a cell, and it appears here.
+18,270 68x68 [button] Tool: Metrics
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 137x46 [button] Outline
+209,625 112x46 [button] Fill
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

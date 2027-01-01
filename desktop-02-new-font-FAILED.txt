@@ -1,0 +1,21 @@
+18,12 82x16 [] Candlepunch
+18,30 83x13 [] Version 1.0.0-rc1
+1396,4 44x44 [button] Menu
+18,55 191x12 [] New project…: created "Untitled".
+18,83 1360x57 [button] Untitled 0 glyphs · edited just now kept in this browser
+1378,90 44x44 [button] Delete Untitled
+18,156 1404x44 [button] Start from drawings ›
+18,200 1404x44 [button] Open a font ›
+18,244 1404x44 [button] Open a UFO, as a .zip ›
+18,288 1404x44 [button] Open a Candlepunch project, as a .zip ›
+18,332 1404x44 [button] Try the sample (Hyle Deco) ›
+18,376 1404x44 [button] Save a copy of Untitled ›
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,750 166x51 [button] Recent
+733,751 140x51 [button] All
+884,762 55x55 [button] New project
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

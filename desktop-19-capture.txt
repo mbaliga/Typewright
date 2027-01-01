@@ -1,0 +1,17 @@
+18,12 49x16 [] Capture
+18,30 110x13 [] Untitled · 0 of 5 sheets
+1396,4 44x44 [button] Menu
+14,61 1092x702 [button] 1 · A–X 2 · Y–V 3 · W–? 4 · #–· 5 · …–º
+1146,61 85x16 [] No sheets yet
+1146,83 280x68 [] Print the sheets and draw on them, then photograph them, pick them from the gallery, or drop scans and SVG drawings in. Nothing is traced until you open Trace.
+1146,161 98x30 [button] Print the sheets ›
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,752 109x51 [button] Sheets
+676,748 97x51 [button] Cells
+772,753 101x51 [button] Trace
+884,762 55x55 [button] Add a sheet
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

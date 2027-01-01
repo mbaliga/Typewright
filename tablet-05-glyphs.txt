@@ -1,0 +1,17 @@
+18,12 100x17 [] Untitled · glyphs
+18,31 191x13 [] Latin · no style chosen to compare with
+980,4 44x44 [button] Menu
+18,56 39x30 [button] All 0
+63,56 71x30 [button] Approved 0
+18,134 988x12 [] No letter matches. Clear the search or choose All.
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 90x51 [button] Overview
+448,617 76x51 [button] Glyphs
+524,618 84x51 [button] Weights
+607,624 59x51 [button] Info
+677,631 55x55 [button] Add characters
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

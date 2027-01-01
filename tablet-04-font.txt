@@ -1,0 +1,23 @@
+18,12 49x17 [] Untitled
+18,31 121x13 [] Regular · Untitled · saved
+980,4 44x44 [button] Menu
+18,62 290x15 [] No letters drawn yet. Draw one, or capture a sheet.
+726,62 91x16 [] ○ Latin · none yet
+726,95 280x39 [button] Latin Core: 0 of 324 · 139 to draw ›
+726,152 280x30 [] Points not compared yet: there are too few letters to tell the style from; choose one in the Brief.
+726,200 280x44 [button] Next in the Workbook: Choose your reference Done when you say it is ›
+726,261 280x44 [button] Capture nothing captured yet
+726,305 280x44 [button] Trace nothing to go by yet
+726,349 280x44 [button] Check not run yet
+726,411 151x13 [] 0 characters · 0 points · 0 curves
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 90x51 [button] Overview
+448,617 76x51 [button] Glyphs
+524,618 84x51 [button] Weights
+607,624 59x51 [button] Info
+677,631 55x55 [button] Save a font to try
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

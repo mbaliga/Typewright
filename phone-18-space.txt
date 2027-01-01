@@ -1,0 +1,26 @@
+140,440 164x52 [] SPACE
+1420,440 167x52 [] LEARN
+18,270 68x68 [button] Tool: Metrics
+18,12 50x17 [] Space ·
+18,31 181x13 [] The room on each side of every letter
+349,4 44x44 [button] Menu
+22,56 349x52 [] None of the letters of nnonnonon are drawn yet (n, o). Draw some of them, or choose another string from ⋯ · Control strings.
+22,558 29x12 [] LEFT
+22,570 14x18 [] —
+87,558 36x12 [] RIGHT
+87,570 14x18 [] —
+160,558 55x12 [] ADVANCE
+160,570 14x18 [] —
+251,558 40x12 [] GROUP
+251,570 14x18 [] —
+327,558 38x12 [] SPACE
+327,570 14x18 [] —
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 126x46 [button] Spacing
+198,624 123x46 [button] Kerning
+332,634 50x50 [button] Suggest spacing
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

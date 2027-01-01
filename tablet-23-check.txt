@@ -1,0 +1,12 @@
+18,12 149x17 [] Check · Untitled Regular
+18,31 132x13 [] Candlepunch's own checks
+980,4 44x44 [button] Menu
+18,56 596x15 [] This project has no glyphs yet, so there is nothing to check. Draw a letter or open a font, then run Check.
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,619 159x51 [button] Check
+518,620 148x51 [button] Ship
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

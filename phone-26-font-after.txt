@@ -1,0 +1,58 @@
+18,12 56x17 [] Font info
+18,31 268x13 [] Names, measures and licence · tap a value to change it
+349,4 44x44 [button] Menu
+22,56 42x12 [] FAMILY
+22,70 52x30 [button] Untitled
+206,56 37x12 [] STYLE
+206,70 51x30 [button] Regular
+22,114 51x12 [] VERSION
+22,129 12x30 [button] —
+206,114 83x12 [] UNITS PER EM
+206,129 34x18 [] 1000
+22,173 231x14 [] Units per em is fixed when a project begins.
+22,209 112x12 [] VERTICAL METRICS
+22,230 62x12 [] ASCENDER
+22,242 14x18 [] —
+100,230 24x12 [] CAP
+100,242 14x18 [] —
+160,230 56x12 [] X-HEIGHT
+160,242 14x18 [] —
+232,230 69x12 [] DESCENDER
+232,242 14x18 [] —
+317,230 55x12 [] LINE GAP
+317,242 11x18 [] 0
+22,284 349x28 [] The font states no ascender or descender, so there is no line spacing to preview. Tap Ascender or Descender to set one.
+22,322 326x14 [] A number, or = and a name: =xheight, =capheight/2, =n.rsb+4.
+22,358 127x12 [] PEOPLE AND LICENCE
+22,380 93x12 [] DESIGNER · ID 9
+22,394 122x30 [button] ◐ Not set · add one
+22,434 126x12 [] DESIGNER URL · ID 12
+22,449 11x30 [button] —
+22,489 102x12 [] COPYRIGHT · ID 0
+22,503 114x30 [button] ◐ Not set · add one
+22,543 82x12 [] LICENCE KIND
+22,558 36x28 [button] OFL
+61,558 60x28 [button] APACHE
+123,558 92x28 [button] PROPRIETARY
+218,558 52x28 [button] OTHER
+22,595 92x12 [] LICENCE · ID 13
+22,610 296x30 [button] ◐ Not set · choose one above or write your own
+22,650 118x12 [] LICENCE URL · ID 14
+22,664 11x30 [button] —
+22,704 64x12 [] VENDOR ID
+22,719 11x30 [button] —
+22,759 349x2 [] Candlepunch writes only what you type here, or the standard lines of the licence you choose. It never fills in a name for you.
+0,0 0x0 [] NAME TABLE
+0,0 0x0 [] 1 Untitled · 2 Regular
+0,0 0x0 [] 4 Untitled Regular · 6 Untitled-Regular
+0,0 0x0 [] What the keys above say. This is a preview of the names a compiler would write, not a build.
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,626 75x46 [button] Overview
+147,622 61x46 [button] Glyphs
+208,623 69x46 [button] Weights
+277,628 44x46 [button] Info
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

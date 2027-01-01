@@ -1,0 +1,34 @@
+1420,440 164x52 [] SPACE
+2700,440 167x52 [] LEARN
+0,0 1024x768 [] Drawing: nothing open
+18,18 87x12 [] CANDLEPUNCH
+121,15 32x17 [] Draw
+810,18 155x12 [] Command… Ctrl K · shortcuts ?
+980,1 44x44 [button] Menu
+12,60 38x12 [] TOOLS
+0,76 210x30 [button] Select V
+0,106 210x30 [button] Pen P
+0,136 210x30 [button] Primitives S
+0,166 210x30 [button] Boolean B
+0,196 210x30 [button] Stroke K
+0,226 210x30 [button] Measure M
+0,256 210x30 [button] Anchors A
+0,286 210x30 [button] Metrics T
+0,316 210x30 [button] LAYERS · show
+12,353 156x15 [] Master
+168,355 31x12 [] editing
+12,383 131x15 [] Sketch
+143,385 55x12 [] none loaded
+12,413 131x15 [] Background
+143,415 55x12 [] none loaded
+12,722 164x29 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+349,365 198x18 [] This project has no glyphs yet
+349,389 326x15 [] Add a letter from Home, or trace a cell, and it appears here.
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,619 166x51 [button] Outline
+525,620 141x51 [button] Fill
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

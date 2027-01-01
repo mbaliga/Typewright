@@ -1,0 +1,16 @@
+18,12 35x17 [] Trace
+18,31 101x13 [] nothing captured yet
+980,4 44x44 [button] Menu
+14,72 676x338 [] A pen drawing of the letter o, and the same letter as an outline with eight points
+730,62 190x17 [] Nothing has been captured yet
+730,86 280x52 [] Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.
+730,146 53x30 [button] Capture ›
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,621 109x51 [button] Sheets
+468,617 97x51 [button] Cells
+565,621 101x51 [button] Trace
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

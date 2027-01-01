@@ -1,0 +1,17 @@
+18,12 108x17 [] Untitled · weights
+18,31 85x13 [] one weight so far
+349,4 44x44 [button] Menu
+18,56 357x23 [button] Regular, open
+18,100 357x37 [] Draw a second weight and the font has every weight between the two.
+18,143 80x30 [button] Add a weight ›
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,626 75x46 [button] Overview
+147,622 61x46 [button] Glyphs
+208,623 69x46 [button] Weights
+277,628 44x46 [button] Info
+332,634 50x50 [button] Add a weight
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,32 @@
+0,4 44x44 [button] Back
+44,12 66x17 [] Templates
+44,31 205x13 [] Latin · 120 glyphs · metric guides drawn in
+349,4 44x44 [button] Menu
+14,56 195x17 [] Print sheets · for pen and paper
+14,75 365x33 [] 24 cells a sheet. The four corner marks let the camera square the page.
+14,372 43x12 [] 1 · A–X
+205,372 42x12 [] 2 · Y–V
+14,653 43x12 [] 3 · W–?
+205,653 39x12 [] 4 · #–·
+0,0 0x0 [] 5 · …–º
+0,0 0x0 [button] A4
+0,0 0x0 [button] LETTER
+0,0 0x0 [button] GUIDES LIGHT
+0,0 0x0 [button] NO GUIDES
+0,0 0x0 [] ↓ EXPORTS THESE SHEETS AS A PDF · A DOWNLOAD
+0,0 0x0 [] SVG templates · for Illustrator, Figma or Inkscape
+0,0 0x0 [] One file per glyph, with the metric guides drawn in. Draw filled shapes, then bring them back through Capture › + › File. Vector drawings skip straight to the Fit stage.
+0,0 0x0 [button] Export the SVG pack ›
+0,0 0x0 [] ○
+0,0 0x0 [] Templates are CC0. What you draw on them is yours.
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,627 51x46 [button] Latin
+123,623 52x46 [button] Kana
+174,622 89x46 [button] Devanagari
+262,627 60x46 [button] Naskh
+332,634 50x50 [button] Export the sheets as a PDF
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

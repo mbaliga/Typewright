@@ -1,0 +1,40 @@
+18,12 75x17 [] New project
+18,31 102x13 [] Step 2 of 3 · the brief
+349,4 44x44 [button] Menu
+18,60 34x12 [] NAME
+18,83 357x24 [textbox] Untitled
+18,133 47x12 [] SOURCE
+18,152 330x33 [] Start from your own letters on paper: print the sheets, draw, then photograph or scan them.
+18,193 191x30 [button] Draw on paper · print the sheets ›
+18,245 50x12 [] SCRIPTS
+18,265 53x21 [button] ● Latin
+83,265 121x21 [button] ○ Kana 112 preview
+215,265 146x21 [button] ○ Devanagari 66 preview
+18,293 127x21 [button] ○ Naskh 133 preview
+18,336 43x12 [] INTENT
+18,355 37x18 [button] Serif
+59,355 39x18 [button] Sans
+116,355 35x18 [button] Text
+155,355 51x18 [button] Display
+18,395 338x12 [] CLOSEST CLASS · WHAT YOU WILL BE MEASURED AGAINST
+18,415 113x18 [button] Geometric sans 30
+143,415 84x18 [button] Grotesque 30
+239,415 108x18 [button] Neo-grotesque 30
+18,441 109x18 [button] Humanist sans 30
+139,441 70x18 [button] Garalde 30
+221,441 92x18 [button] Transitional 30
+18,467 66x18 [button] Didone 15
+96,467 79x18 [button] Slab serif 30
+187,467 68x18 [button] Art deco 8
+267,467 86x18 [button] Blackletter 15
+18,493 58x18 [button] Not sure
+18,519 330x33 [] The number is how many measured families are behind each class.
+18,562 357x33 [] Candlepunch will also infer a class from your letters, show its evidence, and ask you to confirm.
+18,617 183x12 [] ONE LINE ABOUT IT · OPTIONAL
+72,626 86x46 [button] Source
+158,622 73x46 [button] Brief
+231,626 90x46 [button] Metrics
+11,634 50x50 [button] Close
+332,634 50x50 [button] Create
+153,48 230x53 [button] Command… CTRL OR ⌘ K
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
