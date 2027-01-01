@@ -88,7 +88,8 @@ A box is ticked when the change is in and its checks pass.
 
 ## From the usability pass, 1 January 2027
 
-The app was walked from an empty list to a saved font, at the sizes of a phone, a tablet and a computer, by somebody who had never seen it.
+The app was walked from an empty list to a saved font, at the sizes of a phone, a tablet and a computer. An AI
+reviewer that had not seen it before then went through the pictures in the part of a first-time user. No real newcomer has tried it yet.
 
 - [x] Making a new font shows the page that asks for its name, and ends on a page that says what comes first.
 - [x] Every page of a font without letters leads to the first letter, on screen or on paper.
@@ -98,8 +99,9 @@ The app was walked from an empty list to a saved font, at the sizes of a phone, 
 - [x] The walk from nothing to a first font is part of the web job, so that it cannot break unseen.
 - [x] What the walk then showed by itself: undo of a closed shape emptied the page, an empty letter could be marked as done, a font file chosen where
   a zip was asked for was refused in an engineer's words, and the Workbook spoke of gates.
-- [x] A second newcomer walked it, and nothing stopped them. What still slowed them is done: the saved file carries the name the font has now, the
-  header says that the browser keeps it, a finished letter is followed by the offer of another, and what only Google Fonts asks is marked as that.
+- [x] A second AI reviewer did the same with the new build, and nothing stopped it. What still slowed it is done: the saved file carries the name
+  the font has now, the header says that the browser keeps it, a finished letter is followed by the offer of another, and what only Google Fonts
+  asks is marked as that.
 - [ ] A photograph of a notebook behind a letter, to draw over, for somebody who cannot print the sheets.
 - [ ] The same walk by a person on a real phone.
 
