@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -563,8 +564,14 @@ private fun SpaceContent(
             modifier =
                 Modifier
                     .align(Alignment.BottomCenter)
-                    // On a phone on its side the string's proof scrolls under the dock, so the dock has a ground of its own there.
-                    .then(if (short) Modifier.fillMaxWidth().background(texture.canvas.toColor()) else Modifier)
+                    // The string's proof scrolls under the dock, so the dock has a ground of its own and no line of one runs into the other.
+                    .then(
+                        when {
+                            panel != null -> Modifier
+                            short -> Modifier.fillMaxWidth().background(texture.canvas.toColor())
+                            else -> Modifier.fillMaxWidth().background(texture.canvas.toColor()).wrapContentWidth()
+                        },
+                    )
                     .widthIn(max = (if (panel == null) DOCK_MAX_DP else CONTENT_MAX_DP).dp),
         ) {
             val notice = state.notice ?: if (panel == null) lockNote(editor, glyphName, state) else readOnlyNote(state)

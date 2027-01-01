@@ -210,4 +210,4 @@ private const val STRIP_PLOT_DP = 150
 private const val STRIP_SMALL_PLOT_DP = 96
 
 /** From this width the strip has room for its whole sentence beside the plot. */
-private const val STRIP_ROOMY_DP = 480
+private const val STRIP_ROOMY_DP = 680
