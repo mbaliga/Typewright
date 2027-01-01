@@ -123,7 +123,7 @@ class WorkbookYourFontRealFontsTest {
             val onSample = demonstrationView(index, task.demonstration, hyleDeco)
             assertEquals(task.demonstration, onPoppins.lesson, "task $index: the lesson's text is not rewritten for the open font")
             assertEquals(onSample.lessonHeading, onPoppins.lessonHeading)
-            assertTrue("not your font" in onPoppins.lessonHeading || "lesson scene" in onPoppins.lessonHeading, onPoppins.lessonHeading)
+            assertTrue("not your font" in onPoppins.lessonHeading || "on the Learn page" in onPoppins.lessonHeading, onPoppins.lessonHeading)
         }
     }
 

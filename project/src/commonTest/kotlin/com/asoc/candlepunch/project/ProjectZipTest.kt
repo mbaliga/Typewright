@@ -50,7 +50,7 @@ class ProjectZipTest {
             assertEquals("that zip holds no Candlepunch project. Nothing of it was kept.", photos)
             val source = refusal(ProjectZip.write(zipOf("A.ufo/metainfo.plist" to "x", "read.me" to "y"), "Fonts", deflate = null))
             assertTrue("a font from another editor" in source, source)
-            assertTrue("could not be read" in refusal("not a zip at all, only text".encodeToByteArray()))
+            assertTrue("not a .zip that can be read" in refusal("not a zip at all, only text".encodeToByteArray()))
         }
 
     @Test

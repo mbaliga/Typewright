@@ -2,6 +2,7 @@
 
 package com.asoc.candlepunch.ui.draw
 
+import androidx.compose.ui.input.key.Key
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.core.geometry.Point
@@ -97,6 +98,7 @@ class DrawToolsPointerTest {
             assertEquals(0, glyph("a").contours.size)
             assertEquals(4, controller.penPoints.size, "the four points are there, open again")
             assertFalse(controller.editor.canBeDone, "nothing is in the letter, so there is nothing to mark as done")
+            holdModifier(Key.CtrlLeft, down = false)
             click(Vec2(150.0, 400.0))
             assertEquals(1, glyph("a").contours.size, "one click closes it again")
             key(Keys.Z, ctrl = true)
