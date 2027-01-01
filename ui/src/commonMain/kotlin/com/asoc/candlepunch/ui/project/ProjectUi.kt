@@ -7,6 +7,7 @@ import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.staticCompositionLocalOf
+import com.asoc.candlepunch.core.font.ufo.PlistValue
 import com.asoc.candlepunch.core.font.ufo.UfoFontInfo
 import com.asoc.candlepunch.core.font.ufo.UfoProject
 import com.asoc.candlepunch.project.AppConfigStore
@@ -168,7 +169,11 @@ internal const val SHEET_TOP = 700
 internal const val SHEET_X_HEIGHT = 500
 internal const val SHEET_DESCENDER = -210
 
-/** A blank new project's spec: its name, Regular, 1000 units to the em and the heights of the printed sheets; nothing else is filled in (docs/PROJECT_MODEL.md §13's palette table). */
+/** The room a new font's lines of text take, above and below: 120% of the em, what Google Fonts asks for at the least. It is not where letters are drawn to. */
+internal const val LINE_TOP = 950
+internal const val LINE_BOTTOM = -250
+
+/** A blank new project's spec: its name, Regular, 1000 units to the em and the heights of the printed sheets, with room between lines; nothing else is filled in (docs/PROJECT_MODEL.md §13's palette table). */
 fun blankNewProjectSpec(name: String): NewProjectSpec =
     NewProjectSpec(
         name = name,
@@ -188,6 +193,14 @@ fun blankNewProjectSpec(name: String): NewProjectSpec =
                                     capHeight = SHEET_TOP,
                                     xHeight = SHEET_X_HEIGHT,
                                     descender = SHEET_DESCENDER,
+                                    openTypeHheaAscender = LINE_TOP,
+                                    openTypeHheaDescender = LINE_BOTTOM,
+                                    openTypeHheaLineGap = 0,
+                                    openTypeOS2TypoAscender = LINE_TOP,
+                                    openTypeOS2TypoDescender = LINE_BOTTOM,
+                                    openTypeOS2TypoLineGap = 0,
+                                    // Windows then reads the same line spacing as everything else.
+                                    other = listOf("openTypeOS2Selection" to PlistValue.PArray(listOf(PlistValue.PInteger(7)))),
                                 ),
                             glyphs = emptyList(),
                         ),

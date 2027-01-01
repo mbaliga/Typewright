@@ -42,7 +42,7 @@ internal fun SpaceStringsPanel(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         SpaceSentence(
             text =
-                "A test word, or a control string, sets one letter among others you have already spaced, so you judge it by how the line reads. " +
+                "A test word sets one letter among others you have already spaced, so you judge it by how the line reads. " +
                     "nnonnonon and HHOHOHOH are the Workbook's own, from its Spacing task.",
             texture = texture,
             muted = true,

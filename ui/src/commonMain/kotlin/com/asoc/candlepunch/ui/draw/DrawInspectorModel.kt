@@ -20,7 +20,7 @@ data class FieldSpec(
     val snapped: Boolean = false,
 )
 
-/** A titled run of fields in the desktop inspector column ("Node", "Glyph"). */
+/** A titled run of fields in the desktop inspector column ("Node", "Letter"). */
 data class FieldGroup(
     val title: String,
     val fields: List<FieldSpec>,
@@ -141,7 +141,7 @@ object DrawInspectorModel {
         val count = glyph.writtenCount()
         val glyphGroup =
             FieldGroup(
-                "Glyph",
+                "Letter",
                 listOf(
                     FieldSpec("advance", glyph.advanceWidth.toString(), FieldKeys.ADVANCE),
                     FieldSpec("left", lines?.lsb?.toString() ?: "—", if (lines?.lsb != null) FieldKeys.LSB else null),

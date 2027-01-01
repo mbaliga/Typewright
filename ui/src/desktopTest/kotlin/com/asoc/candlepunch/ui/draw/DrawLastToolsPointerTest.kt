@@ -299,7 +299,7 @@ class DrawLastToolsPointerTest {
             assertTrue(moved > 500, "dragging up raises the line: $moved")
             assertEquals(700, info().capHeight)
             assertEquals(1, undoSteps())
-            assertTrue(assertIs<DrawNotice.Toast>(controller.notice).text.contains("every glyph's alignment"))
+            assertTrue(assertIs<DrawNotice.Toast>(controller.notice).text.contains("every letter's alignment"))
             key(Keys.Z, ctrl = true)
             assertEquals(500, info().xHeight)
         }

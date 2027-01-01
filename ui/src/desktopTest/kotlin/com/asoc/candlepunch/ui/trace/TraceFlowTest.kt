@@ -383,7 +383,7 @@ class TraceFlowTest {
         // The right outcome goes through, and the glyph is locked by it.
         acceptTrace(SampleProject.openProject(captured.workspace), o, TraceRunner.run(o, params), params, listOf(t, o), null, page)
         assertTrue(TraceFlow.isLocked(captured.session.state.value, captured.master.id, "O"))
-        assertTrue(checkNotNull(page.message).startsWith("O accepted and locked"), page.message)
+        assertTrue(checkNotNull(page.message).startsWith("O accepted and marked as done"), page.message)
     }
 
     @Test

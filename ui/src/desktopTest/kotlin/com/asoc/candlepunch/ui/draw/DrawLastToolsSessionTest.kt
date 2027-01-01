@@ -386,7 +386,7 @@ class DrawLastToolsSessionTest {
         val editor = DrawTestProjects.editor(session, "a")
         val outcome = editor.setMetric(MetricKind.X_HEIGHT, 520)
         val note = assertIs<EditOutcome.Done>(outcome).note.orEmpty()
-        assertTrue(note.contains("every glyph's alignment"), note)
+        assertTrue(note.contains("every letter's alignment"), note)
         assertEquals(520, session.info().xHeight)
         assertEquals(700, session.info().capHeight, "the other lines are untouched")
         assertEquals(1, session.undoSteps())

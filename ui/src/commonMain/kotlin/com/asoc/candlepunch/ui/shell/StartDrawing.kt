@@ -94,4 +94,4 @@ internal fun StartDrawingPage(
     }
 }
 
-private const val MIDDLE_FROM_DP = 600
+internal const val MIDDLE_FROM_DP = 600

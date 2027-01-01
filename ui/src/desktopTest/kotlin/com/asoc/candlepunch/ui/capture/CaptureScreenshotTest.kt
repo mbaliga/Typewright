@@ -224,7 +224,7 @@ class CaptureScreenshotTest {
         assertTrue(unsure.size >= 2, "the two smeared boxes are unsure, was ${unsure.map { it.index }}")
         val page = CapturePageState(view = CaptureView.CELLS, sheet = sheet.record.id)
         val shot = ScreenshotHarness.captureWithText("capture-cells", width, height) { Frame(world, page) }
-        assertTrue(shot.has("Sheet 1 · cells"))
+        assertTrue(shot.has("Sheet 1 · boxes"))
         val open = CapturePageState(view = CaptureView.CELLS, sheet = sheet.record.id, relabelCell = unsure.first().index)
         val listShot = ScreenshotHarness.captureWithText("capture-cells-relabel", width, height) { Frame(world, open) }
         assertTrue(listShot.has("BOX ${unsure.first().index + 1} · MOST LIKELY FIRST"))
@@ -266,7 +266,7 @@ class CaptureScreenshotTest {
             ScreenshotHarness.captureWithText("templates-kana", width, height) {
                 TemplatesFrame(texture, kana, exporterNote = "a save dialog", onBack = {}, onExportPdf = {}, onExportPack = {})
             }
-        assertTrue(kanaShot.has("Kana · 112 glyphs"))
+        assertTrue(kanaShot.has("Kana · 112 letters"))
     }
 
     @Test
@@ -407,6 +407,6 @@ class CaptureScreenshotTest {
                 TraceFrame(texture, true, 0, null, null, TracePageState(), false, null, null, false, TraceActions())
             }
         assertTrue(shot.has("Nothing to trace yet"))
-        assertTrue(shot.has("Capture ›"))
+        assertTrue(shot.has("Add photos of your letters ›"))
     }
 }

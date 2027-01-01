@@ -104,7 +104,7 @@ class SpaceBlendTest {
         val blend = SpaceBlend.of(SpaceString.set(now, "n"), SpaceString.set(was, "n"))
         assertEquals(2, blend.slots.size)
         assertEquals(listOf(NotCompared('n', NotComparedWhy.DIFFERENT_GLYPH)), blend.notCompared)
-        assertEquals("n is a different glyph now than at Before.", blend.sentence())
+        assertEquals("n is a different letter now than at Before.", blend.sentence())
     }
 
     @Test

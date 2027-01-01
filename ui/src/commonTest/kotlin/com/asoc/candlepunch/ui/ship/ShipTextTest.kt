@@ -17,7 +17,7 @@ import kotlin.test.assertTrue
 class ShipTextTest {
     @Test
     fun theTitleAndSubtitleSayWhatTheFolderIsAndHowItLeaves() {
-        assertEquals("Ship · Hyle Deco", ShipText.title("Hyle Deco"))
+        assertEquals("Export · Hyle Deco", ShipText.title("Hyle Deco"))
         assertEquals("A Google Fonts repository, written to a folder", ShipText.subtitle(ShipMode.GOOGLE_FONTS, ShipExit.FOLDER))
         assertEquals("A Google Fonts repository, exported as a zip", ShipText.subtitle(ShipMode.GOOGLE_FONTS, ShipExit.ZIP))
         assertEquals("A repository under your own licence, written to a folder", ShipText.subtitle(ShipMode.OWN_LICENCE, ShipExit.FOLDER))

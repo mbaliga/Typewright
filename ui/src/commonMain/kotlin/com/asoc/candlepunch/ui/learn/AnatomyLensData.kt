@@ -266,8 +266,8 @@ fun AnatomyLensGlyphSet.Companion.fromProject(project: ProjectFont): AnatomyLens
     return AnatomyLensGlyphSet(
         unitsPerEm = project.unitsPerEm,
         glyphs = ANATOMY_LENS_GLYPH_CHARS.mapNotNull { ch -> project.glyphFor(ch)?.let { ch to it } }.toMap(),
-        ascender = info.openTypeHheaAscender ?: info.ascender,
-        descender = info.openTypeHheaDescender ?: info.descender,
+        ascender = info.ascender ?: info.openTypeHheaAscender,
+        descender = info.descender ?: info.openTypeHheaDescender,
         osXHeight = info.xHeight,
         osCapHeight = info.capHeight,
     )

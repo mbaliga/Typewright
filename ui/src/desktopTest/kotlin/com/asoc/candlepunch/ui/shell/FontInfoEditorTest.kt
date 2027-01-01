@@ -94,14 +94,14 @@ class FontInfoEditorTest {
     fun theMetricsAndNamesItemsAreAlsoSatisfiedFromThePage() {
         val session = session(blankWorkspace("Quill"))
         val editor = editor(session)
-        // No ascender or descender yet: the compiler would choose the line spacing, and Check warns.
-        assertEquals(Severity.WARN, checkNotNull(reportOf(session).item(ReviewOrder.VERTICAL_METRICS)).severity)
+        // A new font starts with the room between lines that Google Fonts asks for, so Check has nothing to say about it.
+        assertEquals(Severity.PASS, checkNotNull(reportOf(session).item(ReviewOrder.VERTICAL_METRICS)).severity)
 
-        assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.ASCENDER, "950"))
-        assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.DESCENDER, "-250"))
+        assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.ASCENDER, "960"))
+        assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.DESCENDER, "-260"))
         val metrics = checkNotNull(reportOf(session).item(ReviewOrder.VERTICAL_METRICS))
-        assertTrue("120%" !in metrics.summary || metrics.severity != Severity.FAIL, metrics.summary)
-        assertEquals("950", FontInfoRules.textIn(info(session), FontInfoField.ASCENDER))
+        assertTrue(metrics.severity == Severity.PASS, metrics.summary)
+        assertEquals("960", FontInfoRules.textIn(info(session), FontInfoField.ASCENDER))
         // A family that Check calls a Google Fonts clash is renamed in place and the report follows.
         assertIs<FontInfoOutcome.Done>(editor.commit(FontInfoField.FAMILY, "Quill Sketch"))
         assertEquals("Quill Sketch", info(session).familyName)
@@ -196,10 +196,10 @@ class FontInfoEditorTest {
             session.state.value.font
                 .glyph(ref)
 
-        val outcome = editor(session).commit(FontInfoField.X_HEIGHT, "500")
+        val outcome = editor(session).commit(FontInfoField.X_HEIGHT, "480")
 
         assertIs<FontInfoOutcome.Done>(outcome)
-        assertEquals(500, info(session).xHeight)
+        assertEquals(480, info(session).xHeight)
         assertEquals(
             outlineBefore,
             session.state.value.font

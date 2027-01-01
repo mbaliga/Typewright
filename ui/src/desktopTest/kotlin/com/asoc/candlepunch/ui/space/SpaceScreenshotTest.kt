@@ -147,7 +147,7 @@ class SpaceScreenshotTest {
             rig.frames(40)
             tapExactly("Before")
             rig.frames(60)
-            assertTrue(descriptions().any { it.startsWith("Before. Control string HHHHH") }, "Before holds the H that were there, and no O")
+            assertTrue(descriptions().any { it.startsWith("Before. Test word HHHHH") }, "Before holds the H that were there, and no O")
             assertNotNull(visibleText("O was not drawn when Before was made, so Before leaves it out."))
             rig.snapshot("space-phone-before")
         }

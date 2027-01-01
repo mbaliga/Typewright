@@ -7,11 +7,13 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
@@ -161,7 +163,7 @@ fun ProjectsScreen(
             title = "Candlepunch",
             subtitle = "Version $APP_VERSION",
             modifier = Modifier.fillMaxSize(),
-            views = listOf(DeckToggle("Recent", on = !all), DeckToggle("All", on = all)),
+            views = if (recents.size > RECENT_COUNT) listOf(DeckToggle("Recent", on = !all), DeckToggle("All", on = all)) else emptyList(),
             onView = { all = it == 1 },
             left = DeckLeft.NONE,
             right = DeckRight.PLUS,
@@ -169,15 +171,7 @@ fun ProjectsScreen(
             onRight = ::create,
             places = open != null,
         ) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .verticalScroll(
-                            rememberScrollState(),
-                        ).padding(start = 18.dp, end = 18.dp, bottom = LocalDeckClearance.current),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
+            FirstOrList(first = shown.isEmpty()) {
                 if (message != null) BasicText(text = message.orEmpty(), style = monoStyle(muted))
                 if (shown.isEmpty()) {
                     BasicText(text = "No fonts yet.", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
@@ -278,6 +272,29 @@ fun ProjectsScreen(
                 onCancel = { removing = null },
             )
         }
+    }
+}
+
+/** The list at the top left, where a list belongs; before there is one, a wide page has what to begin with in its middle. */
+@Composable
+private fun FirstOrList(
+    first: Boolean,
+    content: @Composable () -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val middle = first && maxWidth >= MIDDLE_FROM_DP.dp
+    val above = ((maxHeight - LocalDeckClearance.current) / 6).coerceAtLeast(0.dp)
+    Box(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = LocalDeckClearance.current),
+        contentAlignment = if (middle) Alignment.TopCenter else Alignment.TopStart,
+    ) {
+        Column(
+            modifier =
+                Modifier
+                    .padding(horizontal = 18.dp)
+                    .padding(top = if (middle) above else 0.dp)
+                    .then(if (middle) Modifier.widthIn(max = 420.dp) else Modifier.fillMaxWidth()),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) { content() }
     }
 }
 

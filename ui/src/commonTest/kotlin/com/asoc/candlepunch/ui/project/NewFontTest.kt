@@ -33,6 +33,9 @@ class NewFontTest {
                 .ufo.fontInfo
         assertEquals(lines.toSet(), setOf(info.descender, 0, info.xHeight, info.capHeight))
         assertEquals(info.capHeight, info.ascender, "the sheets have one line for both")
+        // The room between lines is its own matter: 120% of the em, the same for every program that reads the font.
+        assertEquals(1200, checkNotNull(info.openTypeHheaAscender) - checkNotNull(info.openTypeHheaDescender))
+        assertEquals(info.openTypeHheaAscender to info.openTypeHheaDescender, info.openTypeOS2TypoAscender to info.openTypeOS2TypoDescender)
     }
 
     private fun font(vararg glyphs: Glyph): FontState {

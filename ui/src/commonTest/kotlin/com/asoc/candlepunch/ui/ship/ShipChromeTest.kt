@@ -33,7 +33,7 @@ class ShipChromeTest {
     @Test
     fun theReadyPagesDeckIsBackTheTwoModesAndTheBuildCircle() {
         val chrome = readyChrome("Hyle Deco", ShipMode.GOOGLE_FONTS, desktop, shipPrimary(clean, desktop))
-        assertEquals("Ship · Hyle Deco", chrome.title)
+        assertEquals("Export · Hyle Deco", chrome.title)
         assertEquals(listOf("Google Fonts", "Own licence"), chrome.toggles.map { it.label })
         assertEquals(listOf(true, false), chrome.toggles.map { it.on })
         assertEquals(DeckLeft.BACK, chrome.left)
@@ -47,7 +47,7 @@ class ShipChromeTest {
     fun theOwnLicenceToggleIsTheOneThatIsOn() {
         val chrome = readyChrome("F", ShipMode.OWN_LICENCE, desktop, shipPrimary(clean, desktop))
         assertEquals(listOf(false, true), chrome.toggles.map { it.on })
-        assertEquals("A repository under your own licence, written to a folder", chrome.subtitle)
+        assertEquals(ShipText.PAGE_LINE, chrome.subtitle)
     }
 
     @Test
@@ -142,6 +142,6 @@ class ShipChromeTest {
 
     @Test
     fun shipIsASectionOfTheDeck() {
-        assertEquals("Ship", DeckSection.SHIP.label)
+        assertEquals("Export", DeckSection.SHIP.label)
     }
 }

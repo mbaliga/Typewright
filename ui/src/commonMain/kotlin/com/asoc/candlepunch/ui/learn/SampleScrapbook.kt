@@ -64,7 +64,7 @@ object SampleScrapbook {
                     ScrapbookPin(
                         id = "reflection-task-3",
                         kind = ScrapbookPinKind.NOTE,
-                        captionTitle = "Reflection · Task 3",
+                        captionTitle = "Your note · Step 3",
                         captionSource = "note",
                         noteText = "Round ends everywhere, or nowhere. Decide before the s.",
                         drivesDesign = false,

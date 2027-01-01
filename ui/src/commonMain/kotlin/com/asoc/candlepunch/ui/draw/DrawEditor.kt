@@ -841,7 +841,7 @@ class DrawEditor(
 
     private fun computeReverse(selection: DrawSelection): EditPlan {
         val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
-        if (current.contours.isEmpty()) return EditPlan.Blocked("There is no contour to reverse.")
+        if (current.contours.isEmpty()) return EditPlan.Blocked("Nothing is drawn yet.")
         val which = contoursFor(current, selection)
         val contours = current.contours.mapIndexed { i, c -> if (i in which) c.reverse() else c }
         // Reversing re-orders a contour's points, so a point selection would name different points; select the contour instead.
@@ -864,7 +864,7 @@ class DrawEditor(
 
     private fun computeCorrectDirection(selection: DrawSelection): EditPlan {
         val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
-        if (current.contours.isEmpty()) return EditPlan.Blocked("There is no contour to correct.")
+        if (current.contours.isEmpty()) return EditPlan.Blocked("Nothing is drawn yet.")
         val contours = enforceContourDirections(current.contours)
         if (contours == current.contours) return EditPlan.Blocked("Every contour already winds the right way.")
         return EditPlan.Change("Correct direction", contours, selection)
@@ -877,7 +877,7 @@ class DrawEditor(
 
     private fun computeAddExtremes(selection: DrawSelection): EditPlan {
         val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
-        if (current.contours.isEmpty()) return EditPlan.Blocked("There is no contour to work on.")
+        if (current.contours.isEmpty()) return EditPlan.Blocked("Nothing is drawn yet.")
         val which = contoursFor(current, selection).filter { current.contours[it].format == CurveFormat.CUBIC }
         if (which.isEmpty()) return EditPlan.Blocked("Adding extremes needs a cubic outline; this letter's contours are quadratic.")
         val contours = current.contours.mapIndexed { i, c -> if (i in which) c.withExtremesAdded() else c }
@@ -935,7 +935,7 @@ class DrawEditor(
     /** Why a tidy cannot be asked for at all (no outline, or none that is cubic), worked out without tidying anything; null when it can. */
     fun tidyBlockedReason(selection: DrawSelection): String? {
         val current = glyph ?: return "There is no letter to edit."
-        if (current.contours.isEmpty()) return "There is no contour to work on."
+        if (current.contours.isEmpty()) return "Nothing is drawn yet."
         if (tidyTargets(current, selection).isEmpty()) return "Tidying needs a cubic outline; this letter's contours are quadratic."
         return null
     }
@@ -1382,6 +1382,14 @@ class DrawEditor(
         if (result.refusal is Refusal.Locked) EditOutcome.Locked(ref.glyph) else EditOutcome.Refused(result.refusal.message)
 
     // ---- locks -----------------------------------------------------------------------------
+
+    /** Whether there is something to mark as done: a letter with nothing in it is not, unless it is a space, which is meant to be empty. */
+    val canBeDone: Boolean
+        get() =
+            glyph?.let { open ->
+                val blankByDesign = open.unicodes.any { it <= 0xFFFF && it.toChar().isWhitespace() }
+                open.contours.isNotEmpty() || open.components.isNotEmpty() || blankByDesign
+            } == true
 
     /** Approves and locks the glyph as it is; what is [selected] stays selected. */
     fun approve(selected: DrawSelection = DrawSelection.EMPTY): EditOutcome =

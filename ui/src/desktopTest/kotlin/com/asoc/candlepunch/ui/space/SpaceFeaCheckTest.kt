@@ -56,7 +56,7 @@ class SpaceFeaCheckTest {
             assertNotNull(visibleText("fail · Line 3, column 11: The following glyph names are referenced but are missing"))
             assertNotNull(visibleText("● 3"), "the margin marks line 3, in a shape and not only in a colour")
             assertNotNull(
-                visibleText("READ BY FONTTOOLS 9.9.9 (FEALIB), WITH THIS FONT'S GLYPH NAMES"),
+                visibleText("READ BY FONTTOOLS 9.9.9 (FEALIB), WITH THIS FONT'S LETTER NAMES"),
                 "and the report says whose answer it is",
             )
             assertNotNull(visibleText("Its lookups were not built, so the build can still find more."))

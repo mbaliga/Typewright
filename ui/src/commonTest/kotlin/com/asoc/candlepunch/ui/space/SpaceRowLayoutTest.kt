@@ -158,13 +158,13 @@ class SpaceRowLayoutTest {
                 .UfoKerning(kerning = mapOf("n" to mapOf("o" to -12.0)))
         val string = SpaceString.set(SpaceFixtures.noho(kerning), "noH")
         assertEquals(
-            "Control string noH, sidebearings under each letter. Selected o: left 47, right 48, advance 520",
+            "Test word noH, sidebearings under each letter. Selected o: left 47, right 48, advance 520",
             describeRow(string.cells, string, SpaceMode.SPACING, 1),
         )
         assertEquals(
-            "Control string noH, pair values between letters. Selected pair n o: kern -12, pair",
+            "Test word noH, pair values between letters. Selected pair n o: kern -12, pair",
             describeRow(string.cells, string, SpaceMode.KERNING, 0),
         )
-        assertEquals("Control string noH, sidebearings under each letter", describeRow(string.cells, string, SpaceMode.SPACING, 9))
+        assertEquals("Test word noH, sidebearings under each letter", describeRow(string.cells, string, SpaceMode.SPACING, 9))
     }
 }

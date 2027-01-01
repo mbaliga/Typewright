@@ -231,15 +231,15 @@ class WorkbookYourFontTest {
     @Test
     fun theLessonsOwnFiguresAreHeadedAsNotTheirs() {
         val sample = Demonstration.StatDemonstration("noHO", listOf("stem 44 -- counter 292"))
-        assertEquals("Demonstration · the lesson's sample font, not your font", lessonSampleHeading(sample, quotesTheSampleFont = true))
+        assertEquals("See it · the lesson's sample font, not your font", lessonSampleHeading(sample, quotesTheSampleFont = true))
         val published =
             Demonstration.StatDemonstration(
                 "on-curve range across 13 open fonts (docs/RESEARCH_font_quality.md)",
                 listOf("S: 12-28"),
             )
-        assertEquals("Demonstration · from the lesson, not your font", lessonSampleHeading(published, quotesTheSampleFont = false))
+        assertEquals("See it · from the lesson, not your font", lessonSampleHeading(published, quotesTheSampleFont = false))
         assertEquals(
-            "Demonstration · lesson scene",
+            "See it · on the Learn page",
             lessonSampleHeading(Demonstration.SceneDemonstration("craft.c1-baked-composites"), quotesTheSampleFont = false),
         )
     }

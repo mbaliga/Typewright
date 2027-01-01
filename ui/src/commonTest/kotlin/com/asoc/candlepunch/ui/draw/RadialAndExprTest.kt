@@ -151,7 +151,7 @@ class NumericExprTest {
     fun aMistakeComesBackAsAMessageNotAnException() {
         assertTrue(error("hello").contains("not a number"))
         assertTrue(error("=nonsense").contains("not a name"))
-        assertTrue(error("=zz.rsb").contains("no glyph called"))
+        assertTrue(error("=zz.rsb").contains("no letter called"))
         assertTrue(error("=1/0").contains("divide"))
         assertTrue(error("=(1+2").contains("bracket"))
         assertTrue(error("=1 2").contains("Unexpected"))

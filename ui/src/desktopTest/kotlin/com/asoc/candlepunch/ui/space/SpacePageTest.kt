@@ -252,7 +252,7 @@ class SpacePageTest {
             assertTrue(state.menuOpen)
             tapStartingWith(MENU_COMMAND)
             rig.frames(4)
-            assertEquals(1, palette[0], "Command… is the first item and opens the palette")
+            assertEquals(1, palette[0], "Find a command is the first item and opens the palette")
             assertTrue(!state.menuOpen)
             for ((item, panel) in listOf(
                 MENU_GROUPS to SpacePanel.GROUPS,
@@ -339,12 +339,12 @@ class SpacePageTest {
         // The grab handle sits across the foot of the ink block and is drawn only where the row can be edited, so the row is compared without it.
         const val HANDLE_CLEAR = 6.0
         const val LABELS = 34.0
-        const val MENU_COMMAND = "Command"
+        const val MENU_COMMAND = "Find a command"
         const val MENU_UNDO = "Undo"
         const val MENU_REDO = "Redo"
         const val MENU_GROUPS = "Groups"
         const val MENU_FEA = ".fea"
-        const val MENU_STRINGS = "Control strings"
+        const val MENU_STRINGS = "Test words"
         const val MENU_BEFORE = "Make this the Before"
     }
 }

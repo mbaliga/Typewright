@@ -139,7 +139,7 @@ internal object OutlineReuse {
         glyph: Glyph,
         selection: DrawSelection,
     ): EditPlan {
-        if (glyph.contours.isEmpty()) return EditPlan.Blocked("There is no contour to cut.")
+        if (glyph.contours.isEmpty()) return EditPlan.Blocked("Nothing is drawn yet.")
         val which = targets(glyph, selection)
         return EditPlan.Change("Cut", glyph.contours.filterIndexed { i, _ -> i !in which }, DrawSelection.EMPTY)
     }
@@ -149,7 +149,7 @@ internal object OutlineReuse {
         glyph: Glyph,
         selection: DrawSelection,
     ): EditPlan {
-        if (glyph.contours.isEmpty()) return EditPlan.Blocked("There is no contour to duplicate.")
+        if (glyph.contours.isEmpty()) return EditPlan.Blocked("Nothing is drawn yet.")
         val again =
             targets(glyph, selection).map { which ->
                 val contour = glyph.contours[which]
@@ -172,7 +172,7 @@ internal object OutlineReuse {
         how: Reshape,
     ): EditPlan {
         val which = targets(glyph, selection)
-        if (which.isEmpty()) return EditPlan.Blocked("There is no contour to turn.")
+        if (which.isEmpty()) return EditPlan.Blocked("Nothing is drawn yet.")
         val box = which.map { glyph.contours[it] }.boundingBox()
         val twiceX = floor(box.minX + box.maxX + 0.5).toInt()
         val twiceY = floor(box.minY + box.maxY + 0.5).toInt()

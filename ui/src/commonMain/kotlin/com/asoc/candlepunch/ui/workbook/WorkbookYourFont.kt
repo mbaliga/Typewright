@@ -158,9 +158,9 @@ internal fun lessonSampleHeading(
     quotesTheSampleFont: Boolean,
 ): String =
     when {
-        demonstration is Demonstration.SceneDemonstration -> "Demonstration · lesson scene"
-        quotesTheSampleFont -> "Demonstration · the lesson's sample font, not your font"
-        else -> "Demonstration · from the lesson, not your font"
+        demonstration is Demonstration.SceneDemonstration -> "See it · on the Learn page"
+        quotesTheSampleFont -> "See it · the lesson's sample font, not your font"
+        else -> "See it · from the lesson, not your font"
     }
 
 private const val NOT_MEASURED = "not measured"

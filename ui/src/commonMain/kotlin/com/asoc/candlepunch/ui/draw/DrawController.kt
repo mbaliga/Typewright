@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.asoc.candlepunch.core.geometry.Anchor
+import com.asoc.candlepunch.core.geometry.Contour
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.core.geometry.CutPlace
 import com.asoc.candlepunch.core.geometry.Glyph
@@ -976,8 +977,11 @@ class DrawController(
             notice = toast(plan.reason)
             return
         }
+        val before = glyph?.contours
+        val path = penPath
         val outcome = editor.perform(plan)
         if (outcome !is EditOutcome.Locked) penPath = PenPath()
+        closedPath = if (outcome is EditOutcome.Done && before != null) ClosedPath(editor.ref, before, path) else null
         applied(outcome)
     }
 
@@ -990,6 +994,22 @@ class DrawController(
             session.state.value.font
                 .master(editor.ref.master)
         return master?.ufo?.lib?.lineContourFormat ?: CurveFormat.CUBIC
+    }
+
+    /** The path the pen closed last, and the letter as it was before that, so that undoing the close gives the path back and not an empty page. */
+    private class ClosedPath(
+        val letter: GlyphRef,
+        val before: List<Contour>,
+        val path: PenPath,
+    )
+
+    private var closedPath: ClosedPath? = null
+
+    /** After an undo: when it took back the pen's last close, the path is open again, one click from where it was. */
+    private fun reopenPath() {
+        val closed = closedPath ?: return
+        if (activeTool != Tool.PEN || closed.letter != editor.ref || glyph?.contours != closed.before) return
+        penPath = closed.path
     }
 
     fun cancelPen() {
@@ -1888,6 +1908,9 @@ class DrawController(
         step: HistoryStep?,
         undone: Boolean,
     ) {
+        if (step != null && undone) reopenPath()
+        // A redo closes the path again by itself, so the one that an undo opened is put down.
+        if (step != null && !undone && penPath == closedPath?.path) cancelPen()
         if (step == null || step.letters == listOf(editor.ref)) return
         val font = session.state.value.font
         val said = step.said(undone, font)

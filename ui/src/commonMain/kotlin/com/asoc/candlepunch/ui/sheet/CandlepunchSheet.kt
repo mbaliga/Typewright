@@ -367,7 +367,8 @@ fun CandlepunchSheet(
         // --- The sheet: the grid, the bloom, the ink (never under the bloom), then the glyph's pointer layer ---
         DrawGridLayer(room = drawRoom, cameraState = cameraState, texture = texture)
         BloomLayer(zones = bloomZones(if (layout.wide) null else pin.center, canvasSizeDp), texture = texture)
-        WorldInkPass(cameraState = cameraState, texture = texture, rooms = listOf(Room.SPACE, Room.LEARN))
+        // With no letter open the page says how to begin, and the next room's frame would only cut into it.
+        if (glyph != null) WorldInkPass(cameraState = cameraState, texture = texture, rooms = listOf(Room.SPACE, Room.LEARN))
         DrawInkLayer(
             room = drawRoom,
             cameraState = cameraState,
@@ -638,6 +639,7 @@ fun CandlepunchSheet(
                     when {
                         controller == null || glyph == null || closeable -> DeckRight.NONE
                         controller.editor.isLocked -> DeckRight.UNLOCK
+                        !controller.editor.canBeDone -> DeckRight.NONE
                         else -> DeckRight.APPROVE
                     },
                 rightLabel = if (controller?.editor?.isLocked == true) "Unlock" else "Mark as done",

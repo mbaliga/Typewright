@@ -131,7 +131,7 @@ class SpaceRoomStateTest {
         val exits: List<Pair<String, (SpaceRoomState, () -> Unit) -> Unit>> =
             listOf(
                 "menu: Groups" to { s, _ -> s.requestPanel(SpacePanel.GROUPS) },
-                "menu: Control strings" to { s, _ -> s.requestPanel(SpacePanel.STRINGS) },
+                "menu: Test words" to { s, _ -> s.requestPanel(SpacePanel.STRINGS) },
                 "section or Map" to { s, go -> s.guardExit(go) },
                 "a seat" to { s, _ -> s.onToggle(SpaceRoomState.SEAT_KERNING) },
                 "the left circle" to { s, go -> s.onLeft(go) },

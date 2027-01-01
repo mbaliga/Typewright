@@ -14,6 +14,7 @@ import com.asoc.candlepunch.project.PointRef
 import com.asoc.candlepunch.ui.puck.Tool
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -83,6 +84,25 @@ class DrawToolsPointerTest {
             assertTrue(controller.penPath.isEmpty)
             assertEquals(0, undoSteps())
             assertEquals(0, glyph("a").contours.size)
+        }
+
+    @Test
+    fun undoingACloseGivesThePathBackOnePointFromClosingAndNotAnEmptyPage() =
+        withEmpty {
+            key(Keys.P)
+            for (at in listOf(Vec2(150.0, 400.0), Vec2(150.0, 250.0), Vec2(300.0, 250.0), Vec2(300.0, 400.0), Vec2(150.0, 400.0))) click(at)
+            assertEquals(1, glyph("a").contours.size)
+            assertTrue(controller.editor.canBeDone)
+            key(Keys.Z, ctrl = true)
+            assertEquals(0, glyph("a").contours.size)
+            assertEquals(4, controller.penPoints.size, "the four points are there, open again")
+            assertFalse(controller.editor.canBeDone, "nothing is in the letter, so there is nothing to mark as done")
+            click(Vec2(150.0, 400.0))
+            assertEquals(1, glyph("a").contours.size, "one click closes it again")
+            key(Keys.Z, ctrl = true)
+            key(Keys.Z, ctrl = true, shift = true)
+            assertEquals(1, glyph("a").contours.size)
+            assertTrue(controller.penPath.isEmpty, "a redo closes it by itself and leaves no second path behind")
         }
 
     @Test

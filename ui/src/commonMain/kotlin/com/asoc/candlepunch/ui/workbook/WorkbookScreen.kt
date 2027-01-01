@@ -137,13 +137,13 @@ public fun WorkbookScreen(
         SectionScaffold(
             texture = texture,
             section = DeckSection.WORKBOOK,
-            title = "Workbook · Latin",
-            subtitle = "$WORKBOOK_TASK_COUNT tasks · a submission-ready font at the end",
+            title = "Workbook",
+            subtitle = "$WORKBOOK_TASK_COUNT steps to a finished font",
             views =
                 if (both) {
                     emptyList()
                 } else {
-                    listOf(DeckToggle("This task", on = !uiState.allTasks), DeckToggle("All tasks", on = uiState.allTasks))
+                    listOf(DeckToggle("This step", on = !uiState.allTasks), DeckToggle("All steps", on = uiState.allTasks))
                 },
             onView = { uiState.allTasks = it == 1 },
             onBack = onBack,
@@ -255,11 +255,11 @@ private fun WorkbookNoProjectBody(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BasicText(
-            text = "Open or start a project to work through the workbook.",
+            text = "Open a font, or make one, to work through the steps.",
             style = Typography.sentence.copy(color = texture.fg.toColor(), fontWeight = FontWeight.SemiBold),
         )
         BasicText(
-            text = "Every gate here measures your own letters, so it needs a project to measure.",
+            text = "Each step looks at your own letters, so it needs a font to look at.",
             style = Typography.sentence.copy(color = texture.muted.toColor()),
         )
         if (openProjects != null) {
@@ -287,11 +287,11 @@ private fun WorkbookLoadingBody(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BasicText(
-            text = "Measuring your letters against the twelve gates…",
+            text = "Looking at your letters…",
             style = Typography.sentence.copy(color = texture.fg.toColor(), fontWeight = FontWeight.SemiBold),
         )
         BasicText(
-            text = "The tasks appear as soon as the gates have run on your font.",
+            text = "The steps appear as soon as that is done.",
             style = Typography.sentence.copy(color = texture.muted.toColor()),
         )
     }
@@ -336,7 +336,7 @@ private fun WorkbookBody(
                     .padding(horizontal = SpacingTokens.GUTTER_DP.dp, vertical = 4.dp),
         ) {
             BasicText(
-                text = "TASK ${task.index} OF $WORKBOOK_TASK_COUNT",
+                text = "STEP ${task.index} OF $WORKBOOK_TASK_COUNT",
                 style = Typography.mono(sizeSp = 10.0).copy(color = muted),
             )
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 2.dp, bottom = 2.dp)) {
@@ -353,7 +353,7 @@ private fun WorkbookBody(
                 )
                 if (task.scaffold) {
                     BasicText(
-                        text = "DRAFT",
+                        text = "DRAFT LESSON",
                         style = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.sp, letterSpacing = 0.12.em, color = muted),
                         modifier = Modifier.padding(start = 10.dp),
                     )
@@ -462,7 +462,7 @@ private fun WorkbookDemonstrationSection(
     val yours = view.yourFont
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 12.dp)) {
         if (yours != null) {
-            WorkbookSectionHeading(text = "Demonstration · your font, measured now", texture = texture)
+            WorkbookSectionHeading(text = "See it · your font, measured now", texture = texture)
             Spacer(modifier = Modifier.height(6.dp))
             YourFontBlock(yours = yours, texture = texture, font = font)
             Spacer(modifier = Modifier.height(14.dp))
@@ -588,7 +588,7 @@ private fun WorkbookTaskSection(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        WorkbookSectionHeading(text = "Task", texture = texture)
+        WorkbookSectionHeading(text = "Do this", texture = texture)
         Spacer(modifier = Modifier.height(4.dp))
         for (paragraph in task.task
             .split("\n")
@@ -661,11 +661,17 @@ private fun WorkbookGateSection(
     val task = progress.task
     val rows = remember(gate) { workbookGateRows(task.index, gate, if (task.index == 4) task4Report else null) }
     val useGrid = rows.isNotEmpty() && rows.all { it.isGlyphHero }
+    val judged = !task.gate.isImplemented
 
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        WorkbookSectionHeading(text = "Gate · ${gate.gateSummary}", texture = texture)
+        WorkbookSectionHeading(text = if (judged) "Is it done?" else "Is it done? · ${gate.gateSummary}", texture = texture)
         Spacer(modifier = Modifier.height(8.dp))
-        if (useGrid) {
+        if (judged) {
+            BasicText(
+                text = "This one is yours to judge. Save a few words below, and it is marked done.",
+                style = Typography.sentence.copy(color = texture.fg.toColor()),
+            )
+        } else if (useGrid) {
             WorkbookGateGrid(rows = rows, texture = texture, font = font)
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -821,7 +827,7 @@ private fun WorkbookReflectionSection(
     val savedTexts = liveReflections?.map { it.text } ?: savedNotes.map { it.noteText.orEmpty() }
 
     Column(modifier = modifier.fillMaxWidth().padding(vertical = 12.dp)) {
-        WorkbookSectionHeading(text = "Reflection · saves to the scrapbook", texture = texture)
+        WorkbookSectionHeading(text = "In your own words · kept in the scrapbook", texture = texture)
         Spacer(modifier = Modifier.height(4.dp))
         BasicText(
             text =
@@ -834,7 +840,7 @@ private fun WorkbookReflectionSection(
         Box(modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
             if (draft.isEmpty()) {
                 BasicText(
-                    text = "Write three sentences…",
+                    text = "Two or three sentences…",
                     style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.sp, fontStyle = FontStyle.Italic, color = muted),
                 )
             }
@@ -863,7 +869,7 @@ private fun WorkbookReflectionSection(
                                     ScrapbookPin(
                                         id = id,
                                         kind = ScrapbookPinKind.NOTE,
-                                        captionTitle = "Reflection · Task ${task.index}",
+                                        captionTitle = "Your note · Step ${task.index}",
                                         captionSource = "note",
                                         noteText = trimmed,
                                         rotationDegrees = stablePinRotationDegrees(id),
@@ -906,7 +912,7 @@ private const val WORKBOOK_REFLECTION_DISCLOSURE =
     "No project is open, so this is kept only until you close Candlepunch."
 
 private const val WORKBOOK_REFLECTION_LIVE_DISCLOSURE =
-    "Kept with the project. Where a task is yours to judge, saving this marks it done."
+    "Kept with the font. Where a step is yours to judge, saving this marks it done."
 
 /** A gate cell's glyph, large, drawn from the project's own outline for the glyph named [glyphName]; the name itself, in the UI's face, where the project has no such glyph. */
 @Composable

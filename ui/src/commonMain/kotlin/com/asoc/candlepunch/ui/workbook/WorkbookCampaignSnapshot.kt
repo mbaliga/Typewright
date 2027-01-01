@@ -106,7 +106,7 @@ fun nextTaskLabel(snapshot: WorkbookCampaignSnapshot): String =
     when (snapshot) {
         is WorkbookCampaignSnapshot.Loaded -> {
             val task = snapshot.tasks.first { it.index == snapshot.currentTaskIndex }
-            "Task ${task.index} · ${task.title}"
+            "Step ${task.index} · ${task.title}"
         }
 
         is WorkbookCampaignSnapshot.NoProject, is WorkbookCampaignSnapshot.Loading, is WorkbookCampaignSnapshot.Unavailable -> {

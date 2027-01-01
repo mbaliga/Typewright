@@ -372,7 +372,7 @@ object DrawCommands {
                     "Mark as done",
                     DrawScope.GLYPH,
                     "it is locked until you unlock it",
-                    null,
+                    if (editor.canBeDone) null else "Nothing is drawn yet.",
                     "Ctrl L",
                     gesture("lock"),
                     false,

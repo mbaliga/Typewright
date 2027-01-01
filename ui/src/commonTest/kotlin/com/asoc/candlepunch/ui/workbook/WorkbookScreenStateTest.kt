@@ -169,14 +169,14 @@ class NextTaskLabelTest {
     fun namesTheRealCurrentTaskByIndexAndTitle() {
         val snapshot = fixtureSnapshot(currentIndex = 4)
         val task4 = snapshot.tasks.single { it.index == 4 }
-        assertEquals("Task 4 · ${task4.title}", nextTaskLabel(snapshot))
+        assertEquals("Step 4 · ${task4.title}", nextTaskLabel(snapshot))
     }
 
     @Test
     fun neverHardcodesTaskFourAsTheMockupDoes() {
         val snapshot = fixtureSnapshot(currentIndex = 1)
         val task1 = snapshot.tasks.single { it.index == 1 }
-        assertEquals("Task 1 · ${task1.title}", nextTaskLabel(snapshot))
+        assertEquals("Step 1 · ${task1.title}", nextTaskLabel(snapshot))
     }
 
     @Test

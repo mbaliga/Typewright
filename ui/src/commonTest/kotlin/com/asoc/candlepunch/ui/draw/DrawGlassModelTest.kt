@@ -129,12 +129,12 @@ class DrawGlassModelTest {
     @Test
     fun theDesktopColumnGroupsTheNodeItsHandlesAndTheGlyph() {
         val groups = DrawInspectorModel.groups(glyph, DrawSelection(setOf(PointRef(0, 3))), lines)
-        assertEquals(listOf("Node", "Handles", "Glyph"), groups.map { it.title })
+        assertEquals(listOf("Node", "Handles", "Letter"), groups.map { it.title })
         val handles = groups[1].fields
         assertEquals(listOf("handle out", "in"), handles.map { it.label })
         assertEquals("100 · 0°", handles[0].value)
         assertEquals(listOf("advance", "left", "right", "points", "handles"), groups.last().fields.map { it.label })
-        assertEquals(listOf("Glyph"), DrawInspectorModel.groups(glyph, DrawSelection.EMPTY, lines).map { it.title })
+        assertEquals(listOf("Letter"), DrawInspectorModel.groups(glyph, DrawSelection.EMPTY, lines).map { it.title })
     }
 
     @Test
@@ -146,7 +146,7 @@ class DrawGlassModelTest {
                 listOf(Contour(listOf(on(0, 0), on(100, 0), on(100, 100)), CurveFormat.QUADRATIC)),
             )
         val groups = DrawInspectorModel.groups(square, DrawSelection(setOf(PointRef(0, 1))), GlyphLines.of(square))
-        assertEquals(listOf("Node", "Glyph"), groups.map { it.title })
+        assertEquals(listOf("Node", "Letter"), groups.map { it.title })
     }
 
     // ---- the rich menu ----------------------------------------------------------------------------

@@ -223,7 +223,7 @@ class SpaceEditorTest {
         val editor = SpaceEditor(session, master)
         val outcome = assertIs<SpaceOutcome.Done>(editor.setKern("o", "n", -30, KernScope.GROUPS))
         assertEquals(mapOf("public.kern1.round" to mapOf("public.kern2.straight" to -30.0)), session.kerning().kerning)
-        assertTrue("group pair round – straight (4 glyph pairs)" in outcome.note.orEmpty(), outcome.note)
+        assertTrue("group pair round – straight (4 letter pairs)" in outcome.note.orEmpty(), outcome.note)
         assertEquals(-30.0, editor.valueOf(SpaceField.KERN, null, "O" to "H"), "every letter of both groups follows")
     }
 

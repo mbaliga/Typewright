@@ -82,7 +82,7 @@ sealed interface EconomyStrip {
         ): EconomyStrip {
             if (glyph.contours.isEmpty()) return Unjudged("${glyph.name} · nothing drawn yet")
             if (corpus == null) return Unjudged("The fonts to compare points with cannot be read here")
-            if (style == null) return Unjudged("No style to compare points with yet. Choose one in the Brief, or draw more letters.")
+            if (style == null) return Unjudged("With more letters drawn, this says whether ${glyph.name} has too many points.")
             val box =
                 corpus.onCurveBox(style.key, glyph.name)
                     ?: return Unjudged("No ${style.name} fonts here to compare ${glyph.name} with")

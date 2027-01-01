@@ -49,7 +49,7 @@ class SpaceBeforeChangedTest {
     /** The pixels of the row's letters and numbers, across the whole width. */
     private fun SpacePageRig.pixels(box: RowBox): List<Int> = region(box.top, box.top + box.height)
 
-    private fun SpacePageRig.description(): String = descriptions().first { "Control string" in it }
+    private fun SpacePageRig.description(): String = descriptions().first { "Test word" in it }
 
     private fun SpacePageRig.inKerning() =
         change {
@@ -66,7 +66,7 @@ class SpaceBeforeChangedTest {
             rig.frames(40)
             val box = locateRow(capitals)
             val afterPixels = pixels(box)
-            assertTrue(description().startsWith("Control string HHOHOHOH"), description())
+            assertTrue(description().startsWith("Test word HHOHOHOH"), description())
 
             val deck = DeckPoints(widthDp, heightDp)
             tapExactly("Before")
@@ -74,7 +74,7 @@ class SpaceBeforeChangedTest {
             val beforePixels = pixels(box)
 
             assertTrue(
-                description().startsWith("Before. Control string HHHHH"),
+                description().startsWith("Before. Test word HHHHH"),
                 "the Before picture holds the five H and no O: ${description()}",
             )
             assertNotEquals(afterPixels, beforePixels, "Before is not the picture of After")
@@ -86,7 +86,7 @@ class SpaceBeforeChangedTest {
 
             tapExactly("After")
             rig.frames(60)
-            assertTrue(description().startsWith("Control string HHOHOHOH"), description())
+            assertTrue(description().startsWith("Test word HHOHOHOH"), description())
             assertEquals(afterPixels, pixels(box), "After is the string as it is, pixel for pixel, as it was before Before was looked at")
             assertNull(visibleText("was not drawn when Before was made"), "nothing is said in After")
         }
@@ -128,10 +128,10 @@ class SpaceBeforeChangedTest {
             draw("H")
             draw("O")
             rig.frames(40)
-            assertTrue(description().startsWith("Control string HHOHOHOH"), description())
+            assertTrue(description().startsWith("Test word HHOHOHOH"), description())
             tapExactly("Before")
             rig.frames(60)
-            assertTrue(description().startsWith("Before. Control string ,"), "Before holds no letter at all: ${description()}")
+            assertTrue(description().startsWith("Before. Test word ,"), "Before holds no letter at all: ${description()}")
             assertNotNull(visibleText("H and O were not drawn when Before was made, so Before leaves them out."))
         }
 
@@ -142,7 +142,7 @@ class SpaceBeforeChangedTest {
             rig.key(Key.DirectionRight)
             tapExactly("Before")
             rig.frames(60)
-            assertTrue(description().startsWith("Before. Control string HHOHOHOH"), description())
+            assertTrue(description().startsWith("Before. Test word HHOHOHOH"), description())
             assertNull(visibleText("was not drawn when Before was made"))
             assertNull(visibleText("is not drawn now"))
             assertFalse(state.editable)

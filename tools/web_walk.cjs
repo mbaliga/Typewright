@@ -343,7 +343,8 @@ async function newcomer(walk) {
   await walk.step('undone', () => walk.press('Undo'))
   await walk.step('closed-again', () => walk.pressAt(...corners[0]))
   await walk.step('filled', () => walk.press('Filled'))
-  if (walk.touch) await walk.step('tools', async () => {
+  // On the wider ones the tools are a column beside the letter.
+  if (walk.name === 'phone') await walk.step('tools', async () => {
     await walk.press(/^Tool: /)
     await walk.picture('tools-open')
     await walk.press(/^SELECT/)
@@ -358,11 +359,18 @@ async function newcomer(walk) {
   await look('sheets', () => walk.press(/^Print the sheets/))
   await walk.step('sheets-left', () => walk.press('Back'))
   await look('trace', () => walk.press('Trace'))
-  await look('check', () => walk.press('Finish'))
+  await look('check', async () => {
+    await walk.press('Finish')
+    await walk.press('Check')
+  })
   await look('ship', () => walk.press('Export'))
   await look('tried', () => walk.press(/^Save the font file/))
   await look('font-after', () => walk.press('Font'))
-  await look('overview-after', () => walk.press('Overview'))
+  await look('overview-after', async () => {
+    // Font opens where it was left, which is at the letters to pick from.
+    if (await walk.find('Back', 1000)) await walk.press('Back')
+    await walk.press('Overview')
+  })
   await walk.step('menu', () => walk.press('Menu'))
   await look('brief', () => walk.press(/^Brief/))
   await walk.step('brief-left', () => walk.press('Back'))

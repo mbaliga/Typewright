@@ -888,7 +888,7 @@ private fun CellStatus.reasonLine(): String =
     when (this) {
         is CellStatus.Uncertain -> reason.sentence
         CellStatus.Empty -> "Nothing is drawn in this box."
-        CellStatus.Read -> "This box was read as the template says. Rename it if you drew a different letter here."
+        CellStatus.Read -> "This box was read as the sheet says. Rename it if you drew a different letter here."
     }
 
 private const val MAX_CANDIDATES = 5

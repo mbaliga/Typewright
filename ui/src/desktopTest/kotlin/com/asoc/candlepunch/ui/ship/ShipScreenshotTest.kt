@@ -122,7 +122,7 @@ class ShipScreenshotTest {
     @Test
     fun theReadyPageIsTheBoardsChecklistFromTheProjectsOwnFacts() {
         val page = shot("ship-ready-phone")
-        assertTrue(page.has("Ship · Hyle Deco"), "the title names the open project")
+        assertTrue(page.has("Export · Hyle Deco"), "the title names the open project")
         assertTrue(page.has("A Google Fonts repository, written to a folder"))
         assertTrue(page.has("Check has nothing to fix"))
         assertTrue(page.has("No name clash among"), "what was measured, not that the name is unique")

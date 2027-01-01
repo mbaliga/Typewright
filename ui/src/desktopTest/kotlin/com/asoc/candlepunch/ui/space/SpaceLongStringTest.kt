@@ -40,8 +40,8 @@ class SpaceLongStringTest {
     /** The letters the row draws, as a screen reader is told them. */
     private fun SpacePageRig.drawn(): String =
         descriptions()
-            .first { it.contains("Control string") }
-            .substringAfter("Control string ")
+            .first { it.contains("Test word") }
+            .substringAfter("Test word ")
             .substringBefore(",")
 
     @Test

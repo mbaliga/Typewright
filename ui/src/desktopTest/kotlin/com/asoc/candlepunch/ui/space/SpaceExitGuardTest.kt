@@ -45,7 +45,7 @@ class SpaceExitGuardTest {
 
     @Test
     fun theMenusOtherSubViewsAskBeforeTheTextIsThrownAwayAndOpenOnlyIfTheyAreTold() {
-        for ((entry, panel) in listOf("Groups" to SpacePanel.GROUPS, "Control strings" to SpacePanel.STRINGS)) {
+        for ((entry, panel) in listOf("Groups" to SpacePanel.GROUPS, "Test words" to SpacePanel.STRINGS)) {
             withSpacePage(ufo) {
                 val typed = typeUnsaved()
                 openMenu()
@@ -127,7 +127,7 @@ class SpaceExitGuardTest {
         withSpacePage(ufo) {
             val typed = typeUnsaved()
             openMenu()
-            tapStartingWith("Command")
+            tapStartingWith("Find a command")
             assertEquals(1, palette[0], "the palette was asked for")
             assertFalse(state.confirmingDiscard, "it is not stopped, since what it does next is not Space's to say")
             assertEquals(typed, state.featuresDraft, "and the text is where it was")

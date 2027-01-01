@@ -190,7 +190,7 @@ class ProjectsChoicesScreenshotTest {
         for (words in listOf("Make a new font", "Open a font", "Open a font from another", "Try the sample", "Save a copy of")) {
             assertTrue(page.isVisible(words), "$words, in the list of one project")
         }
-        assertFalse(page.has("Its licence is checked"), "the line about each is for a person who sees them for the first time")
+        assertTrue(page.has("Its licence is checked"), "the line about each stays: one font in the list does not teach what the rest mean")
 
         tap(workspace, controller, "Open a font")
         awaitState(controller) { it is ImportState.Picking }

@@ -23,6 +23,11 @@ only" are built and compile-checked and wait for the owner to try them.
 - Letters, and not glyphs, in the menus and messages; "done", and not approved; Shapes, Combine and Heights for the tools Primitives, Boolean and
   Metrics; Boxes for the cells of a sheet. Keys are shown where there has been a sign of a keyboard. In a question before something is lost, the answer
   that loses nothing is the bold one.
+- **Undoing a closed shape gives the path back**, open and one point from closing, and not an empty page.
+- An empty letter cannot be marked as done, unless it is a space. A new font starts with the room between lines that Google Fonts asks for, so Check
+  does not fault a font for what its maker never chose.
+- The Workbook speaks of steps, of what to do and of whether it is done, and says how a step that is yours to judge gets marked.
+- With no fonts yet, a wide page has what to begin with in its middle and not in its corner.
 
 ### Fixed
 
