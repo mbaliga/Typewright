@@ -227,7 +227,7 @@ class CaptureScreenshotTest {
         assertTrue(shot.has("Sheet 1 · cells"))
         val open = CapturePageState(view = CaptureView.CELLS, sheet = sheet.record.id, relabelCell = unsure.first().index)
         val listShot = ScreenshotHarness.captureWithText("capture-cells-relabel", width, height) { Frame(world, open) }
-        assertTrue(listShot.has("CELL ${unsure.first().index + 1} · MOST LIKELY FIRST"))
+        assertTrue(listShot.has("BOX ${unsure.first().index + 1} · MOST LIKELY FIRST"))
         assertTrue(listShot.has("OR TYPE THE LETTER"))
     }
 

@@ -53,7 +53,7 @@ object DrawPalette {
                         PaletteEntry(
                             id = "draw-shape-" + kind.name.lowercase(),
                             label = "Draw a ${kind.label.lowercase()}",
-                            description = "pick Primitives, then drag out the box",
+                            description = "pick Shapes, then drag out the box",
                             shortcut = "S",
                             run = {
                                 c.pickShape(kind)

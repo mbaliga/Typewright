@@ -74,7 +74,7 @@ enum class NewProjectStage(
 ) {
     SOURCE("Source", "Source was chosen when the project was made"),
     BRIEF("Brief", "The Brief is in the menu, on Font"),
-    METRICS("Metrics", "Metrics are on Font, under Info, once the project is made"),
+    METRICS("Metrics", "The heights are on Font, under Info, once the project is made"),
 }
 
 object DeckSeats {

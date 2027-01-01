@@ -25,7 +25,7 @@ data class SpaceDiff(
         if (isEmpty) return null
         val parts = ArrayList<String>()
         if (spacingChanged.isNotEmpty()) {
-            parts += "${spacingChanged.size} ${if (spacingChanged.size == 1) "glyph" else "glyphs"} with new sidebearings or advance"
+            parts += "${spacingChanged.size} ${if (spacingChanged.size == 1) "letter" else "letters"} with new sidebearings or advance"
         }
         if (kerningEntries > 0) parts += "$kerningEntries kerning ${if (kerningEntries == 1) "entry" else "entries"}"
         if (groups > 0) parts += "$groups ${if (groups == 1) "group" else "groups"}"

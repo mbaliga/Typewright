@@ -1198,7 +1198,7 @@ class DrawController(
         val kind = frame.primitive
         val current = glyph
         if (kind == null || current == null) {
-            say("Pick a shape first: tap the puck, pick Primitives on the rail and then a shape, or choose one in the command palette.")
+            say("Pick a shape first: press the tool button, then Shapes, and then a shape.")
             return
         }
         if (editor.isLocked) {
@@ -1660,7 +1660,7 @@ class DrawController(
 
                 activeTool == Tool.BOOLEAN -> {
                     val n = selection.contours.size
-                    "Boolean · $n contour${if (n == 1) "" else "s"} picked · tap a contour to pick it · the first picked is what Subtract keeps"
+                    "Combine · $n contour${if (n == 1) "" else "s"} picked · tap a contour to pick it · the first picked is what Subtract keeps"
                 }
 
                 activeTool == Tool.ANCHORS -> {
@@ -1668,7 +1668,7 @@ class DrawController(
                 }
 
                 activeTool == Tool.METRICS -> {
-                    "Metrics · drag a line or type its number · it changes every letter's alignment"
+                    "Heights · drag a line or type its number · it changes every letter's alignment"
                 }
 
                 else -> {

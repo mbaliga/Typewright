@@ -61,6 +61,13 @@ jobs:
           WALK_FONT="$GITHUB_WORKSPACE/fonts/HyleDeco-Regular.ttf" NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
             "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/shots"
       # Pages the walk cannot reach: they need a photographed sheet, a project without a name, a check that fails.
+      - name: A walk from nothing to a first font
+        id: newcomer
+        continue-on-error: true
+        run: |
+          cd "$RUNNER_TEMP/walk"
+          WALK_AS=newcomer NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/tools/web_walk.cjs" \
+            "$GITHUB_WORKSPACE/app-web/build/dist/wasmJs/productionExecutable" "$RUNNER_TEMP/preview/first" phone tablet desktop
       - name: Pages that only a test can open
         continue-on-error: true
         run: |
@@ -79,7 +86,7 @@ jobs:
             commit -q -m "Web studio at ${GITHUB_SHA}"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" web-studio-preview
       - name: The walk's verdict
-        if: steps.walk.outcome != 'success'
+        if: steps.walk.outcome != 'success' || steps.newcomer.outcome != 'success'
         run: exit 1
 
   safari:

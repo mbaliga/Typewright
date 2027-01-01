@@ -292,7 +292,7 @@ fun CaptureFrame(
         val horizontal = 14.dp
         if (!hasProject) {
             Column(Modifier.padding(horizontal = horizontal), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                NoProjectState(texture, "your captured sheets")
+                NoProjectState(texture, "the sheets you drew on")
                 LinkText("Print the sheets", texture, actions.openTemplates)
             }
         } else if (cells && readyState != null) {
@@ -802,7 +802,7 @@ private fun RelabelList(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             BasicText(
-                "CELL ${cell.index + 1} · ${if (status is CellStatus.Uncertain) "MOST LIKELY FIRST" else "WHAT IS IT?"}",
+                "BOX ${cell.index + 1} · ${if (status is CellStatus.Uncertain) "MOST LIKELY FIRST" else "WHAT IS IT?"}",
                 style = mono(muted, 9.0),
             )
             names.forEachIndexed { i, name ->

@@ -21,8 +21,16 @@ import kotlin.test.assertTrue
 class NewFontTest {
     @Test
     fun aNewFontIsDrawnBetweenTheLinesOfThePrintedSheets() {
-        val lines = SheetLayout.of(PaperSize.A4, PrintScript.LATIN).guides.lines.map { it.y }
-        val info = blankNewProjectSpec("Mine").masters.single().ufo.fontInfo
+        val lines =
+            SheetLayout
+                .of(PaperSize.A4, PrintScript.LATIN)
+                .guides.lines
+                .map { it.y }
+        val info =
+            blankNewProjectSpec("Mine")
+                .masters
+                .single()
+                .ufo.fontInfo
         assertEquals(lines.toSet(), setOf(info.descender, 0, info.xHeight, info.capHeight))
         assertEquals(info.capHeight, info.ascender, "the sheets have one line for both")
     }

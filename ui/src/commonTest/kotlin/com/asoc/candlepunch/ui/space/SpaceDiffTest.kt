@@ -29,7 +29,7 @@ class SpaceDiffTest {
             )
         val diff = SpaceDiff.of(before, after)
         assertEquals(listOf("n", "o"), diff.spacingChanged)
-        assertEquals("2 glyphs with new sidebearings or advance", diff.summary())
+        assertEquals("2 letters with new sidebearings or advance", diff.summary())
     }
 
     @Test

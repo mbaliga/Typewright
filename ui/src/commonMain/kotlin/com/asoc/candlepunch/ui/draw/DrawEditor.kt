@@ -1388,8 +1388,7 @@ class DrawEditor(
         lockCommand(Approve(ref, ApprovalOrigin.DRAW), "${ref.glyph} is done, and locked against slips.", selected)
 
     /** Unlocks the glyph for editing, the session recording the unlock and keeping the diff; what is [selected] stays selected. */
-    fun unlock(selected: DrawSelection = DrawSelection.EMPTY): EditOutcome =
-        lockCommand(Unlock(ref), "${ref.glyph} is unlocked.", selected)
+    fun unlock(selected: DrawSelection = DrawSelection.EMPTY): EditOutcome = lockCommand(Unlock(ref), "${ref.glyph} is unlocked.", selected)
 
     private fun lockCommand(
         command: FontCommand,
@@ -1511,7 +1510,7 @@ class DrawEditor(
         private const val MAX_ANCHOR_NAME = 64
         private const val ANCHOR_GONE = "That anchor is gone."
         private const val BOOLEAN_NEEDS_TWO =
-            "A boolean needs two or more contours. Tap each contour with the Boolean tool, or sweep over them."
+            "Combining needs two or more contours. Tap each one with the Combine tool, or sweep over them."
         private const val STROKE_NEEDS_A_LINE =
             "Lay a centreline first: tap for a corner, drag for a curve, then Stroke. Or select a closed contour to turn into a ring."
         private const val METRIC_EFFECT =

@@ -40,7 +40,7 @@ object DrawToolPanel {
     ): List<FieldGroup>? {
         val tail = listOfNotNull(glyphGroup)
         return when (tool) {
-            Tool.BOOLEAN -> listOf(FieldGroup("Boolean", listOf(pickedField(controller, glyph), keepsField(controller, glyph)))) + tail
+            Tool.BOOLEAN -> listOf(FieldGroup("Combine", listOf(pickedField(controller, glyph), keepsField(controller, glyph)))) + tail
             Tool.STROKE -> listOf(FieldGroup("Stroke", strokeFields(controller))) + tail
             Tool.ANCHORS -> anchorGroups(controller, glyph) + tail
             Tool.METRICS -> listOf(FieldGroup("Font metrics", metricFields(controller))) + listOfNotNull(zonesGroup(controller)) + tail

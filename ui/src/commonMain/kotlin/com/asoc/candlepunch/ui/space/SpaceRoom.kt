@@ -215,6 +215,7 @@ private fun SpacePage(
                 .onKeyEvent { event -> pageKey(event, state, editor, session, leave) },
     ) {
         val layout = SheetLayout.of(Vec2(maxWidth.value.toDouble(), maxHeight.value.toDouble()))
+        val clearance = deckClearance(maxWidth, maxHeight)
         val blank = project != null && nothingDrawn(project.state.font)
         val roomy = maxWidth >= TWO_PANES_DP.dp && maxHeight >= ROOMY_HEIGHT_DP.dp
         if (project == null || master == null || font == null || editor == null) {
@@ -225,7 +226,11 @@ private fun SpacePage(
                     texture = texture,
                     onMenu = { state.menuOpen = !state.menuOpen },
                 )
-                NoProjectState(texture = texture, what = "your letters in a row", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
+                NoProjectState(
+                    texture = texture,
+                    what = "your letters in a row",
+                    modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp),
+                )
             }
         } else if (nothingDrawn(project.state.font)) {
             Column(Modifier.fillMaxSize()) {
@@ -235,7 +240,7 @@ private fun SpacePage(
                     texture = texture,
                     onMenu = { state.menuOpen = !state.menuOpen },
                 )
-                CompositionLocalProvider(LocalDeckClearance provides deckClearance(maxWidth, maxHeight)) {
+                CompositionLocalProvider(LocalDeckClearance provides clearance) {
                     StartDrawingPage(
                         texture,
                         "Nothing to space yet",

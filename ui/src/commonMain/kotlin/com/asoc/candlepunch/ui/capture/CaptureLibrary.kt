@@ -613,7 +613,7 @@ class CaptureLibrary(
         val data =
             bytesHeld.value[record.id]
                 ?: session.store.read(record.imagePath)?.also { held -> bytesHeld.update { it + (record.id to held) } }
-        if (data == null) return Parsed(unreadable = "The picture for this capture is missing from the project folder.")
+        if (data == null) return Parsed(unreadable = "The picture of this sheet is missing from the project folder.")
         if (record.kind == CaptureKind.SVG) {
             val script = record.glyph?.let { name -> TemplatePack.glyphForFileName(record.name)?.first }
             val reading = SvgDrawingReader.read(data.decodeToString(), script?.let { TemplatePack.frameOf(it) })
@@ -666,7 +666,7 @@ class CaptureLibrary(
                     p == null -> SheetState.Reading
                     p.unreadable != null -> SheetState.Unreadable(p.unreadable)
                     p.sheet != null -> SheetState.Ready(p.sheet, cellViews(record, p), p.thumbnail, p.aspect)
-                    else -> SheetState.Unreadable("This capture could not be read.")
+                    else -> SheetState.Unreadable("This picture could not be read.")
                 }
             order += CaptureItem.Sheet(record, state)
         }
@@ -769,7 +769,7 @@ class CaptureLibrary(
                                 cell.glyphName,
                                 ready.sheet.identity.script,
                                 TemplatePack.typedGlyph(ready.sheet.identity.script, cell.glyphName).codePoint,
-                                "sheet ${ready.sheet.identity.index + 1} · cell ${cell.index + 1} of ${ready.cells.size}",
+                                "sheet ${ready.sheet.identity.index + 1} · box ${cell.index + 1} of ${ready.cells.size}",
                                 raster,
                                 frame,
                             )
