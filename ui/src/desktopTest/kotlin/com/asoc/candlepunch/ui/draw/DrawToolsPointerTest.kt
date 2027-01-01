@@ -99,8 +99,10 @@ class DrawToolsPointerTest {
             assertEquals(4, controller.penPoints.size, "the four points are there, open again")
             assertFalse(controller.editor.canBeDone, "nothing is in the letter, so there is nothing to mark as done")
             holdModifier(Key.CtrlLeft, down = false)
-            click(Vec2(150.0, 400.0))
-            assertEquals(1, glyph("a").contours.size, "one click closes it again")
+            frames(6)
+            click(room.space().toScreen(controller.penPoints.first()))
+            val after = "${controller.penPoints.size} points open, ${controller.notice}, ${puck.currentTool}"
+            assertEquals(1, glyph("a").contours.size, "one click closes it again: $after")
             key(Keys.Z, ctrl = true)
             key(Keys.Z, ctrl = true, shift = true)
             assertEquals(1, glyph("a").contours.size)
