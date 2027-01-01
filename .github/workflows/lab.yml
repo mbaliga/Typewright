@@ -1,22 +1,27 @@
 name: Web lab
-# Pictures the browser build that is on web-studio-preview in the real Safari. Temporary.
+# Walks the browser build that is on web-studio-preview the way of a newcomer, and pictures it. Temporary.
 on:
   push:
     branches: ["claude/typewright-web-lab"]
 permissions:
   contents: write
+concurrency:
+  group: web-lab
+  cancel-in-progress: true
 jobs:
   lab:
-    runs-on: macos-26
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
       - run: |
           git clone -q --depth 1 --branch web-studio-preview "https://github.com/${GITHUB_REPOSITORY}.git" "$RUNNER_TEMP/preview"
-          sudo safaridriver --enable; safaridriver -p 4444 & sleep 3
-          node web_safari.cjs "$RUNNER_TEMP/preview/site" "$RUNNER_TEMP/o"
+          mkdir -p "$RUNNER_TEMP/walk" "$RUNNER_TEMP/o" && cd "$RUNNER_TEMP/walk"
+          npm init -y > /dev/null && npm install --silent playwright@1.66.1
+          npx playwright install --with-deps chromium webkit > /dev/null
+          WALK_AS=newcomer NODE_PATH="$PWD/node_modules" node "$GITHUB_WORKSPACE/web_walk.cjs" "$RUNNER_TEMP/preview/site" "$RUNNER_TEMP/o" phone tablet desktop
       - if: always()
         run: |
           cd "$RUNNER_TEMP/o" && git init -q -b web-lab-out && git add -A
-          git -c user.name=lab -c user.email=lab@localhost commit -qm "What Safari drew"
+          git -c user.name=github-actions -c user.email=41898282+github-actions[bot]@users.noreply.github.com commit -qm "What a newcomer sees"
           git push -qf "https://x-access-token:${{ github.token }}@github.com/${GITHUB_REPOSITORY}.git" HEAD
