@@ -1,0 +1,47 @@
+0,4 44x44 [button] Back
+44,12 68x17 [] Add letters
+44,31 97x13 [] Press one to draw it
+349,4 44x44 [button] Menu
+18,56 83x40 [button] Latin Core
+107,56 82x40 [button] Latin Plus
+195,56 93x40 [button] Vietnamese
+18,106 106x40 [] 1 of 26
+18,156 249x15 [] a to z. 3 of the 324 characters of Latin Core
+18,197 357x34 [] What Google Fonts asks of every Latin font: the languages of Europe and the Americas, and the usual signs.
+18,240 228x15 [] A font for your own use can have fewer.
+18,281 69x15 [] 137 to draw
+18,300 357x34 [] Under some stands how many others can be built from it once it is drawn.
+18,354 357x15 [] a to z
+18,375 67x66 [button] Draw a, which 9 more wait for
+91,375 67x52 [button] Draw b
+164,375 67x66 [button] Draw c, which 4 more wait for
+236,375 67x66 [button] Draw d, which 1 more wait for
+309,375 67x66 [button] Draw e, which 8 more wait for
+18,446 67x52 [button] Draw f
+91,446 67x66 [button] Draw g, which 3 more wait for
+164,446 67x52 [button] Draw h
+236,446 67x66 [button] Draw i, which 8 more wait for
+309,446 67x66 [button] Draw j, which 1 more wait for
+18,518 67x66 [button] Draw k, which 1 more wait for
+91,518 67x66 [button] Draw l, which 3 more wait for
+164,518 67x52 [button] Draw m
+236,518 67x66 [button] Draw o, which 6 more wait for
+309,518 67x52 [button] Draw p
+18,589 67x52 [button] Draw q
+91,589 67x66 [button] Draw r, which 2 more wait for
+164,589 67x66 [button] Draw s, which 4 more wait for
+236,589 67x66 [button] Draw t, which 2 more wait for
+309,589 67x66 [button] Draw u, which 8 more wait for
+18,661 67x52 [button] Draw v
+91,661 67x66 [button] Draw w, which 4 more wait for
+164,661 67x52 [button] Draw x
+236,661 67x66 [button] Draw y, which 4 more wait for
+309,661 67x66 [button] Draw z, which 3 more wait for
+18,746 357x14 [] A to Z
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+11,634 50x50 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

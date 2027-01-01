@@ -1,0 +1,34 @@
+1346,487 164x52 [] SPACE
+2615,487 167x52 [] LEARN
+293,-50000 87x12 [] ASCENDER 700
+283,-50000 96x12 [] CAP HEIGHT 700
+299,164 81x12 [] X-HEIGHT 500
+312,450 68x12 [] BASELINE 0
+281,-50000 98x12 [] DESCENDER -210
+0,0 393x760 [] Drawing. n · 4 points
+14,12 69x17 [] n · 4 points
+14,31 137x13 [] done · saved in this browser
+305,4 44x44 [button] Undo
+349,4 44x44 [button] Menu
+14,72 269x12 [] No other letters to compare its points with yet
+18,270 68x68 [button] Tool: Select
+18,558 55x12 [] ADVANCE
+18,570 32x18 [] 600
+102,558 29x12 [] LEFT
+102,570 32x18 [] 140
+175,558 36x12 [] RIGHT
+175,570 32x18 [] 224
+248,558 44x12 [] POINTS
+248,570 11x18 [] 4
+321,558 55x12 [] HANDLES
+321,570 11x18 [] 0
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 130x46 [button] Outline
+202,624 120x46 [button] Filled
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Unlock
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

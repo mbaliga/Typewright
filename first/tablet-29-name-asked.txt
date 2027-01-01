@@ -1,0 +1,72 @@
+18,12 100x17 [] Export · Untitled
+18,31 229x13 [] Save the font to use it, or get it ready to publish
+811,4 88x44 [button] Google Fonts
+899,4 82x44 [button] Own licence
+980,4 44x44 [button] Menu
+18,62 152x48 [button] Save the font file
+18,116 361x15 [] Your letters as they are now, in a file you can install and type with.
+18,155 273x17 [heading] A Google Fonts repository, exported as a zip
+18,187 483x15 [] Only for a font that goes on Google Fonts. The font file above works without any of this.
+30,226 644x15 [] The folder waits until Check has nothing to fix. 10 to go.
+18,266 14x17 [] fail
+44,267 532x15 [] Check has 10 things to fix, 8 of them from Google's own checks, and the licence is to choose
+44,284 106x30 [button] Fix them in Check ›
+44,320 299x14 [] ● GOOGLE FONTS TAKES ONLY THE OPEN FONT LICENSE
+44,334 608x14 [button] This font states no licence yet. Choose the Open Font License, or ship it under your own licence. Set it in Font info ›
+44,356 234x14 [] ● THE FONT'S NAME NEEDS ANOTHER LOOK
+44,371 519x14 [button] It may be missing, too long, taken, or written in a way Google Fonts turns down. Set it in Font info ›
+44,393 389x14 [] ● THE FONT DOES NOT YET SAY WHO OWNS IT AND HOW IT MAY BE USED
+44,407 475x14 [button] It needs a line with the year and the maker, and the name of its licence. Set it in Font info ›
+44,429 376x14 [] ● CHECK GOOGLE FONTS GLYPH COVERAGE. · GOOGLE FONTS' CHECKS
+44,444 353x8 [button] Untitled-Regular.ttf missing required codepoints: Open it in Check ›
+0,0 0x0 [] ● CHECKING CORRECTNESS OF MONOSPACED METADATA. · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] The PANOSE numbers are incorrect for a monospaced font. Open it in Check ›
+0,0 0x0 [] ● ENSURE THE FONT SUPPORTS CASE SWAPPING FOR ALL ITS GLYPHS. · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] Missing case-swapping counterpart for U+006E Open it in Check ›
+0,0 0x0 [] ● ARE THERE DUPLICATE CHARACTERS IN THE NAME TABLE? · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] Name table record 3/1/1033/UNIQUE_ID has repeated characters ` `: Open it in Check ›
+0,0 0x0 [] ● SHAPES LANGUAGES IN ALL GF GLYPHSETS. · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] No GF glyphset was found to be supported >80%, so language shaping support couldn't get checked. Open it in Check ›
+0,0 0x0 [] ● FONT HAS ALL MANDATORY 'NAME' TABLE ENTRIES? · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] Font lacks entry with nameId=9 (DESIGNER) Open it in Check ›
+0,0 0x0 [] ● VERSION FORMAT IS CORRECT IN 'NAME' TABLE? · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] The NameID.VERSION_STRING (nameID=5) value must follow the pattern "Version X.Y" with X.Y greater than or equal to 1.000. Open it in Check ›
+0,0 0x0 [] ● ENSURE FONT CAN RENDER ITS OWN NAME. · GOOGLE FONTS' CHECKS
+0,0 0x0 [button] .notdef glyphs were found when attempting to render Untitled Open it in Check ›
+18,467 14x17 [] fail
+44,468 128x15 [] Names need attention
+44,485 316x14 [button] "Untitled" only stands in for a name. · Set them in Font info ›
+18,514 14x17 [] fail
+44,515 271x15 [] Google Fonts takes only the Open Font License
+44,532 393x14 [] It lets anyone use, change and share your font. Yours states no licence yet
+44,548 181x28 [button] USE THE OPEN FONT LICENSE
+18,590 14x17 [] needs you
+44,591 108x15 [] Designer is not set
+44,608 323x14 [button] Google Fonts names the designer of every family · Font info ›
+18,637 14x17 [] needs you
+44,638 195x15 [] DESCRIPTION.en_us.html is short
+44,655 444x14 [] The draft is 196 bytes; Google Fonts' checker wants more than 200. Write your own.
+18,684 14x17 [] when you build
+44,685 138x15 [] Compiled on this device
+44,702 280x14 [] fontc 2.0.1 runs here when you build · nothing is sent
+18,731 138x30 [button] Details · 5 still need you ›
+726,66 71x12 [] WRITES TO ·
+803,66 203x25 [] A zip your browser downloads: untitled-gf.zip
+726,97 140x70 [] fonts/ttf/Untitled-Regular.ttf sources/Untitled-Regular.ufo DESCRIPTION.en_us.html METADATA.pb
+726,182 280x30 [] Candlepunch does not send the folder to GitHub. You push it yourself.
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,619 153x51 [button] Check
+512,619 154x51 [button] Export
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Export a zip
+298,66 164x18 [heading] What is your font called?
+298,90 393x15 [] Other apps list a font by its name, and this one is still called Untitled.
+298,119 428x23 [textbox] Font name
+298,155 135x44 [button] Save it under this name
+453,155 77x44 [button] Keep Untitled
+550,155 49x44 [button] Not now
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

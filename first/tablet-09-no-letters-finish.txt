@@ -1,0 +1,15 @@
+18,12 149x17 [] Check · Untitled Regular
+18,31 132x13 [] Candlepunch's own checks
+980,4 44x44 [button] Menu
+302,187 155x20 [heading] Nothing to check yet
+302,213 420x35 [] This page looks for what would go wrong in your letters, once there are some.
+302,267 171x30 [button] Pick a letter and draw it here ›
+302,317 190x30 [button] Draw on paper, then add photos ›
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,619 153x51 [button] Check
+512,619 154x51 [button] Export
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

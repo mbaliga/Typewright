@@ -1,0 +1,49 @@
+140,440 164x52 [] SPACE
+1420,440 167x52 [] LEARN
+720,-50000 87x12 [] ASCENDER 984
+710,-50000 96x12 [] CAP HEIGHT 700
+726,115 81x12 [] X-HEIGHT 500
+739,403 68x12 [] BASELINE 0
+708,561 98x12 [] DESCENDER -292
+18,422 68x68 [button] Tool: Select
+18,12 69x17 [] Space · n o
+18,31 281x13 [] Drag a side of the letter, type its number, or press Suggest
+717,4 60x44 [button] Weight: Bold. Press for Regular
+776,4 44x44 [button] Menu
+22,64 776x268 [] Test word nnonnonon, sidebearings under each letter. Selected n: left 46, right 51, advance 469
+22,297 86x12 [] 46 · 51
+108,297 86x12 [] 46 · 51
+194,297 87x12 [] 47 · 48
+281,297 86x12 [] 46 · 51
+367,297 86x12 [] 46 · 51
+453,297 87x12 [] 47 · 48
+540,297 86x12 [] 46 · 51
+625,297 87x12 [] 47 · 48
+712,297 86x12 [] 46 · 51
+22,349 39x12 [] PROOF
+22,371 776x67 [] Sphinx of black quartz, judge my vow.
+22,447 776x46 [] Sphinx of black quartz, judge my vow.
+22,503 776x31 [] Sphinx of black quartz, judge my vow.
+22,544 776x21 [] Sphinx of black quartz, judge my vow.
+22,574 776x22 [] nnonnonon HHOHOHOH
+22,618 776x84 [] no on noon hon nun unto hum mud dub bud pub hound mound bound pond hood bond moon upon had band hand add dap pan nap bee end men need open then the tone note deep hope home in it is this thin mist list till fit fill river over even save wave year very lazy
+152,925 29x12 [] LEFT
+152,936 22x18 [] 46
+269,925 36x12 [] RIGHT
+273,936 22x18 [] 51
+385,925 55x12 [] ADVANCE
+385,936 32x18 [] 469
+512,925 40x12 [] GROUP
+512,936 14x18 [] —
+624,925 38x12 [] SPACE
+624,936 32x18 [] 290
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,991 155x51 [button] Spacing
+412,991 152x51 [button] Kerning
+191,1003 55x55 [button] See it in words
+575,1003 55x55 [button] Suggest
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

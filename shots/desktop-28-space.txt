@@ -1,0 +1,49 @@
+100,440 164x52 [] SPACE
+1380,440 167x52 [] LEARN
+1019,-100000 87x12 [] ASCENDER 984
+1010,-100000 96x12 [] CAP HEIGHT 700
+1025,115 81x12 [] X-HEIGHT 500
+1038,403 68x12 [] BASELINE 0
+1008,561 98x12 [] DESCENDER -292
+-1156,449 46x12 [] LEFT 46
+-965,449 54x12 [] RIGHT 51
+18,12 69x16 [] Space · n o
+18,30 281x13 [] Drag a side of the letter, type its number, or press Suggest
+1336,4 60x44 [button] Weight: Bold. Press for Regular
+1396,4 44x44 [button] Menu
+22,63 1373x447 [] Test word nnonnonon, sidebearings under each letter. Selected n: left 46, right 51, advance 469
+22,476 152x12 [] 46 · 51
+174,476 152x12 [] 46 · 51
+326,476 154x12 [] 47 · 48
+480,476 152x12 [] 46 · 51
+632,476 152x12 [] 46 · 51
+784,476 154x12 [] 47 · 48
+938,476 152x12 [] 46 · 51
+1090,476 154x12 [] 47 · 48
+1243,476 152x12 [] 46 · 51
+22,528 39x12 [] PROOF
+22,550 1396x56 [] Sphinx of black quartz, judge my vow.
+22,616 1396x36 [] Sphinx of black quartz, judge my vow.
+22,662 1396x23 [] Sphinx of black quartz, judge my vow.
+22,695 1396x17 [] Sphinx of black quartz, judge my vow.
+22,722 1396x22 [] nnonnonon HHOHOHOH
+462,684 29x12 [] LEFT
+462,696 22x18 [] 46
+578,684 36x12 [] RIGHT
+582,696 22x18 [] 51
+695,684 55x12 [] ADVANCE
+695,696 32x18 [] 469
+822,684 40x12 [] GROUP
+822,696 14x18 [] —
+934,684 38x12 [] SPACE
+934,696 32x18 [] 290
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,751 155x51 [button] Spacing
+721,751 152x51 [button] Kerning
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Suggest
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

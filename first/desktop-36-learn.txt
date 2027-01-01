@@ -1,0 +1,36 @@
+0,4 44x44 [button] Back
+44,12 36x16 [] Learn
+44,30 144x13 [] How letters are built, and why
+1396,4 44x44 [button] Menu
+18,69 73x30 [button] Blackletter c. 1450
+107,69 51x30 [button] Garalde c. 1530
+174,69 80x30 [button] Transitional 1757
+270,69 46x30 [button] Didone c. 1790
+332,69 29x30 [button] Slab 1815
+377,69 68x30 [button] Grotesque c. 1830
+461,69 54x30 [button] "Gothic" —
+531,69 58x30 [button] Art Deco 1925
+605,69 68x30 [button] Geometric 1927
+689,69 98x30 [button] Humanist sans 1928
+803,69 97x30 [button] Neo-grotesque 1957
+1336,171 82x12 [] no stress axis
+595,205 250x193 [] ago
+595,205 250x193 [] ago
+18,541 72x18 [] Blackletter
+98,545 40x14 [] c. 1450
+18,563 555x15 [] The first printed letters imitate the scribe: dense, vertical, compressed, every stroke a pen stroke.
+18,582 102x12 [] broad-nib strokes
+134,582 95x12 [] no round shapes
+243,582 72x12 [] tight texture
+18,598 333x12 [] made with a broad nib held steep; then Gutenberg's metal
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,754 66x51 [button] Styles
+633,749 84x51 [button] Compare
+717,748 62x51 [button] Parts
+779,753 94x51 [button] Scrapbook
+501,762 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

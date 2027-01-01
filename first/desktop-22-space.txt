@@ -1,0 +1,46 @@
+100,440 164x52 [] SPACE
+1380,440 167x52 [] LEARN
+1019,-100000 87x12 [] ASCENDER 700
+1010,-100000 96x12 [] CAP HEIGHT 700
+1025,115 81x12 [] X-HEIGHT 500
+1038,403 68x12 [] BASELINE 0
+1008,516 98x12 [] DESCENDER -210
+-1156,449 53x12 [] LEFT 290
+-901,449 61x12 [] RIGHT 168
+18,12 57x16 [] Space · n
+18,30 281x13 [] Drag a side of the letter, type its number, or press Suggest
+1396,4 44x44 [button] Menu
+22,63 1166x423 [] Test word nnnnnn, sidebearings under each letter. Selected n: left 290, right 168, advance 600
+22,452 194x12 [] 290 · 168
+216,452 194x12 [] 290 · 168
+411,452 194x12 [] 290 · 168
+605,452 194x12 [] 290 · 168
+800,452 194x12 [] 290 · 168
+994,452 194x12 [] 290 · 168
+22,496 193x12 [] NOT DRAWN YET, SO LEFT OUT: O
+22,526 39x12 [] PROOF
+22,548 1396x53 [] nnonnonon HHOHOHOH
+22,611 1396x34 [] nnonnonon HHOHOHOH
+22,655 1396x22 [] nnonnonon HHOHOHOH
+22,687 1396x16 [] nnonnonon HHOHOHOH
+462,659 516x15 [] n is marked as done. Spacing slides or widens it without redrawing it.
+462,684 29x12 [] LEFT
+462,696 32x18 [] 290
+578,684 36x12 [] RIGHT
+582,696 32x18 [] 168
+695,684 55x12 [] ADVANCE
+695,696 32x18 [] 600
+822,684 40x12 [] GROUP
+822,696 14x18 [] —
+934,684 38x12 [] SPACE
+934,696 32x18 [] 250
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,751 155x51 [button] Spacing
+721,751 152x51 [button] Kerning
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Suggest
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

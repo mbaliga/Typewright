@@ -1,0 +1,56 @@
+2254,606 164x52 [] SPACE
+4224,606 167x52 [] LEARN
+652,-50000 87x12 [] ASCENDER 700
+642,-50000 96x12 [] CAP HEIGHT 700
+658,114 81x12 [] X-HEIGHT 500
+671,547 68x12 [] BASELINE 0
+640,-50000 98x12 [] DESCENDER -210
+236,-50000 53x12 [] LEFT 260
+666,-50000 61x12 [] RIGHT 186
+0,0 1024x768 [] Drawing. n · 4 points
+18,18 87x12 [] CANDLEPUNCH
+121,15 67x17 [] Untitled · n
+204,18 191x12 [] 4 points · done · saved in this browser
+920,1 44x44 [button] Undo
+980,1 44x44 [button] Menu
+12,60 38x12 [] TOOLS
+0,76 210x30 [button] Select
+0,106 210x30 [button] Pen
+0,136 210x30 [button] Shapes
+0,166 210x30 [button] Combine
+0,196 210x30 [button] Stroke
+0,226 210x30 [button] Measure
+0,256 210x30 [button] Anchors
+0,286 210x30 [button] Heights
+0,316 210x30 [button] LAYERS · show
+12,353 156x15 [] Master
+168,355 31x12 [] editing
+12,383 131x15 [] Sketch
+143,385 55x12 [] none loaded
+12,413 131x15 [] Background
+143,415 55x12 [] none loaded
+782,60 44x12 [] LETTER
+782,78 55x12 [] ADVANCE
+782,89 32x18 [] 600
+855,78 29x12 [] LEFT
+855,89 32x18 [] 260
+917,78 36x12 [] RIGHT
+917,89 32x18 [] 186
+782,128 44x12 [] POINTS
+782,139 11x18 [] 4
+844,128 55x12 [] HANDLES
+844,139 11x18 [] 0
+782,173 224x48 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+224,56 269x12 [] No other letters to compare its points with yet
+363,556 193x15 [] n is done, and locked against slips.
+572,548 89x31 [button] Draw another ›
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,619 159x51 [button] Outline
+517,620 149x51 [button] Filled
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Unlock
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

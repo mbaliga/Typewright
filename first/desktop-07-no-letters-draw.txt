@@ -1,0 +1,15 @@
+0,0 1440x900 [] Drawing: nothing open
+18,17 87x12 [] CANDLEPUNCH
+121,15 32x16 [] Draw
+1168,17 212x12 [] Ctrl K finds a command · ? shows the keys
+1396,1 44x44 [button] Menu
+557,377 153x20 [heading] Draw your first letter
+557,403 326x15 [] Pick one and it opens here, with lines to draw it between.
+557,437 171x30 [button] Pick a letter and draw it here ›
+557,487 190x30 [button] Draw on paper, then add photos ›
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

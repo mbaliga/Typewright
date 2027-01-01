@@ -1,0 +1,18 @@
+18,12 123x16 [] Hyle Deco · weights
+18,30 85x13 [] one weight so far
+1396,4 44x44 [button] Menu
+18,61 1084x158 [button] Regular, open, Hamburgefonstiv
+1142,61 280x37 [] Draw a second weight and the font has every weight between the two.
+1142,104 80x30 [button] Add a weight ›
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,753 89x51 [button] Overview
+656,748 76x51 [button] Letters
+732,749 83x51 [button] Weights
+815,755 58x51 [button] Info
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Add a weight
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

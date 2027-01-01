@@ -1,0 +1,20 @@
+18,12 49x17 [] Capture
+18,31 121x13 [] Hyle Deco · 0 of 5 sheets
+921,4 60x44 [button] Weight: Bold. Press for Regular
+980,4 44x44 [button] Menu
+14,62 85x17 [] No sheets yet
+14,84 280x89 [] Print the sheets, draw a letter in each box with a dark pen, then add photos or scans of them, or drop the files here. One sheet is enough to begin. Letters in a sketchbook have to be copied onto a sheet: its corner marks are what is read.
+14,183 98x30 [button] Print the sheets ›
+14,219 127x30 [button] Add photos or scans ›
+334,62 676x495 [button] 1 · A–X 2 · Y–v 3 · w–? 4 · #–· 5 · …–º
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,621 107x51 [button] Sheets
+465,617 102x51 [button] Boxes
+567,622 99x51 [button] Trace
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Add photos
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

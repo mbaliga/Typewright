@@ -1,0 +1,25 @@
+18,12 63x16 [] First Light
+18,30 207x13 [] Regular · First Light · saved in this browser
+1396,4 44x44 [button] Menu
+18,61 90x180 [] n
+18,259 1084x29 [] n
+1142,61 41x13 [] Latin · 1
+1142,92 280x79 [button] a to z: 1 of 26 · 3 of 324 characters › Google Fonts asks for all 324. A font for your own use can have fewer.
+1142,189 280x30 [] Points not compared yet: there are too few letters to tell the style from; choose one in the Brief.
+1142,237 280x58 [button] Next in the Workbook: Choose a font to learn from Done when you say it is ›
+1142,313 280x44 [button] Capture no photos of letters
+1142,357 280x44 [button] Trace nothing to go by yet
+1142,401 280x44 [button] Check problems to put right
+1142,463 151x12 [] 3 characters · 4 points · 0 curves
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,753 89x51 [button] Overview
+656,748 76x51 [button] Letters
+732,749 83x51 [button] Weights
+815,755 58x51 [button] Info
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Save the font
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,85 @@
+0,4 44x44 [button] Back
+44,12 68x17 [] Add letters
+44,31 97x13 [] Press one to draw it
+980,4 44x44 [button] Menu
+18,56 83x40 [button] Latin Core
+107,56 82x40 [button] Latin Plus
+195,56 93x40 [button] Vietnamese
+18,106 106x40 [] 1 of 26
+18,156 249x15 [] a to z. 3 of the 324 characters of Latin Core
+18,197 620x15 [] What Google Fonts asks of every Latin font: the languages of Europe and the Americas, and the usual signs.
+18,222 228x15 [] A font for your own use can have fewer.
+18,263 69x15 [] 137 to draw
+18,282 424x15 [] Under some stands how many others can be built from it once it is drawn.
+18,317 988x15 [] a to z
+18,338 61x66 [button] Draw a, which 9 more wait for
+85,338 61x52 [button] Draw b
+151,338 61x66 [button] Draw c, which 4 more wait for
+218,338 61x66 [button] Draw d, which 1 more wait for
+284,338 61x66 [button] Draw e, which 8 more wait for
+351,338 61x52 [button] Draw f
+417,338 61x66 [button] Draw g, which 3 more wait for
+484,338 61x52 [button] Draw h
+550,338 60x66 [button] Draw i, which 8 more wait for
+616,338 60x66 [button] Draw j, which 1 more wait for
+682,338 60x66 [button] Draw k, which 1 more wait for
+748,338 60x66 [button] Draw l, which 3 more wait for
+814,338 60x52 [button] Draw m
+880,338 60x66 [button] Draw o, which 6 more wait for
+946,338 60x52 [button] Draw p
+18,409 61x52 [button] Draw q
+85,409 61x66 [button] Draw r, which 2 more wait for
+151,409 61x66 [button] Draw s, which 4 more wait for
+218,409 61x66 [button] Draw t, which 2 more wait for
+284,409 61x66 [button] Draw u, which 8 more wait for
+351,409 61x52 [button] Draw v
+417,409 61x66 [button] Draw w, which 4 more wait for
+484,409 61x52 [button] Draw x
+550,409 60x66 [button] Draw y, which 4 more wait for
+616,409 60x66 [button] Draw z, which 3 more wait for
+18,495 988x15 [] A to Z
+18,516 61x66 [button] Draw A, which 9 more wait for
+85,516 61x52 [button] Draw B
+151,516 61x66 [button] Draw C, which 4 more wait for
+218,516 61x66 [button] Draw D, which 1 more wait for
+284,516 61x66 [button] Draw E, which 8 more wait for
+351,516 61x52 [button] Draw F
+417,516 61x66 [button] Draw G, which 3 more wait for
+484,516 61x52 [button] Draw H
+550,516 60x66 [button] Draw I, which 7 more wait for
+616,516 60x52 [button] Draw J
+682,516 60x66 [button] Draw K, which 1 more wait for
+748,516 60x66 [button] Draw L, which 3 more wait for
+814,516 60x52 [button] Draw M
+880,516 60x66 [button] Draw N, which 4 more wait for
+946,516 60x66 [button] Draw O, which 6 more wait for
+18,587 61x52 [button] Draw P
+85,587 61x52 [button] Draw Q
+151,587 61x66 [button] Draw R, which 2 more wait for
+218,587 61x66 [button] Draw S, which 4 more wait for
+284,587 61x66 [button] Draw T, which 2 more wait for
+351,587 61x66 [button] Draw U, which 8 more wait for
+417,587 61x52 [button] Draw V
+484,587 61x66 [button] Draw W, which 4 more wait for
+550,587 60x52 [button] Draw X
+616,587 60x66 [button] Draw Y, which 4 more wait for
+682,587 60x66 [button] Draw Z, which 3 more wait for
+18,673 988x15 [] 0 to 9
+18,694 61x52 [button] Draw zero
+85,694 61x52 [button] Draw one
+151,694 61x52 [button] Draw two
+218,694 61x52 [button] Draw three
+284,694 61x52 [button] Draw four
+351,694 61x52 [button] Draw five
+417,694 61x52 [button] Draw six
+484,694 61x52 [button] Draw seven
+550,694 60x52 [button] Draw eight
+616,694 60x52 [button] Draw nine
+18,766 988x3 [] Signs, accents and the rest
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+293,631 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

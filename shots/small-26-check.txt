@@ -1,0 +1,116 @@
+18,12 144x17 [] Check · Hyle Deco Bold
+18,31 239x26 [] Candlepunch's own checks, and Google Fonts' with Fontspector 1.10.4 in this browser
+257,4 60x44 [button] Weight: Bold. Press for Regular
+316,4 44x44 [button] Menu
+11,69 52x44 [button] Report
+63,69 50x44 [button] Points
+126,69 42x44 [button] Plain
+168,69 38x44 [button] Raw
+22,125 208x12 [] GOOGLE FONTS' CHECKS · RUNNING
+22,142 11x18 [] ✓
+45,144 268x16 [] Compile the project with fontc 2.0.1
+325,148 14x12 [] 5 s
+22,170 12x18 [] ◐
+46,171 247x16 [] Check the compiled binary
+305,176 34x12 [] running
+22,206 88x12 [] ELAPSED 00:05
+114,206 224x12 [] CANCEL LEAVES THE PROJECT UNTOUCHED
+22,224 45x30 [button] Cancel ›
+85,224 140x30 [button] Show fontc 2.0.1 output ›
+22,274 10x20 [] 3
+22,294 40x17 [] ● to fix
+82,274 10x20 [] 7
+82,294 64x17 [] ◐ to look at
+166,274 10x20 [] 6
+166,294 33x17 [] ✓ fine
+22,316 130x50 [] 16 checks of our own, the ones a reviewer looks at first on top
+22,405 82x12 [] THE DRAWING
+22,427 12x17 [] ●
+46,426 292x38 [] Some letters have far more points than they need
+46,469 292x33 [] Fewer points give a smoother letter that is easier to change. Trace them again, or tidy them in Draw.
+46,515 53x15 [] 36 letters
+117,507 198x30 [button] See each letter against other fonts ›
+46,537 46x30 [button] Details ›
+22,576 12x17 [] ●
+46,575 289x17 [] Some curves are made of short straight lines
+46,597 292x23 [] They look round when small and show their corners when large. Trace those letters again to get real curves.
+0,0 0x0 [] 31 letters
+0,0 0x0 [button] Open g in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ●
+0,0 0x0 [] Accents have nowhere to sit on some letters
+0,0 0x0 [] Mark once on each letter where its accent goes, and every accented letter builds itself.
+0,0 0x0 [] 52 letters
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Some points just miss the line they belong on
+0,0 0x0 [] They sit a hair above or below the baseline or the top of the letters. Move them onto it, or clearly off it.
+0,0 0x0 [] 244 letters
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Some points sit on a straight line and do nothing
+0,0 0x0 [] The letter looks the same without them. Tidy, in Draw, takes them out.
+0,0 0x0 [] 271 letters
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Some corners look like slips
+0,0 0x0 [] They are too slight for a corner and too sharp for a curve. Smooth them, or make them real corners.
+0,0 0x0 [] 289 letters
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Some lines are too short to see
+0,0 0x0 [] They are usually left over from tracing, and can show as specks. Tidy, in Draw, takes them out.
+0,0 0x0 [] 249 letters
+0,0 0x0 [button] Open A in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ◐
+0,0 0x0 [] Some lines are almost straight up or level, but not quite
+0,0 0x0 [] They look like they were meant to be. Set them straight, or lean them enough to see.
+0,0 0x0 [] 94 letters
+0,0 0x0 [button] Open B in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ✓
+0,0 0x0 [] Every letter has something drawn in it
+0,0 0x0 [] ✓
+0,0 0x0 [] No round letter stops exactly on its line
+0,0 0x0 [] ✓
+0,0 0x0 [] Every curve has a point at its widest and highest spots
+0,0 0x0 [] LINE SPACING
+0,0 0x0 [] ◐
+0,0 0x0 [] The space between lines of text needs setting
+0,0 0x0 [] As it is, lines may sit too close or too far apart, or differ from one program to the next.
+0,0 0x0 [button] Set the metrics in Font info ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ✓
+0,0 0x0 [] Letters take the room their shapes need
+0,0 0x0 [] WHERE IT CAME FROM
+0,0 0x0 [] ◐
+0,0 0x0 [] These outlines came out of a finished font file
+0,0 0x0 [] Google Fonts asks for the drawings a font was made from. Letters you draw or trace here count as yours.
+0,0 0x0 [] 337 letters
+0,0 0x0 [button] Rebuild the source from your drawings ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] THE NAME
+0,0 0x0 [] ✓
+0,0 0x0 [] The font's name is in order
+0,0 0x0 [] THE LICENCE
+0,0 0x0 [] ✓
+0,0 0x0 [] The font says who owns it and how it may be used
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with nothing to fix means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, how even the spacing is, terminal style, composite completeness or whether an italic was drawn rather than slanted. Those checks are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our own estimate on the item that uses it.
+15,552 67x57 [button] Font
+81,544 67x57 [button] Capture
+147,542 67x57 [button] Draw
+213,544 67x57 [button] Space
+279,552 67x57 [button] Finish
+70,492 110x44 [button] Check
+180,492 111x44 [button] Export
+11,501 48x48 [button] See it in words
+302,501 48x48 [button] Run again
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

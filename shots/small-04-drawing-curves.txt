@@ -1,0 +1,35 @@
+18,12 63x17 [] Hyle Deco
+18,31 243x13 [] Regular · 1.024 · Hyle Deco · saved in this browser
+316,4 44x44 [button] Menu
+18,56 324x64 [] Hamburgefonstiv
+18,138 324x23 [] Sphinx of black quartz, judge my vow.
+18,179 54x14 [] Latin · 221
+18,210 324x79 [button] 320 of 324 characters · 1 can be built now › Google Fonts asks for all 324. A font for your own use can have fewer.
+18,307 130x15 [] ● 36 with too many points
+164,307 114x15 [] ◐ 9 with a few to spare
+18,328 107x15 [] ✓ 7 as they should be
+18,349 324x30 [] Compared with the same letters in 30 Humanist sans fonts. That style, and where too many begins, are our own estimate.
+18,384 324x30 [] They work as they are. Fewer points only make a letter easier to change.
+18,428 86x15 [] Tidy these first
+18,449 50x68 [button] uni021A
+74,449 50x68 [button] uni0164
+130,449 50x70 [button] T
+186,449 50x70 [button] H
+242,449 50x68 [button] uni0126
+18,536 324x44 [button] Next in the Workbook: Choose a font to learn from Done when you say it is ›
+18,598 324x23 [button] Capture no photos of letters
+0,0 0x0 [button] Trace 36 letters with too many points
+0,0 0x0 [button] Check problems to put right
+0,0 0x0 [] 338 characters · 68,940 points · 0 curves
+15,552 67x57 [button] Font
+81,544 67x57 [button] Capture
+147,542 67x57 [button] Draw
+213,544 67x57 [button] Space
+279,552 67x57 [button] Finish
+70,494 67x44 [button] Overview
+137,491 55x44 [button] Letters
+192,492 62x44 [button] Weights
+250,495 44x44 [button] Info
+11,501 48x48 [button] See it in words
+302,501 48x48 [button] Save the font
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,38 @@
+18,12 105x17 [] Untitled in words
+18,31 121x13 [] The letters as they stand
+890,4 51x44 [button] Before
+941,4 40x44 [button] Now
+980,4 44x44 [button] Menu
+18,56 132x30 [button] Compare from here on ›
+164,64 193x14 [] Before is the font when you opened it.
+18,100 260x14 [] Not drawn yet, and left out: o a g i e v j x m u s l w d
+18,127 15x12 [] 64
+18,141 988x77 [] nnn ono nn again even jinx minimum noon unusual window
+18,232 15x12 [] 36
+18,245 988x43 [] nnn ono nn again even jinx minimum noon unusual window
+18,302 15x12 [] 24
+18,316 988x29 [] nnn ono nn again even jinx minimum noon unusual window
+18,359 15x12 [] 18
+18,372 988x22 [] nnn ono nn again even jinx minimum noon unusual window
+18,408 15x12 [] 14
+18,421 988x17 [] nnn ono nn again even jinx minimum noon unusual window
+18,452 15x12 [] 11
+18,466 988x13 [] nnn ono nn again even jinx minimum noon unusual window
+32,509 15x12 [] 36
+32,522 960x43 [] nnn ono nn again even jinx minimum noon unusual window
+32,577 15x12 [] 18
+32,591 960x22 [] nnn ono nn again even jinx minimum noon unusual window
+32,624 15x12 [] 14
+32,638 960x17 [] nnn ono nn again even jinx minimum noon unusual window
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,623 72x51 [button] Words
+431,618 71x51 [button] With n
+501,617 87x51 [button] Alphabet
+588,623 78x51 [button] Figures
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Save the font
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

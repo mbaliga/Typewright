@@ -1,0 +1,28 @@
+18,12 123x17 [] Hyle Deco · weights
+18,31 85x13 [] one weight so far
+776,4 44x44 [button] Menu
+18,62 464x117 [button] Regular, open, Hamburgefonstiv
+522,62 280x37 [] Draw a second weight and the font has every weight between the two.
+522,104 80x30 [button] Add a weight ›
+190,1061 89x68 [button] Font
+278,1050 89x68 [button] Capture
+366,1046 89x68 [button] Draw
+454,1050 89x68 [button] Space
+542,1061 89x68 [button] Finish
+257,994 89x51 [button] Overview
+346,989 76x51 [button] Letters
+422,990 83x51 [button] Weights
+505,996 58x51 [button] Info
+191,1003 55x55 [button] See it in words
+575,1003 55x55 [button] Add a weight
+398,465 230x51 [button] Bold 700 · START FROM REGULAR
+398,518 230x51 [button] Open a font file A .TTF OF THE SAME FONT
+398,570 230x51 [button] Open a drawing A UFO IN A .ZIP
+398,623 230x51 [button] Thin 100 · START FROM REGULAR
+398,675 230x51 [button] ExtraLight 200 · START FROM REGULAR
+398,728 230x51 [button] Light 300 · START FROM REGULAR
+398,780 230x51 [button] Medium 500 · START FROM REGULAR
+398,833 230x51 [button] SemiBold 600 · START FROM REGULAR
+398,885 230x51 [button] ExtraBold 800 · START FROM REGULAR
+398,938 230x51 [button] Black 900 · START FROM REGULAR
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

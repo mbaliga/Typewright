@@ -1,0 +1,32 @@
+18,12 57x17 [] New font
+18,31 150x13 [] You can change all of this later
+349,4 44x44 [button] Menu
+18,60 34x12 [] NAME
+18,83 357x24 [textbox] Untitled
+18,133 69x12 [] ALPHABETS
+18,152 53x21 [button] ● Latin
+83,152 104x21 [button] ○ Kana · preview
+198,152 136x21 [button] ○ Devanagari · preview
+18,181 110x21 [button] ○ Naskh · preview
+18,223 217x12 [] WHAT KIND OF LETTERS? · OPTIONAL
+18,243 37x18 [button] Serif
+59,243 66x18 [button] Sans serif
+143,243 73x18 [button] For reading
+219,243 84x18 [button] For headlines
+18,283 252x12 [] WHICH ARE YOURS MOST LIKE? · OPTIONAL
+18,302 96x18 [button] Geometric sans
+126,302 68x18 [button] Grotesque
+206,302 91x18 [button] Neo-grotesque
+18,328 93x18 [button] Humanist sans
+123,328 54x18 [button] Garalde
+188,328 75x18 [button] Transitional
+275,328 50x18 [button] Didone
+18,354 62x18 [button] Slab serif
+92,354 58x18 [button] Art deco
+162,354 69x18 [button] Blackletter
+243,354 58x18 [button] Not sure
+18,382 357x33 [] Candlepunch can also tell from your letters once there are enough, and asks you before it goes by that.
+18,437 196x12 [] A NOTE TO YOURSELF · OPTIONAL
+11,634 50x50 [button] Close
+332,634 50x50 [button] Create
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

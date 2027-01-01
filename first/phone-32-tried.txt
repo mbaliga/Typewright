@@ -1,0 +1,48 @@
+18,12 114x17 [] Export · First Light
+18,31 229x13 [] Save the font to use it, or get it ready to publish
+349,4 44x44 [button] Menu
+11,56 88x44 [button] Google Fonts
+99,56 82x44 [button] Own licence
+18,108 152x48 [button] Save the font file
+18,162 357x70 [] FirstLight-Regular.ttf was sent to your browser as a download. Where it goes is up to the browser. On a computer, open the file to install it, then pick the font by its name in any program. Save it again when you have changed a letter.
+18,257 273x17 [heading] A Google Fonts repository, exported as a zip
+18,288 357x33 [] Only for a font that goes on Google Fonts. The font file above works without any of this.
+18,336 14x17 [] fail
+44,337 301x15 [] Check has 1 thing to fix, and the licence is to choose
+44,354 106x30 [button] Fix them in Check ›
+44,390 299x14 [] ● GOOGLE FONTS TAKES ONLY THE OPEN FONT LICENSE
+44,405 331x32 [button] This font states no licence yet. Choose the Open Font License, or ship it under your own licence. Set it in Font info ›
+44,445 331x25 [] ● THE FONT DOES NOT YET SAY WHO OWNS IT AND HOW IT MAY BE USED
+44,471 331x32 [button] It needs a line with the year and the maker, and the name of its licence. Set it in Font info ›
+18,518 14x17 [] done
+44,519 205x15 [] No name clash among 242 families
+44,536 331x32 [] In our corpus; our own estimate · First Light · Regular · FirstLight-Regular
+18,583 14x17 [] fail
+44,584 271x15 [] Google Fonts takes only the Open Font License
+44,601 331x32 [] It lets anyone use, change and share your font. Yours states no licence yet
+44,635 181x28 [button] USE THE OPEN FONT LICENSE
+18,677 14x17 [] needs you
+44,678 108x15 [] Designer is not set
+44,695 323x14 [button] Google Fonts names the designer of every family · Font info ›
+18,724 14x17 [] needs you
+44,725 195x15 [] DESCRIPTION.en_us.html is short
+44,742 331x18 [] The draft is 199 bytes; Google Fonts' checker wants more than 200. Write your own.
+0,0 0x0 [] when you build
+0,0 0x0 [] Compiled on this device
+0,0 0x0 [] fontc 2.0.1 runs here when you build · nothing is sent
+0,0 0x0 [] The folder waits until Check has nothing to fix. 1 to go.
+0,0 0x0 [] WRITES TO ·
+0,0 0x0 [] A zip your browser downloads: first-light-gf.zip
+0,0 0x0 [] fonts/ttf/FirstLight-Regular.ttf sources/FirstLight-Regular.ufo DESCRIPTION.en_us.html METADATA.pb
+0,0 0x0 [button] Details · 5 still need you ›
+0,0 0x0 [] Candlepunch does not send the folder to GitHub. You push it yourself.
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 124x46 [button] Check
+196,624 125x46 [button] Export
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Export a zip
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

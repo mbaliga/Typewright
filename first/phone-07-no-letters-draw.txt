@@ -1,0 +1,14 @@
+0,0 393x760 [] Drawing: nothing open
+14,12 32x17 [] Draw
+14,31 150x13 [] Untitled · saved in this browser
+349,4 44x44 [button] Menu
+34,307 153x20 [heading] Draw your first letter
+34,333 326x15 [] Pick one and it opens here, with lines to draw it between.
+34,367 171x30 [button] Pick a letter and draw it here ›
+34,417 190x30 [button] Draw on paper, then add photos ›
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
