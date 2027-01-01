@@ -571,8 +571,7 @@ private fun SpaceContent(
                             short -> Modifier.fillMaxWidth().background(texture.canvas.toColor())
                             else -> Modifier.fillMaxWidth().background(texture.canvas.toColor()).wrapContentWidth()
                         },
-                    )
-                    .widthIn(max = (if (panel == null) DOCK_MAX_DP else CONTENT_MAX_DP).dp),
+                    ).widthIn(max = (if (panel == null) DOCK_MAX_DP else CONTENT_MAX_DP).dp),
         ) {
             val notice = state.notice ?: if (panel == null) lockNote(editor, glyphName, state) else readOnlyNote(state)
             if (notice != null) {
