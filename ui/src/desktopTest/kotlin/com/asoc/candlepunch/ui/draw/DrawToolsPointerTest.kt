@@ -94,29 +94,16 @@ class DrawToolsPointerTest {
             for (at in listOf(Vec2(150.0, 400.0), Vec2(150.0, 250.0), Vec2(300.0, 250.0), Vec2(300.0, 400.0), Vec2(150.0, 400.0))) click(at)
             assertEquals(1, glyph("a").contours.size)
             assertTrue(controller.editor.canBeDone)
+            // Ctrl goes down and comes up as on a keyboard: a release without a press never arrives, and a held Ctrl selects.
+            holdModifier(Key.CtrlLeft, down = true)
             key(Keys.Z, ctrl = true)
+            holdModifier(Key.CtrlLeft, down = false)
             assertEquals(0, glyph("a").contours.size)
             assertEquals(4, controller.penPoints.size, "the four points are there, open again")
             assertFalse(controller.editor.canBeDone, "nothing is in the letter, so there is nothing to mark as done")
-            holdModifier(Key.CtrlLeft, down = false)
-            frames(6)
-            val first = room.space().toScreen(controller.penPoints.first())
-            click(first)
-            val closed = glyph("a").contours.size
-            val after =
-                buildString {
-                    append("at $first, ${controller.penPoints.size} points open, $closed shapes, ")
-                    append("${controller.notice}, ${controller.activeTool}, ")
-                    append("overlay ${controller.overlayOpen}, done ${controller.editor.isLocked}")
-                    if (closed == 0) {
-                        click(Vec2(220.0, 330.0))
-                        append(", then ${controller.penPoints.size} after a click elsewhere")
-                        Thread.sleep(400)
-                        click(first)
-                        append(", then ${controller.penPoints.size} and ${glyph("a").contours.size} shapes after a later one")
-                    }
-                }
-            assertEquals(1, closed, "one click closes it again: $after")
+            frames(2)
+            click(room.space().toScreen(controller.penPoints.first()))
+            assertEquals(1, glyph("a").contours.size, "one click closes it again")
             key(Keys.Z, ctrl = true)
             key(Keys.Z, ctrl = true, shift = true)
             assertEquals(1, glyph("a").contours.size)
