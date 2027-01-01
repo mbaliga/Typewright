@@ -33,6 +33,7 @@ import com.asoc.candlepunch.project.OpenResult
 import com.asoc.candlepunch.project.ProjectLocation
 import com.asoc.candlepunch.project.ProjectWorkspace
 import com.asoc.candlepunch.project.RecentProject
+import com.asoc.candlepunch.project.letterCount
 import com.asoc.candlepunch.ui.brief.bodyStyle
 import com.asoc.candlepunch.ui.brief.monoStyle
 import com.asoc.candlepunch.ui.capture.LocalFileExporter
@@ -125,6 +126,14 @@ fun ProjectsScreen(
             .orEmpty()
             .sortedByDescending { it.lastOpened }
     val open = workspace?.current?.collectAsState()?.value
+    // The list keeps what it last counted; the open font is counted as it is now, as its own pages count it.
+    val openLetters =
+        open
+            ?.state
+            ?.collectAsState()
+            ?.value
+            ?.font
+            ?.letterCount()
     val openNewProject = com.asoc.candlepunch.ui.brief.LocalOpenNewProjectBrief.current
     val shared = LocalFontImport.current
     val own = if (shared == null) rememberFontImportController { onOpened(DeckSection.HOME) } else null
@@ -178,8 +187,10 @@ fun ProjectsScreen(
                 }
                 for (project in shown) {
                     val keptHere = workspace?.keepsItself(project.location) == true
+                    val isOpen = project.location == open?.store?.location
+                    val summary = project.summary?.let { if (isOpen && openLetters != null) it.copy(glyphs = openLetters) else it }
                     ProjectRow(
-                        project = project,
+                        project = project.copy(summary = summary),
                         now = now,
                         texture = texture,
                         onOpen = {

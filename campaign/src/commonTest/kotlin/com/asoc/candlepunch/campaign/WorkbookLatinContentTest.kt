@@ -38,21 +38,21 @@ class WorkbookLatinContentTest {
     }
 
     @Test
-    fun titlesMatchHandoffM5sOwnNumberedList() {
+    fun titlesAreTheTwelveStepsInPlainWords() {
         val expected =
             listOf(
-                "Choose your reference",
-                "Read it",
-                "Set metrics",
-                "Control characters",
-                "Derive the family",
+                "Choose a font to learn from",
+                "Look at it closely",
+                "Set the heights",
+                "The first four letters",
+                "The rest come from those four",
                 "The hard letters",
                 "Spacing",
                 "Kerning",
-                "Diacritics and anchors",
-                "Extend a script (optional)",
-                "Test",
-                "Ship",
+                "Accents",
+                "Another alphabet (optional)",
+                "Test it",
+                "Export it",
             )
         assertEquals(expected, tasks.map { it.title })
     }

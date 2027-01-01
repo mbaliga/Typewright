@@ -36,6 +36,7 @@ class FontWeightsTest {
         assertEquals(700, bold.ufo.fontInfo.weightClass)
         assertEquals(regular.ufo.glyphs, bold.ufo.glyphs)
         assertEquals(listOf("regular", "bold"), two.masters.map { it.id })
+        assertEquals(regular.ufo.glyphs.size, two.letterCount(), "a letter in two weights is one letter")
         assertEquals("regular", two.defaultMaster?.id)
         assertTrue(FontWeights.match(two.masters[0], two.masters[1]).blends)
         assertEquals(listOf(100, 200, 300, 500, 600, 800, 900), FontWeights.toAdd(two))

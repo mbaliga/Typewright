@@ -26,10 +26,10 @@ class LearnScreenStateTest {
     }
 
     @Test
-    fun tabLabelsMatchTheExplorersOwnButtonText() {
-        assertEquals("Lineages", LearnScreenTab.LINEAGES.label)
-        assertEquals("Overlay", LearnScreenTab.OVERLAY.label)
-        assertEquals("Lens", LearnScreenTab.LENS.label)
+    fun tabLabelsAreWordsThatNeedNoTeaching() {
+        assertEquals("Styles", LearnScreenTab.LINEAGES.label)
+        assertEquals("Compare", LearnScreenTab.OVERLAY.label)
+        assertEquals("Parts", LearnScreenTab.LENS.label)
         assertEquals("Scrapbook", LearnScreenTab.SCRAPBOOK.label)
     }
 
@@ -42,8 +42,8 @@ class LearnScreenStateTest {
     }
 
     @Test
-    fun subtitleMatchesTheExplorersOwnFixedT2Text() {
-        assertEquals("lineages · overlay · anatomy lens · scrapbook", LEARN_SCREEN_SUBTITLE)
+    fun subtitleSaysWhatThePageIsFor() {
+        assertEquals("How letters are built, and why", LEARN_SCREEN_SUBTITLE)
     }
 
     @Test

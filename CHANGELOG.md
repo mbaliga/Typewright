@@ -28,6 +28,8 @@ only" are built and compile-checked and wait for the owner to try them.
   does not fault a font for what its maker never chose.
 - The Workbook speaks of steps, of what to do and of whether it is done, and says how a step that is yours to judge gets marked.
 - A font file chosen where a zip was asked for opens as the font it is. Any other file is refused in plain words.
+- The list of fonts counts a letter once, however many weights it is drawn in, and the open font as it is now.
+- Learn's views are Styles, Compare, Parts and Scrapbook, and the twelve steps have names that need no teaching.
 - With no fonts yet, a wide page has what to begin with in its middle and not in its corner.
 
 ### Fixed

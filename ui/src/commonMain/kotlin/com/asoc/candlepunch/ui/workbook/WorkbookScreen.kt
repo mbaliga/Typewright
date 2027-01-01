@@ -503,9 +503,9 @@ private fun WorkbookDemonstrationSection(
     }
 }
 
-/** What a lesson scene is called to a person: its strand on the Learn page, then its own name ("Lineages · transitional"). */
+/** What a lesson scene is called to a person: its view on the Learn page, then its own name ("Styles · transitional"). */
 internal fun sceneName(sceneId: String): String {
-    val strand = sceneId.substringBefore('.').replaceFirstChar { it.uppercase() }
+    val strand = sceneId.substringBefore('.').let { if (it == "lineages") "Styles" else it.replaceFirstChar(Char::uppercase) }
     val name = sceneId.substringAfter('.', "").replace(Regex("^c\\d+-"), "").replace('-', ' ')
     return if (name.isEmpty()) strand else "$strand · $name"
 }

@@ -24,9 +24,9 @@ enum class LearnScreenTab(
     /** The explorer's own visible tab label (`#lnTabs button` text, exactly). */
     val label: String,
 ) {
-    LINEAGES("lin", "Lineages"),
-    OVERLAY("ov", "Overlay"),
-    LENS("lens", "Lens"),
+    LINEAGES("lin", "Styles"),
+    OVERLAY("ov", "Compare"),
+    LENS("lens", "Parts"),
     SCRAPBOOK("scrap", "Scrapbook"),
     ;
 
@@ -36,15 +36,8 @@ enum class LearnScreenTab(
     }
 }
 
-/**
- * `#s-learn`'s own header subtitle (`.t2`, `ui/candlepunch-explorer.html` line 752):
- * "lineages · overlay · anatomy lens · scrapbook". Fixed text, independent of which tab is
- * currently selected -- the explorer never changes it when a tab is tapped -- so this is a plain
- * constant rather than something derived per [LearnScreenTab] (whose own `label` for
- * [LearnScreenTab.LENS] is "Lens", not "anatomy lens": the subtitle uses the strand's full name,
- * the tab button uses its short one, and the explorer's own markup keeps the two independent).
- */
-const val LEARN_SCREEN_SUBTITLE: String = "lineages · overlay · anatomy lens · scrapbook"
+/** Under the page's title, whichever view is open: what the page is for. */
+const val LEARN_SCREEN_SUBTITLE: String = "How letters are built, and why"
 
 /**
  * [LearnScreen]'s own tab-selection state: which of the four tabs is showing. A plain class, not

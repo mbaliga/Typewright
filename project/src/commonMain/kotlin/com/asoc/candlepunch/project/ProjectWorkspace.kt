@@ -31,6 +31,9 @@ data class ProjectSummary(
     val styleClass: String?,
 )
 
+/** How many letters the font has, each counted once however many weights it is drawn in. */
+fun FontState.letterCount(): Int = masters.flatMapTo(HashSet()) { master -> master.ufo.glyphs.map { it.name } }.size
+
 /** One entry of `recent-projects.json`. */
 data class RecentProject(
     val location: ProjectLocation,
@@ -300,9 +303,8 @@ class ProjectWorkspace(
 
     private fun summaryOf(session: ProjectSession): ProjectSummary {
         val state = session.state.value
-        val glyphs = state.font.masters.sumOf { it.ufo.glyphs.size }
         val styleClass = state.meta.manifest.brief.styleClass.confirmed ?: state.meta.manifest.brief.styleClass.declared
-        return ProjectSummary(glyphs, outliers = runCatching { outlierCount(state) }.getOrNull(), styleClass = styleClass)
+        return ProjectSummary(state.font.letterCount(), outliers = runCatching { outlierCount(state) }.getOrNull(), styleClass = styleClass)
     }
 
     private fun withOpened(
