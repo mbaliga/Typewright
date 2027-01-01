@@ -1,0 +1,17 @@
+18,12 108x17 [] Untitled · weights
+18,31 85x13 [] one weight so far
+349,4 44x44 [button] Menu
+18,64 224x20 [heading] First one weight, then another
+18,90 357x35 [] Draw your letters once. Then draw them again bolder or lighter, and the font has every weight between the two.
+18,143 171x30 [button] Pick a letter and draw it here ›
+18,193 190x30 [button] Draw on paper, then add photos ›
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,626 75x46 [button] Overview
+147,622 62x46 [button] Letters
+209,623 69x46 [button] Weights
+277,628 44x46 [button] Info
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

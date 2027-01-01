@@ -1,0 +1,14 @@
+18,12 100x17 [] Export · Untitled
+349,4 44x44 [button] Menu
+18,56 142x20 [heading] No font to save yet
+18,82 357x35 [] With a letter or two drawn, you can save a font file here and type with it.
+18,136 171x30 [button] Pick a letter and draw it here ›
+18,186 190x30 [button] Draw on paper, then add photos ›
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,624 124x46 [button] Check
+196,624 125x46 [button] Export
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

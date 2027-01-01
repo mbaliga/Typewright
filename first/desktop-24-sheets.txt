@@ -1,0 +1,34 @@
+0,4 44x44 [button] Back
+44,12 112x16 [] Sheets to draw on
+44,30 223x13 [] Latin · 120 letters · with lines to draw between
+1396,4 44x44 [button] Menu
+14,55 113x16 [] For pen and paper
+14,74 415x15 [] 24 boxes a sheet, a letter to a box. Keep the four corner marks in the photo.
+14,92 179x30 [button] Save the sheets to print (PDF) ›
+14,464 43x12 [] 1 · A–X
+260,464 41x12 [] 2 · Y–v
+506,464 42x12 [] 3 · w–?
+752,464 39x12 [] 4 · #–·
+998,464 41x12 [] 5 · …–º
+14,488 31x38 [button] A4
+47,488 59x38 [button] LETTER
+124,488 95x38 [button] GUIDES LIGHT
+221,488 78x38 [button] NO GUIDES
+14,538 105x13 [] Goes to: a download
+14,577 204x16 [] For Illustrator, Figma or Inkscape
+14,601 873x15 [] One SVG file for each letter, with the lines to draw between. Draw filled shapes, then bring the files back with Add photos or scans, on the page before this one.
+14,624 112x30 [button] Save the SVG files ›
+14,680 12x18 [] ○
+36,680 358x15 [] The sheets are free for any use. What you draw on them is yours.
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,755 65x51 [button] Latin
+631,749 66x51 [button] Kana
+697,748 103x51 [button] Devanagari
+799,754 74x51 [button] Naskh
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Save as PDF
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

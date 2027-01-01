@@ -1,0 +1,64 @@
+2607,694 164x52 [] SPACE
+4741,694 167x52 [] LEARN
+1019,-100000 87x12 [] ASCENDER 984
+1010,-100000 96x12 [] CAP HEIGHT 700
+1025,162 81x12 [] X-HEIGHT 500
+1038,630 68x12 [] BASELINE 0
+1008,-100000 98x12 [] DESCENDER -292
+458,708 46x12 [] LEFT 46
+818,708 54x12 [] RIGHT 51
+0,0 1440x900 [] Drawing. n · 44 points
+18,17 87x12 [] CANDLEPUNCH
+121,15 82x16 [] Hyle Deco · n
+219,17 271x12 [] 44 points · not marked as done · saved in this browser
+1032,17 212x12 [] Ctrl K finds a command · ? shows the keys
+1260,1 60x44 [button] Weight: Bold. Press for Regular
+1336,1 44x44 [button] Undo
+1396,1 44x44 [button] Menu
+12,60 38x12 [] TOOLS
+0,76 210x30 [button] Select V
+0,106 210x30 [button] Pen P
+0,136 210x30 [button] Shapes S
+0,166 210x30 [button] Combine B
+0,196 210x30 [button] Stroke K
+0,226 210x30 [button] Measure M
+0,256 210x30 [button] Anchors A
+0,286 210x30 [button] Heights T
+0,316 210x30 [button] LAYERS · show
+12,354 155x15 [] Master
+167,355 31x12 [] editing
+12,384 131x15 [] Sketch
+143,385 55x12 [] none loaded
+12,414 131x15 [] Background
+143,415 55x12 [] none loaded
+12,854 164x28 [] ⇧ constrain · Alt break symmetry Space pan · Ctrl select
+1150,60 44x12 [] LETTER
+1150,78 55x12 [] ADVANCE
+1150,90 32x18 [] 469
+1223,78 29x12 [] LEFT
+1223,90 22x18 [] 46
+1285,78 36x12 [] RIGHT
+1285,90 22x18 [] 51
+1150,128 44x12 [] POINTS
+1150,140 22x18 [] 44
+1212,128 55x12 [] HANDLES
+1212,140 11x18 [] 0
+1150,174 272x31 [] Type a number, or = and a sum like =xheight+10, in a field. Drag sideways on a value to scrub it.
+224,46 67x30 [button] 10 to look at ›
+303,48 92x14 [] ● Too many points
+303,62 357x12 [] Most of 30 Humanist sans fonts have 16.5–22 · the style is our own estimate
+956,46 150x30 [] n: 44 against a box of 16.25 to 21.75, whiskers 12 to 50
+506,66 166x18 [heading] What should n be called?
+506,90 428x34 [] Type the character it is, like é, or a name, like a.alt. Its kerning and the letters built from it follow.
+506,138 428x23 [textbox] Character or name
+506,174 59x44 [button] Rename it
+585,174 49x44 [button] Not now
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,750 158x51 [button] Outline
+725,751 148x51 [button] Filled
+501,762 55x55 [button] Close
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

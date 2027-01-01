@@ -1,0 +1,19 @@
+18,12 49x16 [] Capture
+18,30 110x13 [] Untitled · 0 of 5 sheets
+1396,4 44x44 [button] Menu
+14,61 85x16 [] No sheets yet
+14,83 280x86 [] Print the sheets, draw a letter in each box with a dark pen, then add photos or scans of them, or drop the files here. One sheet is enough to begin. Letters in a sketchbook have to be copied onto a sheet: its corner marks are what is read.
+14,179 98x30 [button] Print the sheets ›
+14,215 127x30 [button] Add photos or scans ›
+334,61 1092x702 [button] 1 · A–X 2 · Y–v 3 · w–? 4 · #–· 5 · …–º
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,752 107x51 [button] Sheets
+673,748 102x51 [button] Boxes
+775,753 99x51 [button] Trace
+501,762 55x55 [button] See it in words
+884,762 55x55 [button] Add photos
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

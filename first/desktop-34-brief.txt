@@ -1,0 +1,22 @@
+0,4 44x44 [button] Back
+44,12 30x16 [] Brief
+44,30 54x13 [] Six ways in
+1396,4 44x44 [button] Menu
+523,65 226x20 [] Where would you like to start?
+523,89 330x50 [] What you say here decides which fonts yours is compared with, and what to draw first. Begin with what you already know.
+513,177 414x66 [button] Aa I know the style Deco, grotesk, a didone
+513,245 414x54 [button] 10:08 I know what it's for A watch face, an app, a sign
+513,301 414x70 [button] Aa I know fonts I like Up to three, by name
+513,373 414x66 [button] Aa I know the feeling Calm, loud, vintage
+513,441 414x65 [button] Aa I've drawn some letters Read what they already say
+513,508 414x75 [button] Aa I don't know yet Build it from first questions
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+567,753 96x51 [button] Ask
+663,748 102x51 [button] Brief
+765,752 108x51 [button] Guide
+501,762 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

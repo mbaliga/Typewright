@@ -1,0 +1,18 @@
+18,12 98x17 [] Untitled · letters
+18,31 150x13 [] Untitled · saved in this browser
+980,4 44x44 [button] Menu
+375,187 101x20 [heading] No letters yet
+375,213 275x15 [] Each letter you draw or photograph is kept here.
+375,247 171x30 [button] Pick a letter and draw it here ›
+375,297 190x30 [button] Draw on paper, then add photos ›
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 89x51 [button] Overview
+448,617 76x51 [button] Letters
+524,618 83x51 [button] Weights
+607,624 58x51 [button] Info
+677,631 55x55 [button] Add letters
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,18 @@
+18,12 82x17 [] Candlepunch
+18,31 83x13 [] Version 1.0.0-rc1
+316,4 44x44 [button] Menu
+18,56 280x58 [button] Hyle Deco 338 letters · ● 36 to tidy · edited 1 min ago only in this browser; save a copy to keep it safe
+298,63 44x44 [button] Delete Hyle Deco
+18,130 324x44 [button] Make a new font › Draw the letters here, or on paper and photograph them.
+18,174 324x44 [button] Open a font › A .ttf file. Its licence is checked before anything is imported.
+18,218 324x62 [button] Open a font from another editor (UFO, as a .zip) › Glyphs, RoboFont and FontForge can save these. Zip the folder first.
+18,279 324x44 [button] Open a Candlepunch project, as a .zip › One that isn't on this list, or a copy you saved.
+18,323 324x62 [button] Try the sample (Hyle Deco) › The font this app ships with, opened as a project of your own.
+18,385 324x44 [button] Save a copy of Hyle Deco › The whole project in one .zip.
+15,552 67x57 [button] Font
+81,544 67x57 [button] Capture
+147,542 67x57 [button] Draw
+213,544 67x57 [button] Space
+279,552 67x57 [button] Finish
+302,501 48x48 [button] New font
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,13 @@
+18,12 39x17 [] Space
+18,31 281x13 [] Drag a side of the letter, type its number, or press Suggest
+349,4 44x44 [button] Menu
+18,64 156x20 [heading] Nothing to space yet
+18,90 357x35 [] Here you set the room between letters. Draw an n and an o first: the others follow their rhythm.
+18,143 171x30 [button] Pick a letter and draw it here ›
+18,193 190x30 [button] Draw on paper, then add photos ›
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

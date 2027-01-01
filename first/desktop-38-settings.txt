@@ -1,0 +1,33 @@
+0,4 44x44 [button] Back
+44,12 52x16 [] Settings
+44,30 142x13 [] Every change applies at once
+1396,4 44x44 [button] Menu
+18,69 78x12 [] APPEARANCE
+18,93 44x16 [] Theme
+18,111 224x14 [] System is Paper by day and Black by night
+18,137 52x18 [button] System
+82,137 44x18 [button] Paper
+138,137 49x18 [button] Vellum
+199,137 60x18 [button] Blueprint
+271,137 42x18 [button] Black
+325,137 43x18 [button] White
+18,167 71x44 [button] Custom… ›
+18,223 69x16 [] UI text size
+18,251 42x18 [button] Small
+72,251 51x18 [button] Default
+135,251 43x18 [button] Large
+190,251 47x18 [button] Larger
+18,295 36x12 [] INPUT
+18,319 48x16 [] Haptics
+18,337 203x14 [] A tap or a tick on the deck, on a phone
+18,363 27x18 [button] On
+57,363 29x18 [button] Off
+18,407 111x12 [] ABOUT & LICENCES
+18,431 128x44 [button] About Candlepunch ›
+500,820 88x68 [button] Font
+587,809 88x68 [button] Capture
+676,806 88x68 [button] Draw
+764,809 88x68 [button] Space
+852,820 88x68 [button] Finish
+501,762 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

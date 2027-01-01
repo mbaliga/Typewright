@@ -1,0 +1,31 @@
+18,12 63x17 [] First Light
+18,31 207x13 [] Regular · First Light · saved in this browser
+980,4 44x44 [button] Menu
+18,62 90x180 [] n
+18,260 668x29 [] n
+726,62 41x14 [] Latin · 1
+726,93 280x79 [button] a to z: 1 of 26 · 3 of 324 characters › Google Fonts asks for all 324. A font for your own use can have fewer.
+726,190 280x30 [] Points not compared yet: there are too few letters to tell the style from; choose one in the Brief.
+726,237 280x59 [button] Next in the Workbook: Choose a font to learn from Done when you say it is ›
+726,314 280x44 [button] Capture no photos of letters
+726,358 280x44 [button] Trace nothing to go by yet
+726,402 280x44 [button] Check problems to put right
+726,464 151x13 [] 3 characters · 4 points · 0 curves
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,622 89x51 [button] Overview
+448,617 76x51 [button] Letters
+524,618 83x51 [button] Weights
+607,624 58x51 [button] Info
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Save the font
+784,48 230x51 [button] Brief WHAT THE FONT IS FOR, AND LIKE
+784,101 230x51 [button] Projects OPEN ANOTHER, OR START ONE
+784,153 230x51 [button] Learn HOW LETTERS ARE BUILT, AND WHY
+784,206 230x62 [button] Workbook TWELVE STEPS TO A FINISHED FONT
+784,270 230x51 [button] Settings THEME, TEXT SIZE, HAPTICS
+784,322 230x51 [button] Find a command EVERYTHING THERE IS, BY NAME
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,226 @@
+18,12 144x17 [] Check · Hyle Deco Bold
+18,31 386x26 [] Candlepunch's own checks, and Google Fonts' with Fontspector 1.10.4 in this browser
+404,4 60x44 [button] Weight: Bold. Press for Regular
+463,4 44x44 [button] Menu
+11,69 52x44 [button] Report
+63,69 50x44 [button] Points
+126,69 42x44 [button] Plain
+168,69 38x44 [button] Raw
+22,125 10x20 [] 3
+22,145 40x17 [] ● to fix
+82,125 10x20 [] 7
+82,145 64x17 [] ◐ to look at
+166,125 10x20 [] 6
+166,145 33x17 [] ✓ fine
+219,125 130x50 [] 16 checks of our own, the ones a reviewer looks at first on top
+22,195 312x12 [] GOOGLE FONTS' CHECKS · 2 TO FIX · 14 TO LOOK AT · 95 FINE
+22,233 82x12 [] THE DRAWING
+22,255 12x17 [] ●
+46,254 316x17 [] Some letters have far more points than they need
+46,276 439x33 [] Fewer points give a smoother letter that is easier to change. Trace them again, or tidy them in Draw.
+46,322 53x15 [] 36 letters
+117,314 198x30 [button] See each letter against other fonts ›
+332,314 46x30 [button] Details ›
+22,353 12x17 [] ●
+46,352 289x17 [] Some curves are made of short straight lines
+46,374 439x33 [] They look round when small and show their corners when large. Trace those letters again to get real curves.
+46,420 53x15 [] 31 letters
+117,412 91x30 [button] Open g in Draw ›
+226,412 46x30 [button] Details ›
+22,451 12x17 [] ●
+46,450 286x17 [] Accents have nowhere to sit on some letters
+46,472 439x33 [] Mark once on each letter where its accent goes, and every accented letter builds itself.
+46,518 53x15 [] 52 letters
+117,510 92x30 [button] Open A in Draw ›
+227,510 46x30 [button] Details ›
+22,549 12x17 [] ◐
+46,548 292x17 [] Some points just miss the line they belong on
+46,570 439x33 [] They sit a hair above or below the baseline or the top of the letters. Move them onto it, or clearly off it.
+46,616 60x15 [] 244 letters
+124,608 92x30 [button] Open A in Draw ›
+234,608 46x30 [button] Details ›
+22,647 12x17 [] ◐
+46,646 311x17 [] Some points sit on a straight line and do nothing
+46,668 384x15 [] The letter looks the same without them. Tidy, in Draw, takes them out.
+46,696 60x15 [] 271 letters
+124,688 92x30 [button] Open A in Draw ›
+234,688 46x30 [button] Details ›
+22,727 12x17 [] ◐
+46,726 180x17 [] Some corners look like slips
+46,748 439x33 [] They are too slight for a corner and too sharp for a curve. Smooth them, or make them real corners.
+46,794 60x15 [] 289 letters
+124,786 92x30 [button] Open A in Draw ›
+234,786 46x30 [button] Details ›
+22,825 12x17 [] ◐
+46,824 200x17 [] Some lines are too short to see
+46,846 439x33 [] They are usually left over from tracing, and can show as specks. Tidy, in Draw, takes them out.
+46,892 60x15 [] 249 letters
+124,884 92x30 [button] Open A in Draw ›
+234,884 46x30 [button] Details ›
+22,923 12x17 [] ◐
+46,922 353x17 [] Some lines are almost straight up or level, but not quite
+0,0 0x0 [] They look like they were meant to be. Set them straight, or lean them enough to see.
+0,0 0x0 [] 94 letters
+0,0 0x0 [button] Open B in Draw ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ✓
+0,0 0x0 [] Every letter has something drawn in it
+0,0 0x0 [] ✓
+0,0 0x0 [] No round letter stops exactly on its line
+0,0 0x0 [] ✓
+0,0 0x0 [] Every curve has a point at its widest and highest spots
+0,0 0x0 [] LINE SPACING
+0,0 0x0 [] ◐
+0,0 0x0 [] The space between lines of text needs setting
+0,0 0x0 [] As it is, lines may sit too close or too far apart, or differ from one program to the next.
+0,0 0x0 [button] Set the metrics in Font info ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] ✓
+0,0 0x0 [] Letters take the room their shapes need
+0,0 0x0 [] WHERE IT CAME FROM
+0,0 0x0 [] ◐
+0,0 0x0 [] These outlines came out of a finished font file
+0,0 0x0 [] Google Fonts asks for the drawings a font was made from. Letters you draw or trace here count as yours.
+0,0 0x0 [] 337 letters
+0,0 0x0 [button] Rebuild the source from your drawings ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] THE NAME
+0,0 0x0 [] ✓
+0,0 0x0 [] The font's name is in order
+0,0 0x0 [] THE LICENCE
+0,0 0x0 [] ✓
+0,0 0x0 [] The font says who owns it and how it may be used
+0,0 0x0 [] GOOGLE FONTS' CHECKS · FONTSPECTOR 1.10.4 IN THIS BROWSER
+0,0 0x0 [] Only for a font that goes on Google Fonts. Your own works without them.
+0,0 0x0 [] 202 checks · 2 to fix · 14 to look at · 95 fine · 84 skipped · 7 notes
+0,0 0x0 [] ●
+0,0 0x0 [] Shapes languages in all GF glyphsets.
+0,0 0x0 [] googlefonts/glyphsets/shape_languages
+0,0 0x0 [] TO FIX
+0,0 0x0 [] Failed language shaping: | Message                                                        | Languages         | |----------------------------------------------------------------|-------------------| | Mandatory orthography codepoints:                              | * nl_Latn (Dutch) | |   Shaper didn't attach uni0301 to J when shaping the text 'ÍJ́' |                   | |   Shaper didn't attach …
+0,0 0x0 [] ●
+0,0 0x0 [] Font has all mandatory 'name' table entries?
+0,0 0x0 [] googlefonts/name/mandatory_entries
+0,0 0x0 [] TO FIX
+0,0 0x0 [] Font lacks entry with nameId=9 (DESIGNER)
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure Fonts have 'ital' STAT axis.
+0,0 0x0 [] opentype/STAT/ital_axis
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Static font is missing the 'STAT' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] Check for codepoints not covered by METADATA subsets.
+0,0 0x0 [] googlefonts/metadata/unreachable_subsetting
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] HyleDeco-Bold.ttf: The following codepoints supported by the font are not covered by any subsets defined in the font's metadata file, and will never be served. You can solve this by either manually adding additional subset declarations to METADATA.pb, or by editing the glyphset definitions. * U+02D8 BREVE: try adding one of: yi, canadian-aboriginal * U+02D9 DOT ABOVE: try adding one of: yi, canad…
+0,0 0x0 [] ◐
+0,0 0x0 [] Check that OS/2 fsSelection WWS bit is set correctly.
+0,0 0x0 [] opentype/fsselection_wws
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.
+0,0 0x0 [] ◐
+0,0 0x0 [] Check accent of Lcaron, dcaron, lcaron, tcaron
+0,0 0x0 [] alt_caron
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] uni013E is decomposed and therefore could not be checked. Please check manually. uni0165 is decomposed and therefore could not be checked. Please check manually.
+0,0 0x0 [] ◐
+0,0 0x0 [] Check if each glyph has the recommended amount of contours.
+0,0 0x0 [] contour_count
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] This check inspects the glyph outlines and detects the total number of contours in each of them. The expected values are      inferred from the typical amounts of contours observed in a      large collection of reference font families. The divergences      listed below may simply indicate a significantly different      design on some of your glyphs. On the other hand, some of these      may flag a…
+0,0 0x0 [] ◐
+0,0 0x0 [] Check math signs have the same width.
+0,0 0x0 [] math_signs_width
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] The most common width is 470 among a set of 8  math glyphs. The following math glyphs have a different width, though: width=405: myst7 width=413: equal width=229: myst6, myst5 width=415: divide width=503: multiply
+0,0 0x0 [] ◐
+0,0 0x0 [] Check font contains no unreachable glyphs
+0,0 0x0 [] unreachable_glyphs
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] The following glyphs could not be reached by codepoint or substitution rules: * numbersign * less * greater * quotesingle * quotedbl * zero.tf * one.tf * two.tf * three.tf ... and 9 others
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure font has overlaps bit set correctly.
+0,0 0x0 [] overlaps_bit
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] The following glyphs have overlaps but the overlaps bit is not set: * uni0179 (U+0179) * uni0112 (U+0112) * uni00DB (U+00DB) * uni0170 (U+0170) * uni0119 (U+0119) * uni0174 (U+0174) * uni00D6 (U+00D6) * uni011A (U+011A) * uni0164 (U+0164) ... and 33 others
+0,0 0x0 [] ◐
+0,0 0x0 [] Font has correct separator glyphs?
+0,0 0x0 [] googlefonts/separator_glyphs
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Missing separator glyph U+2028 Missing separator glyph U+2029
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure soft_dotted characters lose their dot when combined with marks that replace the dot.
+0,0 0x0 [] soft_dotted
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] The dot of soft dotted characters used in orthographies _must_ disappear in the following strings: * i̊ * i̋ * į̂ * į́ * į̌ * į̄ * į̀ * į̃ * j́ ... and 4 othersThe dot of soft dotted characters _should_ disappear in other cases, for example: * ǐ * ĭ * i̇ * ĩ * į̊ * į̈ * į̆ * į̋ * į̇ ... and 6 others
+0,0 0x0 [] ◐
+0,0 0x0 [] Do outlines contain any jaggy segments?
+0,0 0x0 [] outline_jaggy_segments
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] The following glyphs have jaggy segments: * uni015F (U+015F): Line(Line { p0: (212.0, 1.0), p1: (198.0, 0.0) })/Line(Line { p0: (198.0, 0.0), p1: (217.0, 0.0) }) = 4.085616779974798 degrees
+0,0 0x0 [] ◐
+0,0 0x0 [] Do outlines contain any semi-vertical or semi-horizontal lines?
+0,0 0x0 [] outline_semi_vertical
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] The following glyphs have semi-vertical/semi-horizontal lines: * B (U+0042): Line(Line { p0: (229.0, 656.0), p1: (104.0, 655.0) }) (angle: -179.54 degrees, expected: -180.00 degrees) * B (U+0042): Line(Line { p0: (154.0, 46.0), p1: (293.0, 47.0) }) (angle: 0.41 degrees, expected: 0.00 degrees) * D (U+0044): Line(Line { p0: (105.0, 647.0), p1: (104.0, 46.0) }) (angle: -90.10 degrees, expected: -90…
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure fonts have ScriptLangTags declared on the 'meta' table.
+0,0 0x0 [] googlefonts/meta/script_lang_tags
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] This font file does not have a 'meta' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] Checking OS/2 achVendID.
+0,0 0x0 [] googlefonts/vendor_id
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] OS/2 VendorID value '????' is not yet recognized. If you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx
+0,0 0x0 [] NOTES · NOT PROBLEMS
+0,0 0x0 [] i
+0,0 0x0 [] Check for presence of an ARTICLE.en_us.html file
+0,0 0x0 [] googlefonts/description/has_article
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font doesn't have an ARTICLE.en_us.html file.
+0,0 0x0 [] i
+0,0 0x0 [] Check axis ordering on the STAT table.
+0,0 0x0 [] googlefonts/STAT/axis_order
+0,0 0x0 [] NOTE
+0,0 0x0 [] All of the fonts lack a STAT table.
+0,0 0x0 [] i
+0,0 0x0 [] Show hinting filesize impact.
+0,0 0x0 [] hinting_impact
+0,0 0x0 [] NOTE
+0,0 0x0 [] Hinting filesize impact:  |               | HyleDeco-Bold.ttf     |  |:------------- | ---------------:|  | Dehinted Size | 66332 |  | Hinted Size   | 66356   |  | Increase      | 24      |  | Change        | 0.0 %  |
+0,0 0x0 [] i
+0,0 0x0 [] Are there duplicate characters in the NAME table?
+0,0 0x0 [] name/repeating_characters
+0,0 0x0 [] NOTE
+0,0 0x0 [] Name table record 3/1/1033/COPYRIGHT_NOTICE has repeated characters `/`: `Copyright 2026 The Hyle Deco Project Authors (https://github.com/mbaliga/HyleDeco-gf)` Name table record 3/1/1033/UNIQUE_ID has repeated characters `?`: `1.024;????;HyleDeco-Bold` Name table record 3/1/1033/LICENSE_DESCRIPTION has repeated characters `/`: `This Font Software is licensed under the SIL Open Font License, Ver…
+0,0 0x0 [] i
+0,0 0x0 [] Font contains all required tables?
+0,0 0x0 [] required_tables
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font contains the following optional tables:     prep     GPOS     gasp
+0,0 0x0 [] i
+0,0 0x0 [] Font has old ttfautohint applied?
+0,0 0x0 [] googlefonts/old_ttfautohint
+0,0 0x0 [] NOTE
+0,0 0x0 [] Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 1.024;fontc 2.0.1
+0,0 0x0 [] i
+0,0 0x0 [] Is the Grid-fitting and Scan-conversion Procedure ('gasp') table set to optimize rendering?
+0,0 0x0 [] googlefonts/gasp
+0,0 0x0 [] NOTE
+0,0 0x0 [] These are the ppm ranges declared on the gasp table: | PPM <= 65535 | - Use grid-fitting                                    | |              | 	- Use grayscale rendering                            | |              | 	- Use gridfitting with ClearType symmetric smoothing | |              | 	- Use smoothing along multiple axes with ClearType®  | |--------------|--------------------------------------…
+0,0 0x0 [button] Show the 95 that passed ›
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with nothing to fix means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, how even the spacing is, terminal style, composite completeness or whether an italic was drawn rather than slanted. Those checks are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our own estimate on the item that uses it.
+33,861 89x68 [button] Font
+121,850 89x68 [button] Capture
+210,846 89x68 [button] Draw
+298,850 89x68 [button] Space
+386,861 89x68 [button] Finish
+100,791 153x51 [button] Check
+253,791 154x51 [button] Export
+35,803 55x55 [button] See it in words
+418,803 55x55 [button] Run again
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

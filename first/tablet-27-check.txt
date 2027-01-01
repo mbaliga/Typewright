@@ -1,0 +1,205 @@
+18,12 149x17 [] Check · Untitled Regular
+18,31 417x13 [] Candlepunch's own checks, and Google Fonts' with Fontspector 1.10.4 in this browser
+785,4 52x44 [button] Report
+837,4 50x44 [button] Points
+900,4 42x44 [button] Plain
+942,4 38x44 [button] Raw
+980,4 44x44 [button] Menu
+22,66 82x12 [] THE DRAWING
+22,88 12x17 [] ◐
+46,87 286x17 [] Accents have nowhere to sit on some letters
+46,109 477x15 [] Mark once on each letter where its accent goes, and every accented letter builds itself.
+46,137 39x15 [] 1 letter
+103,129 91x30 [button] Open n in Draw ›
+212,129 46x30 [button] Details ›
+22,168 12x17 [] ○
+46,167 263x15 [] The number of points: could not be checked yet
+46,186 636x33 [] The Brief does not name a style yet and too few letters are drawn to estimate one, so there are no fonts to compare the points with. Choose a style in the Brief.
+22,228 12x17 [] ○
+46,227 205x15 [] The curves: could not be checked yet
+46,247 565x15 [] None of the letters that are normally drawn with curves are in this font yet, so there is nothing to judge.
+22,270 12x17 [] ✓
+46,269 208x15 [] Every letter has something drawn in it
+22,296 12x17 [] ✓
+46,295 216x15 [] No round letter stops exactly on its line
+22,321 12x17 [] ✓
+46,320 233x15 [] Points sit on their lines, or clearly off them
+22,347 12x17 [] ✓
+46,346 301x15 [] Every curve has a point at its widest and highest spots
+22,372 12x17 [] ✓
+46,371 156x15 [] No point is there for nothing
+22,398 12x17 [] ✓
+46,397 141x15 [] Every corner looks meant
+22,423 12x17 [] ✓
+46,422 127x15 [] No stray specks of line
+22,449 12x17 [] ✓
+46,448 210x15 [] Upright and level lines are exactly that
+22,491 82x12 [] LINE SPACING
+22,514 12x17 [] ✓
+46,513 221x15 [] Letters take the room their shapes need
+22,539 12x17 [] ✓
+46,538 244x15 [] The space between lines suits Google Fonts
+22,582 130x12 [] WHERE IT CAME FROM
+22,604 12x17 [] ✓
+46,603 214x15 [] The outlines were drawn in this project
+22,647 61x12 [] THE NAME
+22,669 12x17 [] ●
+46,668 230x17 [] The font's name needs another look
+46,690 437x15 [] It may be missing, too long, taken, or written in a way Google Fonts turns down.
+46,710 152x30 [button] Set the names in Font info ›
+216,710 46x30 [button] Details ›
+22,766 77x3 [] THE LICENCE
+0,0 0x0 [] ●
+0,0 0x0 [] The font does not yet say who owns it and how it may be used
+0,0 0x0 [] It needs a line with the year and the maker, and the name of its licence.
+0,0 0x0 [button] Set the licence lines in Font info ›
+0,0 0x0 [button] Details ›
+0,0 0x0 [] GOOGLE FONTS' CHECKS · FONTSPECTOR 1.10.4 IN THIS BROWSER
+0,0 0x0 [] Only for a font that goes on Google Fonts. Your own works without them.
+0,0 0x0 [] 202 checks · 8 to fix · 10 to look at · 91 fine · 87 skipped · 6 notes
+0,0 0x0 [] ●
+0,0 0x0 [] Check Google Fonts glyph coverage.
+0,0 0x0 [] googlefonts/glyph_coverage
+0,0 0x0 [] TO FIX
+0,0 0x0 [] Untitled-Regular.ttf missing required codepoints: * 0x0021: EXCLAMATION MARK * 0x0022: QUOTATION MARK * 0x0023: NUMBER SIGN * 0x0024: DOLLAR SIGN * 0x0025: PERCENT SIGN * 0x0026: AMPERSAND * 0x0027: APOSTROPHE * 0x0028: LEFT PARENTHESIS * 0x0029: RIGHT PARENTHESIS ... and 307 others
+0,0 0x0 [] ●
+0,0 0x0 [] Checking correctness of monospaced metadata.
+0,0 0x0 [] opentype/monospace
+0,0 0x0 [] TO FIX
+0,0 0x0 [] The PANOSE numbers are incorrect for a monospaced font. Font is monospaced (common width = 250) but 1 glyphs (25.00%) have a different width. You should check the widths of: * n (1), width: 600
+0,0 0x0 [] ●
+0,0 0x0 [] Ensure the font supports case swapping for all its glyphs.
+0,0 0x0 [] case_mapping
+0,0 0x0 [] TO FIX
+0,0 0x0 [] Missing case-swapping counterpart for U+006E
+0,0 0x0 [] ●
+0,0 0x0 [] Are there duplicate characters in the NAME table?
+0,0 0x0 [] name/repeating_characters
+0,0 0x0 [] TO FIX
+0,0 0x0 [] Name table record 3/1/1033/UNIQUE_ID has repeated characters ` `: `0.000;    ;Untitled-Regular`
+0,0 0x0 [] ●
+0,0 0x0 [] Shapes languages in all GF glyphsets.
+0,0 0x0 [] googlefonts/glyphsets/shape_languages
+0,0 0x0 [] TO FIX
+0,0 0x0 [] No GF glyphset was found to be supported >80%, so language shaping support couldn't get checked.
+0,0 0x0 [] ●
+0,0 0x0 [] Font has all mandatory 'name' table entries?
+0,0 0x0 [] googlefonts/name/mandatory_entries
+0,0 0x0 [] TO FIX
+0,0 0x0 [] Font lacks entry with nameId=9 (DESIGNER)
+0,0 0x0 [] ●
+0,0 0x0 [] Version format is correct in 'name' table?
+0,0 0x0 [] googlefonts/name/version_format
+0,0 0x0 [] TO FIX
+0,0 0x0 [] The NameID.VERSION_STRING (nameID=5) value must follow the pattern "Version X.Y" with X.Y greater than or equal to 1.000. The "Version" prefix is a recommendation given by the OpenType spec. Current version string is: "Version 0.000;fontc 2.0.1"
+0,0 0x0 [] ●
+0,0 0x0 [] Ensure font can render its own name.
+0,0 0x0 [] googlefonts/render_own_name
+0,0 0x0 [] TO FIX
+0,0 0x0 [] .notdef glyphs were found when attempting to render Untitled
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure Fonts have 'ital' STAT axis.
+0,0 0x0 [] opentype/STAT/ital_axis
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Static font is missing the 'STAT' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] Check for codepoints not covered by METADATA subsets.
+0,0 0x0 [] googlefonts/metadata/unreachable_subsetting
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Untitled-Regular.ttf: The following codepoints supported by the font are not covered by any subsets defined in the font's metadata file, and will never be served. You can solve this by either manually adding additional subset declarations to METADATA.pb, or by editing the glyphset definitions. * U+0020 SPACE: try adding one of: anatolian-hieroglyphs, greek, lydian, miao, gurung-khema, osmanya, in…
+0,0 0x0 [] ◐
+0,0 0x0 [] Check that OS/2 fsSelection WWS bit is set correctly.
+0,0 0x0 [] opentype/fsselection_wws
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] OS/2 fsSelection WWS bit is not set, and the font does not have name IDs 21/22 (WWS Family/Subfamily). If the font's naming is WWS-conformant, the WWS bit should be set.
+0,0 0x0 [] ◐
+0,0 0x0 [] Checking OS/2 fsSelection value.
+0,0 0x0 [] opentype/xavgcharwidth
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] OS/2 xAvgCharWidth is 400 but it should be 450 which corresponds to the average of the widths of all glyphs in the font. This may indicate a problem with the font editor or the font compiler.
+0,0 0x0 [] ◐
+0,0 0x0 [] Does GPOS table have kerning information?
+0,0 0x0 [] gpos_kerning_info
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] GPOS table lacks kerning information.
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure indic fonts have the Indian Rupee Sign glyph.
+0,0 0x0 [] rupee
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Font is missing the Indian Rupee Sign glyph. Please add a glyph for Indian Rupee Sign (₹) at codepoint U+20B9.
+0,0 0x0 [] ◐
+0,0 0x0 [] Glyph names are all valid?
+0,0 0x0 [] valid_glyphnames
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Glyph 0x00A0 is called nbspace; must be named 'uni00A0'.
+0,0 0x0 [] ◐
+0,0 0x0 [] Font has correct separator glyphs?
+0,0 0x0 [] googlefonts/separator_glyphs
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] Missing separator glyph U+2028 Missing separator glyph U+2029
+0,0 0x0 [] ◐
+0,0 0x0 [] Ensure fonts have ScriptLangTags declared on the 'meta' table.
+0,0 0x0 [] googlefonts/meta/script_lang_tags
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] This font file does not have a 'meta' table.
+0,0 0x0 [] ◐
+0,0 0x0 [] Checking OS/2 achVendID.
+0,0 0x0 [] googlefonts/vendor_id
+0,0 0x0 [] TO LOOK AT
+0,0 0x0 [] OS/2 VendorID value '    ' is not yet recognized. If you registered it recently, then it's safe to ignore this warning message. Otherwise, you should set it to your own unique 4 character code, and register it with Microsoft at https://www.microsoft.com/typography/links/vendorlist.aspx
+0,0 0x0 [] NOTES · NOT PROBLEMS
+0,0 0x0 [] i
+0,0 0x0 [] Check for presence of an ARTICLE.en_us.html file
+0,0 0x0 [] googlefonts/description/has_article
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font doesn't have an ARTICLE.en_us.html file.
+0,0 0x0 [] i
+0,0 0x0 [] Check axis ordering on the STAT table.
+0,0 0x0 [] googlefonts/STAT/axis_order
+0,0 0x0 [] NOTE
+0,0 0x0 [] All of the fonts lack a STAT table.
+0,0 0x0 [] i
+0,0 0x0 [] Show hinting filesize impact.
+0,0 0x0 [] hinting_impact
+0,0 0x0 [] NOTE
+0,0 0x0 [] Hinting filesize impact:  |               | Untitled-Regular.ttf     |  |:------------- | ---------------:|  | Dehinted Size | 908 |  | Hinted Size   | 932   |  | Increase      | 24      |  | Change        | 2.6 %  |
+0,0 0x0 [] i
+0,0 0x0 [] Font contains all required tables?
+0,0 0x0 [] required_tables
+0,0 0x0 [] NOTE
+0,0 0x0 [] This font contains the following optional tables:     prep     gasp
+0,0 0x0 [] i
+0,0 0x0 [] Font has old ttfautohint applied?
+0,0 0x0 [] googlefonts/old_ttfautohint
+0,0 0x0 [] NOTE
+0,0 0x0 [] Could not detect which version of ttfautohint was used in this font. It is typically specified as a comment in the font version entries of the 'name' table. Such font version strings are currently: Version 0.000;fontc 2.0.1
+0,0 0x0 [] i
+0,0 0x0 [] Is the Grid-fitting and Scan-conversion Procedure ('gasp') table set to optimize rendering?
+0,0 0x0 [] googlefonts/gasp
+0,0 0x0 [] NOTE
+0,0 0x0 [] These are the ppm ranges declared on the gasp table: | PPM <= 65535 | - Use grid-fitting                                    | |              | 	- Use grayscale rendering                            | |              | 	- Use gridfitting with ClearType symmetric smoothing | |              | 	- Use smoothing along multiple axes with ClearType®  | |--------------|--------------------------------------…
+0,0 0x0 [button] Show the 91 that passed ›
+0,0 0x0 [] What these checks do not measure
+0,0 0x0 [] A report with nothing to fix means "will not break", not "is good". These checks read the numbers in your drawing and the tables of the compiled file; they cannot tell whether the spacing is even, the curves are smooth, the weights agree with each other, the design hangs together, or the letters are any good. Your eye, on a rendered proof, is the final gate.
+0,0 0x0 [] Candlepunch's own checks do not yet look at tangent continuity, stroke consistency, how even the spacing is, terminal style, composite completeness or whether an italic was drawn rather than slanted. Those checks are not built, so they are not in the count.
+0,0 0x0 [] Point counts are judged against real faces and say how many. Every other threshold is either a published rule or marked as our own estimate on the item that uses it.
+722,66 10x20 [] 2
+722,86 40x17 [] ● to fix
+782,66 10x20 [] 1
+782,86 64x17 [] ◐ to look at
+866,66 20x20 [] 11
+866,86 33x17 [] ✓ fine
+919,66 10x20 [] 2
+919,86 79x17 [] ○ not checked
+722,108 130x50 [] 16 checks of our own, the ones a reviewer looks at first on top
+722,179 280x23 [] GOOGLE FONTS' CHECKS · 8 TO FIX · 10 TO LOOK AT · 91 FINE
+292,689 89x68 [button] Font
+380,678 89x68 [button] Capture
+468,674 89x68 [button] Draw
+556,678 89x68 [button] Space
+644,689 89x68 [button] Finish
+359,619 153x51 [button] Check
+512,619 154x51 [button] Export
+293,631 55x55 [button] See it in words
+677,631 55x55 [button] Run again
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

@@ -1,0 +1,20 @@
+18,12 35x17 [] Trace
+18,31 105x13 [] From paper to outline
+570,4 60x44 [button] Weight: Bold. Press for Regular
+629,4 44x44 [button] Menu
+14,62 122x17 [] Nothing to trace yet
+14,86 280x52 [] Trace turns a letter you drew on paper into an outline you can change. Add photos of your sheets first, and their letters come here.
+14,146 157x30 [button] Add photos of your letters ›
+14,184 280x33 [] Letters drawn here, or opened from a font, are outlines already.
+14,225 131x30 [button] Change them in Draw ›
+334,72 325x163 [] A pen drawing of the letter o, and the same letter as an outline with eight points
+116,721 89x68 [button] Font
+204,710 89x68 [button] Capture
+293,706 89x68 [button] Draw
+381,710 89x68 [button] Space
+469,721 89x68 [button] Finish
+183,653 107x51 [button] Sheets
+290,649 102x51 [button] Boxes
+391,654 99x51 [button] Trace
+118,663 55x55 [button] See it in words
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

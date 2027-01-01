@@ -1,0 +1,11 @@
+18,12 82x17 [] Candlepunch
+18,31 83x13 [] Version 1.0.0-rc1
+808,4 44x44 [button] Menu
+216,93 86x18 [] No fonts yet.
+216,126 420x44 [button] Make a new font › Draw the letters here, or on paper and photograph them.
+216,170 420x44 [button] Open a font › A .ttf file. Its licence is checked before anything is imported.
+216,214 420x44 [button] Open a font from another editor (UFO, as a .zip) › Glyphs, RoboFont and FontForge can save these. Zip the folder first.
+216,258 420x44 [button] Open a Candlepunch project, as a .zip › One that isn't on this list, or a copy you saved.
+216,302 420x44 [button] Try the sample (Hyle Deco) › The font this app ships with, opened as a project of your own.
+566,316 48x48 [button] New font
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.

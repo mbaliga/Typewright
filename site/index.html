@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#EFE9DC" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#17150F" media="(prefers-color-scheme: dark)">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Candlepunch</title>
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icon-64.png" type="image/png">
+    <link rel="apple-touch-icon" href="icon-180.png">
+    <style>
+        :root { --ground: #EFE9DC; --ink: #17150F; }
+        @media (prefers-color-scheme: dark) { :root { --ground: #17150F; --ink: #EFE9DC; } }
+        /* The page itself never scrolls, bounces or zooms: the app takes every touch. */
+        html, body { margin: 0; height: 100%; background: var(--ground); color: var(--ink); overflow: hidden; overscroll-behavior: none; }
+        #candlepunch { position: fixed; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+        #opening { position: absolute; left: 24px; right: 24px; bottom: 24px; max-width: 34em; font: 400 15px/1.5 system-ui, sans-serif; }
+        #opening p { margin: 0 0 12px; }
+        #opening .bar { height: 1px; background: currentColor; transform-origin: left; transform: scaleX(0); transition: transform .2s linear; }
+        /* Only after the engine has stopped (opening.js): over the foot of the page, where nothing answers any more. */
+        #stopped { position: fixed; z-index: 9; left: 0; right: 0; bottom: 0; padding: 88px 24px max(24px, env(safe-area-inset-bottom)); font: 400 15px/1.5 system-ui, sans-serif; background: linear-gradient(transparent, var(--ground) 72px); }
+        #stopped p { margin: 0 0 14px; max-width: 34em; }
+        #stopped button { all: unset; box-sizing: border-box; min-height: 48px; padding: 0 20px; background: var(--ink); color: var(--ground); font-weight: 600; cursor: pointer; }
+        #stopped button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+    </style>
+</head>
+<body>
+    <!-- What is shown while the app downloads; the app replaces it when it draws its first page. -->
+    <div id="candlepunch"><div id="opening" role="status"><p id="opening-text">Candlepunch is opening</p><div class="bar"></div></div></div>
+    <noscript>Candlepunch needs JavaScript and WebAssembly.</noscript>
+    <!-- Runs first: makes navigator.language something Intl.Locale accepts (docs/OPEN_QUESTIONS.md item 13). -->
+    <script src="locale-guard.js"></script>
+    <script src="engine/engine-client.js"></script>
+    <script src="page-files.js"></script>
+    <script src="opening.js"></script>
+</body>
+</html>

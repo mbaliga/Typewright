@@ -1,0 +1,26 @@
+18,12 123x17 [] Hyle Deco · weights
+18,31 196x13 [] 2 weights, and everything between them
+290,4 60x44 [button] Weight: Bold. Press for Regular
+349,4 44x44 [button] Menu
+18,56 309x15 [] Bold is a copy of Regular for now. Draw it letter by letter.
+18,72 37x30 [button] Undo ›
+18,124 357x89 [button] Regular. Press to open it, Hamburgefonstiv
+18,235 357x96 [button] Bold, open, Hamburgefonstiv
+96,301 147x30 [button] Open the font on this one ›
+257,301 52x30 [button] Remove ›
+18,353 323x64 [] Hamburgefonstiv
+18,421 22x15 [] 550
+18,439 357x48 [] Weight between the drawn ones
+18,509 278x19 [] ○ Not drawn yet: every letter is still Regular's
+14,687 74x62 [button] Font
+87,678 74x62 [button] Capture
+160,675 74x62 [button] Draw
+233,678 74x62 [button] Space
+306,687 74x62 [button] Finish
+72,626 75x46 [button] Overview
+147,622 62x46 [button] Letters
+209,623 69x46 [button] Weights
+277,628 44x46 [button] Info
+11,634 50x50 [button] See it in words
+332,634 50x50 [button] Add a weight
+0,0 0x0 [] Candlepunch needs JavaScript and WebAssembly.
