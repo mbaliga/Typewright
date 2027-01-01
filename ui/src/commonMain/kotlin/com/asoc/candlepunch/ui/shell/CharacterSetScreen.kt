@@ -146,8 +146,8 @@ internal fun CharacterSetScreen(
                         }
                     }
                 }
-                items(coverage.ready, key = { "ready ${it.entry.name}" }) { built ->
-                    ProjectGlyphInBox(font, built.glyph, GLYPH_SP, texture.ink.toColor(), Modifier.fillMaxWidth().height(CELL_DP.dp))
+                items(coverage.ready, key = { "ready ${it.entry.name}" }) { ready ->
+                    ProjectGlyphInBox(font, ready.glyph, GLYPH_SP, texture.ink.toColor(), Modifier.fillMaxWidth().height(CELL_DP.dp))
                 }
             }
             if (coverage.toDraw.isNotEmpty()) {

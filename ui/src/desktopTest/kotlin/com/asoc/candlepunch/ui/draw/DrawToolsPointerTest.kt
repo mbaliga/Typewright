@@ -100,9 +100,23 @@ class DrawToolsPointerTest {
             assertFalse(controller.editor.canBeDone, "nothing is in the letter, so there is nothing to mark as done")
             holdModifier(Key.CtrlLeft, down = false)
             frames(6)
-            click(room.space().toScreen(controller.penPoints.first()))
-            val after = "${controller.penPoints.size} points open, ${controller.notice}, ${puck.currentTool}"
-            assertEquals(1, glyph("a").contours.size, "one click closes it again: $after")
+            val first = room.space().toScreen(controller.penPoints.first())
+            click(first)
+            val closed = glyph("a").contours.size
+            val after =
+                buildString {
+                    append("at $first, ${controller.penPoints.size} points open, $closed shapes, ")
+                    append("${controller.notice}, ${controller.activeTool}, ")
+                    append("overlay ${controller.overlayOpen}, done ${controller.editor.isLocked}")
+                    if (closed == 0) {
+                        click(Vec2(220.0, 330.0))
+                        append(", then ${controller.penPoints.size} after a click elsewhere")
+                        Thread.sleep(400)
+                        click(first)
+                        append(", then ${controller.penPoints.size} and ${glyph("a").contours.size} shapes after a later one")
+                    }
+                }
+            assertEquals(1, closed, "one click closes it again: $after")
             key(Keys.Z, ctrl = true)
             key(Keys.Z, ctrl = true, shift = true)
             assertEquals(1, glyph("a").contours.size)

@@ -233,7 +233,7 @@ fun DrawEmptyState(
                 return
             }
         }
-    Column(modifier = modifier.padding(horizontal = 36.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = modifier.padding(horizontal = 36.dp).widthIn(max = 380.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         BasicText(
             text = headline,
             style =
