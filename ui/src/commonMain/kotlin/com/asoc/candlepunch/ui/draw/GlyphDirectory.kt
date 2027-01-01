@@ -14,6 +14,9 @@ data class GlyphEntry(
 
     /** "U+006F", the primary code point as the header writes it, or null. */
     val unicodeLabel: String? get() = unicodes.firstOrNull()?.let { "U+" + it.toString(16).uppercase().padStart(4, '0') }
+
+    /** What the header adds about the character: its code point, except for a letter whose own name says which it is. */
+    val characterNote: String? get() = if (name.length == 1) null else unicodeLabel ?: "no character of its own"
 }
 
 /** Why a glyph matched a search, best first. */

@@ -364,7 +364,17 @@ async function newcomer(walk) {
     await walk.press('Check')
   })
   await look('ship', () => walk.press('Export'))
-  await look('tried', () => walk.press(/^Save the font file/))
+  // A font still called Untitled is asked for its name before it leaves, and is then told where it went.
+  await walk.step('name-asked', async () => {
+    await walk.press(/^Save the font file/)
+    if (!(await walk.find(/^What is your font called/, 30000))) throw new Error('nothing asks for the name')
+  })
+  await look('tried', async () => {
+    await walk.press('Font name')
+    await walk.page.keyboard.type('First Light')
+    await walk.press('Save it under this name')
+    if (!(await walk.find(/Open the file to install it/, 60000))) throw new Error('nothing says that the font was saved')
+  })
   await look('font-after', () => walk.press('Font'))
   await look('overview-after', async () => {
     // Font opens where it was left, which is at the letters to pick from.

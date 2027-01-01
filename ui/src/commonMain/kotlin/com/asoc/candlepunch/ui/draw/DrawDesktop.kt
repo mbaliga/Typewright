@@ -85,13 +85,17 @@ fun DesktopTopBar(
                 ),
         )
         if (glyph != null) {
-            val unicode = room.directory.entry(glyph.name)?.unicodeLabel ?: "no unicode"
+            val character = room.directory.entry(glyph.name)?.characterNote
             BasicText(
                 text =
                     room.controller?.modeLine
                         ?: (
-                            DrawSubject.glyphLine(glyph).substringAfter(" · ") + " · $unicode · " +
-                                (if (locked) "done" else "not marked as done") + " · " + projectLine.substringAfter(" · ")
+                            listOfNotNull(
+                                DrawSubject.glyphLine(glyph).substringAfter(" · "),
+                                character,
+                                if (locked) "done" else "not marked as done",
+                                projectLine.substringAfter(" · "),
+                            ).joinToString(" · ")
                         ),
                 style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
             )

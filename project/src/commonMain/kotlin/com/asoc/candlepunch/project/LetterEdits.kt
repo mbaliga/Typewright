@@ -109,7 +109,7 @@ object LetterEdits {
                 else -> " A reader gets it by typing ${unicodes.joinToString(", ") { characterOf(it) }}."
             }
         val left = if (name != letter.glyph) stillInFeatures(font, letter) else ""
-        return LetterEdit.Run(commands.singleOrNull() ?: Batch("Rename glyph", commands), to, "${letter.glyph} is $name now.$gets$left")
+        return LetterEdit.Run(commands.singleOrNull() ?: Batch("Rename a letter", commands), to, "${letter.glyph} is $name now.$gets$left")
     }
 
     /** What is left to do where the font's feature code names [letter], which a build would stop at; "" where it does not. */

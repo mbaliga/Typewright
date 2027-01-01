@@ -111,6 +111,9 @@ class GlyphSetEditsTest {
         val coverage = GlyphSetEdits.coverage(started.master.ufo, GoogleGlyphSet.LATIN_CORE)
         assertTrue(coverage.toDraw.any { it.entry.name == "thorn" }, "nothing is in it yet")
         assertNull(GlyphSetEdits.start(started.master, entry), "it is there already, to be opened")
+        assertEquals(210, SpaceGlyph.of(started.master.ufo)?.advanceWidth, "the space that nobody asks for came along")
+        val next = started.after(GlyphSetEdits.start(started.master, GlyphSetEntry("eth", 0xF0)))
+        assertEquals(listOf("n", "thorn", "space", "eth"), next.master.ufo.glyphs.map { it.name }, "and only once")
     }
 
     @Test

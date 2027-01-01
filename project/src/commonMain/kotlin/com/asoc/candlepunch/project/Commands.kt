@@ -119,14 +119,14 @@ data class AddGlyph(
     val glyph: Glyph,
     val index: Int? = null,
 ) : FontCommand {
-    override val label: String = "Add glyph"
+    override val label: String = "Add a letter"
 }
 
 /** Removes the glyph [glyph] names, from every weight. Refused if it is locked in one of them (§7.1). */
 data class RemoveGlyph(
     val glyph: GlyphRef,
 ) : FontCommand {
-    override val label: String = "Remove glyph"
+    override val label: String = "Remove a letter"
 }
 
 /** Renames [glyph] to [newName] in every weight: also renames kerning/group references and, if locked, moves the lock (always allowed, D2). */
@@ -134,7 +134,7 @@ data class RenameGlyph(
     val glyph: GlyphRef,
     val newName: String,
 ) : FontCommand {
-    override val label: String = "Rename glyph"
+    override val label: String = "Rename a letter"
 }
 
 /** Sets, or (null) removes, the kerning pair ([first], [second]) of [master]. */
@@ -198,7 +198,7 @@ data class Approve(
     val glyph: GlyphRef,
     val origin: ApprovalOrigin,
 ) : FontCommand {
-    override val label: String = "Approve"
+    override val label: String = "Mark as done"
 }
 
 /** Unlocks [glyph] for editing, opening a new unlock episode. */

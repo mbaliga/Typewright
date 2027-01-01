@@ -70,7 +70,8 @@ object GlyphSetEdits {
 
     /**
      * An empty glyph for [entry], as wide as the font's n, to be drawn in; null when the font has a glyph of that name already. A space has
-     * nothing to draw, so it is made the width a space suits, and the no-break space the width of the font's own space.
+     * nothing to draw, so it is made the width a space suits, and the no-break space the width of the font's own space. It comes along with the
+     * first letter of a font that has none, since nobody thinks to ask for it and words run together without it.
      */
     fun start(
         master: Master,
@@ -85,7 +86,10 @@ object GlyphSetEdits {
                 NO_BREAK_SPACE -> SpaceGlyph.of(master.ufo)?.advanceWidth ?: SpaceGlyph.suggestedWidth(master.ufo)
                 else -> model?.advanceWidth ?: (em * WIDTH_SHARE).toInt()
             }
-        return AddGlyph(master.id, Glyph(entry.name, width, emptyList(), unicodes = listOfNotNull(entry.codePoint)))
+        val letter = AddGlyph(master.id, Glyph(entry.name, width, emptyList(), unicodes = listOfNotNull(entry.codePoint)))
+        if (entry.codePoint == SpaceGlyph.CODE || SpaceGlyph.of(master.ufo) != null) return letter
+        val space = Glyph(SpaceGlyph.NAME, SpaceGlyph.suggestedWidth(master.ufo), emptyList(), unicodes = listOf(SpaceGlyph.CODE))
+        return Batch(letter.label, listOf(letter, AddGlyph(master.id, space)))
     }
 
     private val MODELS = listOf("n", "o", "H")

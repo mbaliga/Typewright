@@ -30,6 +30,7 @@ only" are built and compile-checked and wait for the owner to try them.
 - A font file chosen where a zip was asked for opens as the font it is. Any other file is refused in plain words.
 - The list of fonts counts a letter once, however many weights it is drawn in, and the open font as it is now.
 - Learn's views are Styles, Compare, Parts and Scrapbook, and the twelve steps have names that need no teaching.
+- The space between words comes along with a font's first letter, since nobody thinks to ask for it. Undo says "Add a letter" and not "Add glyph".
 - With no fonts yet, a wide page has what to begin with in its middle and not in its corner.
 
 ### Fixed

@@ -121,6 +121,9 @@ class GlyphDirectoryTest {
         assertEquals("U+006F", directory.entry("o")?.unicodeLabel)
         assertNull(directory.entry("a.alt")?.character)
         assertNull(directory.entry("a.alt")?.unicodeLabel)
+        assertNull(directory.entry("o")?.characterNote, "an o needs no number to say which letter it is")
+        assertEquals("U+1F600", directory.entry("emoji")?.characterNote)
+        assertEquals("no character of its own", directory.entry("a.alt")?.characterNote)
         assertEquals("U+1F600", directory.entry("emoji")?.unicodeLabel)
     }
 }
