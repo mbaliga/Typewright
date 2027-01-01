@@ -419,9 +419,9 @@ private fun SheetsView(
                 BasicText(
                     text =
                         if (items.isEmpty()) {
-                            "Print the sheets, draw a letter in each box, then add photos or scans of them" +
+                            "Print the sheets, draw a letter in each box with a dark pen, then add photos or scans of them" +
                                 (if (acceptsDrops) ", or drop the files here" else "") +
-                                ". Letters already in a sketchbook have to be copied onto a sheet first: its corner marks are what is read."
+                                ". One sheet is enough to begin. Letters in a sketchbook have to be copied onto a sheet: its corner marks are what is read."
                         } else {
                             "Add photos or scans of the sheets as you fill them" +
                                 (if (acceptsDrops) ", or drop the files here" else "") + ". Trace then turns them into letters."
@@ -434,6 +434,7 @@ private fun SheetsView(
             }
         },
         sideFirst = items.isEmpty(),
+        sideLeads = items.isEmpty(),
         horizontal = horizontal,
         spacing = 26.dp,
     )

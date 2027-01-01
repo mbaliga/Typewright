@@ -623,43 +623,38 @@ private fun Count(
     BasicText(text = text, style = Typography.mono(sizeSp = 11.0).copy(color = texture.muted.toColor(), letterSpacing = 0.sp))
 }
 
-/** A glyph's point count with the shape of its verdict: an outlier in an ink block, an above-the-box plain, in range quieter. */
+/** A letter's point count with the shape of its verdict. */
 @Composable
 private fun CountBadge(
     texture: CanvasTexture,
     cell: GlyphCell,
-    modifier: Modifier = Modifier,
 ) {
-    val points = groupThousands(cell.count.onCurveEquivalent)
-    val (text, outlier) =
-        when {
-            !cell.drawn -> "○" to false
-            cell.verdict == NodeEconomyVerdict.OUTLIER -> "$points ●" to true
-            cell.verdict == NodeEconomyVerdict.ABOVE -> "$points ◐" to false
-            cell.verdict == NodeEconomyVerdict.IN_RANGE -> "$points ✓" to false
-            else -> points to false
-        }
-    val base = if (outlier) texture.canvas.toColor() else texture.fg.toColor()
-    val color =
-        if (cell.verdict ==
-            NodeEconomyVerdict.IN_RANGE
-        ) {
-            base.copy(alpha = 0.6f)
-        } else if (cell.verdict == null) {
-            texture.muted.toColor()
-        } else {
-            base
-        }
     BasicText(
-        text = text,
-        style =
-            Typography
-                .mono(
-                    sizeSp = 9.5,
-                ).copy(color = color, fontWeight = if (outlier) FontWeight.SemiBold else FontWeight.Normal, letterSpacing = 0.sp),
-        modifier = modifier.then(if (outlier) Modifier.background(texture.ink.toColor()).padding(horizontal = 3.dp) else Modifier),
+        text = groupThousands(cell.count.onCurveEquivalent) + verdictMark(cell.verdict)?.let { " $it" }.orEmpty(),
+        style = Typography.mono(sizeSp = 9.5).copy(color = texture.fg.toColor(), letterSpacing = 0.sp),
     )
 }
+
+/** Under a letter in the grid: a shape only where there is something to do about it. How many points it has is told when it is held. */
+@Composable
+private fun VerdictMark(
+    texture: CanvasTexture,
+    cell: GlyphCell,
+) {
+    val text = if (cell.drawn) verdictMark(cell.verdict).takeIf { cell.verdict != NodeEconomyVerdict.IN_RANGE } else "○"
+    BasicText(
+        text = text.orEmpty(),
+        style = Typography.mono(sizeSp = 9.5).copy(color = texture.fg.toColor(), letterSpacing = 0.sp),
+    )
+}
+
+private fun verdictMark(verdict: NodeEconomyVerdict?): String? =
+    when (verdict) {
+        NodeEconomyVerdict.OUTLIER -> "●"
+        NodeEconomyVerdict.ABOVE -> "◐"
+        NodeEconomyVerdict.IN_RANGE -> "✓"
+        null -> null
+    }
 
 @OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
@@ -834,7 +829,7 @@ private fun GlyphGridCell(
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             ProjectGlyphInBox(font, cell.glyph, sizeSp, texture.ink.toColor(), Modifier.fillMaxSize())
         }
-        CountBadge(texture, cell)
+        VerdictMark(texture, cell)
     }
 }
 

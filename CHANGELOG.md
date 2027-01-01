@@ -10,6 +10,20 @@ only" are built and compile-checked and wait for the owner to try them.
 
 ## [Unreleased]
 
+### Changed: the way in, for somebody who has never made a font
+
+- **A new font asks for its name, and then says what comes first.** The page that does so never showed: the list of projects stayed over it, and it
+  came up later, under the Brief. Everything on it but the name is optional and in plain words.
+- **No page of a font without letters is a dead end.** Overview, Letters, Weights, Draw, Space, Check and Export each say what they are for and lead
+  to the two ways to begin: pick a letter and draw it, or draw on paper and add photos.
+- **An empty letter opens with the pen in hand** and a line that says how to draw with it. A new font has the heights of the printed sheets, so there
+  are lines to draw between. Draw has Undo on its page and not only in its menu.
+- **Export begins with the font file**, ready to install, and says what to do with it. Publishing on Google Fonts comes after it. The page was called Ship.
+- **The round buttons say what they do**, in a word over each.
+- Letters, and not glyphs, in the menus and messages; "done", and not approved; Shapes, Combine and Heights for the tools Primitives, Boolean and
+  Metrics; Boxes for the cells of a sheet. Keys are shown where there has been a sign of a keyboard. In a question before something is lost, the answer
+  that loses nothing is the bold one.
+
 ### Fixed
 
 - **An SVG comes in as it is drawn.** Rounded corners of a rectangle were squared, and hidden shapes were filled in. Corners stay round now, what is

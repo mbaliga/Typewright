@@ -51,7 +51,7 @@ jobs are Candlepunch's own. This section replaces the control deck of September;
 | Part | Its one job |
 |---|---|
 | Lower band | **Where you are in making the font.** Font · Capture · Draw · Space · Finish, always all five in sight, each an icon over its name. A place with work left carries its status: ● to refit, ○ not started, ✓ done. |
-| Upper band | **The views of the open place**, and nothing else: Capture · Trace, Check · Ship, Overview · Glyphs · Weights · Info. A page with no views has no upper band. |
+| Upper band | **The views of the open place**, and nothing else: Sheets · Boxes · Trace, Check · Export, Overview · Letters · Weights · Info. A page with no views has no upper band. |
 | Left button | **The font in real words** (§2.3), from any page and back again. While something unfinished is open it is the red **Close**. |
 | Right button | **The page's one main action**: save a font to try, add a sheet, accept, approve, suggest, run again, build. A page with none has no right button. |
 

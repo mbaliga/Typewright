@@ -91,7 +91,7 @@ fun DesktopTopBar(
                     room.controller?.modeLine
                         ?: (
                             DrawSubject.glyphLine(glyph).substringAfter(" · ") + " · $unicode · " +
-                                (if (locked) "done" else "not marked as done")
+                                (if (locked) "done" else "not marked as done") + " · " + projectLine.substringAfter(" · ")
                         ),
                 style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
             )
@@ -206,11 +206,13 @@ fun ToolRail(
         RailRow("Sketch", "none loaded", muted, muted)
         RailRow("Background", "none loaded", muted, muted)
         Box(modifier = Modifier.weight(1f))
-        BasicText(
-            text = "⇧ constrain · Alt break symmetry\nSpace pan · Ctrl select",
-            style = Typography.mono(sizeSp = 8.5).copy(color = muted, letterSpacing = 0.06.em, lineHeight = 15.sp),
-            modifier = Modifier.padding(start = 12.dp, end = 16.dp, bottom = 18.dp),
-        )
+        if (LocalShowsKeys.current) {
+            BasicText(
+                text = "⇧ constrain · Alt break symmetry\nSpace pan · Ctrl select",
+                style = Typography.mono(sizeSp = 8.5).copy(color = muted, letterSpacing = 0.06.em, lineHeight = 15.sp),
+                modifier = Modifier.padding(start = 12.dp, end = 16.dp, bottom = 18.dp),
+            )
+        }
     }
 }
 

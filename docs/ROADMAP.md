@@ -86,6 +86,18 @@ A box is ticked when the change is in and its checks pass.
 - [x] A traced letter goes to the glyph the font already has for its character, whatever that glyph is called.
 - [x] A zip that holds no project is turned away before anything of it is kept.
 
+## From the usability pass, 1 January 2027
+
+The app was walked from an empty list to a saved font, at the sizes of a phone, a tablet and a computer, by somebody who had never seen it.
+
+- [x] Making a new font shows the page that asks for its name, and ends on a page that says what comes first.
+- [x] Every page of a font without letters leads to the first letter, on screen or on paper.
+- [x] An empty letter opens with the pen in hand, a line on how to draw with it, and heights to draw between. Undo is on the page.
+- [x] Export begins with the font file to install, and says what to do with it. Google Fonts comes second.
+- [x] Words over the round buttons, and plain words for glyph, approve, cell, Ship, Primitives, Boolean and Metrics.
+- [x] The walk from nothing to a first font is part of the web job, so that it cannot break unseen.
+- [ ] The same walk by a person on a real phone.
+
 ## After that
 
 - Undo for one letter at a time, from a list.

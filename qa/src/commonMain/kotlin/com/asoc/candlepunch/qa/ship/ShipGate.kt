@@ -65,6 +65,13 @@ class ShipGate(
     /** How many of them Check found: the font's licence is Ship's own to ask about, since Check does not know where the font is going. */
     val checkFails: Int get() = blockers.count { it.id != NOT_OFL }
 
+    /** Check's page counts Google's own checks apart from Candlepunch's, so a number that holds both says so. */
+    private val googles: String
+        get() {
+            val theirs = blockers.count { it.source == BlockerSource.LAYER_ONE }
+            return if (theirs in 1 until checkFails) ", $theirs of them from Google's own checks" else ""
+        }
+
     private val onlyTheLicence: Boolean get() = checkRun && blocked && checkFails == 0
 
     /** The checklist's first line: `Check has 4 things to fix`, `Check has nothing to fix`, or `Check has not run yet`. */
@@ -75,7 +82,7 @@ class ShipGate(
             checkFails == 0 && toJudge.isNotEmpty() -> "Check found ${toJudge.size} things for you to judge"
             checkFails == 0 -> "Check has nothing to fix"
             checkFails == 1 -> "Check has 1 thing to fix"
-            else -> "Check has $checkFails things to fix"
+            else -> "Check has $checkFails things to fix$googles"
         }
 
     /** The ink block under the checklist while the build is stopped: `The folder waits until Check has nothing to fix. 4 to go.` */

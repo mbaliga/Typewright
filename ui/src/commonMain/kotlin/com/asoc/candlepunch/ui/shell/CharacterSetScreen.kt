@@ -57,7 +57,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The font against one of Google's glyph sets: how many of its characters it has, the ones that can be built now from what is drawn (all
- * of them in one press, as one undo step), and the ones only a hand can draw, the most useful first. A tap on one of those starts it and
+ * of them in one press, as one undo step), and the ones only a hand can draw, the alphabet first. A tap on one of those starts it and
  * opens it in Draw.
  */
 @Composable
@@ -136,13 +136,16 @@ internal fun CharacterSetScreen(
                 whole {
                     Column(modifier = Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Words(texture, "${coverage.toDraw.size} to draw", bold = true)
-                        Words(texture, "Press one to draw it. The ones that other letters are built from come first.", quiet = true)
+                        Words(texture, "Under some stands how many others can be built from it once it is drawn.", quiet = true)
                     }
                 }
-                items(coverage.toDraw, key = { "draw ${it.entry.name}" }) { missing ->
-                    MissingCell(texture, missing) {
-                        val there = master.ufo.glyphs.any { it.name == missing.entry.name }
-                        if (there || run(GlyphSetEdits.start(master, missing.entry))) onOpenGlyph(missing.entry.name)
+                for ((title, letters) in inGroups(coverage.toDraw)) {
+                    whole { Words(texture, title, Modifier.padding(top = 14.dp), bold = true) }
+                    items(letters, key = { "draw ${it.entry.name}" }) { missing ->
+                        MissingCell(texture, missing, named = title == REST) {
+                            val there = master.ufo.glyphs.any { it.name == missing.entry.name }
+                            if (there || run(GlyphSetEdits.start(master, missing.entry))) onOpenGlyph(missing.entry.name)
+                        }
                     }
                 }
             }
@@ -151,6 +154,22 @@ internal fun CharacterSetScreen(
             }
         }
     }
+}
+
+private const val REST = "Signs, accents and the rest"
+
+/**
+ * What is left to draw in the order a person looks for it: the alphabet, the capitals, the figures, and then the rest, where the ones that
+ * most others are built from come first. A group with nothing left in it is not there.
+ */
+internal fun inGroups(toDraw: List<ToDraw>): List<Pair<String, List<ToDraw>>> {
+    val groups = listOf("a to z" to 'a'.code..'z'.code, "A to Z" to 'A'.code..'Z'.code, "0 to 9" to '0'.code..'9'.code)
+    val known =
+        groups.map { (title, codes) ->
+            title to toDraw.filter { it.entry.codePoint in codes }.sortedBy { it.entry.codePoint }
+        }
+    val rest = toDraw.filter { missing -> groups.none { (_, codes) -> missing.entry.codePoint in codes } }
+    return (known + (REST to rest)).filter { (_, letters) -> letters.isNotEmpty() }
 }
 
 /** One line on Home that says how far the font is with the set Google asks for first, and opens [CharacterSetScreen]. */
@@ -304,6 +323,8 @@ private fun Bar(
 private fun MissingCell(
     texture: CanvasTexture,
     missing: ToDraw,
+    /** Whether its name is written under it, which helps where the character alone does not say what it is. */
+    named: Boolean,
     onDraw: () -> Unit,
 ) {
     val code = missing.entry.codePoint
@@ -326,12 +347,14 @@ private fun MissingCell(
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 26.sp, color = texture.muted.toColor()),
             )
         }
-        BasicText(
-            text = missing.entry.name,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = Typography.mono(sizeSp = 9.0).copy(color = texture.fg.toColor(), letterSpacing = 0.sp),
-        )
+        if (named) {
+            BasicText(
+                text = missing.entry.name,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = Typography.mono(sizeSp = 9.0).copy(color = texture.fg.toColor(), letterSpacing = 0.sp),
+            )
+        }
         if (waiting > 0) {
             BasicText(
                 text = "+$waiting",

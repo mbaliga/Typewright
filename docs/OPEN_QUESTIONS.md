@@ -4234,3 +4234,14 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     Owner: lead.
 292. **A letter that only stands elsewhere between its sides is still a copy.** The weights compare the drawing and leave the spacing out, so a
     Bold spaced by hand and never drawn still says so. Owner: lead.
+293. **The words on screen are a newcomer's, and the code and these documents keep the trade's.** Letter for glyph, done for approved, box for cell,
+    Export for Ship, Shapes, Combine and Heights for Primitives, Boolean and Metrics. A letter is called a letter also where it is a comma. Kerning,
+    Weights, Trace and the names of the checks stay, each with a line that says what it is. Owner: lead.
+294. **A new font starts with the heights of the printed Latin sheets** (700, 500 and -210 in an em of 1000), so that what is drawn on paper and on
+    screen is one size. They are a start and no measurement of anything, and Info changes them. Owner: lead.
+295. **A font with no letters shows two ways to begin and hides what cannot work yet**: the tools, the second weight, Suggest and the download. Hidden,
+    and not dimmed, because a first visit read dimmed things as things to be understood first. Owner: lead.
+296. **The word over a round button is always there**, on every visit. It could go once a person knows the button. It stays, because the button
+    does something else on each page. Not shown on a phone on its side, where there is no room over it. Owner: lead.
+297. **Keys are shown after the first move of a mouse, or a key held with Ctrl or Command.** A tablet with a keyboard and no mouse shows them only then.
+    Owner: lead.

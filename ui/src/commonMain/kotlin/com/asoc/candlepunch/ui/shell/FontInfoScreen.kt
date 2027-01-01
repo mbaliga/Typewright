@@ -453,7 +453,7 @@ private fun NameTable(
 ) {
     val rows = nameTablePreview(info)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Label(texture, "Name table")
+        Label(texture, "What other programs will read")
         if (rows.isEmpty()) {
             Muted(texture, "The font has no family name, so there are no names to write.")
         } else {
@@ -463,7 +463,7 @@ private fun NameTable(
                     style = Typography.mono(sizeSp = 11.0).copy(color = texture.fg.toColor(), lineHeight = 18.7.sp, letterSpacing = 0.sp),
                 )
             }
-            Muted(texture, "What the keys above say. This is a preview of the names a compiler would write, not a build.")
+            Muted(texture, "The names above, as they are written into the font file.")
         }
     }
 }

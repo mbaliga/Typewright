@@ -414,6 +414,7 @@ private fun NothingToTrace(
             }
         },
         sideFirst = true,
+        sideLeads = true,
         horizontal = 14.dp,
         spacing = 26.dp,
     )

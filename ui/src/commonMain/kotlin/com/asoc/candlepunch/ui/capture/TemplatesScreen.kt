@@ -300,7 +300,7 @@ internal fun SheetThumbnail(
                 )
             }
         }
-        BasicText("${sheet.index + 1} · ${sheet.range}".uppercase(), style = mono(muted, 9.0))
+        BasicText("${sheet.index + 1} · ${sheet.range}", style = mono(muted, 9.0))
     }
 }
 

@@ -34,6 +34,8 @@ internal fun TwoPanes(
     side: @Composable (wide: Boolean) -> Unit,
     modifier: Modifier = Modifier,
     sideFirst: Boolean = false,
+    /** Beside each other too, [side] is read first, and so stands on the left: it says what to do and [main] only shows it. */
+    sideLeads: Boolean = false,
     horizontal: Dp = 18.dp,
     spacing: Dp = 18.dp,
 ) {
@@ -41,6 +43,7 @@ internal fun TwoPanes(
     BoxWithConstraints(modifier.fillMaxSize()) {
         if (maxWidth >= TWO_PANES_DP.dp) {
             Row(Modifier.fillMaxSize().padding(horizontal = horizontal), horizontalArrangement = Arrangement.spacedBy(40.dp)) {
+                if (sideLeads) Aside(foot, spacing) { side(true) }
                 Column(
                     modifier =
                         Modifier
@@ -50,16 +53,7 @@ internal fun TwoPanes(
                             .padding(top = 6.dp, bottom = foot),
                     verticalArrangement = Arrangement.spacedBy(spacing),
                 ) { main(true) }
-                Column(
-                    modifier =
-                        Modifier
-                            .width(
-                                SIDE_DP.dp,
-                            ).fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
-                            .padding(top = 6.dp, bottom = foot),
-                    verticalArrangement = Arrangement.spacedBy(spacing),
-                ) { side(true) }
+                if (!sideLeads) Aside(foot, spacing) { side(true) }
             }
         } else {
             Column(
@@ -79,3 +73,19 @@ internal fun TwoPanes(
         }
     }
 }
+
+/** The smaller part beside the larger one, which scrolls by itself. */
+@Composable
+private fun Aside(
+    foot: Dp,
+    spacing: Dp,
+    content: @Composable () -> Unit,
+) = Column(
+    modifier =
+        Modifier
+            .width(SIDE_DP.dp)
+            .fillMaxHeight()
+            .verticalScroll(rememberScrollState())
+            .padding(top = 6.dp, bottom = foot),
+    verticalArrangement = Arrangement.spacedBy(spacing),
+) { content() }
