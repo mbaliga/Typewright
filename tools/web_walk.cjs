@@ -417,7 +417,7 @@ async function openFont(walk) {
   const font = process.env.WALK_FONT
   if (!font) return walk.press(/Try the sample/)
   const chosen = walk.page.waitForEvent('filechooser', { timeout: 15000 }).catch((error) => error)
-  await walk.press(/Import a font|Open a font|Import/)
+  await walk.press(/^Open a font( ›|$)/)
   const chooser = await chosen
   if (chooser instanceof Error) throw chooser
   await chooser.setFiles(font)

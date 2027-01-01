@@ -18,7 +18,7 @@ suspend fun readUfoZip(
         try {
             ProjectZip.read(bytes, inflate)
         } catch (e: IllegalArgumentException) {
-            return UfoFolderRead.Failed("“$name” couldn't be read as a .zip: ${e.message}.")
+            return UfoFolderRead.Failed("“$name” isn't a .zip that can be read. Choose a .zip of the font's .ufo folder.")
         }
     val metas = files.keys.filter { it.substringAfterLast('/') == "metainfo.plist" }.sortedBy { it.count { c -> c == '/' } }
     val meta = metas.firstOrNull() ?: return UfoFolderRead.Failed("There is no UFO in “$name”: nothing in it is a .ufo folder.")

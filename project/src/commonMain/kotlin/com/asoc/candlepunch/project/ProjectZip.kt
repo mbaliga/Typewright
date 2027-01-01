@@ -196,11 +196,11 @@ object ProjectZip {
             try {
                 read(bytes, inflate)
             } catch (e: IllegalArgumentException) {
-                throw IllegalArgumentException("that zip could not be read (${e.message}). Nothing of it was kept.", e)
+                throw IllegalArgumentException("that is not a .zip that can be read. Nothing of it was kept.", e)
             }
         require(PROJECT_RECORD in files || FormerName.PROJECT_RECORD in files) {
             val sources = files.keys.any { it.substringBefore('/').endsWith(UFO_SUFFIX, ignoreCase = true) }
-            val instead = if (sources) ", but a font source: open it as a UFO" else ""
+            val instead = if (sources) ", but a font from another editor, which has its own line in the list" else ""
             "that zip holds no Candlepunch project$instead. Nothing of it was kept."
         }
         return files

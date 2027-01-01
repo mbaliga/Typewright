@@ -42,6 +42,6 @@ class UfoZipTest {
             val none = assertIs<UfoFolderRead.Failed>(read(mapOf("a.txt" to byteArrayOf(1))))
             assertTrue("no UFO" in none.message, none.message)
             val notAZip = assertIs<UfoFolderRead.Failed>(readUfoZip("x.zip", byteArrayOf(1, 2, 3)) { it })
-            assertTrue("couldn't be read" in notAZip.message, notAZip.message)
+            assertTrue("isn't a .zip" in notAZip.message, notAZip.message)
         }
 }

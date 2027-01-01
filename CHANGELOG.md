@@ -27,6 +27,7 @@ only" are built and compile-checked and wait for the owner to try them.
 - An empty letter cannot be marked as done, unless it is a space. A new font starts with the room between lines that Google Fonts asks for, so Check
   does not fault a font for what its maker never chose.
 - The Workbook speaks of steps, of what to do and of whether it is done, and says how a step that is yours to judge gets marked.
+- A font file chosen where a zip was asked for opens as the font it is. Any other file is refused in plain words.
 - With no fonts yet, a wide page has what to begin with in its middle and not in its corner.
 
 ### Fixed

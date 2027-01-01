@@ -8,6 +8,7 @@ import com.asoc.candlepunch.qa.GlyphNodeEconomyResult
 import com.asoc.candlepunch.qa.corpus.NodeEconomyVerdict
 import com.asoc.candlepunch.qa.corpus.Quartiles
 import com.asoc.candlepunch.ui.imports.PickResult
+import com.asoc.candlepunch.ui.imports.isFontFile
 import com.asoc.candlepunch.ui.imports.pickResultFromBrowserAnswer
 import com.asoc.candlepunch.ui.shell.glyphsSubtitle
 import com.asoc.candlepunch.ui.shell.notJudgedReason
@@ -16,6 +17,7 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -31,6 +33,14 @@ class ProjectFormatTest {
         assertEquals("−1,234", groupThousands(-1234))
         assertEquals("−292", unitsText(-292))
         assertEquals("984", unitsText(984))
+    }
+
+    @Test
+    fun aFontFileIsKnownByItsFirstBytesSoOneChosenWhereAZipWasAskedForStillOpens() {
+        assertTrue(isFontFile(byteArrayOf(0, 1, 0, 0, 0, 12)))
+        for (start in listOf("OTTO", "true", "wOFF", "wOF2")) assertTrue(isFontFile(start.encodeToByteArray()), start)
+        assertFalse(isFontFile("PK\u0003\u0004".encodeToByteArray()), "a zip")
+        assertFalse(isFontFile(byteArrayOf(0, 1)))
     }
 
     @Test

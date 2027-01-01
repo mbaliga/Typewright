@@ -49,7 +49,7 @@ class ProjectZipTest {
             val photos = refusal(ProjectZip.write(zipOf("one.jpg" to "1", "two.jpg" to "2"), "Photos", deflate = null))
             assertEquals("that zip holds no Candlepunch project. Nothing of it was kept.", photos)
             val source = refusal(ProjectZip.write(zipOf("A.ufo/metainfo.plist" to "x", "read.me" to "y"), "Fonts", deflate = null))
-            assertTrue("open it as a UFO" in source, source)
+            assertTrue("a font from another editor" in source, source)
             assertTrue("could not be read" in refusal("not a zip at all, only text".encodeToByteArray()))
         }
 

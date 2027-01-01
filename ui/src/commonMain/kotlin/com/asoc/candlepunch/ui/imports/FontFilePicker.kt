@@ -174,16 +174,25 @@ val LocalFontFilePicker: ProvidableCompositionLocal<FontFilePicker> = staticComp
 /** Where imported projects are kept; the platform's own unless a screen or a test provides another. */
 val LocalImportDestination: ProvidableCompositionLocal<ImportDestination> = staticCompositionLocalOf { CurrentPlatformDestination }
 
-/** What a chosen `.zip` of a UFO's folder comes to ([readUfoZip]): the UFO, or why there is none in it. */
+/** What a chosen `.zip` of a UFO's folder comes to ([readUfoZip]): the UFO, or why there is none in it. A font file chosen by mistake is opened as the font it is. */
 suspend fun pickResultFromUfoZip(
     name: String,
     bytes: ByteArray,
     inflate: suspend (ByteArray) -> ByteArray,
-): PickResult =
-    when (val read = readUfoZip(name, bytes, inflate)) {
+): PickResult {
+    if (isFontFile(bytes)) return PickResult.Font(name, bytes)
+    return when (val read = readUfoZip(name, bytes, inflate)) {
         is UfoFolderRead.Read -> PickResult.Ufo(read.folder)
         is UfoFolderRead.Failed -> PickResult.Failed(read.message)
     }
+}
+
+/** Whether [bytes] begin as a font file does: TrueType, OpenType, a collection, WOFF or WOFF2. */
+internal fun isFontFile(bytes: ByteArray): Boolean {
+    if (bytes.size < 4) return false
+    val four = bytes.copyOf(4)
+    return four.contentEquals(byteArrayOf(0, 1, 0, 0)) || four.decodeToString() in setOf("true", "OTTO", "ttcf", "wOFF", "wOF2")
+}
 
 /** The largest font a browser file input's answer is decoded for; real fonts are far smaller. */
 const val MAX_PICKED_FONT_BYTES: Long = 128L * 1024 * 1024
