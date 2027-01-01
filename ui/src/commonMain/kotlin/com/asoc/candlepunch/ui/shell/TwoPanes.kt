@@ -85,7 +85,9 @@ private fun Aside(
         Modifier
             .width(SIDE_DP.dp)
             .fillMaxHeight()
+            // It ends above the bar and does not run on behind it, which would cover the left half of every line here.
+            .padding(bottom = foot)
             .verticalScroll(rememberScrollState())
-            .padding(top = 6.dp, bottom = foot),
+            .padding(top = 6.dp),
     verticalArrangement = Arrangement.spacedBy(spacing),
 ) { content() }

@@ -179,7 +179,7 @@ server.listen(0, '127.0.0.1', async () => {
     await safari.press(/Try the sample/)
     await safari.press(/^Import$/)
     step = 'accents'
-    await safari.press(/Latin Core: /)
+    await safari.press(/of \d+ characters/)
     await safari.press(/^Build (all|it)/)
     await safari.picture('02-built')
     await safari.press(/^Back$/)

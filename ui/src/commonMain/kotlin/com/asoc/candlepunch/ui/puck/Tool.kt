@@ -24,15 +24,17 @@ package com.asoc.candlepunch.ui.puck
 enum class Tool(
     val label: String,
     val shortcut: Char,
+    /** What it is for, in a few words, under its name in the list of tools. */
+    val note: String,
 ) {
-    SELECT("Select", 'V'),
-    PEN("Pen", 'P'),
-    PRIMITIVES("Shapes", 'S'),
-    BOOLEAN("Combine", 'B'),
-    STROKE("Stroke", 'K'),
-    MEASURE("Measure", 'M'),
-    ANCHORS("Anchors", 'A'),
-    METRICS("Heights", 'T'),
+    SELECT("Select", 'V', "Pick points and move them"),
+    PEN("Pen", 'P', "Draw an outline by points"),
+    PRIMITIVES("Shapes", 'S', "Squares, rounds and more"),
+    BOOLEAN("Combine", 'B', "Join or cut shapes"),
+    STROKE("Stroke", 'K', "Draw a line with a width"),
+    MEASURE("Measure", 'M', "Read a distance"),
+    ANCHORS("Anchors", 'A', "Where accents attach"),
+    METRICS("Heights", 'T', "The lines letters sit on"),
     ;
 
     companion object {

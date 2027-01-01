@@ -148,11 +148,11 @@ async function walkThrough(walk) {
   // The licence check is up: the right-hand circle takes the font in.
   if (!(await walk.step('home', async () => {
     if (process.env.WALK_FONT) await walk.press('Import')
-    if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('the font did not come up on Home')
+    if (!(await walk.find(/of \d+ characters/, 30000))) throw new Error('the font did not come up on Home')
   }))) return
   await walk.step('drawing-curves', () => walk.press(/^Turn its curves into/))
   await walk.step('character-set', async () => {
-    await walk.press(/Latin Core: /, 30000)
+    await walk.press(/of \d+ characters/, 30000)
     if (!(await walk.find(/^Build (all|it)/, 30000))) throw new Error('the character set did not come up')
   })
   await walk.step('built', () => walk.press(/^Build (all|it)/, 30000))
@@ -176,7 +176,7 @@ async function walkThrough(walk) {
   })
   await walk.step('words-left', async () => {
     await walk.press('See it in words')
-    if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('leaving the words did not go back to the overview')
+    if (!(await walk.find(/of \d+ characters/, 30000))) throw new Error('leaving the words did not go back to the overview')
   })
   await walk.step('glyphs', () => walk.press('Letters'))
   await walk.step('menu', () => walk.press('Menu'))
@@ -349,7 +349,10 @@ async function newcomer(walk) {
     await walk.picture('tools-open')
     await walk.press(/^SELECT/)
   })
-  await walk.step('approved', () => walk.press('Mark as done'))
+  await walk.step('approved', async () => {
+    await walk.press('Mark as done')
+    if (!(await walk.find(/^Draw another/, 5000))) throw new Error('nothing offers the next letter')
+  })
   await walk.step('draw-menu', () => walk.press('Menu'))
   await walk.pressAt(24, 330)
   await walk.step('words', () => walk.press('See it in words'))
@@ -371,9 +374,13 @@ async function newcomer(walk) {
   })
   await look('tried', async () => {
     await walk.press('Font name')
-    await walk.page.keyboard.type('First Light')
+    // As slow as a quick typist, and a breath before the button: the field takes what is typed a picture later.
+    await walk.page.keyboard.type('First Light', { delay: 60 })
+    await walk.page.waitForTimeout(600)
     await walk.press('Save it under this name')
-    if (!(await walk.find(/Open the file to install it/, 60000))) throw new Error('nothing says that the font was saved')
+    if (!(await walk.find(/open the file to install it/, 60000))) throw new Error('nothing says that the font was saved')
+    if (!(await walk.find(/^Export · First Light$/, 5000))) throw new Error('the page does not have the name that was typed')
+    if (!(await walk.find(/FirstLight-Regular\.ttf/, 5000))) throw new Error('the file does not have the name of the font')
   })
   await look('font-after', () => walk.press('Font'))
   await look('overview-after', async () => {
@@ -388,6 +395,7 @@ async function newcomer(walk) {
     await look(label, async () => {
       await walk.press('Menu')
       await walk.press(entry)
+      if (label === 'projects' && (await walk.find(/^Untitled$/, 1000))) throw new Error('the list keeps the old name')
     })
     if (label === 'settings') await walk.step('settings-left', () => walk.press('Back'))
   }

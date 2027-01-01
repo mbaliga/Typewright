@@ -1652,7 +1652,7 @@ class DrawController(
                     val n = penPath.anchors.size
                     val how =
                         if (byFinger) {
-                            "tap the first point to close · undo takes one back"
+                            "tap the first one to close"
                         } else {
                             "click the first point or press Enter to close · Esc drops it"
                         }

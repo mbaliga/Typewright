@@ -30,6 +30,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.geometry.Glyph
 import com.asoc.candlepunch.ui.shell.HeaderMark
+import com.asoc.candlepunch.ui.shell.LocalSectionNav
 import com.asoc.candlepunch.ui.shell.MenuMark
 import com.asoc.candlepunch.ui.shell.StartDrawing
 import com.asoc.candlepunch.ui.shell.shown
@@ -91,9 +93,10 @@ fun DrawHeader(
         else -> {
             title = DrawSubject.glyphLine(glyph)
             val character = room.directory.entry(glyph.name)?.characterNote
+            // The name is on every other page; where the drawing is kept is what someone in the middle of one wants to know.
             subtitle =
                 controller.modeLine
-                    ?: listOfNotNull(if (locked) "done" else "not marked as done", character, projectLine.substringBefore(" · "))
+                    ?: listOfNotNull(if (locked) "done" else "not marked as done", character, projectLine.substringAfterLast(" · "))
                         .joinToString(" · ")
         }
     }
@@ -222,7 +225,8 @@ fun DrawEmptyState(
             glyph != null && glyph.contours.isEmpty() && room.controller?.penPath?.isEmpty != false -> {
                 "Draw your ${letterOf(glyph)}" to
                     (if (penInHand) "Tap" else "Choose the pen, then tap") +
-                    " to place a corner, or press and drag to place a curve. Tap the first point again to close the shape."
+                    " to place a corner, or press and drag to place a curve. Go round the edge of the letter, not along its middle, " +
+                    "and tap the first point again to close the shape."
             }
 
             else -> {
@@ -255,9 +259,11 @@ fun DrawNoticeBar(
     modifier: Modifier = Modifier,
 ) {
     val notice = controller.notice ?: return
+    // A letter marked as done is followed by another one, which is offered where its being done is said.
+    val another = LocalSectionNav.current?.goToLetters?.takeIf { controller.editor.isLocked }
     if (notice is DrawNotice.Toast) {
         LaunchedEffect(notice) {
-            delay(TOAST_MS)
+            delay(if (another == null) TOAST_MS else OFFER_MS)
             if (controller.notice == notice) controller.notice = null
         }
     }
@@ -278,7 +284,21 @@ fun DrawNoticeBar(
                 BasicText(
                     text = notice.text,
                     style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = onInk),
+                    modifier = Modifier.weight(1f, fill = false),
                 )
+                if (another != null) {
+                    BasicText(
+                        text = "Draw another ›",
+                        style =
+                            TextStyle(
+                                fontFamily = FontFamily.Default,
+                                fontSize = 12.5.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                color = onInk,
+                            ),
+                        modifier = Modifier.clickable(role = Role.Button, onClick = another).padding(vertical = 8.dp, horizontal = 4.dp),
+                    )
+                }
             }
 
             is DrawNotice.Proposal -> {
@@ -344,5 +364,8 @@ fun DrawReadout(
 }
 
 private const val TOAST_MS = 3600L
+
+/** Long enough to read the line and press what it offers. */
+private const val OFFER_MS = 9000L
 private const val READOUT_HALF_WIDTH_DP = 90.0
 private const val READOUT_RISE_DP = 78.0

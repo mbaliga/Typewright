@@ -20,6 +20,7 @@ import com.asoc.candlepunch.compile.platformCompileBackend
 import com.asoc.candlepunch.project.ProjectSession
 import com.asoc.candlepunch.project.imports.LicenceKind
 import com.asoc.candlepunch.qa.report.oneWidthForAll
+import com.asoc.candlepunch.qa.ship.shipFontPath
 import com.asoc.candlepunch.ui.capture.ExportOutcome
 import com.asoc.candlepunch.ui.capture.FileExporter
 import com.asoc.candlepunch.ui.capture.LocalFileExporter
@@ -48,7 +49,7 @@ internal suspend fun saveTrialFont(
             is CompileResult.Failure -> return "The font was not built. ${result.reason}"
             is CompileResult.Success -> result.binaries.firstOrNull { it.format == subject.format } ?: result.binaries.firstOrNull()
         } ?: return "The compiler finished but wrote no font file."
-    val name = built.fileName.ifBlank { subject.check.binaryName }
+    val name = trialFileName(subject)
     val whole = if (subject.weights == null) "" else " It has every weight."
     val unspaced = if (oneWidthForAll(subject.check.inputs.project) == null) "" else NOT_SPACED
     val copies =
@@ -67,6 +68,15 @@ internal suspend fun saveTrialFont(
         is ExportOutcome.Failed -> "The font was built and not saved. ${outcome.message}"
     }
 }
+
+/**
+ * What the saved file is called: the name the font has now, not the one its folder was made with. `HyleDeco-Regular.ttf`, and
+ * `HyleDeco-Variable.ttf` for every weight in one, since the brackets that Google's repositories ask for read as a broken name anywhere else.
+ */
+internal fun trialFileName(subject: ShipSubject): String =
+    shipFontPath(subject.facts, subject.ufoFolderName, weights = subject.weights != null)
+        .substringAfterLast('/')
+        .replace("[wght]", "-Variable")
 
 /** Saving a font to try, from any page that offers it: whether this device can build one, what is happening, and what came of the last one. */
 @Stable

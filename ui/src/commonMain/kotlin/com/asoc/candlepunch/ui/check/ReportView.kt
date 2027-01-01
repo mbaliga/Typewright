@@ -391,6 +391,10 @@ private fun LayerOneSection(
     val heading = "Google Fonts' checks" + (run.runtime?.let { " · ${it.description}" } ?: "")
     BasicText(text = heading.uppercase(), style = labelStyle(muted))
     Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 8.dp)) {
+        BasicText(
+            text = "Only for a font that goes on Google Fonts. Your own works without them.",
+            style = sentenceStyle(muted, size = 12.0),
+        )
         when (state) {
             LayerOneState.NotRun -> {
                 BasicText(text = "Google Fonts' checks have not run on this drawing yet.", style = sentenceStyle(fg))

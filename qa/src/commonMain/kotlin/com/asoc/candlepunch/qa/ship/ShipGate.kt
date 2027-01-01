@@ -72,6 +72,9 @@ class ShipGate(
             return if (theirs in 1 until checkFails) ", $theirs of them from Google's own checks" else ""
         }
 
+    /** The licence is listed under the same line and not counted in it, so the line names it. */
+    private val andTheLicence: String get() = if (failCount > checkFails) ", and the licence is to choose" else ""
+
     private val onlyTheLicence: Boolean get() = checkRun && blocked && checkFails == 0
 
     /** The checklist's first line: `Check has 4 things to fix`, `Check has nothing to fix`, or `Check has not run yet`. */
@@ -81,8 +84,8 @@ class ShipGate(
             checkFails == 0 && toJudge.size == 1 -> "Check found 1 thing for you to judge"
             checkFails == 0 && toJudge.isNotEmpty() -> "Check found ${toJudge.size} things for you to judge"
             checkFails == 0 -> "Check has nothing to fix"
-            checkFails == 1 -> "Check has 1 thing to fix"
-            else -> "Check has $checkFails things to fix$googles"
+            checkFails == 1 -> "Check has 1 thing to fix$andTheLicence"
+            else -> "Check has $checkFails things to fix$googles$andTheLicence"
         }
 
     /** The ink block under the checklist while the build is stopped: `The folder waits until Check has nothing to fix. 4 to go.` */

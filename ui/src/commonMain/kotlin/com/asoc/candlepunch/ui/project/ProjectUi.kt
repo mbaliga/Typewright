@@ -153,10 +153,13 @@ fun rememberProjectWorkspace(): ProjectWorkspace {
     return remember { createProjectWorkspace(scope) }
 }
 
-/** [status] as the header's own mono slot shows it (docs/PROJECT_MODEL.md §13: "`<name> · saved/saving/in this tab only`"). */
-fun saveStatusWord(status: SaveStatus): String =
+/** [status] as the header's own mono slot shows it (docs/PROJECT_MODEL.md §13: "`<name> · saved/saving/in this tab only`"). [inBrowser] says that the browser alone keeps it, which goes when its data is cleared. */
+fun saveStatusWord(
+    status: SaveStatus,
+    inBrowser: Boolean = false,
+): String =
     when (status) {
-        is SaveStatus.Clean, is SaveStatus.Saved -> "saved"
+        is SaveStatus.Clean, is SaveStatus.Saved -> if (inBrowser) "saved in this browser" else "saved"
         is SaveStatus.Pending, is SaveStatus.Saving -> "saving"
         is SaveStatus.TabOnly -> "in this tab only"
         is SaveStatus.Failed -> "save failed"

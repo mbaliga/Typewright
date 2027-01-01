@@ -126,7 +126,7 @@ fun ProjectsScreen(
             .orEmpty()
             .sortedByDescending { it.lastOpened }
     val open = workspace?.current?.collectAsState()?.value
-    // The list keeps what it last counted; the open font is counted as it is now, as its own pages count it.
+    // The list keeps the name and the count it last saw; the open font goes by what it is now, as on its own pages.
     val openLetters =
         open
             ?.state
@@ -134,6 +134,14 @@ fun ProjectsScreen(
             ?.value
             ?.font
             ?.letterCount()
+    val openName =
+        open
+            ?.state
+            ?.collectAsState()
+            ?.value
+            ?.meta
+            ?.manifest
+            ?.name
     val openNewProject = com.asoc.candlepunch.ui.brief.LocalOpenNewProjectBrief.current
     val shared = LocalFontImport.current
     val own = if (shared == null) rememberFontImportController { onOpened(DeckSection.HOME) } else null
@@ -190,7 +198,7 @@ fun ProjectsScreen(
                     val isOpen = project.location == open?.store?.location
                     val summary = project.summary?.let { if (isOpen && openLetters != null) it.copy(glyphs = openLetters) else it }
                     ProjectRow(
-                        project = project.copy(summary = summary),
+                        project = project.copy(name = openName?.takeIf { isOpen } ?: project.name, summary = summary),
                         now = now,
                         texture = texture,
                         onOpen = {
@@ -229,14 +237,7 @@ fun ProjectsScreen(
                         fontImport,
                         openFolder,
                         onStartFromDrawings = ::create,
-                        copyOf =
-                            open
-                                ?.state
-                                ?.collectAsState()
-                                ?.value
-                                ?.meta
-                                ?.manifest
-                                ?.name,
+                        copyOf = openName,
                         onSaveCopy = { open?.let { session -> scope.launch { message = saveACopy(session, exporter) } } },
                     )
                 }

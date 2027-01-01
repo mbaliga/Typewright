@@ -14,8 +14,9 @@ import com.asoc.candlepunch.ui.project.saveStatusWord
  */
 @Composable
 fun projectStatusText(): String {
+    val workspace = LocalProjectWorkspace.current
     val session =
-        LocalProjectWorkspace.current
+        workspace
             ?.current
             ?.collectAsState()
             ?.value ?: return NO_PROJECT_STATUS
@@ -24,7 +25,7 @@ fun projectStatusText(): String {
             .collectAsState()
             .value.meta.manifest.name
     val status = session.saveStatus.collectAsState().value
-    return "$name · ${saveStatusWord(status)}"
+    return "$name · ${saveStatusWord(status, inBrowser = workspace.keepsItself(session.store.location))}"
 }
 
 /** The status line with no project open. */

@@ -142,6 +142,7 @@ internal fun ChecklistPage(
                 style = sentenceStyle(texture.fg.toColor(), size = 14.0, weight = FontWeight.SemiBold),
                 modifier = Modifier.semantics { heading() },
             )
+            if (sheet.platform.compiles) BasicText(text = ShipText.onlyToPublish(sheet.mode), style = sentenceStyle(muted, size = 12.5))
             if (wide) Waiting(texture, sheet, actions)
             for (item in main) ChecklistRow(texture, item, sheet, actions)
             if (wide) Details(texture, sheet, details, showDetails, actions)

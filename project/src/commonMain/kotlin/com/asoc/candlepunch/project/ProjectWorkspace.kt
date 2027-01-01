@@ -31,8 +31,17 @@ data class ProjectSummary(
     val styleClass: String?,
 )
 
-/** How many letters the font has, each counted once however many weights it is drawn in. */
-fun FontState.letterCount(): Int = masters.flatMapTo(HashSet()) { master -> master.ufo.glyphs.map { it.name } }.size
+/** How many letters the font has, each counted once however many weights it is drawn in. A space is none: it came by itself. */
+fun FontState.letterCount(): Int =
+    masters
+        .flatMapTo(HashSet()) { master ->
+            master.ufo.glyphs
+                .filter { glyph -> glyph.unicodes.none { it == SPACE || it == NO_BREAK_SPACE } }
+                .map { it.name }
+        }.size
+
+private const val SPACE = 0x20
+private const val NO_BREAK_SPACE = 0xA0
 
 /** One entry of `recent-projects.json`. */
 data class RecentProject(

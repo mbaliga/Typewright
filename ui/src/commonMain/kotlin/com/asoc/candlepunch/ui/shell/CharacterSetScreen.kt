@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,8 +45,10 @@ import com.asoc.candlepunch.core.font.glyphset.ToDraw
 import com.asoc.candlepunch.core.geometry.CurveFormat
 import com.asoc.candlepunch.project.EditResult
 import com.asoc.candlepunch.project.FontCommand
+import com.asoc.candlepunch.project.FontState
 import com.asoc.candlepunch.project.GlyphSetEdits
 import com.asoc.candlepunch.project.UseDrawingCurves
+import com.asoc.candlepunch.ui.capture.LinkText
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.project.ProjectGlyphInBox
@@ -70,6 +73,9 @@ internal fun CharacterSetScreen(
 ) {
     var set by remember { mutableStateOf(GoogleGlyphSet.LATIN_CORE) }
     var note by remember { mutableStateOf<String?>(null) }
+
+    // The font right after a build: for as long as it is the font there is, one press takes the build out again.
+    var built by remember { mutableStateOf<FontState?>(null) }
     val master = project.master
     val font = project.font
     val coverage = rememberCoverage(project, set)
@@ -109,7 +115,19 @@ internal fun CharacterSetScreen(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             whole { Heading(texture, set, coverage) { set = it } }
-            note?.let { text -> whole { Words(texture, text, bold = true) } }
+            note?.let { text ->
+                whole {
+                    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Words(texture, text, bold = true)
+                        if (built === project.state.font) {
+                            LinkText("Undo", texture, {
+                                project.session.undo()
+                                note = null
+                            })
+                        }
+                    }
+                }
+            }
             if (coverage.ready.isNotEmpty()) {
                 whole {
                     Column(modifier = Modifier.padding(top = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -122,8 +140,8 @@ internal fun CharacterSetScreen(
                         Press(texture, if (coverage.ready.size == 1) "Build it" else "Build all ${coverage.ready.size}") {
                             val count = coverage.ready.size
                             if (run(GlyphSetEdits.build(master, coverage.ready))) {
-                                note =
-                                    "$count built. Undo takes them out again in one step."
+                                note = "$count built."
+                                built = project.session.state.value.font
                             }
                         }
                     }
@@ -184,7 +202,7 @@ internal fun CharacterSetLine(
         Words(texture, characterSetSummary(coverage), bold = true)
         Bar(texture, coverage, Modifier.padding(vertical = 6.dp))
         if (coverage.toDraw.isNotEmpty()) {
-            Words(texture, "These are the characters Google Fonts asks for. A font for your own use can have fewer.", quiet = true)
+            Words(texture, "Google Fonts asks for all ${coverage.total}. $OWN_USE", quiet = true)
         }
     }
 }
@@ -227,16 +245,14 @@ internal fun DrawingCurvesLine(
     }
 }
 
-/** "Latin Core: 164 of 324 · 142 can be built now · 18 to draw ›". */
+/** "a to z: 3 of 26 · 5 of 324 characters ›", and once the alphabet is whole "164 of 324 characters · 142 can be built now ›". */
 internal fun characterSetSummary(coverage: GlyphSetCoverage): String =
     listOfNotNull(
-        "${coverage.set.title}: ${coverage.present.size} of ${coverage.total}",
+        alphabetLeft(coverage)?.let { (title, there) -> "$title: $there of $ALPHABET" },
+        "${coverage.present.size} of ${coverage.total} characters",
         coverage.ready.size
             .takeIf { it > 0 }
             ?.let { "$it can be built now" },
-        coverage.toDraw.size
-            .takeIf { it > 0 }
-            ?.let { "$it to draw" },
     ).joinToString(" · ") + " ›"
 
 /** The coverage of the font as it stands, worked out off the frame that asks for it; null until it is known. */
@@ -288,9 +304,10 @@ private fun Heading(
                 }
             }
         }
-        Words(texture, set.covers, quiet = true)
+        // The alphabet first, which is what someone who wants a font to write with is after; the whole set once that is there.
+        val next = alphabetLeft(coverage)
         BasicText(
-            text = "${coverage.present.size} of ${coverage.total}",
+            text = next?.let { (_, drawn) -> "$drawn of $ALPHABET" } ?: "${coverage.present.size} of ${coverage.total}",
             style =
                 TextStyle(
                     fontFamily = FontFamily.Default,
@@ -299,9 +316,24 @@ private fun Heading(
                     color = texture.ink.toColor(),
                 ),
         )
+        if (next != null) Words(texture, "${next.first}. ${ofTheSet(coverage)}", bold = true)
         Bar(texture, coverage)
+        Words(texture, set.covers, quiet = true)
+        if (coverage.toDraw.isNotEmpty()) Words(texture, OWN_USE, quiet = true)
     }
 }
+
+private const val ALPHABET = 26
+private const val OWN_USE = "A font for your own use can have fewer."
+
+/** The alphabet that is not whole yet, small letters before capitals, and how many of its letters are there; null once both are. */
+internal fun alphabetLeft(coverage: GlyphSetCoverage): Pair<String, Int>? =
+    listOf("a to z" to 'a'.code..'z'.code, "A to Z" to 'A'.code..'Z'.code)
+        .map { (title, codes) -> title to coverage.present.count { it.codePoint in codes } }
+        .firstOrNull { (_, there) -> there < ALPHABET }
+
+private fun ofTheSet(coverage: GlyphSetCoverage): String =
+    "${coverage.present.size} of the ${coverage.total} characters of ${coverage.set.title}"
 
 /** What the font has in solid ink, what can be built in half of it, and the rest open: told by how full it is, not by a colour. */
 @Composable

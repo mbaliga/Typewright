@@ -17,7 +17,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.ui.shell.LocalShowsKeys
 import com.asoc.candlepunch.ui.toIntOffset
@@ -56,6 +59,7 @@ fun UnfoldedToolList(
             val current = index == normalizedIndex
             GlassListRow(
                 label = tool.label.uppercase(),
+                note = tool.note,
                 shortcut = tool.shortcut.toString().takeIf { showsKeys },
                 current = current,
                 hasIcon = true,
@@ -76,6 +80,8 @@ fun UnfoldedToolList(
 internal data class GlassListRow(
     val label: String,
     val shortcut: String? = null,
+    /** Said under [label] where there is height for it in every row. */
+    val note: String? = null,
     val current: Boolean = false,
     val hasIcon: Boolean = false,
     val icon: @Composable () -> Unit = {},
@@ -111,14 +117,17 @@ internal fun GlassList(
     val ink = texture.ink.toColor()
     val canvas = texture.canvas.toColor()
     val muted = texture.muted.toColor()
-    val rowWidthDp = 140.0
+    val noted = rows.all { it.note != null } && canvasSizeDp.y >= rows.size * NOTED_ROW_DP + ROOM_AROUND_DP
+    val rowWidthDp = if (noted) 206.0 else 140.0
+    val rowHeightDp = if (noted) NOTED_ROW_DP else ROW_HEIGHT_DP
     // "beside the puck (on the side with room)": the side opposite the edge the puck is pinned to.
     val listLeftDp =
         when (pin.edge) {
             PuckEdge.RIGHT -> pin.center.x - PuckGestureDefaults.PUCK_DIAMETER_DP / 2.0 - SpacingTokens.GUTTER_DP - rowWidthDp
             PuckEdge.LEFT -> pin.center.x + PuckGestureDefaults.PUCK_DIAMETER_DP / 2.0 + SpacingTokens.GUTTER_DP
         }
-    val listTopDp = pin.center.y - (rows.size * ROW_HEIGHT_DP) / 2.0
+    val heightDp = rows.size * rowHeightDp
+    val listTopDp = (pin.center.y - heightDp / 2.0).coerceAtMost(canvasSizeDp.y - heightDp - EDGE_DP).coerceAtLeast(EDGE_DP)
 
     Box(
         modifier =
@@ -132,7 +141,7 @@ internal fun GlassList(
                 Row(
                     modifier =
                         Modifier
-                            .height(ROW_HEIGHT_DP.dp)
+                            .height(rowHeightDp.dp)
                             .width(rowWidthDp.dp)
                             .background(if (row.current) ink else canvas)
                             .selectable(selected = row.current, role = Role.RadioButton) { onSelect(index) }
@@ -140,11 +149,24 @@ internal fun GlassList(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (row.hasIcon) row.icon()
-                    BasicText(
-                        text = row.label,
-                        style = Typography.mono(sizeSp = 9.5).copy(color = if (row.current) canvas else ink),
-                        modifier = Modifier.padding(start = if (row.hasIcon) 8.dp else 0.dp).weight(1f),
-                    )
+                    Column(Modifier.padding(start = if (row.hasIcon) 10.dp else 0.dp).weight(1f)) {
+                        BasicText(
+                            text = row.label,
+                            style = Typography.mono(sizeSp = 9.5).copy(color = if (row.current) canvas else ink),
+                        )
+                        if (noted) {
+                            BasicText(
+                                text = row.note.orEmpty(),
+                                style =
+                                    TextStyle(
+                                        fontFamily = FontFamily.Default,
+                                        fontSize = 11.5.sp,
+                                        color = if (row.current) canvas.copy(alpha = 0.8f) else muted,
+                                    ),
+                                maxLines = 1,
+                            )
+                        }
+                    }
                     if (row.shortcut != null) {
                         BasicText(
                             text = row.shortcut,
@@ -158,3 +180,8 @@ internal fun GlassList(
 }
 
 private const val ROW_HEIGHT_DP = 32.0
+private const val NOTED_ROW_DP = 44.0
+
+/** What the header, the deck and a little of the letter take; with less than this left over, the names stand alone. */
+private const val ROOM_AROUND_DP = 240.0
+private const val EDGE_DP = 8.0

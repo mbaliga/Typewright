@@ -91,7 +91,7 @@ fun DesktopTopBar(
                     room.controller?.modeLine
                         ?: (
                             listOfNotNull(
-                                DrawSubject.glyphLine(glyph).substringAfter(" · "),
+                                DrawSubject.glyphLine(glyph).substringAfter(" · ", "").ifEmpty { null },
                                 character,
                                 if (locked) "done" else "not marked as done",
                                 projectLine.substringAfter(" · "),

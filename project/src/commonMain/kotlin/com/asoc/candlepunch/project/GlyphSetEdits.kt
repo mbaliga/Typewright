@@ -71,7 +71,7 @@ object GlyphSetEdits {
     /**
      * An empty glyph for [entry], as wide as the font's n, to be drawn in; null when the font has a glyph of that name already. A space has
      * nothing to draw, so it is made the width a space suits, and the no-break space the width of the font's own space. It comes along with the
-     * first letter of a font that has none, since nobody thinks to ask for it and words run together without it.
+     * first letter of a font that has none, since nobody thinks to ask for it and words run together without it, and brings its no-break twin.
      */
     fun start(
         master: Master,
@@ -89,11 +89,14 @@ object GlyphSetEdits {
         val letter = AddGlyph(master.id, Glyph(entry.name, width, emptyList(), unicodes = listOfNotNull(entry.codePoint)))
         if (entry.codePoint == SpaceGlyph.CODE || SpaceGlyph.of(master.ufo) != null) return letter
         val space = Glyph(SpaceGlyph.NAME, SpaceGlyph.suggestedWidth(master.ufo), emptyList(), unicodes = listOf(SpaceGlyph.CODE))
-        return Batch(letter.label, listOf(letter, AddGlyph(master.id, space)))
+        val twin = Glyph(NO_BREAK_SPACE_NAME, space.advanceWidth, emptyList(), unicodes = listOf(NO_BREAK_SPACE))
+        val there = master.ufo.glyphs.any { it.name == twin.name || NO_BREAK_SPACE in it.unicodes } || entry.codePoint == NO_BREAK_SPACE
+        return Batch(letter.label, listOfNotNull(letter, AddGlyph(master.id, space), AddGlyph(master.id, twin).takeIf { !there }))
     }
 
     private val MODELS = listOf("n", "o", "H")
     private const val NO_BREAK_SPACE = 0xA0
+    private const val NO_BREAK_SPACE_NAME = "nbspace"
     private const val DEFAULT_EM = 1000
     private const val X_HEIGHT_SHARE = 0.5
     private const val CAP_HEIGHT_SHARE = 0.7

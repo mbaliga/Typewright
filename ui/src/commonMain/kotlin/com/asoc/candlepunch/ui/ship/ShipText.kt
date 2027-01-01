@@ -22,6 +22,14 @@ object ShipText {
     /** The mono line under the page's title: the two things the page is for. */
     const val PAGE_LINE: String = "Save the font to use it, or get it ready to publish"
 
+    /** Under that line: what is below is not needed for a font of one's own, which the button above it has already given. */
+    fun onlyToPublish(mode: ShipMode): String =
+        if (mode == ShipMode.GOOGLE_FONTS) {
+            "Only for a font that goes on Google Fonts. The font file above works without any of this."
+        } else {
+            "Only for a font you publish yourself. The font file above works without any of this."
+        }
+
     /** The line over the checklist: what the folder is and how it leaves the app here. */
     fun subtitle(
         mode: ShipMode,
@@ -41,7 +49,7 @@ object ShipText {
 
     /** Under it once a file has been saved: what to do with it. */
     const val TRIAL_NEXT =
-        "Open the file to install it, then pick the font by its name in any program. Save it again when you have changed a letter."
+        "On a computer, open the file to install it, then pick the font by its name in any program. Save it again when you have changed a letter."
 
     /** The building page's line: where the work happens, and that nothing leaves. */
     fun buildingSubtitle(

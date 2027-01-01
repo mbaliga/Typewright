@@ -157,7 +157,12 @@ fun DrawEconomyStrip(
     val state by session.state.collectAsState()
     val glyph = state.font.glyph(controller.editor.ref) ?: return
     val style = rememberDrawStyle(session)
-    val strip = remember(glyph, style) { EconomyStrip.of(glyph, style, ProjectDataPacks.corpus) }
+    val strip =
+        if (glyph.contours.isEmpty() && !controller.penPath.isEmpty) {
+            EconomyStrip.Unjudged("${glyph.name} · the shape is still open")
+        } else {
+            remember(glyph, style) { EconomyStrip.of(glyph, style, ProjectDataPacks.corpus) }
+        }
     val muted = texture.muted.toColor()
     val fg = texture.fg.toColor()
     var narrow by remember { mutableStateOf(false) }

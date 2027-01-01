@@ -112,9 +112,11 @@ class GlyphSetEditsTest {
         assertTrue(coverage.toDraw.any { it.entry.name == "thorn" }, "nothing is in it yet")
         assertNull(GlyphSetEdits.start(started.master, entry), "it is there already, to be opened")
         assertEquals(210, SpaceGlyph.of(started.master.ufo)?.advanceWidth, "the space that nobody asks for came along")
+        assertTrue(coverage.ready.none { it.entry.name == "nbspace" }, "and its twin, so that no empty box waits to be built")
+        assertEquals(2, started.letterCount(), "neither is a letter the person made")
         val next = started.after(GlyphSetEdits.start(started.master, GlyphSetEntry("eth", 0xF0)))
         assertEquals(
-            listOf("n", "thorn", "space", "eth"),
+            listOf("n", "thorn", "space", "nbspace", "eth"),
             next.master.ufo.glyphs
                 .map { it.name },
             "and only once",

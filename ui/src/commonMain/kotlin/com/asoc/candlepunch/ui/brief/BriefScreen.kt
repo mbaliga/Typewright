@@ -1035,11 +1035,11 @@ private fun DoorList(
 ) {
     Prompt(
         prompt = "Where would you like to start?",
-        why = "Start from what you already know. Every door ends at the same brief; they differ in what is asked first.",
+        why = "What you say here decides which fonts yours is compared with, and what to draw first. Begin with what you already know.",
         texture = texture,
     )
     if (!state.ethos.isEmpty) {
-        Small(text = "Your answers so far carry over: a door skips what is already answered.", texture = texture)
+        Small(text = "Your answers so far carry over, and are not asked again.", texture = texture)
         ButtonRow { ActionLink(label = "Start over", texture = texture, onClick = onStartOver) }
     }
     Spacer(modifier = Modifier.height(10.dp))

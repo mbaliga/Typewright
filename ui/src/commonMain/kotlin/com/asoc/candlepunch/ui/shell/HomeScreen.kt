@@ -218,7 +218,7 @@ fun HomeScreen(
                     "Draw your first letter",
                     "A few letters already make a font you can save and type with. Add the rest in any order.",
                 ) {
-                    LinkText("Be taken through it in twelve steps", texture, onOpenWorkbook, Modifier.fingerHigh())
+                    LinkText("Learn it in twelve steps", texture, onOpenWorkbook, Modifier.fingerHigh())
                     startedEmpty(project.session.openReport.unreadable)?.let {
                         BasicText(
                             text = it,
@@ -453,7 +453,8 @@ private fun LettersToTidy(
         } else {
             BasicText(text = "Points not compared yet: ${notJudgedReason(ProjectDataPacks.corpus != null, style)}.", style = note)
         }
-        val heaviest = heaviestGlyphs(cells)
+        // Which ones come first is known only once they have been compared.
+        val heaviest = if (economy == null) emptyList() else heaviestGlyphs(cells)
         if (heaviest.isNotEmpty()) {
             BasicText(
                 text = "Tidy these first",
@@ -673,6 +674,10 @@ private fun GlyphsView(
     var query by remember { mutableStateOf("") }
     var boxNote by remember { mutableStateOf<String?>(null) }
     val shown = remember(cells, filter, query) { filterCells(cells, filter, query) }
+    // Each weight has letters of its own to finish, so a new one starts at none: with its name there, nothing looks lost.
+    val doneIn = project.master?.styleName?.takeIf { project.state.font.masters.size > 1 }
+
+    fun chipLabel(chip: GlyphFilter): String = if (chip == GlyphFilter.LOCKED && doneIn != null) "${chip.label} in $doneIn" else chip.label
     val verdictChips = setOf(GlyphFilter.OUTLIERS, GlyphFilter.ABOVE, GlyphFilter.IN_RANGE)
     LaunchedEffect(boxNote) {
         if (boxNote != null) {
@@ -698,7 +703,7 @@ private fun GlyphsView(
                             if (chip == GlyphFilter.NOT_DRAWN && counts[chip] == 0) continue
                             val on = chip == filter
                             BasicText(
-                                text = "${chip.label} ${counts[chip] ?: 0}",
+                                text = "${chipLabel(chip)} ${counts[chip] ?: 0}",
                                 style =
                                     Typography.mono(sizeSp = 10.5).copy(
                                         color = if (on) texture.canvas.toColor() else texture.fg.toColor(),

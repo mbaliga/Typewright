@@ -14,6 +14,7 @@ import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.StationStatus
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.OpenProject
+import com.asoc.candlepunch.ui.shell.nothingDrawn
 import com.asoc.candlepunch.ui.ship.ShipMemory
 import com.asoc.candlepunch.ui.ship.shipStationStatus
 import kotlinx.coroutines.Dispatchers
@@ -40,6 +41,7 @@ fun rememberCheckShipStatus(inWorkspace: ProjectWorkspace? = LocalProjectWorkspa
             session.state
                 .debounce(CHECK_SETTLE_MILLIS)
                 .map { state ->
+                    if (nothingDrawn(state.font)) return@map null
                     // Every weight counts, as it does for Ship: a fault in the bold is a fault in the font.
                     state.font.masters
                         .mapNotNull { checkSubjectOf(OpenProject(session, state, it.id)) }

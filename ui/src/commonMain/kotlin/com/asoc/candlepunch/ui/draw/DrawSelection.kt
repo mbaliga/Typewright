@@ -187,8 +187,9 @@ object DrawSubject {
         }
     }
 
-    /** "o · 16 points · 16 handles": the glyph's name and its measured point counts. */
+    /** "o · 16 points · 16 handles": the glyph's name and its measured point counts, or the name alone while it has no outline to count. */
     fun glyphLine(glyph: Glyph): String {
+        if (glyph.contours.isEmpty()) return glyph.name
         val count = glyph.writtenCount()
         return "${glyph.name} · ${pointsAndHandles(count.onCurveEquivalent, count.offCurve)}"
     }

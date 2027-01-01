@@ -236,7 +236,7 @@ private fun Matching(
         BasicText(matchWords(match, copied), style = sentenceStyle(fg, size = 14.0, weight = FontWeight.SemiBold))
         if (match.unmatched.isNotEmpty()) {
             BasicText(
-                text = "A letter matches when both weights draw it with the same points in the same order.",
+                text = "A letter matches when both weights draw it with the same points in the same order. Press one to open it in Draw.",
                 style = sentenceStyle(texture.muted.toColor(), size = 11.5),
             )
         }

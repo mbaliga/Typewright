@@ -351,13 +351,6 @@ private fun WorkbookBody(
                             color = fg,
                         ),
                 )
-                if (task.scaffold) {
-                    BasicText(
-                        text = "DRAFT LESSON",
-                        style = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.sp, letterSpacing = 0.12.em, color = muted),
-                        modifier = Modifier.padding(start = 10.dp),
-                    )
-                }
             }
             WorkbookProgressStrip(progress = snapshot.progress, texture = texture, modifier = Modifier.padding(top = 10.dp, bottom = 18.dp))
 
@@ -366,6 +359,13 @@ private fun WorkbookBody(
             WorkbookTaskSection(task = task, texture = texture, font = font)
             WorkbookGateSection(progress = progress, task4Report = snapshot.task4Report, texture = texture, font = font)
             WorkbookReflectionSection(task = task, texture = texture)
+            if (task.scaffold) {
+                BasicText(
+                    text = "The words of this lesson are still a draft.",
+                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 11.5.sp, color = muted),
+                    modifier = Modifier.padding(top = 12.dp),
+                )
+            }
 
             Spacer(modifier = Modifier.height(LocalDeckClearance.current))
         }

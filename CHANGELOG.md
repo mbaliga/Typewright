@@ -28,6 +28,11 @@ only" are built and compile-checked and wait for the owner to try them.
   does not fault a font for what its maker never chose.
 - The Workbook speaks of steps, of what to do and of whether it is done, and says how a step that is yours to judge gets marked.
 - A font file chosen where a zip was asked for opens as the font it is. Any other file is refused in plain words.
+- **The saved font file has the name the font has now**, and not the one its folder was made with. So does the list of projects. In a browser the
+  header says "saved in this browser", because clearing the browser's data clears the font too.
+- Marking a letter as done offers another one. The tools say what they are for, under their names, where there is height for it.
+- Add letters counts the alphabet first and the whole set after it. What can be built can be taken out again with one press on the page.
+- Export and Check say that the part for Google Fonts is not needed for a font of one's own.
 - The list of fonts counts a letter once, however many weights it is drawn in, and the open font as it is now.
 - Learn's views are Styles, Compare, Parts and Scrapbook, and the twelve steps have names that need no teaching.
 - The space between words comes along with a font's first letter, since nobody thinks to ask for it. Undo says "Add a letter" and not "Add glyph".

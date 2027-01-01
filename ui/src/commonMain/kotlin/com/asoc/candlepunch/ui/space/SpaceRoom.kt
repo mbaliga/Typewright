@@ -836,7 +836,7 @@ private fun SpaceGrid(
 private val SpaceMode.subtitle: String
     get() =
         when (this) {
-            SpaceMode.SPACING -> "The room on each side of every letter"
+            SpaceMode.SPACING -> "Drag a side of the letter, type its number, or press Suggest"
             SpaceMode.KERNING -> "The gap between two letters · tap between them"
         }
 

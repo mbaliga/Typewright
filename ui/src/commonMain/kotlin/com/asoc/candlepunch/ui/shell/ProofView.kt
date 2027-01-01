@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -157,10 +158,14 @@ internal fun ProofView(
                 Box(Modifier.fillMaxWidth().height(1.dp).background(ink))
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
             if (changed) {
                 project.master?.let { master ->
-                    ActionLink("Keep this as the Before", texture, onClick = {
+                    ActionLink("Compare from here on", texture, onClick = {
                         memory.makeBefore(master)
                         onKept()
                     })
