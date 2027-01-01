@@ -4245,3 +4245,12 @@ wrote once its own two real formatting bugs, items 72–73 below, were fixed).
     does something else on each page. Not shown on a phone on its side, where there is no room over it. Owner: lead.
 297. **Keys are shown after the first move of a mouse, or a key held with Ctrl or Command.** A tablet with a keyboard and no mouse shows them only then.
     Owner: lead.
+298. **A new font's lines of text take 120% of the em** (950 above, 250 below, the same in every table a program may read), the least Google Fonts
+    asks for. The heights of 294 are where letters are drawn to, and the two are kept apart. A person who moves the ascender in Info moves both.
+    Owner: lead.
+299. **The space between words is added with a font's first letter**, as wide as `SpaceGlyph` suggests. It counts as one of the font's letters in
+    the lists, so a font with an n says 2. Owner: lead.
+300. **Undoing the close of a path opens the path again**, for the pen and only while it is in hand. Undone once more, it goes back point by point.
+    Owner: lead.
+301. **The Workbook's steps are called steps, and their titles are our own plain ones**, not the titles of the handoff's list: "The first four
+    letters" for control characters, "Accents" for diacritics and anchors. Learn's views are Styles, Compare, Parts and Scrapbook. Owner: lead.

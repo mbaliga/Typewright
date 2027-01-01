@@ -96,6 +96,8 @@ The app was walked from an empty list to a saved font, at the sizes of a phone, 
 - [x] Export begins with the font file to install, and says what to do with it. Google Fonts comes second.
 - [x] Words over the round buttons, and plain words for glyph, approve, cell, Ship, Primitives, Boolean and Metrics.
 - [x] The walk from nothing to a first font is part of the web job, so that it cannot break unseen.
+- [x] What the walk then showed by itself: undo of a closed shape emptied the page, an empty letter could be marked as done, a font file chosen where
+  a zip was asked for was refused in an engineer's words, and the Workbook spoke of gates.
 - [ ] The same walk by a person on a real phone.
 
 ## After that
