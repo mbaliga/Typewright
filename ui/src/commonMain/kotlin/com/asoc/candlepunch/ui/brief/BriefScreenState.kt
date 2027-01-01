@@ -199,12 +199,8 @@ class BriefScreenUiState(
         tab = if (ethos.isEmpty) BriefScreenTab.ASK else BriefScreenTab.GUIDE
     }
 
-    /** "Not sure" on Closest class: leaves the board for the other doors. */
-    fun notSure() {
-        newProject = false
-        tab = BriefScreenTab.ASK
-        chooseDoor(null)
-    }
+    /** "Not sure" which fonts it is like: takes the choice back. The Brief has other ways to find out, when the person wants them. */
+    fun notSure() = chooseGenre(null)
 
     /** Filters the classes by Serif or Sans; choosing the one already chosen clears it. */
     fun chooseIntentModel(model: ContrastModel?) {
@@ -339,7 +335,7 @@ class BriefScreenUiState(
             val chosen = door
             val position = askPosition()
             return when {
-                newProject -> "Step 2 of 3 · the brief"
+                newProject -> "You can change all of this later"
                 tab == BriefScreenTab.BRIEF -> "What your answers add up to"
                 tab == BriefScreenTab.GUIDE -> "What to draw, and why"
                 focus != null -> "Changing one answer · the others stay"

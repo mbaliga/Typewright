@@ -131,11 +131,11 @@ class ProjectsChoicesScreenshotTest {
     @Test
     fun theEmptyStateHasTheThreeChoicesTheBoardNamesAndNoOthers() {
         assertEquals(
-            listOf("Start from drawings", "Open a font", "Try the sample (Hyle Deco)"),
+            listOf("Make a new font", "Open a font", "Try the sample (Hyle Deco)"),
             startChoices(importAvailable = true).map { it.title },
         )
         assertEquals(
-            listOf("Start from drawings"),
+            listOf("Make a new font"),
             startChoices(importAvailable = false).map { it.title },
             "without an import flow only the drawings choice is offered",
         )
@@ -166,7 +166,7 @@ class ProjectsChoicesScreenshotTest {
         assertEquals(0, picker.folders.get())
         controller.cancel()
 
-        tap(workspace, controller, "Open a UFO folder")
+        tap(workspace, controller, "Open a font from another editor (UFO folder)")
         awaitState(controller) { it is ImportState.Picking }
         assertEquals(1, picker.folders.get(), "or a UFO folder asks the folder picker")
         assertEquals(1, picker.fonts.get())
@@ -187,7 +187,7 @@ class ProjectsChoicesScreenshotTest {
         val picker = RecordingPicker()
         val controller = controllerOver(workspace, picker)
         val page = render("projects-choices-with-project", workspace, controller)
-        for (words in listOf("Start from drawings", "Open a font", "Open a UFO folder", "Try the sample", "Save a copy of")) {
+        for (words in listOf("Make a new font", "Open a font", "Open a font from another", "Try the sample", "Save a copy of")) {
             assertTrue(page.isVisible(words), "$words, in the list of one project")
         }
         assertFalse(page.has("Its licence is checked"), "the line about each is for a person who sees them for the first time")
@@ -209,7 +209,7 @@ class ProjectsChoicesScreenshotTest {
         assertIs<ImportOutcome.Imported>(outcome)
         val page = render("projects-choices-two-projects", workspace, controllerOver(workspace, RecordingPicker()))
         val poppins = page.texts.first { it.text == "Poppins" }
-        val first = page.texts.first { it.text.startsWith("Start from drawings") }
+        val first = page.texts.first { it.text.startsWith("Make a new font") }
         assertTrue(poppins.bounds.bottom < first.bounds.top)
         assertTrue(page.isVisible("Save a copy of Poppins"), "the copy is of the project that is open")
     }

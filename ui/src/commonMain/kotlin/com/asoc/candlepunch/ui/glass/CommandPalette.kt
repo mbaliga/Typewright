@@ -193,7 +193,7 @@ fun CommandPalette(
             Spacer(Modifier.width(10.dp))
             Box(modifier = Modifier.weight(1f)) {
                 if (state.query.isEmpty() && state.goToMode) {
-                    BasicText(text = "Go to a glyph: a name, a character or U+0041", style = Typography.sentence.copy(color = muted))
+                    BasicText(text = "Go to a letter: a name, a character or U+0041", style = Typography.sentence.copy(color = muted))
                 }
                 BasicTextField(
                     value = state.query,
@@ -240,7 +240,7 @@ fun CommandPalette(
             }
             if (rows.isEmpty()) {
                 BasicText(
-                    text = if (state.goToMode) "No glyph is called that." else "Nothing is called that.",
+                    text = if (state.goToMode) "No letter is called that." else "Nothing is called that.",
                     style = Typography.sentence.copy(color = muted),
                     modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
                 )
@@ -317,7 +317,7 @@ data class PaletteEntry(
 private fun goToGlyphEntry() =
     PaletteEntry(
         id = GO_TO_GLYPH_ID,
-        label = "Go to glyph…",
+        label = "Go to letter…",
         description = "by name, character or code point",
         shortcut = "Ctrl G",
         run = { "" },
@@ -335,7 +335,7 @@ private fun checkEntry(goTo: ((DeckSection) -> Unit)?): List<PaletteEntry> =
         listOf(
             PaletteEntry(
                 id = "gate",
-                label = "Run the gate on this glyph",
+                label = "Check this letter",
                 description = "opens Check: what to fix before the font goes out",
                 shortcut = null,
                 run = {

@@ -41,6 +41,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
+import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.geometry.Point
 import com.asoc.candlepunch.core.geometry.Vec2
 import com.asoc.candlepunch.ui.toIntOffset
@@ -444,6 +446,12 @@ private suspend fun PointerInputScope.puckGestureArbiter(
     }
 }
 
+/** The circle is narrow where the label stands, so a long name is set closer and smaller. */
+private fun puckLabelFor(tool: Tool) =
+    if (tool.label.length <= ROOMY_LABEL) Typography.puckLabel else Typography.puckLabel.copy(fontSize = 8.sp, letterSpacing = 0.02.em)
+
+private const val ROOMY_LABEL = 6
+
 @Composable
 private fun PuckBody(
     texture: CanvasTexture,
@@ -480,7 +488,7 @@ private fun PuckBody(
         }
         if (showLabel) {
             Box(modifier = Modifier.offset(y = 20.dp)) {
-                BasicText(text = tool.label.uppercase(), style = Typography.puckLabel.copy(color = canvas))
+                BasicText(text = tool.label.uppercase(), style = puckLabelFor(tool).copy(color = canvas))
             }
         }
     }

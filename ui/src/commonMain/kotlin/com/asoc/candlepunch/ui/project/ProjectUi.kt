@@ -163,7 +163,12 @@ fun saveStatusWord(status: SaveStatus): String =
         is SaveStatus.ReadOnly -> "read-only"
     }
 
-/** A blank new project's spec: exactly `UfoFontInfo(familyName = name, styleName = "Regular", unitsPerEm = 1000)`, nothing else invented (docs/PROJECT_MODEL.md §13's palette table). */
+/** The lines the printed Latin sheets are drawn between, which a new font starts with, so that a letter drawn on paper and one drawn on screen are one size. A test holds them to the sheets. */
+internal const val SHEET_TOP = 700
+internal const val SHEET_X_HEIGHT = 500
+internal const val SHEET_DESCENDER = -210
+
+/** A blank new project's spec: its name, Regular, 1000 units to the em and the heights of the printed sheets; nothing else is filled in (docs/PROJECT_MODEL.md §13's palette table). */
 fun blankNewProjectSpec(name: String): NewProjectSpec =
     NewProjectSpec(
         name = name,
@@ -174,7 +179,16 @@ fun blankNewProjectSpec(name: String): NewProjectSpec =
                 NewMaster(
                     ufo =
                         UfoProject(
-                            fontInfo = UfoFontInfo(familyName = name, styleName = "Regular", unitsPerEm = 1000),
+                            fontInfo =
+                                UfoFontInfo(
+                                    familyName = name,
+                                    styleName = "Regular",
+                                    unitsPerEm = 1000,
+                                    ascender = SHEET_TOP,
+                                    capHeight = SHEET_TOP,
+                                    xHeight = SHEET_X_HEIGHT,
+                                    descender = SHEET_DESCENDER,
+                                ),
                             glyphs = emptyList(),
                         ),
                 ),

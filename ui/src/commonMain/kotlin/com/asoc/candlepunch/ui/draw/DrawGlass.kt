@@ -37,7 +37,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.asoc.candlepunch.core.geometry.Glyph
+import com.asoc.candlepunch.ui.shell.HeaderMark
 import com.asoc.candlepunch.ui.shell.MenuMark
+import com.asoc.candlepunch.ui.shell.StartDrawing
+import com.asoc.candlepunch.ui.shell.shown
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -89,7 +93,7 @@ fun DrawHeader(
             val unicode = room.directory.entry(glyph.name)?.unicodeLabel ?: "no unicode"
             subtitle =
                 controller.modeLine
-                    ?: "$unicode · ${if (locked) "approved" else "not approved yet"} · ${projectLine.substringBefore(" · ")}"
+                    ?: "${if (locked) "done" else "not marked as done"} · $unicode · ${projectLine.substringBefore(" · ")}"
         }
     }
     Row(
@@ -124,7 +128,42 @@ fun DrawHeader(
             )
         }
         WeightSwitch(texture)
+        UndoMark(controller, texture)
         MenuMark(texture, onMenu)
+    }
+}
+
+/** What a person calls [glyph]: its character where it has one that can be seen, and its name where it has not. */
+internal fun letterOf(glyph: Glyph): String =
+    glyph.unicodes.firstOrNull { it > SPACE_CODE && it < SUPPLEMENTARY }?.let(::shown) ?: glyph.name
+
+private const val SPACE_CODE = 0x20
+private const val SUPPLEMENTARY = 0x10000
+
+/** Undo, on the page and not only in the menu, because a slip of the finger is what drawing on glass is made of. There while there is something to take back. */
+@Composable
+internal fun UndoMark(
+    controller: DrawController?,
+    texture: CanvasTexture,
+) {
+    if (controller == null || !(controller.penInProgress() || controller.editor.canUndo)) return
+    HeaderMark("Undo", texture, { DrawPageMenuItems.undo(controller) }) { ink ->
+        val path =
+            Path().apply {
+                moveTo(center.x - 7.dp.toPx(), center.y - 3.dp.toPx())
+                lineTo(center.x + 2.dp.toPx(), center.y - 3.dp.toPx())
+                arcTo(
+                    Rect(center.x - 2.5.dp.toPx(), center.y - 3.dp.toPx(), center.x + 6.5.dp.toPx(), center.y + 6.dp.toPx()),
+                    -90f,
+                    180f,
+                    false,
+                )
+                lineTo(center.x - 3.dp.toPx(), center.y + 6.dp.toPx())
+                moveTo(center.x - 3.dp.toPx(), center.y - 7.dp.toPx())
+                lineTo(center.x - 7.dp.toPx(), center.y - 3.dp.toPx())
+                lineTo(center.x - 3.dp.toPx(), center.y + 1.dp.toPx())
+            }
+        drawPath(path, ink, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Square))
     }
 }
 
@@ -154,6 +193,8 @@ fun DrawEmptyState(
     room: DrawRoom,
     texture: CanvasTexture,
     modifier: Modifier = Modifier,
+    /** The pen is the tool in hand, so that the next tap draws. */
+    penInHand: Boolean = true,
 ) {
     val state =
         room.session
@@ -168,12 +209,19 @@ fun DrawEmptyState(
             }
 
             room.controller == null -> {
-                "This project has no glyphs yet" to "Add a letter from Home, or trace a cell, and it appears here."
+                StartDrawing(
+                    texture,
+                    "Draw your first letter",
+                    "Pick one and it opens here, with lines to draw it between.",
+                    modifier.padding(horizontal = 18.dp).widthIn(max = 420.dp),
+                )
+                return
             }
 
             glyph != null && glyph.contours.isEmpty() && room.controller?.penPath?.isEmpty != false -> {
-                "${glyph.name} is empty" to
-                    "Draw with the pen (P), or trace a cell."
+                "Draw your ${letterOf(glyph)}" to
+                    (if (penInHand) "Tap" else "Choose the pen, then tap") +
+                    " to place a corner, or press and drag to place a curve. Tap the first point again to close the shape."
             }
 
             else -> {
@@ -254,7 +302,7 @@ fun DrawNoticeBar(
             is DrawNotice.Locked -> {
                 Column(modifier = Modifier.weight(1f, fill = false)) {
                     BasicText(
-                        text = "${notice.glyph} is approved. Unlock it to change it; what you change is kept.",
+                        text = "${notice.glyph} is marked as done. Unlock it to change it.",
                         style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, lineHeight = 17.sp, color = onInk),
                     )
                 }

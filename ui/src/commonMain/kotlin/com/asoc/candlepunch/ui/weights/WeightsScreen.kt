@@ -35,6 +35,8 @@ import com.asoc.candlepunch.ui.project.OpenProject
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.StartDrawingPage
+import com.asoc.candlepunch.ui.shell.nothingDrawn
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -192,10 +194,18 @@ internal fun WeightsScreen(
             subtitle = if (font.masters.size == 1) "one weight so far" else "${font.masters.size} weights, and everything between them",
             views = views,
             onView = onView,
-            right = DeckRight.PLUS,
+            right = if (nothingDrawn(font)) DeckRight.NONE else DeckRight.PLUS,
             rightLabel = "Add a weight",
             onRight = { adding = true },
         ) {
+            if (nothingDrawn(font)) {
+                StartDrawingPage(
+                    texture,
+                    "First one weight, then another",
+                    "Draw your letters once. Then draw them again bolder or lighter, and the font has every weight between the two.",
+                )
+                return@SectionScaffold
+            }
             WeightsView(texture, font, open, actions, onAdd = { adding = true }, onOpenGlyph = onOpenGlyph)
         }
         if (adding) PageMenu(texture = texture, items = addItems(actions, project), onDismiss = { adding = false })

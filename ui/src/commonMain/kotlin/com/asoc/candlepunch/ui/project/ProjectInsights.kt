@@ -254,7 +254,7 @@ enum class GlyphFilter(
     OUTLIERS("● Too many points"),
     ABOVE("◐ A few to spare"),
     IN_RANGE("✓ As they should be"),
-    LOCKED("Approved"),
+    LOCKED("Done"),
     NOT_DRAWN("Not drawn"),
 }
 

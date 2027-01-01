@@ -351,7 +351,7 @@ class SpaceEditor(
         when (field) {
             SpaceField.KERN -> pair?.let { setKern(it.first, it.second, value, scope) } ?: noPair()
             SpaceField.WORDS -> setSpace(value.roundToInt())
-            else -> glyph?.let { setGlyphField(field, it, value.roundToInt()) } ?: SpaceOutcome.Refused("Pick a glyph first.")
+            else -> glyph?.let { setGlyphField(field, it, value.roundToInt()) } ?: SpaceOutcome.Refused("Pick a letter first.")
         }
 
     /** What `=` expressions in a field can name: the font's metrics, and any glyph's advance and sidebearings (`n.lsb`); a bare `lsb` is [current]'s. */
@@ -528,7 +528,7 @@ class SpaceEditor(
     /** Unlocks [glyph] for editing; the project records the unlock and keeps the diff. */
     fun unlock(glyph: String): SpaceOutcome =
         when (val result = session.execute(Unlock(GlyphRef(master, glyph)))) {
-            is EditResult.Applied -> SpaceOutcome.Done("$glyph is unlocked. Edits are kept as a diff against the approved outline.")
+            is EditResult.Applied -> SpaceOutcome.Done("$glyph is unlocked.")
             is EditResult.NoChange -> SpaceOutcome.Unchanged("$glyph is not locked.")
             is EditResult.Refused -> SpaceOutcome.Refused(result.refusal.message)
         }
@@ -541,7 +541,7 @@ class SpaceEditor(
         when (field) {
             SpaceField.KERN -> noPair()
             SpaceField.WORDS -> SpaceOutcome.Refused("This font has no space between words yet. Type a width to give it one.")
-            else -> noDrawing(glyph ?: "This glyph")
+            else -> noDrawing(glyph ?: "This letter")
         }
 
     private fun noDrawing(glyph: String) = SpaceOutcome.Refused("$glyph has no drawing yet, so it has no sidebearings to set.")

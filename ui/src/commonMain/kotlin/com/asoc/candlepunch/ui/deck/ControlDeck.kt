@@ -27,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -132,6 +133,13 @@ fun ControlDeck(
         val placeSeats = remember(frame) { DeckGeometry.placeSeats(frame.places) }
         val placeLabels = remember { DeckPlace.entries.map { measurer.measure(it.label, PLACE_STYLE, density = unit) } }
         val words = remember { measurer.measure(WORDS_MARK, WORDS_STYLE, density = unit) }
+        // What the two round buttons do, in a word or two over each: an icon alone is a guess.
+        val leftSays = if (left == DeckLeftButton.NONE) null else leftCaption(left, wordsShown)
+        val rightSays = if (right.isButton) rightLabel?.takeIf { it.length <= LONGEST_CAPTION } ?: right.words else null
+        val captions =
+            remember(leftSays, rightSays) {
+                listOf(leftSays, rightSays).map { says -> says?.let { measurer.measure(it, CAPTION_STYLE, density = unit) } }
+            }
         val viewIndex = views.indexOfFirst { it.on }
         val wide = maxWidth.value > BLOOM_MAX_WIDTH_DP
 
@@ -280,6 +288,11 @@ fun ControlDeck(
                     }
                     drawLeft(frame, left, wordsShown, words, paint, texture.dark)
                     drawRight(frame, right, if (rightDimmed) DIMMED else 1f, paint)
+                    // On one ring there is no room over the buttons: that is a phone on its side.
+                    if (!frame.oneRing) {
+                        captions[0]?.let { drawCaption(frame, frame.leftAngle, it, paint, 1f) }
+                        captions[1]?.let { drawCaption(frame, frame.rightAngle, it, paint, if (rightDimmed) DIMMED_WORDS else 1f) }
+                    }
                 }
             }
 
@@ -369,16 +382,32 @@ private val DeckRight.words: String
             DeckRight.PLUS -> "Add"
             DeckRight.REFRESH -> "Run again"
             DeckRight.BUILD -> "Build"
-            DeckRight.DOWNLOAD -> "Export"
+            DeckRight.DOWNLOAD -> "Save"
             DeckRight.SHUTTER -> "Shutter"
             DeckRight.CHECK -> "Done"
-            DeckRight.APPROVE -> "Approve"
+            DeckRight.APPROVE -> "Mark as done"
             DeckRight.UNLOCK -> "Unlock"
             DeckRight.SUGGEST -> "Suggest"
             DeckRight.NEXT, DeckRight.MENU, DeckRight.NONE -> "Next"
         }
 
+/** What stands over the left button. */
+private fun leftCaption(
+    left: DeckLeftButton,
+    wordsShown: Boolean,
+): String =
+    when {
+        left == DeckLeftButton.CLOSE -> "Close"
+        wordsShown -> "Back"
+        else -> "In words"
+    }
+
 private const val WORDS_MARK = "abc"
+
+/** A label longer than this is for a screen reader alone, and the button's own word stands over it. */
+private const val LONGEST_CAPTION = 14
+private const val DIMMED_WORDS = 0.6f
+private val CAPTION_STYLE = TextStyle(fontFamily = FontFamily.Default, fontSize = 10.5.sp, fontWeight = FontWeight.SemiBold)
 private const val DIMMED = 0.35f
 private const val BUTTON_SLOP = 4.0
 
@@ -563,7 +592,7 @@ private fun DrawScope.drawPlace(
 private const val ICON_UP = 7f
 private const val LABEL_DOWN = 14f
 
-/** The place's status, up and to the right of its icon: a dot for work to do, a ring for not started, a tick for done. */
+/** The place's status, up and to the right of its icon: a dot for work to do, a tick for done, and nothing for not started. */
 private fun DrawScope.drawStatus(
     status: StationStatus,
     color: Color,
@@ -575,8 +604,9 @@ private fun DrawScope.drawStatus(
             drawCircle(color, 2.6f * scale, at)
         }
 
+        // Nothing to say is said with nothing: a ring on every place of a new font was read as something to find out about.
         StationStatus.NOT_STARTED -> {
-            drawCircle(color, 2.2f * scale, at, style = Stroke(1.1f * scale))
+            Unit
         }
 
         StationStatus.DONE -> {
@@ -637,6 +667,21 @@ private fun DrawScope.drawRight(
             drawCircle(mark, r * 0.46f, Offset.Zero)
         }
     }
+}
+
+/** [text] over the button at [angle], on a little ground of its own where the page shows through. */
+private fun DrawScope.drawCaption(
+    frame: DeckFrame,
+    angle: Double,
+    text: TextLayoutResult,
+    paint: DeckPaint,
+    alpha: Float,
+) {
+    val (x, y) = frame.caption(angle, text.size.width.toDouble())
+    val size = Size(text.size.width + 10f, text.size.height + 2f)
+    val corner = Offset(x.toFloat() - size.width / 2, y.toFloat() - size.height / 2)
+    drawRoundRect(paint.ground.copy(alpha = 0.88f), corner, size, CornerRadius(size.height / 2))
+    drawText(text, color = paint.ink.copy(alpha = alpha), topLeft = Offset(corner.x + 5f, corner.y + 1f))
 }
 
 @OptIn(ExperimentalFoundationApi::class)

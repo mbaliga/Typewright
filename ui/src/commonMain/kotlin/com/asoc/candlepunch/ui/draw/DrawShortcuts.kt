@@ -68,8 +68,8 @@ object ShortcutSheetModel {
                 "View",
                 listOf(
                     ShortcutLine("Command palette", "Ctrl K"),
-                    ShortcutLine("Go to a glyph", "Ctrl G"),
-                    ShortcutLine("Previous glyph · next glyph", "PgUp · PgDn"),
+                    ShortcutLine("Go to a letter", "Ctrl G"),
+                    ShortcutLine("Previous letter · next letter", "PgUp · PgDn"),
                     ShortcutLine("Map of the sections", "Ctrl M"),
                     ShortcutLine("Pan", "Space-drag · middle-drag"),
                     ShortcutLine("Zoom", "Wheel · pinch"),

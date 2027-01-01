@@ -20,7 +20,7 @@ enum class DeckSection(
     DRAW("Draw"),
     SPACE("Space"),
     CHECK("Check"),
-    SHIP("Ship"),
+    SHIP("Export"),
     LEARN("Learn"),
     WORKBOOK("Workbook"),
 }
@@ -131,6 +131,16 @@ data class DeckFrame(
     /** The ring both buttons lie on. */
     val buttonRing: Double get() = views.radius
 
+    /** The middle of the words that stand over the button at [angle], [width] wide: over its middle, and never past the edge of the screen. */
+    fun caption(
+        angle: Double,
+        width: Double,
+    ): Pair<Double, Double> {
+        val (x, y) = point(buttonRing, angle)
+        val edge = width / 2 + CAPTION_EDGE
+        return x.coerceIn(edge, (this.width - edge).coerceAtLeast(edge)) to y - buttonRadius - CAPTION_UP
+    }
+
     /** The point at [angle] on the ring of [radius]. */
     fun point(
         radius: Double,
@@ -157,6 +167,9 @@ data class DeckFrame(
         }
     }
 }
+
+private const val CAPTION_EDGE = 6.0
+private const val CAPTION_UP = 9.0
 
 /** The navbar's shape for the room there is. */
 object DeckGeometry {

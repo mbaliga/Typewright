@@ -71,7 +71,7 @@ fun WordsScreen(
         onBack = onBack,
         backLabel = null,
         right = if (trial.available) DeckRight.DOWNLOAD else DeckRight.NONE,
-        rightLabel = "Save a font to try",
+        rightLabel = "Save the font",
         rightDimmed = trial.building,
         rightExplanation = "Building a font to try…",
         onRight = trial::save,

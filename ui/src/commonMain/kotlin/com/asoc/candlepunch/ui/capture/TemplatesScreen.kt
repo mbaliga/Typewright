@@ -137,17 +137,17 @@ fun TemplatesFrame(
     SectionScaffold(
         texture = texture,
         section = DeckSection.CAPTURE,
-        title = "Templates",
+        title = "Sheets to draw on",
         subtitle =
-            "${state.script.label} · $glyphCount glyphs · " +
-                (if (state.guides == GuideStyle.LIGHT) "metric guides drawn in" else "no guides printed"),
+            "${state.script.label} · $glyphCount letters · " +
+                (if (state.guides == GuideStyle.LIGHT) "with lines to draw between" else "without lines"),
         modifier = modifier,
         views = scripts.map { DeckToggle(it.label, on = it == state.script) },
         onView = { state.script = scripts[it] },
         onBack = onBack,
         right = DeckRight.DOWNLOAD,
         onRight = onExportPdf,
-        rightLabel = "Export the sheets as a PDF",
+        rightLabel = "Save as PDF",
     ) {
         Column(
             modifier =
@@ -160,11 +160,12 @@ fun TemplatesFrame(
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    BasicText("Print sheets · for pen and paper", style = sentence(fg, 14.0, FontWeight.SemiBold))
+                    BasicText("For pen and paper", style = sentence(fg, 14.0, FontWeight.SemiBold))
                     BasicText(
-                        "${SheetLayout.COLUMNS * SheetLayout.ROWS} cells a sheet. The four corner marks let the camera square the page.",
+                        "${SheetLayout.COLUMNS * SheetLayout.ROWS} boxes a sheet, a letter to a box. Keep the four corner marks in the photo.",
                         style = sentence(muted),
                     )
+                    LinkText(if (state.busy) "Making the file…" else "Save the sheets to print (PDF)", texture, onExportPdf)
                 }
                 SheetPictures(texture, state.script, state.paper, state.guides)
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
@@ -182,21 +183,21 @@ fun TemplatesFrame(
                         }
                     }
                 }
-                BasicText("↓ exports these sheets as a PDF · $exporterNote".uppercase(), style = mono(muted, 9.0))
+                BasicText("Goes to: $exporterNote", style = sentence(muted, 11.5))
             }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                BasicText("SVG templates · for Illustrator, Figma or Inkscape", style = sentence(fg, 14.0, FontWeight.SemiBold))
+                BasicText("For Illustrator, Figma or Inkscape", style = sentence(fg, 14.0, FontWeight.SemiBold))
                 BasicText(
-                    "One file per glyph, with the metric guides drawn in. Draw filled shapes, then bring them back through " +
-                        "Capture › + › File. Vector drawings skip straight to the Fit stage.",
+                    "One SVG file for each letter, with the lines to draw between. Draw filled shapes, then bring the files back " +
+                        "with Add photos or scans, on the page before this one.",
                     style = sentence(muted),
                 )
-                LinkText(if (state.busy) "Making the pack…" else "Export the SVG pack", texture, onExportPack)
+                LinkText(if (state.busy) "Making the files…" else "Save the SVG files", texture, onExportPack)
             }
             state.result?.let { BasicText(it, style = sentence(fg)) }
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = androidx.compose.ui.Alignment.Top) {
                 BasicText("○", style = sentence(fg, 13.0))
-                BasicText("Templates are CC0. What you draw on them is yours.", style = sentence(muted))
+                BasicText("The sheets are free for any use. What you draw on them is yours.", style = sentence(muted))
             }
         }
     }

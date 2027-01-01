@@ -95,7 +95,7 @@ fun FontInfoScreen(
         texture = texture,
         section = DeckSection.HOME,
         title = "Font info",
-        subtitle = "Names, measures and licence · tap a value to change it",
+        subtitle = "Names, heights and licence · press a value to change it",
         modifier = modifier,
         views = views,
         onView = onView,
@@ -103,7 +103,7 @@ fun FontInfoScreen(
     ) {
         if (master == null || font == null) {
             BasicText(
-                text = "This project has no master font, so there is no font info to show.",
+                text = "This project has no drawings in it, so there is no font info to show.",
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, color = texture.fg.toColor()),
                 modifier = Modifier.padding(horizontal = 22.dp),
             )
@@ -179,9 +179,19 @@ private fun FontInfoPage(
                         modifier = Modifier.weight(1f).bringIntoViewRequester(requesters.getValue(FontInfoField.VERSION)),
                         unset = "—",
                     )
-                    ReadOnlyField(texture, "Units per em", font.unitsPerEm.toString(), Modifier.weight(1f))
+                    InfoField(
+                        texture = texture,
+                        field = FontInfoField.DESIGNER,
+                        value = FontInfoRules.textIn(info, FontInfoField.DESIGNER),
+                        editing = editing == FontInfoField.DESIGNER,
+                        onOpen = { editing = FontInfoField.DESIGNER },
+                        onCancel = { editing = null },
+                        onCommit = { commit(FontInfoField.DESIGNER, it) },
+                        modifier = Modifier.weight(1f).bringIntoViewRequester(requesters.getValue(FontInfoField.DESIGNER)),
+                        unset = "◐ Not set",
+                    )
                 }
-                Muted(texture, "Units per em is fixed when a project begins.")
+                Muted(texture, "Everything below can wait until the font goes to other people.")
                 notice?.takeIf { it.section == FontInfoSection.IDENTITY }?.let { Muted(texture, it.text) }
             }
             Metrics(
@@ -286,7 +296,7 @@ private fun Metrics(
             onScrubEnd = {},
         )
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Label(texture, "Vertical metrics")
+        Label(texture, "Heights")
         val landing = editing?.takeIf { it.section == FontInfoSection.METRICS }
         Column(modifier = Modifier.bringIntoViewRequester(requesters.getValue(landing ?: FontInfoField.ASCENDER))) {
             InspectorRow(
@@ -323,7 +333,10 @@ private fun Metrics(
                 "The font states no ascender or descender, so there is no line spacing to preview. Tap Ascender or Descender to set one.",
             )
         }
-        Muted(texture, "A number, or = and a name: =xheight, =capheight/2, =n.rsb+4.")
+        Muted(
+            texture,
+            "In units: ${font.unitsPerEm} of them make the size the font is set at. Type a number, or = and a name, as in =capheight/2.",
+        )
         WindowsRoom(texture, editor, info, font, onDone)
         OneWidth(texture, editor, info, font, onDone)
         notice?.let { Muted(texture, it) }
@@ -402,7 +415,6 @@ private fun PeopleAndLicence(
     }
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Label(texture, "People and licence")
-        field(FontInfoField.DESIGNER, 14f, "◐ Not set · add one")
         field(FontInfoField.DESIGNER_URL, 13f, "—")
         field(FontInfoField.COPYRIGHT, 13f, "◐ Not set · add one")
         LicenceChoices(texture, FontInfoRules.licenceOf(info), onChoose)
@@ -477,19 +489,6 @@ private fun Label(
 }
 
 /** A mono label above a value that cannot be changed here. */
-@Composable
-private fun ReadOnlyField(
-    texture: CanvasTexture,
-    label: String,
-    value: String,
-    modifier: Modifier = Modifier,
-) {
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Label(texture, label)
-        BasicText(text = value, style = valueStyle(texture, 15f))
-    }
-}
-
 private fun valueStyle(
     texture: CanvasTexture,
     size: Float,

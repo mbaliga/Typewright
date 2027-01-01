@@ -436,7 +436,7 @@ class CaptureLibrary(
             failureFlow.value =
                 AddFailure(
                     file.name,
-                    "“${file.name}” is not named like one of the pack's templates, so Candlepunch cannot tell which glyph it is. " +
+                    "“${file.name}” is not named like one of the pack's templates, so Candlepunch cannot tell which letter it is. " +
                         "Keep the file names the pack gave them.",
                     source,
                 )

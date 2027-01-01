@@ -37,11 +37,11 @@ enum class FontInfoField(
     X_HEIGHT("x-height", FontInfoSection.METRICS, numeric = true),
     DESCENDER("Descender", FontInfoSection.METRICS, numeric = true),
     LINE_GAP("Line gap", FontInfoSection.METRICS, numeric = true),
-    DESIGNER("Designer · ID 9", FontInfoSection.PEOPLE_AND_LICENCE),
-    DESIGNER_URL("Designer URL · ID 12", FontInfoSection.PEOPLE_AND_LICENCE),
-    COPYRIGHT("Copyright · ID 0", FontInfoSection.PEOPLE_AND_LICENCE),
-    LICENCE_TEXT("Licence · ID 13", FontInfoSection.PEOPLE_AND_LICENCE),
-    LICENCE_URL("Licence URL · ID 14", FontInfoSection.PEOPLE_AND_LICENCE),
+    DESIGNER("Designer", FontInfoSection.PEOPLE_AND_LICENCE),
+    DESIGNER_URL("Designer URL", FontInfoSection.PEOPLE_AND_LICENCE),
+    COPYRIGHT("Copyright", FontInfoSection.PEOPLE_AND_LICENCE),
+    LICENCE_TEXT("Licence", FontInfoSection.PEOPLE_AND_LICENCE),
+    LICENCE_URL("Licence URL", FontInfoSection.PEOPLE_AND_LICENCE),
     VENDOR_ID("Vendor ID", FontInfoSection.PEOPLE_AND_LICENCE),
 }
 

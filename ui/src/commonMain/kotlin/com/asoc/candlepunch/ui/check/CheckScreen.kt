@@ -43,6 +43,8 @@ import com.asoc.candlepunch.ui.shell.FontInfoScreen
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.StartDrawingPage
+import com.asoc.candlepunch.ui.shell.nothingDrawn
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 
@@ -150,7 +152,6 @@ fun CheckScreen(
     )
 }
 
-private const val NO_GLYPHS = "This project has no glyphs yet, so there is nothing to check. Draw a letter or open a font, then run Check."
 private const val NO_CORPUS = "This copy of the app cannot read the fonts it compares with, so there is nothing to compare."
 private const val NO_CLASS =
     "No style is chosen and too few letters are drawn to estimate one. Choose one to compare with."
@@ -265,11 +266,15 @@ internal fun CheckFrame(
                     }
 
                     subject == null -> {
-                        PageMessage(texture, "This project has no master font, so there is nothing to check yet.")
+                        PageMessage(texture, "This project has no drawings in it, so there is nothing to check yet.")
                     }
 
-                    !subject.hasGlyphs -> {
-                        PageMessage(texture, NO_GLYPHS)
+                    !subject.hasGlyphs || nothingDrawn(project.state.font) -> {
+                        StartDrawingPage(
+                            texture,
+                            "Nothing to check yet",
+                            "This page looks for what would go wrong in your letters, once there are some.",
+                        )
                     }
 
                     economyView -> {

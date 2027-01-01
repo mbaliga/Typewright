@@ -128,7 +128,7 @@ class SpaceBlend private constructor(
             parts += "${list(it)} ${if (one) "is" else "are"} not drawn now, so After leaves ${if (one) "it" else "them"} out."
         }
         letters(NotComparedWhy.DIFFERENT_GLYPH).takeIf { it.isNotEmpty() }?.let {
-            parts += "${list(it)} ${if (it.size == 1) "is" else "are"} a different glyph now than at Before."
+            parts += "${list(it)} ${if (it.size == 1) "is" else "are"} a different letter now than at Before."
         }
         return parts.joinToString(" ")
     }

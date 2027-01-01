@@ -1668,7 +1668,7 @@ class DrawController(
                 }
 
                 activeTool == Tool.METRICS -> {
-                    "Metrics · drag a line or type its number · it changes every glyph's alignment"
+                    "Metrics · drag a line or type its number · it changes every letter's alignment"
                 }
 
                 else -> {

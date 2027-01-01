@@ -62,7 +62,7 @@ data class FeaReport(
                                 "Its lookups were not built, so the build can still find more."
                             }
                     FeaReport(
-                        label = "Check · read by ${parsed.tool}, with this font's glyph names",
+                        label = "Check · read by ${parsed.tool}, with this font's letter names",
                         findings = parsed.problems.map { FeaFinding(it.line, it.column, it.message) },
                         limits = limits,
                         pending = false,

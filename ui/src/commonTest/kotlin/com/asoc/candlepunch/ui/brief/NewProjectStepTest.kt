@@ -36,24 +36,25 @@ class NewProjectStepTest {
     }
 
     @Test
-    fun theLineUnderTheChipsSaysHowWideTheBoxesAreFromTheCount() {
-        assertTrue(classExplanation("Art deco", 8).startsWith("Only 8 art deco families on Google Fonts qualify, so its boxes are wide."))
-        assertTrue(classExplanation("Geometric sans", 30).startsWith("30 geometric sans families on Google Fonts set its boxes."))
-        assertTrue(classExplanation("Art deco", 8).endsWith("show its evidence, and ask you to confirm."))
+    fun theLineUnderTheChipsSaysWhatTheLettersAreComparedWithAndWhenThatIsLittle() {
+        val few = classExplanation("Art deco", 8)
+        assertTrue("8 art deco fonts" in few && "loosely" in few, few)
+        val enough = classExplanation("Geometric sans", 30)
+        assertTrue("30 geometric sans fonts" in enough && "loosely" !in enough, enough)
     }
 
     @Test
     fun withNoClassOrNoCountTheLineOnlySaysWhatTheLettersWillDo() {
-        val inference = "Candlepunch will also infer a class from your letters, show its evidence, and ask you to confirm."
+        val inference = "Candlepunch can also tell from your letters once there are enough, and asks you before it goes by that."
         assertEquals(inference, classExplanation(null, null))
         assertEquals(inference, classExplanation("Art deco", null))
     }
 
     @Test
-    fun theScriptChipsCarryTheCountsTheAppReallyHolds() {
+    fun theAlphabetsAfterTheFirstSayTheyArePreviews() {
         val labels = SCRIPT_CHOICES.map { it.chipLabel(inProject = false) }
         assertTrue(labels.first().endsWith("Latin"))
-        assertTrue(labels.drop(1).all { it.endsWith(" preview") && Regex("\\d+").containsMatchIn(it) }, labels.toString())
+        assertTrue(labels.drop(1).all { it.endsWith(" preview") }, labels.toString())
     }
 
     @Test

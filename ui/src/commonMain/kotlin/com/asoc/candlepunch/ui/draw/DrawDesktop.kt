@@ -35,6 +35,7 @@ import com.asoc.candlepunch.ui.puck.PuckUiState
 import com.asoc.candlepunch.ui.puck.Tool
 import com.asoc.candlepunch.ui.puck.ToolIcon
 import com.asoc.candlepunch.ui.sheet.SheetLayout
+import com.asoc.candlepunch.ui.shell.LocalShowsKeys
 import com.asoc.candlepunch.ui.shell.MenuMark
 import com.asoc.candlepunch.ui.tokens.Argb
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
@@ -90,17 +91,18 @@ fun DesktopTopBar(
                     room.controller?.modeLine
                         ?: (
                             DrawSubject.glyphLine(glyph).substringAfter(" · ") + " · $unicode · " +
-                                (if (locked) "approved" else "not approved yet")
+                                (if (locked) "done" else "not marked as done")
                         ),
                 style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
             )
         }
         Box(modifier = Modifier.weight(1f))
         BasicText(
-            text = "Command… Ctrl K · shortcuts ?",
+            text = if (LocalShowsKeys.current) "Ctrl K finds a command · ? shows the keys" else "",
             style = Typography.mono(sizeSp = 9.5).copy(color = muted, letterSpacing = 0.06.em),
         )
         WeightSwitch(texture)
+        UndoMark(room.controller, texture)
         MenuMark(texture, onMenu)
     }
 }
@@ -157,7 +159,7 @@ fun ToolRail(
                     modifier = Modifier.weight(1f),
                 )
                 BasicText(
-                    text = tool.shortcut.toString(),
+                    text = if (LocalShowsKeys.current) tool.shortcut.toString() else "",
                     style =
                         Typography
                             .mono(

@@ -245,4 +245,21 @@ class CandlepunchAppNavStateTest {
         state.goToSection(DeckSection.LEARN)
         assertEquals(null, state.overlay)
     }
+
+    @Test
+    fun aNewFontsPageComesUpFromTheListOfProjectsWhichCoversEverythingUnderIt() {
+        val state = CandlepunchAppNavState()
+        state.openProjects()
+        state.openNewProjectBrief()
+        assertFalse(state.showProjects, "the list stayed over the page that asks for the name")
+        assertTrue(state.showBrief && state.pendingNewProject)
+    }
+
+    @Test
+    fun theBriefAlsoComesUpFromUnderTheSettings() {
+        val state = CandlepunchAppNavState()
+        state.openSettings()
+        state.openBrief()
+        assertEquals(null, state.overlay)
+    }
 }

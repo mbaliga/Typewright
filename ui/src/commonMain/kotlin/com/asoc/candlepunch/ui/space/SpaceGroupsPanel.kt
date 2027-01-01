@@ -98,7 +98,7 @@ internal fun SpaceGroupsPanel(
                             "◐ warn · $mine shares ${clash.shared.joinToString(
                                 " ",
                             )} with $other, so the build ignores the whole of $mine. " +
-                                "A glyph belongs to one group on each side: take it out of one of them.",
+                                "A letter belongs to one group on each side: take it out of one of them.",
                         texture = texture,
                         bold = true,
                         modifier = Modifier.padding(top = 6.dp),
@@ -162,7 +162,7 @@ internal fun SpaceGroupsPanel(
                                     SpaceLineField(
                                         value = addText,
                                         onValueChange = { addText = it },
-                                        placeholder = "Add a glyph by name",
+                                        placeholder = "Add a letter by name",
                                         texture = texture,
                                         modifier = Modifier.weight(1f),
                                         onSubmit = {

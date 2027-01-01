@@ -188,7 +188,7 @@ object SvgDrawingReader {
             )
         }
         val built = contours.mapNotNull { toContour(it, shiftX, shiftY) }
-        if (built.isEmpty()) return SvgReading.Failure("The shapes in this drawing have no area, so there is nothing to make a glyph of.")
+        if (built.isEmpty()) return SvgReading.Failure("The shapes in this drawing have no area, so there is nothing to make a letter of.")
         return SvgReading.Drawing(enforceContourDirections(built), notes)
     }
 

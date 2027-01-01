@@ -40,8 +40,8 @@ object DrawPalette {
         val steppers =
             if (room.directory.glyphs.size > 1) {
                 listOf(
-                    stepper(room, "Previous glyph", "PgUp", -1),
-                    stepper(room, "Next glyph", "PgDn", 1),
+                    stepper(room, "Previous letter", "PgUp", -1),
+                    stepper(room, "Next letter", "PgDn", 1),
                 )
             } else {
                 emptyList()

@@ -33,7 +33,7 @@ class FeaReportTest {
             )
         val report = FeaReport.of(brokenShape, checked)
         assertFalse(report.pending)
-        assertEquals("Check · read by fontTools 4.67.0 (feaLib), with this font's glyph names", report.label)
+        assertEquals("Check · read by fontTools 4.67.0 (feaLib), with this font's letter names", report.label)
         assertEquals(listOf(FeaFinding(3, 11, "glyph q is missing")), report.findings, "the parser's findings replace the quick check's")
         assertEquals(setOf(3), report.markedLines)
         assertEquals(

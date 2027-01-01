@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import com.asoc.candlepunch.core.geometry.Glyph
+import com.asoc.candlepunch.ui.shell.LocalShowsKeys
 import com.asoc.candlepunch.ui.shell.keepsPresses
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.Typography
@@ -375,7 +376,7 @@ private fun CommandRow(
                         .padding(horizontal = 5.dp, vertical = 2.dp),
             )
         }
-        if (touch) {
+        if (touch && LocalShowsKeys.current) {
             BasicText(
                 text = command.keys ?: "—",
                 style = Typography.mono(sizeSp = 8.5).copy(color = muted, letterSpacing = 0.06.em, textAlign = TextAlign.End),
@@ -444,7 +445,7 @@ fun DrawPageMenu(
                             style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, color = onInk.copy(alpha = strength)),
                             modifier = Modifier.weight(1f),
                         )
-                        item.keys?.let {
+                        item.keys?.takeIf { LocalShowsKeys.current }?.let {
                             BasicText(
                                 text = it.uppercase(),
                                 style =

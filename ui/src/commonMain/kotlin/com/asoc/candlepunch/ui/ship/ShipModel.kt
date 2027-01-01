@@ -229,7 +229,7 @@ fun readyChrome(
 ): ShipChrome =
     ShipChrome(
         title = ShipText.title(title),
-        subtitle = ShipText.subtitle(mode, platform.exit),
+        subtitle = ShipText.PAGE_LINE,
         toggles = ShipMode.entries.map { DeckToggle(it.label, on = it == mode) },
         left = DeckLeft.BACK,
         right = primary.right,

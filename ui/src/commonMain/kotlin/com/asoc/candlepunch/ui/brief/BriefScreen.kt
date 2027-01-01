@@ -155,6 +155,8 @@ fun BriefScreen(
     state: BriefScreenUiState = rememberBriefScreenUiState(),
     onStartDrawing: () -> Unit = onBack,
     onOpenLearn: (() -> Unit)? = null,
+    /** The new font's page is done: null stays in the Brief. */
+    onCreated: (() -> Unit)? = null,
     section: DeckSection = DeckSection.HOME,
 ) {
     val nav = LocalSectionNav.current
@@ -195,6 +197,9 @@ fun BriefScreen(
             )
         }
 
+    // One page is all a new font needs, so there are no steps to show.
+    val seats = if (onBoard) emptyList() else layout.seats
+
     fun leave() {
         when {
             onBoard -> confirm = PendingConfirm.CLOSE_NEW_PROJECT
@@ -224,12 +229,13 @@ fun BriefScreen(
             DeckAction.NEXT, DeckAction.CREATE -> {
                 draft.commit()
                 state.finishNewProject()
+                onCreated?.invoke()
             }
         }
     }
 
     fun press(index: Int) {
-        val seat = layout.seats[index]
+        val seat = seats[index]
         when {
             !seat.enabled -> toast = seat.why
             !onBoard -> state.selectTab(BriefScreenTab.valueOf(seat.id.uppercase()))
@@ -257,8 +263,8 @@ fun BriefScreen(
                         }
 
                         is DeckKeyCommand.StepView -> {
-                            val to = layout.seats.indexOfFirst { it.id == layout.pressed } + command.delta
-                            (to in layout.seats.indices).also { if (it) press(to) }
+                            val to = seats.indexOfFirst { it.id == layout.pressed } + command.delta
+                            (to in seats.indices).also { if (it) press(to) }
                         }
 
                         DeckKeyCommand.Words -> {
@@ -275,7 +281,7 @@ fun BriefScreen(
         val clearance = deckClearance(maxWidth, maxHeight)
         Column(modifier = Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             PageHeader(
-                title = if (onBoard) "New project" else "Brief",
+                title = if (onBoard) "New font" else "Brief",
                 subtitle = state.subtitle,
                 texture = texture,
                 onBack = if (onBoard) null else ::leave,
@@ -336,7 +342,7 @@ fun BriefScreen(
                 },
             right = layout.right,
             views =
-                layout.seats.map {
+                seats.map {
                     DeckToggle(
                         it.label,
                         on = it.id == layout.pressed,

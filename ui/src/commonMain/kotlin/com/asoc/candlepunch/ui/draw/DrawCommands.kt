@@ -13,7 +13,7 @@ enum class DrawScope(
     NODE("This node"),
     SEGMENT("This segment"),
     CONTOUR("This contour"),
-    GLYPH("This glyph"),
+    GLYPH("This letter"),
     EDIT("Edit"),
 }
 
@@ -288,7 +288,7 @@ object DrawCommands {
         out +=
             DrawCommand(
                 id = "tidy",
-                label = "Tidy with live count",
+                label = "Tidy its points",
                 scope = DrawScope.CONTOUR,
                 consequence = null,
                 reason = tidyReason ?: if (locked) LOCKED_REASON else null,
@@ -358,9 +358,9 @@ object DrawCommands {
             if (locked) {
                 DrawCommand(
                     "lock",
-                    "Unlock glyph",
+                    "Unlock this letter",
                     DrawScope.GLYPH,
-                    "edits are kept as a diff",
+                    "so that it can be changed",
                     null,
                     "Ctrl L",
                     gesture("lock"),
@@ -369,16 +369,17 @@ object DrawCommands {
             } else {
                 DrawCommand(
                     "lock",
-                    "Lock as approved",
+                    "Mark as done",
                     DrawScope.GLYPH,
-                    "edits then need an unlock and keep a diff",
+                    "it is locked until you unlock it",
                     null,
                     "Ctrl L",
                     gesture("lock"),
                     false,
                 ) { ctx.hooks.applied(editor.approve(ctx.selection)) }
             }
-        out += DrawCommand("fit", "Fit glyph", DrawScope.GLYPH, null, null, "Ctrl 0", gesture("fit"), false) { ctx.hooks.fitGlyph() }
+        out +=
+            DrawCommand("fit", "Fit to the screen", DrawScope.GLYPH, null, null, "Ctrl 0", gesture("fit"), false) { ctx.hooks.fitGlyph() }
         out +=
             DrawCommand(
                 "actual-size",
@@ -489,7 +490,7 @@ object DrawCommands {
                     false,
                 ) { ctx.hooks.finishPen() }
         }
-        out += fromPlan("clear", "Clear glyph", DrawScope.GLYPH, editor.planClear(), null, destructive = true)
+        out += fromPlan("clear", "Clear this letter", DrawScope.GLYPH, editor.planClear(), null, destructive = true)
         return out
     }
 

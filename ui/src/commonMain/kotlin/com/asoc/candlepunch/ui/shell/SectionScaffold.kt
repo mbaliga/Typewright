@@ -247,7 +247,7 @@ fun SectionScaffold(
                 texture = texture,
                 items =
                     menuItems + (if (closing) emptyList() else nav?.menu.orEmpty()) +
-                        PageMenuItem("Command…", "Ctrl or ⌘ K") { paletteOpen = true },
+                        findCommand(LocalShowsKeys.current) { paletteOpen = true },
                 onDismiss = { menuOpen = false },
                 fromHeader = true,
             )
@@ -261,6 +261,12 @@ fun SectionScaffold(
         )
     }
 }
+
+/** The menu's last line on every page: whatever the app can do, found by its name. */
+internal fun findCommand(
+    showsKeys: Boolean,
+    run: () -> Unit,
+) = PageMenuItem("Find a command", if (showsKeys) "Ctrl or ⌘ K" else "Everything there is, by name", run)
 
 private const val TOAST_MILLIS = 2600L
 
@@ -331,7 +337,7 @@ private const val SWITCHES_BESIDE_TITLE_DP = 560
 
 /** One of the header's two marks: 44 dp to press, a drawn sign in the middle. */
 @Composable
-private fun HeaderMark(
+internal fun HeaderMark(
     description: String,
     texture: CanvasTexture,
     onClick: () -> Unit,
@@ -495,7 +501,7 @@ fun SectionToast(
     )
 }
 
-/** An ink block on the glass that asks before something is lost (build brief §4.5): the message, then two text buttons. */
+/** An ink block on the glass that asks before something is lost (build brief §4.5): the message, then two words to press, the one that loses nothing in bold. */
 @Composable
 fun ConfirmBlock(
     texture: CanvasTexture,
@@ -531,12 +537,12 @@ fun ConfirmBlock(
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 BasicText(
                     text = confirmLabel,
-                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, fontWeight = FontWeight.SemiBold, color = onInk),
+                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, color = onInk.copy(alpha = 0.85f)),
                     modifier = Modifier.clickable(role = Role.Button, onClick = onConfirm).fingerHigh(),
                 )
                 BasicText(
                     text = cancelLabel,
-                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 12.5.sp, color = onInk.copy(alpha = 0.72f)),
+                    style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = onInk),
                     modifier = Modifier.clickable(role = Role.Button, onClick = onCancel).fingerHigh(),
                 )
             }

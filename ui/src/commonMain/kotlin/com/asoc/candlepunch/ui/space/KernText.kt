@@ -26,7 +26,7 @@ fun KerningTable.describe(key: KernKey): String {
     val secondGroup = KerningGroups.sideOf(key.second) == KernSide.SECOND
     if (!firstGroup && !secondGroup) return "this pair"
     val count = coverage(key)
-    val pairs = "$count glyph ${if (count == 1) "pair" else "pairs"}"
+    val pairs = "$count letter ${if (count == 1) "pair" else "pairs"}"
     return when {
         firstGroup && secondGroup -> "group pair $first – $second ($pairs)"
         secondGroup -> "$first with group $second ($pairs)"

@@ -19,6 +19,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.asoc.candlepunch.core.geometry.Vec2
+import com.asoc.candlepunch.ui.shell.LocalShowsKeys
 import com.asoc.candlepunch.ui.toIntOffset
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.SpacingTokens
@@ -48,13 +49,14 @@ fun UnfoldedToolList(
 ) {
     val ink = texture.ink.toColor()
     val canvas = texture.canvas.toColor()
+    val showsKeys = LocalShowsKeys.current
     val normalizedIndex = ((currentIndex % tools.size) + tools.size) % tools.size
     val rows =
         tools.mapIndexed { index, tool ->
             val current = index == normalizedIndex
             GlassListRow(
                 label = tool.label.uppercase(),
-                shortcut = tool.shortcut.toString(),
+                shortcut = tool.shortcut.toString().takeIf { showsKeys },
                 current = current,
                 hasIcon = true,
                 icon = { ToolIcon(tool = tool, color = if (current) canvas else ink, sizeDp = 18.dp) },

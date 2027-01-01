@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -83,13 +84,19 @@ import com.asoc.candlepunch.ui.project.ProjectText
 import com.asoc.candlepunch.ui.project.rememberOpenProject
 import com.asoc.candlepunch.ui.sheet.SheetLayout
 import com.asoc.candlepunch.ui.shell.ConfirmBlock
+import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.LocalShowsKeys
 import com.asoc.candlepunch.ui.shell.PageHeader
 import com.asoc.candlepunch.ui.shell.PageMenu
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.PageSwitches
+import com.asoc.candlepunch.ui.shell.StartDrawingPage
 import com.asoc.candlepunch.ui.shell.TWO_PANES_DP
+import com.asoc.candlepunch.ui.shell.deckClearance
+import com.asoc.candlepunch.ui.shell.findCommand
+import com.asoc.candlepunch.ui.shell.nothingDrawn
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.GridToken
 import com.asoc.candlepunch.ui.tokens.toColor
@@ -208,6 +215,7 @@ private fun SpacePage(
                 .onKeyEvent { event -> pageKey(event, state, editor, session, leave) },
     ) {
         val layout = SheetLayout.of(Vec2(maxWidth.value.toDouble(), maxHeight.value.toDouble()))
+        val blank = project != null && nothingDrawn(project.state.font)
         val roomy = maxWidth >= TWO_PANES_DP.dp && maxHeight >= ROOMY_HEIGHT_DP.dp
         if (project == null || master == null || font == null || editor == null) {
             Column(Modifier.fillMaxSize()) {
@@ -217,7 +225,23 @@ private fun SpacePage(
                     texture = texture,
                     onMenu = { state.menuOpen = !state.menuOpen },
                 )
-                NoProjectState(texture = texture, what = "the control string", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
+                NoProjectState(texture = texture, what = "your letters in a row", modifier = Modifier.padding(horizontal = PAGE_GUTTER_DP.dp))
+            }
+        } else if (nothingDrawn(project.state.font)) {
+            Column(Modifier.fillMaxSize()) {
+                PageHeader(
+                    title = "Space",
+                    subtitle = state.mode.subtitle,
+                    texture = texture,
+                    onMenu = { state.menuOpen = !state.menuOpen },
+                )
+                CompositionLocalProvider(LocalDeckClearance provides deckClearance(maxWidth, maxHeight)) {
+                    StartDrawingPage(
+                        texture,
+                        "Nothing to space yet",
+                        "Here you set the room between letters. Draw an n and an o first: the others follow their rhythm.",
+                    )
+                }
             }
         } else {
             SpaceContent(
@@ -247,9 +271,9 @@ private fun SpacePage(
                     else -> DeckLeftButton.NONE
                 },
             // Its one main action is the machine's proposal for the whole font; in a sub-view the page has its own.
-            right = if (editor == null || state.panel != null) DeckRight.NONE else DeckRight.SUGGEST,
-            rightLabel = if (state.mode == SpaceMode.KERNING) "Suggest kerning" else "Suggest spacing",
-            views = if (editor == null) emptyList() else state.views(),
+            right = if (editor == null || blank || state.panel != null) DeckRight.NONE else DeckRight.SUGGEST,
+            rightLabel = if (state.mode == SpaceMode.KERNING) "Suggest pairs" else "Suggest",
+            views = if (editor == null || blank) emptyList() else state.views(),
             sectionStatus = nav?.statusOf ?: { null },
             onLeft = { if (state.left() == DeckLeft.CLOSE) state.onLeft(leave) else nav?.toggleWords?.invoke() },
             onRight = { state.requestPanel(SpacePanel.SUGGEST) },
@@ -257,13 +281,14 @@ private fun SpacePage(
             // Another place leaves the page, so unsaved .fea text is asked about first.
             onPlace = { place -> nav?.let { router -> state.guardExit { router.goToPlace(place) } } },
         )
+        val showsKeys = LocalShowsKeys.current
         if (state.menuOpen) {
             val elsewhere = nav?.menu.orEmpty().map { item -> PageMenuItem(item.title, item.note) { state.guardExit(item.run) } }
             PageMenu(
                 texture = texture,
                 items =
                     if (project != null && master != null) {
-                        menuItems(project, master, state, baseline, onOpenPalette) + elsewhere
+                        menuItems(project, master, state, baseline, showsKeys, onOpenPalette) + elsewhere
                     } else {
                         elsewhere
                     },
@@ -600,8 +625,8 @@ private fun StringView(
         val missing = after.leftOutText()
         SpaceSentence(
             text =
-                "None of the letters of $activeText are drawn yet" + (missing?.let { " ($it)" } ?: "") +
-                    ". Draw some of them, or choose another string from ⋯ · Control strings.",
+                "None of the letters in the test word $activeText are drawn yet" + (missing?.let { " ($it)" } ?: "") +
+                    ". Draw some of them, or choose another word in the menu, under Test words.",
             texture = texture,
             bold = true,
         )
@@ -810,7 +835,7 @@ private val SpacePanel.title: String
             SpacePanel.SUGGEST -> "Suggested"
             SpacePanel.GROUPS -> "Groups"
             SpacePanel.FEATURES -> ".fea"
-            SpacePanel.STRINGS -> "Control strings"
+            SpacePanel.STRINGS -> "Test words"
         }
 
 private val SpacePanel.subtitle: String
@@ -847,7 +872,7 @@ private fun lockNote(
     state: SpaceRoomState,
 ): SpaceNotice? =
     if (glyph != null && state.mode == SpaceMode.SPACING && editor.isLocked(glyph)) {
-        SpaceNotice("$glyph is approved. Spacing slides or widens it without redrawing it.")
+        SpaceNotice("$glyph is marked as done. Spacing slides or widens it without redrawing it.")
     } else {
         null
     }
@@ -861,6 +886,7 @@ private fun menuItems(
     master: Master,
     state: SpaceRoomState,
     baseline: SpaceBaseline,
+    showsKeys: Boolean,
     onOpenPalette: () -> Unit,
 ): List<PageMenuItem> {
     val session = project.session
@@ -869,7 +895,7 @@ private fun menuItems(
     val groupCount = kerning.groups.keys.count { KerningGroups.sideOf(it) != null }
     val features = kerning.features
     return listOf(
-        PageMenuItem("Command…", "Ctrl or ⌘ K") { onOpenPalette() },
+        findCommand(showsKeys) { onOpenPalette() },
         PageMenuItem("Undo", history.undoLabels.lastOrNull() ?: "Nothing to undo") { state.step(session, undone = true) },
         PageMenuItem("Redo", history.redoLabels.firstOrNull() ?: "Nothing to redo") { state.step(session, undone = false) },
         PageMenuItem("Suggest spacing and kerning", "From the white between your own letters") {
@@ -883,7 +909,7 @@ private fun menuItems(
             state.requestPanel(SpacePanel.FEATURES)
         },
         PageMenuItem(
-            "Control strings",
+            "Test words",
             "In use: ${state.activeString ?: ControlStrings.WORKBOOK.first()}",
         ) { state.requestPanel(SpacePanel.STRINGS) },
         PageMenuItem("Make this the Before", "Compare from now on") {

@@ -42,7 +42,6 @@ import com.asoc.candlepunch.ui.brief.rememberBriefScreenUiState
 import com.asoc.candlepunch.ui.brief.rememberBriefStateKeeper
 import com.asoc.candlepunch.ui.capture.CaptureScreen
 import com.asoc.candlepunch.ui.capture.CaptureView
-import com.asoc.candlepunch.ui.capture.LocalOpenTemplates
 import com.asoc.candlepunch.ui.capture.rememberCaptureStatus
 import com.asoc.candlepunch.ui.check.CheckScreen
 import com.asoc.candlepunch.ui.check.rememberCheckShipStatus
@@ -79,15 +78,18 @@ import com.asoc.candlepunch.ui.sheet.CandlepunchSheet
 import com.asoc.candlepunch.ui.shell.GlyphNav
 import com.asoc.candlepunch.ui.shell.HomeScreen
 import com.asoc.candlepunch.ui.shell.HomeView
+import com.asoc.candlepunch.ui.shell.KeysSeen
 import com.asoc.candlepunch.ui.shell.LocalGlyphNav
 import com.asoc.candlepunch.ui.shell.LocalOpenProjects
 import com.asoc.candlepunch.ui.shell.LocalOpenSettings
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
+import com.asoc.candlepunch.ui.shell.LocalShowsKeys
 import com.asoc.candlepunch.ui.shell.PageMenuItem
 import com.asoc.candlepunch.ui.shell.ProjectsScreen
 import com.asoc.candlepunch.ui.shell.SectionNav
 import com.asoc.candlepunch.ui.shell.WordsScreen
 import com.asoc.candlepunch.ui.shell.aFingersReach
+import com.asoc.candlepunch.ui.shell.looksForKeys
 import com.asoc.candlepunch.ui.shell.sectionFor
 import com.asoc.candlepunch.ui.ship.ShipScreen
 import com.asoc.candlepunch.ui.theme.AppearanceState
@@ -168,6 +170,7 @@ fun CandlepunchApp(
             goToSheets = { navState.goToCapture(CaptureView.SHEETS) },
             goToCells = { navState.goToCapture(CaptureView.CELLS) },
             goToWeights = { navState.goToHome(HomeView.WEIGHTS) },
+            goToLetters = { navState.goToHome(HomeView.CHARACTERS) },
             statusOf = rememberDeckStatus(workspace),
             wordsShown = navState.wordsShown,
             toggleWords = if (lettersToSet && !navState.showProjects) navState::toggleWords else null,
@@ -175,12 +178,13 @@ fun CandlepunchApp(
                 listOfNotNull(
                     if (trouble.isPutAway) PageMenuItem("Not saved", "What to do about it", trouble::bringBack) else null,
                     PageMenuItem("Projects", "Open another, or start one", navState::openProjects),
-                    PageMenuItem("Learn", "Lineages, anatomy, a scrapbook", navState::openLearn),
-                    PageMenuItem("Workbook", "Twelve tasks to a finished font", navState::openWorkbook),
+                    PageMenuItem("Learn", "How letters are built, and why", navState::openLearn),
+                    PageMenuItem("Workbook", "Twelve steps to a finished font", navState::openWorkbook),
                     PageMenuItem("Settings", "Theme, text size, haptics", navState::openSettings),
                 ),
         )
     val motion = remember { DeckMotion() }
+    val keys = remember { KeysSeen() }
     CompositionLocalProvider(
         LocalProjectWorkspace provides workspace,
         LocalZipTransferSupported provides supportsZipTransfer,
@@ -188,12 +192,12 @@ fun CandlepunchApp(
         LocalSystemBack provides systemBack,
         LocalOpenNewProjectBrief provides navState::openNewProjectBrief,
         LocalSectionNav provides nav,
+        LocalShowsKeys provides keys.seen,
         LocalNameFirst provides nameFirst,
         LocalViewConfiguration provides aFingersReach(),
         LocalDeckMotion provides motion,
         LocalReducedMotion provides (LocalReducedMotion.current || asksForLessMotion()),
         LocalFontImport provides fontImport,
-        LocalOpenTemplates provides navState::openTemplates,
         LocalGlyphNav provides
             GlyphNav(
                 current = navState.currentGlyph,
@@ -212,6 +216,7 @@ fun CandlepunchApp(
             modifier =
                 modifier
                     .fillMaxSize()
+                    .looksForKeys(keys)
                     .background(texture.canvas.toColor())
                     .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)),
         ) {
@@ -304,6 +309,8 @@ fun CandlepunchApp(
                         // Start drawing leaves the Brief for the sheet.
                         onStartDrawing = { navState.goToSection(DeckSection.DRAW) },
                         onOpenLearn = { navState.goToSection(DeckSection.LEARN) },
+                        // A font that has just been made opens on its first page, which says what comes next.
+                        onCreated = { navState.goToHome(HomeView.SPECIMEN) },
                         section = navState.briefFrom,
                     )
                 }
@@ -344,12 +351,10 @@ fun CandlepunchApp(
                             CaptureScreen(
                                 texture = texture,
                                 modifier = Modifier.fillMaxSize(),
-                                startOnTemplates = navState.pendingTemplates,
                                 initialView = navState.pendingCaptureView,
                             )
                         }
                         LaunchedEffect(navState.captureAsk) {
-                            navState.pendingTemplates = false
                             navState.pendingCaptureView = null
                         }
                     }
@@ -422,17 +427,6 @@ class CandlepunchAppNavState(
     fun openGlyph(name: String) {
         currentGlyph = name
         goToSection(DeckSection.DRAW)
-    }
-
-    /** [openTemplates] was called: Capture opens on Templates, consumed (and cleared) by the Capture branch. */
-    var pendingTemplates: Boolean by mutableStateOf(false)
-        internal set
-
-    /** Goes to Capture on its Templates state: where New project's "draw on paper" leads. */
-    fun openTemplates() {
-        pendingTemplates = true
-        captureAsk += 1
-        goToSection(DeckSection.CAPTURE)
     }
 
     /** A section something outside the app asked for (a home-screen widget's tap); taken once the app has [settled]. */
@@ -586,6 +580,9 @@ class CandlepunchAppNavState(
         briefFrom = from
         section = from
         wordsShown = false
+        overlay = null
+        // The projects cover everything under them, and this is asked for from there too.
+        showProjects = false
         showBrief = true
         pendingBriefDoor = door
     }

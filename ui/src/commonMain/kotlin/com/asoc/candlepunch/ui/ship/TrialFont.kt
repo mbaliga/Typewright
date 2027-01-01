@@ -61,8 +61,8 @@ internal suspend fun saveTrialFont(
         }
     val inside = (subject.oneWeightBecause?.let { " $it" } ?: whole) + copies + unspaced
     return when (val outcome = exporter.export(name, FONT_MIME, built.bytes)) {
-        is ExportOutcome.Saved -> "Saved ${outcome.where}.$inside"
-        is ExportOutcome.Handed -> outcome.sentence + inside
+        is ExportOutcome.Saved -> "Saved ${outcome.where}.$inside ${ShipText.TRIAL_NEXT}"
+        is ExportOutcome.Handed -> "${outcome.sentence}$inside ${ShipText.TRIAL_NEXT}"
         ExportOutcome.Cancelled -> null
         is ExportOutcome.Failed -> "The font was built and not saved. ${outcome.message}"
     }

@@ -27,12 +27,12 @@ enum class Tool(
 ) {
     SELECT("Select", 'V'),
     PEN("Pen", 'P'),
-    PRIMITIVES("Primitives", 'S'),
-    BOOLEAN("Boolean", 'B'),
+    PRIMITIVES("Shapes", 'S'),
+    BOOLEAN("Combine", 'B'),
     STROKE("Stroke", 'K'),
     MEASURE("Measure", 'M'),
     ANCHORS("Anchors", 'A'),
-    METRICS("Metrics", 'T'),
+    METRICS("Heights", 'T'),
     ;
 
     companion object {

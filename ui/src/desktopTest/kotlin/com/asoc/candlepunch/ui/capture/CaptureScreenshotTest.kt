@@ -256,11 +256,11 @@ class CaptureScreenshotTest {
             ScreenshotHarness.captureWithText("templates", width, height) {
                 TemplatesFrame(texture, TemplatesState(), exporterNote = "a save dialog", onBack = {}, onExportPdf = {}, onExportPack = {})
             }
-        assertTrue(shot.has("Print sheets · for pen and paper"))
+        assertTrue(shot.has("For pen and paper"))
         assertTrue(shot.has("1 · A–X".uppercase()))
         assertTrue(shot.has("5 · ".uppercase()), "five sheets")
-        assertTrue(shot.has("Export the SVG pack ›"))
-        assertTrue(shot.has("Templates are CC0. What you draw on them is yours."))
+        assertTrue(shot.has("Save the SVG files ›"))
+        assertTrue(shot.has("The sheets are free for any use. What you draw on them is yours."))
         val kana = TemplatesState(script = PrintScript.KANA)
         val kanaShot =
             ScreenshotHarness.captureWithText("templates-kana", width, height) {
@@ -406,7 +406,7 @@ class CaptureScreenshotTest {
             ScreenshotHarness.captureWithText("trace-empty", width, height) {
                 TraceFrame(texture, true, 0, null, null, TracePageState(), false, null, null, false, TraceActions())
             }
-        assertTrue(shot.has("Nothing has been captured yet"))
+        assertTrue(shot.has("Nothing to trace yet"))
         assertTrue(shot.has("Capture ›"))
     }
 }

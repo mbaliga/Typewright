@@ -29,9 +29,9 @@ object DrawPageMenuItems {
         otherWeightShown: Boolean = true,
         onOtherWeight: () -> Unit = {},
     ): List<PageMenuEntry> {
-        val items = mutableListOf(PageMenuEntry("Command…", "Ctrl or ⌘ K", run = onCommand))
+        val items = mutableListOf(PageMenuEntry("Find a command", "Ctrl or ⌘ K", run = onCommand))
         val layers = onLayers?.let { PageMenuEntry(if (layersShown) "Hide layers" else "Layers", run = it) }
-        val lines = onConstruction?.let { PageMenuEntry(if (construction) "Hide construction" else "Show construction", run = it) }
+        val lines = onConstruction?.let { PageMenuEntry(if (construction) "Hide measuring lines" else "Show measuring lines", run = it) }
         val controller = room.controller
         if (controller == null) {
             layers?.let { items += it }
@@ -39,9 +39,9 @@ object DrawPageMenuItems {
             return items
         }
         if (room.directory.glyphs.size > 1) {
-            items += PageMenuEntry("Go to glyph…", "Ctrl G", run = onGoTo)
-            items += PageMenuEntry("Previous glyph", "PgUp") { room.stepGlyph(-1) }
-            items += PageMenuEntry("Next glyph", "PgDn") { room.stepGlyph(1) }
+            items += PageMenuEntry("Go to a letter…", "Ctrl G", run = onGoTo)
+            items += PageMenuEntry("Previous letter", "PgUp") { room.stepGlyph(-1) }
+            items += PageMenuEntry("Next letter", "PgDn") { room.stepGlyph(1) }
         }
         val commands =
             DrawCommands
@@ -65,11 +65,19 @@ object DrawPageMenuItems {
         return items
     }
 
+    /** Takes back the last thing done, for the mark in the header. */
+    fun undo(controller: DrawController) = run(controller, "undo")
+
     /** Draw's main action, for the navbar's right button: approve the glyph as it stands, or unlock an approved one. */
-    fun approveOrUnlock(controller: DrawController) {
+    fun approveOrUnlock(controller: DrawController) = run(controller, "lock")
+
+    private fun run(
+        controller: DrawController,
+        id: String,
+    ) {
         DrawCommands
             .build(DrawCommandContext(controller.editor, controller.selection, controller.metrics(), controller))
-            .firstOrNull { it.id == "lock" }
+            .firstOrNull { it.id == id }
             ?.let { runnerFor(controller, it)() }
     }
 

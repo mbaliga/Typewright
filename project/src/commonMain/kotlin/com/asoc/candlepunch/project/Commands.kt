@@ -411,7 +411,7 @@ sealed interface Refusal {
     data class Locked(
         val glyph: GlyphRef,
     ) : Refusal {
-        override val message: String = "${glyph.glyph} is approved and locked. Unlock it to edit; the change is kept as a diff."
+        override val message: String = "${glyph.glyph} is marked as done. Unlock it to change it."
     }
 
     /** [glyph] does not exist in its master. */

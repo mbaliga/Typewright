@@ -375,7 +375,7 @@ private fun reservedLine(audit: ImportAudit): String =
 private fun contentsLine(report: ImportReport): String {
     val scripts = report.scripts.joinToString(" · ") { "${it.name} ${it.characters}" }
     val characters = "${report.mappedCharacters} characters mapped" + if (scripts.isNotEmpty()) " ($scripts)" else ""
-    return "${report.glyphCount} glyphs · $characters"
+    return "${report.glyphCount} letters · $characters"
 }
 
 private fun metricsLine(report: ImportReport): String {

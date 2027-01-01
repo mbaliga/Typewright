@@ -174,7 +174,7 @@ object NumericExpr {
             val token = s.substring(start, i).trimEnd('.')
             scope.metric(token.lowercase())?.let { return it }
             if (token.lowercase() in PROPERTIES) {
-                return scope.glyphValue(null, token.lowercase()) ?: throw ExprFailure("No glyph is open to read $token from.")
+                return scope.glyphValue(null, token.lowercase()) ?: throw ExprFailure("No letter is open to read $token from.")
             }
             val dot = token.lastIndexOf('.')
             if (dot > 0) {
@@ -182,7 +182,7 @@ object NumericExpr {
                 val glyph = token.substring(0, dot)
                 if (property in PROPERTIES) {
                     return scope.glyphValue(glyph, property)
-                        ?: throw ExprFailure("There is no glyph called \"$glyph\" to read $property from.")
+                        ?: throw ExprFailure("There is no letter called \"$glyph\" to read $property from.")
                 }
             }
             throw ExprFailure("\"$token\" is not a name this field knows. Try xheight, capheight, baseline, adv, lsb, rsb or glyph.rsb.")

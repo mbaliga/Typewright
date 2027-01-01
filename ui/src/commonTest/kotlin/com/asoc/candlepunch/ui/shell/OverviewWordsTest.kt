@@ -12,7 +12,7 @@ class OverviewWordsTest {
     @Test
     fun aNewProjectHasNothingCapturedOrChecked() {
         assertEquals(
-            listOf("nothing captured yet", "nothing to go by yet", "not run yet"),
+            listOf("no photos of letters", "nothing to go by yet", "not run yet"),
             standing(economy = null, statusOf = { null }).map { it.second },
         )
     }

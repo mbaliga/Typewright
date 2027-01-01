@@ -77,9 +77,12 @@ fun locationText(location: ProjectLocation): String =
     when (location) {
         is ProjectLocation.FileSystem -> location.path
         is ProjectLocation.SafTree -> "a folder you chose on this device"
-        is ProjectLocation.BrowserHandle -> if (location.key.startsWith("browser:")) "kept in this browser" else "a folder you chose"
+        is ProjectLocation.BrowserHandle -> if (location.key.startsWith("browser:")) ONLY_HERE else "a folder you chose"
         is ProjectLocation.InMemory -> "held in memory only"
     }
+
+/** Said of a project that is nowhere but in the browser, which can be told to forget it. */
+private const val ONLY_HERE = "only in this browser; save a copy to keep it safe"
 
 /** The row's mono line: what the project holds, from the summary S01 caches, and when it was last edited. */
 fun summaryLine(
@@ -87,7 +90,7 @@ fun summaryLine(
     now: Instant,
 ): String =
     listOfNotNull(
-        project.summary?.let { summary -> "${summary.glyphs} glyphs" + (summary.outliers?.let { " · ● $it to tidy" } ?: "") }
+        project.summary?.let { summary -> counted(summary.glyphs, "letter") + (summary.outliers?.let { " · ● $it to tidy" } ?: "") }
             ?: "not opened since it was listed",
         project.lastEdited?.let { "edited ${agoText(now, it)}" },
     ).joinToString(" · ")
@@ -162,7 +165,7 @@ fun ProjectsScreen(
             onView = { all = it == 1 },
             left = DeckLeft.NONE,
             right = DeckRight.PLUS,
-            rightLabel = "New project",
+            rightLabel = "New font",
             onRight = ::create,
             places = open != null,
         ) {
@@ -177,7 +180,7 @@ fun ProjectsScreen(
             ) {
                 if (message != null) BasicText(text = message.orEmpty(), style = monoStyle(muted))
                 if (shown.isEmpty()) {
-                    BasicText(text = "No projects yet.", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
+                    BasicText(text = "No fonts yet.", style = bodyStyle(fg, sizeSp = 15.0, weight = FontWeight.SemiBold))
                 }
                 for (project in shown) {
                     val keptHere = workspace?.keepsItself(project.location) == true
@@ -221,7 +224,6 @@ fun ProjectsScreen(
                         fontImport,
                         openFolder,
                         onStartFromDrawings = ::create,
-                        withHints = shown.isEmpty(),
                         copyOf =
                             open
                                 ?.state
@@ -280,12 +282,13 @@ fun ProjectsScreen(
 }
 
 private const val RECENT_COUNT = 5
+private const val FROM_AN_EDITOR = "Open a font from another editor"
 
 /** The ways S01 offers to start from something the person has, in the order it shows them. */
 internal enum class StartChoice(
     val title: String,
 ) {
-    DRAWINGS("Start from drawings"),
+    DRAWINGS("Make a new font"),
     FONT("Open a font"),
     SAMPLE("Try the sample (${BundledSampleFont.FAMILY_NAME})"),
 }
@@ -312,8 +315,8 @@ internal fun ufoFolderOption(fontImport: FontImportController): UfoFolderOption 
 
 /**
  * The ink-text choices that start a project from something the person has ([startChoices]): drawings, a font (with a UFO under it, or the reason
- * there cannot be one, and a project from somewhere else) or the sample; and, with [copyOf] open, a copy of it to keep. [withHints] says a line
- * about each, for a person who sees them for the first time.
+ * there cannot be one, and a project from somewhere else) or the sample; and, with [copyOf] open, a copy of it to keep. Each says in a line
+ * what it is for, for a person who sees it for the first time.
  */
 @Composable
 private fun ProjectChoices(
@@ -321,7 +324,6 @@ private fun ProjectChoices(
     fontImport: FontImportController?,
     onOpenProjectFolder: (() -> Unit)?,
     onStartFromDrawings: () -> Unit,
-    withHints: Boolean,
     copyOf: String?,
     onSaveCopy: () -> Unit,
 ) {
@@ -332,13 +334,13 @@ private fun ProjectChoices(
         title: String,
         hint: String,
         onClick: () -> Unit,
-    ) = Choice(title, hint.takeIf { withHints }, texture, onClick)
+    ) = Choice(title, hint, texture, onClick)
 
     Column {
         for (start in startChoices(importAvailable = fontImport != null)) {
             when (start) {
                 StartChoice.DRAWINGS -> {
-                    choice(start.title, "A new project; photograph the template sheets or draw on screen.", onStartFromDrawings)
+                    choice(start.title, "Draw the letters here, or on paper and photograph them.", onStartFromDrawings)
                 }
 
                 StartChoice.FONT -> {
@@ -349,20 +351,19 @@ private fun ProjectChoices(
                         when (val ufo = ufoFolderOption(fontImport)) {
                             UfoFolderOption.Offered -> {
                                 val zipped = fontImport.ufoIsZipped
-                                val how = if (zipped) "Zipped, with everything in it." else "The folder itself, where it is."
-                                choice(if (zipped) "Open a UFO, as a .zip" else "Open a UFO folder", how) {
+                                val title = if (zipped) "$FROM_AN_EDITOR (UFO, as a .zip)" else "$FROM_AN_EDITOR (UFO folder)"
+                                val how = "Glyphs, RoboFont and FontForge can save these." + if (zipped) " Zip the folder first." else ""
+                                choice(title, how) {
                                     fontImport.openUfoFolder(DeckSection.HOME)
                                 }
                             }
 
                             is UfoFolderOption.Unavailable -> {
-                                if (withHints) {
-                                    BasicText(
-                                        text = "A UFO folder can't be opened here: ${ufo.reason}",
-                                        style = bodyStyle(muted, sizeSp = 11.0),
-                                        modifier = Modifier.padding(bottom = 8.dp),
-                                    )
-                                }
+                                BasicText(
+                                    text = "A UFO folder can't be opened here: ${ufo.reason}",
+                                    style = bodyStyle(muted, sizeSp = 11.0),
+                                    modifier = Modifier.padding(bottom = 8.dp),
+                                )
                             }
                         }
                         if (onOpenProjectFolder != null) {
@@ -392,7 +393,7 @@ private fun ProjectChoices(
 @Composable
 private fun Choice(
     title: String,
-    hint: String?,
+    hint: String,
     texture: CanvasTexture,
     onClick: () -> Unit,
 ) {
@@ -405,9 +406,8 @@ private fun Choice(
                 .padding(vertical = 5.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        val sizeSp = if (hint == null) 13.0 else 15.0
-        BasicText(text = "$title ›", style = bodyStyle(texture.fg.toColor(), sizeSp = sizeSp, weight = FontWeight.SemiBold))
-        if (hint != null) BasicText(text = hint, style = bodyStyle(texture.muted.toColor(), sizeSp = 12.0))
+        BasicText(text = "$title ›", style = bodyStyle(texture.fg.toColor(), sizeSp = 15.0, weight = FontWeight.SemiBold))
+        BasicText(text = hint, style = bodyStyle(texture.muted.toColor(), sizeSp = 12.0))
     }
 }
 

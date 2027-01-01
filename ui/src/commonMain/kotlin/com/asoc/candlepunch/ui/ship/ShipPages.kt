@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -38,6 +39,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -120,13 +122,9 @@ internal fun ChecklistPage(
     val details = sheet.checklist.detailRows()
     val trial: @Composable () -> Unit = {
         if (sheet.platform.compiles) {
-            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (trialBuilding) {
-                    BasicText(text = "Building a font to try…", style = sentenceStyle(texture.fg.toColor(), size = 12.5))
-                } else {
-                    ActionLink("Save a font to try", texture, onClick = actions.onSaveTrial)
-                }
-                BasicText(text = trialSaid ?: ShipText.TRIAL_NOTE, style = sentenceStyle(muted, size = 12.0))
+            Column(modifier = Modifier.padding(bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SaveTheFont(texture, trialBuilding, actions.onSaveTrial)
+                BasicText(text = trialSaid ?: ShipText.TRIAL_NOTE, style = sentenceStyle(muted, size = 12.5))
             }
         }
     }
@@ -137,14 +135,19 @@ internal fun ChecklistPage(
             ShipText.withoutFontWhy(sheet.platform.exit, sheet.platform.compiles)?.let { why ->
                 BasicText(text = why, style = sentenceStyle(muted, size = 12.0))
             }
-            // First on a phone, because trying the font is what a person comes here for most often, long before it can be released.
-            if (!wide) trial()
+            // First, because a font to use is what most people come here for, long before it can be published, and many never publish it.
+            trial()
+            BasicText(
+                text = ShipText.subtitle(sheet.mode, sheet.platform.exit),
+                style = sentenceStyle(texture.fg.toColor(), size = 14.0, weight = FontWeight.SemiBold),
+                modifier = Modifier.semantics { heading() },
+            )
             if (wide) Waiting(texture, sheet, actions)
             for (item in main) ChecklistRow(texture, item, sheet, actions)
             if (wide) Details(texture, sheet, details, showDetails, actions)
         },
         side = { wide ->
-            if (wide) trial() else Waiting(texture, sheet, actions)
+            if (!wide) Waiting(texture, sheet, actions)
             TargetBlock(texture, sheet, targetLabel, actions)
             ShipText.replacingWarning(sheet.replacements)?.let { Notice(texture, it) }
             if (!wide) Details(texture, sheet, details, showDetails, actions)
@@ -152,6 +155,27 @@ internal fun ChecklistPage(
         },
         spacing = 15.dp,
     )
+}
+
+/** The page's one large button: the font as a file. */
+@Composable
+private fun SaveTheFont(
+    texture: CanvasTexture,
+    building: Boolean,
+    onSave: () -> Unit,
+) {
+    val label = if (building) "Building the font…" else "Save the font file"
+    Box(
+        modifier =
+            Modifier
+                .heightIn(min = 48.dp)
+                .background(texture.ink.toColor().copy(alpha = if (building) 0.5f else 1f))
+                .clickable(enabled = !building, role = Role.Button, onClick = onSave)
+                .padding(horizontal = 20.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(text = label, style = sentenceStyle(texture.canvas.toColor(), size = 15.0, weight = FontWeight.Bold))
+    }
 }
 
 /** Why the folder waits, and, where all that holds it is an estimate of ours, the way past it. */

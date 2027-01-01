@@ -16,7 +16,6 @@ import com.asoc.candlepunch.project.Ethos
 import com.asoc.candlepunch.project.Use
 import com.asoc.candlepunch.qa.corpus.loadStyleAtlas
 import com.asoc.candlepunch.ui.ScreenshotHarness
-import com.asoc.candlepunch.ui.capture.LocalOpenTemplates
 import com.asoc.candlepunch.ui.project.InMemoryProjectFolderPicker
 import com.asoc.candlepunch.ui.project.LocalProjectWorkspace
 import com.asoc.candlepunch.ui.project.createProjectWorkspace
@@ -131,23 +130,6 @@ class BriefScreenScreenshotTest {
                 }
             }
         assertTrue(shot.file.length() > 0, "PNG written to ${shot.file}")
-    }
-
-    @Test
-    fun theNewProjectBoardLeadsToTemplatesOnlyWhereTheAppWiresThat() {
-        val workspace = createProjectWorkspace(CoroutineScope(Dispatchers.Default))
-        runBlocking { createUntitledProject(workspace, InMemoryProjectFolderPicker(workspace)) }
-
-        fun board(open: (() -> Unit)?) =
-            ScreenshotHarness.captureWithText("brief-screen-new-project-paper", 780, 2400, 2f) {
-                CompositionLocalProvider(LocalProjectWorkspace provides workspace, LocalOpenTemplates provides open) {
-                    val state = rememberBriefScreenUiState()
-                    remember(state) { state.beginNewProject() }
-                    BriefScreen(texture = CanvasTextures.PAPER, state = state)
-                }
-            }
-        assertTrue(board {}.has("Draw on paper · print the sheets ›"), "the paper source is offered where Templates is wired")
-        assertTrue(!board(null).has("Draw on paper"), "and not offered where nothing would answer it")
     }
 
     @Test

@@ -283,11 +283,11 @@ class BriefScreenStateTest {
     }
 
     @Test
-    fun theNewProjectStepSaysItIsStepTwoAndEndsInTheGuideOrTheDoors() {
+    fun theNewFontsPageSaysThatNothingOnItIsFinalAndEndsInTheGuideOrTheDoors() {
         val state = BriefScreenUiState(atlas = null)
         state.beginNewProject()
         assertTrue(state.newProject)
-        assertEquals("Step 2 of 3 · the brief", state.subtitle)
+        assertEquals("You can change all of this later", state.subtitle)
         assertFalse(state.back(), "the deck's left circle is Close here")
 
         state.finishNewProject()
@@ -301,13 +301,13 @@ class BriefScreenStateTest {
     }
 
     @Test
-    fun notSureLeavesTheBoardForTheDoorsAndKeepsTheAnswers() {
+    fun notSureTakesTheChoiceBackAndStaysOnThePage() {
         val state = BriefScreenUiState(initialEthos = Ethos(uses = listOf("headline")), atlas = null)
         state.beginNewProject()
+        state.chooseGenre("sans-geometric")
         state.notSure()
-        assertFalse(state.newProject)
-        assertNull(state.door)
-        assertEquals(BriefScreenTab.ASK, state.tab)
+        assertTrue(state.newProject)
+        assertNull(state.ethos.genre)
         assertEquals(listOf("headline"), state.ethos.uses)
     }
 

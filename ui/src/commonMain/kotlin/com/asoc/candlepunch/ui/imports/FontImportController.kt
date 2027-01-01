@@ -502,10 +502,10 @@ internal fun adoptionText(
                 "with your new family name, and no other file in it changes. That is the only edit made to $ufoFolder, and only for this. ",
             )
             append(
-                "To leave $ufoFolder exactly as it is, choose a renamed copy instead. A glyph in it changes only when you edit that glyph.",
+                "To leave $ufoFolder exactly as it is, choose a renamed copy instead. A letter in it changes only when you edit that letter.",
             )
         } else {
-            append("$ufoFolder itself is not rewritten; a glyph in it changes only when you edit that glyph. ")
+            append("$ufoFolder itself is not rewritten; a letter in it changes only when you edit that letter. ")
             append("To leave it out of this altogether, choose a copy instead.")
         }
         if (others.isNotEmpty()) {

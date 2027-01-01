@@ -219,9 +219,9 @@ class DrawSheetReviewFixesTest {
     fun theDecksPageMenuStepsToTheNextAndThePreviousGlyphAndWrapsAtTheEnds() =
         withDrawSheet(DrawTestProjects.small(slab(), rectangle("J", 0, 0, 120, 120, 150)), "I", 720, 1560, 2f) {
             val items = DrawPageMenuItems.build(room, layersShown = false, onCommand = {}, onGoTo = {}, onLayers = null)
-            items.single { it.title == "Next glyph" }.run()
+            items.single { it.title == "Next letter" }.run()
             assertEquals(listOf("J"), selections, "the router was asked to open the glyph after I")
-            items.single { it.title == "Previous glyph" }.run()
+            items.single { it.title == "Previous letter" }.run()
             assertEquals(listOf("J", "J"), selections, "and, from the first glyph, the previous one wraps to the last")
         }
 

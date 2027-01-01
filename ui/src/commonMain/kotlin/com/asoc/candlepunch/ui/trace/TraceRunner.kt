@@ -149,7 +149,7 @@ object TraceRunner {
                 emptyList(),
                 snapped,
                 snapCount,
-                "Off. Regularise would even out the stroke weight and, if you ask, make the glyph symmetric; nothing was changed.",
+                "Off. Regularise would even out the stroke weight and, if you ask, make the letter symmetric; nothing was changed.",
                 emptyList(),
             )
         val glyph = Glyph("trace", 0, snapped)

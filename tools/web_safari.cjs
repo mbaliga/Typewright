@@ -156,9 +156,9 @@ const PAGES = [
   ['Capture', /^No sheets yet$/],
   ['Trace', /Trace/],
   ['Draw', /^Drawing\. /],
-  ['Space', /^Control string /],
+  ['Space', /^Test word /],
   ['Check', /Google Fonts' with Fontspector/],
-  ['Ship', /^Save a font to try/],
+  ['Export', /^Save the font file/],
   ['Learn', /Learn/],
   ['Workbook', /Workbook/],
 ]

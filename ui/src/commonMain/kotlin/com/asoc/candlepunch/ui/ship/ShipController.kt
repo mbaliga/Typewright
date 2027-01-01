@@ -570,7 +570,8 @@ class ShipController(
             throw cancelled
         } catch (failure: Throwable) {
             val running = steps.firstOrNull { it.state == StepState.RUNNING }?.step ?: ShipStep.UFO
-            fail(running, "Ship stopped while ${running.activity}: ${failure.message ?: failure::class.simpleName}. Nothing was written.")
+            val why = failure.message ?: failure::class.simpleName
+            fail(running, "The build stopped while ${running.activity}: $why. Nothing was written.")
         }
     }
 

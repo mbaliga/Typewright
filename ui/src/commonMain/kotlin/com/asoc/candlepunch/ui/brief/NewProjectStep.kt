@@ -2,7 +2,6 @@
 
 package com.asoc.candlepunch.ui.brief
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,19 +34,16 @@ import com.asoc.candlepunch.scripts.arabic.ArabicGlyphInventory
 import com.asoc.candlepunch.scripts.devanagari.DevanagariGlyphInventory
 import com.asoc.candlepunch.scripts.kana.HIRAGANA_GLYPH_INVENTORY
 import com.asoc.candlepunch.scripts.kana.KATAKANA_GLYPH_INVENTORY
-import com.asoc.candlepunch.ui.capture.LinkText
-import com.asoc.candlepunch.ui.capture.LocalOpenTemplates
 import com.asoc.candlepunch.ui.deck.ownsDeckKeys
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.MeaningColors
 import com.asoc.candlepunch.ui.tokens.toColor
 
 /**
- * The new-project flow's second step, laid out as the V1 screens canvas lays out its `NewProject`
- * board: the step strip, Name, Scripts, Intent, Closest class (each with its corpus count) with the
- * line under it, and One line about it. These are the Brief's Style and Use doors asked the short
- * way: the class chips write [BriefScreenUiState.chooseGenre], Text and Display write the main use,
- * and the ethos stays the one record. "Not sure" leaves for the other doors.
+ * What a new font is asked on one page: its name, and, for a person who knows them already, its alphabets, what
+ * kind of letters they are, which fonts they are most like, and a note. Only the name matters to somebody who is
+ * starting, and the page says so by calling the rest optional. These are the Brief's Style and Use doors asked the
+ * short way: the chips write [BriefScreenUiState.chooseGenre] and the main use, and the ethos stays the one record.
  */
 @Composable
 internal fun NewProjectStep(
@@ -71,17 +67,7 @@ internal fun NewProjectStep(
             )
         }
 
-        LocalOpenTemplates.current?.let { openTemplates ->
-            Field(label = "Source", texture = texture) {
-                Small(
-                    text = "Start from your own letters on paper: print the sheets, draw, then photograph or scan them.",
-                    texture = texture,
-                )
-                LinkText("Draw on paper · print the sheets", texture, openTemplates)
-            }
-        }
-
-        Field(label = "Scripts", texture = texture) {
+        Field(label = "Alphabets", texture = texture) {
             Chips {
                 for (choice in SCRIPT_CHOICES) {
                     Chip(label = choice.chipLabel(draft.has(choice)), on = draft.has(choice), texture = texture) { draft.toggle(choice) }
@@ -89,7 +75,7 @@ internal fun NewProjectStep(
             }
         }
 
-        Field(label = "Intent", texture = texture) {
+        Field(label = "What kind of letters? · optional", texture = texture) {
             Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     Chip(
@@ -98,41 +84,31 @@ internal fun NewProjectStep(
                         texture = texture,
                     ) { state.chooseIntentModel(ContrastModel.SERIF) }
                     Chip(
-                        label = "Sans",
+                        label = "Sans serif",
                         on = model == ContrastModel.SANS,
                         texture = texture,
                     ) { state.chooseIntentModel(ContrastModel.SANS) }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Chip(label = "Text", on = implied.use == Use.TEXT, texture = texture) {
+                    Chip(label = "For reading", on = implied.use == Use.TEXT, texture = texture) {
                         state.chooseIntentUse(if (implied.use == Use.TEXT) null else Use.TEXT)
                     }
-                    Chip(label = "Display", on = implied.use == Use.DISPLAY, texture = texture) {
+                    Chip(label = "For headlines", on = implied.use == Use.DISPLAY, texture = texture) {
                         state.chooseIntentUse(if (implied.use == Use.DISPLAY) null else Use.DISPLAY)
                     }
                 }
             }
         }
 
-        Field(label = "Closest class · what you will be measured against", texture = texture) {
+        Field(label = "Which are yours most like? · optional", texture = texture) {
             Chips {
                 for (genre in classKeys.mapNotNull(::genreByKey)) {
-                    val count =
-                        state.atlas
-                            ?.pack
-                            ?.classes
-                            ?.get(genre.key)
-                            ?.n
-                    Chip(
-                        label = genre.name,
-                        on = state.ethos.genre == genre.key,
-                        texture = texture,
-                        count = count?.toString(),
-                    ) { state.chooseGenre(if (state.ethos.genre == genre.key) null else genre.key) }
+                    Chip(label = genre.name, on = state.ethos.genre == genre.key, texture = texture) {
+                        state.chooseGenre(if (state.ethos.genre == genre.key) null else genre.key)
+                    }
                 }
-                Chip(label = "Not sure", on = false, texture = texture, onClick = state::notSure)
+                Chip(label = "Not sure", on = state.ethos.genre == null, texture = texture, onClick = state::notSure)
             }
-            Small(text = "The number is how many measured families are behind each class.", texture = texture)
             val chosen = genreByKey(state.ethos.genre)?.takeIf { it.corpus }
             BasicText(
                 text =
@@ -151,14 +127,14 @@ internal fun NewProjectStep(
             )
         }
 
-        Field(label = "One line about it · optional", texture = texture) {
+        Field(label = "A note to yourself · optional", texture = texture) {
             UnderlineField(
                 value = draft.note,
                 onValueChange = { draft.note = it },
                 onBlur = draft::commitNote,
                 texture = texture,
                 sizeSp = 14.0,
-                placeholder = "A monolinear deco for headlines",
+                placeholder = "Something like my notebook letters, but for posters",
             )
         }
         if (!state.saved) BasicText(text = state.saveNote.uppercase(), style = monoStyle(muted))
@@ -249,28 +225,23 @@ private fun fitsIntent(
         else -> group == null || genre.group == group
     }
 
-/** Fewer measured families than this and the line under the chips says the class's boxes are wide: our own estimate, not a measurement. */
+/** Fewer fonts than this to compare with and the line under the chips says that the comparison is loose: our own estimate, not a measurement. */
 internal const val FEW_FAMILIES = 15
 
-/**
- * The line under the class chips: for a chosen class, how many measured families its boxes rest on
- * ([count], from the style atlas) and so how wide they are, then what Candlepunch does with the
- * letters. With no class chosen, only the second part.
- */
+/** The line under the chips: what choosing one does, and how many fonts ([count]) the letters are then compared with; with none chosen, what happens instead. */
 internal fun classExplanation(
     className: String?,
     count: Int?,
 ): String {
-    val inference = "Candlepunch will also infer a class from your letters, show its evidence, and ask you to confirm."
-    if (className == null || count == null) return inference
-    val name = className.lowercase()
-    val boxes =
-        if (count < FEW_FAMILIES) {
-            "Only $count $name families on Google Fonts qualify, so its boxes are wide."
-        } else {
-            "$count $name families on Google Fonts set its boxes."
-        }
-    return "$boxes $inference"
+    if (className == null || count == null) {
+        return "Candlepunch can also tell from your letters once there are enough, and asks you before it goes by that."
+    }
+    val fonts = "$count ${className.lowercase()} fonts from Google Fonts"
+    return if (count < FEW_FAMILIES) {
+        "Your letters are compared with $fonts. That is few, so take it loosely."
+    } else {
+        "Your letters are compared with $fonts, and you see where they differ."
+    }
 }
 
 /** One Scripts chip: [label], the manifest script codes it stands for, and how many glyphs the app has for it (null where it has no inventory to count). */
@@ -296,11 +267,10 @@ internal val SCRIPT_CHOICES: List<ScriptChoice> =
     )
 
 /**
- * The chip's text, as the explorer's Home `.schips` set it: a shape (● in the project, ○ not), the
- * script, the glyphs the app holds for it where there is a count, and "preview" where it is one.
+ * The chip's text: a shape (● in the project, ○ not), the script, and "preview" where it is one.
  */
 internal fun ScriptChoice.chipLabel(inProject: Boolean): String =
-    listOfNotNull(if (inProject) "●" else "○", label, glyphs?.toString(), "preview".takeIf { preview }).joinToString(" ")
+    listOfNotNull(if (inProject) "●" else "○", label, "· preview".takeIf { preview }).joinToString(" ")
 
 /**
  * The board's fields that are not the Brief's own answers: the project's name, its scripts and a

@@ -258,7 +258,7 @@ internal fun acceptTrace(
                 glyphNav?.select?.invoke(next)
             } else {
                 page.message =
-                    "${source.glyphName} accepted and locked. Every captured glyph is traced. The letters are spaced by their shapes; Space is where you tune them."
+                    "${source.glyphName} accepted and marked as done. Every letter you photographed is traced. They are spaced by their shapes; Space is where you tune that."
             }
         }
 
@@ -310,14 +310,14 @@ fun TraceFrame(
     val subtitle =
         when {
             !hasProject -> "no project open"
-            source == null -> if (sourceCount == 0) "nothing captured yet" else "no drawing for this glyph"
+            source == null -> if (sourceCount == 0) "From paper to outline" else "no photo of this letter"
             else -> TraceView.subtitle(outcome, count?.total, source.origin) + if (locked) " · locked" else ""
         }
     val canAccept = hasProject && source != null && outcome != null && outcomeIsCurrent && outcome.inkFound && !locked
     val why =
         when {
             !hasProject -> "Open or start a project first."
-            source == null -> "Capture a drawing of this glyph first."
+            source == null -> "Add a photo of this letter first."
             locked -> "${source.glyphName} is locked. Unlock it to trace again."
             outcome == null || !outcomeIsCurrent -> "Tracing…"
             !outcome.inkFound -> "There is no ink in this drawing to accept."
@@ -348,7 +348,7 @@ fun TraceFrame(
             }
         },
         right = if (source == null) DeckRight.NONE else DeckRight.CHECK,
-        rightLabel = "Accept the glyph",
+        rightLabel = "Accept",
         onRight = actions.accept,
         rightDimmed = !canAccept,
         rightExplanation = why,
@@ -396,20 +396,20 @@ private fun NothingToTrace(
         side = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 BasicText(
-                    if (sourceCount == 0) "Nothing has been captured yet" else "This glyph has no captured drawing",
+                    if (sourceCount == 0) "Nothing to trace yet" else "There is no photo of this letter",
                     style = sentence(fg, 14.0, FontWeight.SemiBold),
                 )
                 BasicText(
-                    "Trace turns a photographed or scanned drawing, or an SVG, into an outline. Capture a sheet first, and the glyphs on it come here.",
+                    "Trace turns a letter you drew on paper into an outline you can change. Add photos of your sheets first, and their letters come here.",
                     style = sentence(muted),
                 )
-                LinkText("Capture", texture, actions.capture)
+                LinkText("Add photos of your letters", texture, actions.capture)
                 if (sourceCount == 0 && actions.draw != null) {
                     BasicText(
-                        "Letters that came in as outlines are not traced again. Draw is where they are tidied.",
+                        "Letters drawn here, or opened from a font, are outlines already.",
                         style = sentence(muted),
                     )
-                    LinkText("Draw", texture, actions.draw)
+                    LinkText("Change them in Draw", texture, actions.draw)
                 }
             }
         },
@@ -462,7 +462,7 @@ private fun TraceBody(
             BasicText(outcome.stage(stage)?.sentence ?: "", style = sentence(fg, 12.5))
             if (outcome.flatRound && stage in OVERSHOOT_NOTE_STAGES) {
                 BasicText(
-                    "Flat ${if (outcome.flatTop) "top" else "bottom"} on a round glyph: overshoot does not apply there.",
+                    "Flat ${if (outcome.flatTop) "top" else "bottom"} on a round letter: overshoot does not apply there.",
                     style = sentence(muted, 12.0),
                 )
             }
@@ -472,7 +472,7 @@ private fun TraceBody(
         if (page.asksToReplace) {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 BasicText(
-                    "You have a ${source.glyphName} of your own, the dashed one, and it is not approved. Put this trace in its place?",
+                    "You have a ${source.glyphName} of your own, the dashed one, and it is not marked as done. Put this trace in its place?",
                     style = sentence(fg, 12.5, FontWeight.SemiBold),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {

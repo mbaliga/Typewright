@@ -60,6 +60,8 @@ import com.asoc.candlepunch.ui.shell.LicenceChoice
 import com.asoc.candlepunch.ui.shell.LocalDeckClearance
 import com.asoc.candlepunch.ui.shell.LocalSectionNav
 import com.asoc.candlepunch.ui.shell.SectionScaffold
+import com.asoc.candlepunch.ui.shell.StartDrawingPage
+import com.asoc.candlepunch.ui.shell.nothingDrawn
 import com.asoc.candlepunch.ui.tokens.CanvasTexture
 import com.asoc.candlepunch.ui.tokens.toColor
 import kotlinx.coroutines.Dispatchers
@@ -78,7 +80,6 @@ internal class ShipFrameActions(
 )
 
 private const val PAGE_MAX_WIDTH_DP = 1080
-private const val NO_GLYPHS = "This project has no glyphs yet, so there is nothing to ship. Draw a letter or open a font, then come back."
 private const val CHECKING = "Checking the outlines…"
 
 /**
@@ -388,8 +389,9 @@ internal fun ShipFrame(
         )
         return
     }
+    val blank = project != null && nothingDrawn(project.state.font)
     val sheet =
-        if (subject != null && subject.check.hasGlyphs && report != null) {
+        if (subject != null && subject.check.hasGlyphs && !blank && report != null) {
             ShipSheet(
                 subject,
                 page.mode,
@@ -424,7 +426,7 @@ internal fun ShipFrame(
         when {
             subject == null || sheet == null -> {
                 ShipChrome(
-                    title = if (subject == null) "Ship" else ShipText.title(title),
+                    title = if (subject == null) "Export" else ShipText.title(title),
                     subtitle = "",
                     toggles = emptyList(),
                     left = DeckLeft.BACK,
@@ -497,11 +499,15 @@ internal fun ShipFrame(
                     }
 
                     subject == null -> {
-                        PageMessage(texture, "This project has no master font, so there is nothing to ship yet.")
+                        PageMessage(texture, "This project has no drawings in it, so there is no font to save yet.")
                     }
 
-                    !subject.check.hasGlyphs -> {
-                        PageMessage(texture, NO_GLYPHS)
+                    !subject.check.hasGlyphs || blank -> {
+                        StartDrawingPage(
+                            texture,
+                            "No font to save yet",
+                            "With a letter or two drawn, you can save a font file here and type with it.",
+                        )
                     }
 
                     sheet == null -> {

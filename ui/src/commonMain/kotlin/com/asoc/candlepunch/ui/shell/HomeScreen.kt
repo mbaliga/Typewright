@@ -54,6 +54,7 @@ import com.asoc.candlepunch.project.imports.scriptCoverage
 import com.asoc.candlepunch.project.scrapbook.ScrapbookManifest
 import com.asoc.candlepunch.qa.corpus.NodeEconomyVerdict
 import com.asoc.candlepunch.ui.brief.LocalOpenBrief
+import com.asoc.candlepunch.ui.capture.LinkText
 import com.asoc.candlepunch.ui.deck.DeckRight
 import com.asoc.candlepunch.ui.deck.DeckSection
 import com.asoc.candlepunch.ui.deck.DeckToggle
@@ -157,6 +158,7 @@ fun HomeScreen(
         return
     }
     val manifest = project?.manifest
+    val blank = project != null && nothingDrawn(project.state.font)
     val style = economy?.style ?: if (manifest != null && font != null) projectStyle(manifest, font) else null
     SectionScaffold(
         texture = texture,
@@ -164,12 +166,13 @@ fun HomeScreen(
         title =
             when {
                 manifest == null -> "Candlepunch"
-                glyphsView -> "${manifest.name} · glyphs"
+                glyphsView -> "${manifest.name} · letters"
                 else -> manifest.name
             },
         subtitle =
             when {
                 font == null -> projectStatusText()
+                blank -> projectStatusText()
                 glyphsView -> glyphsSubtitle(manifest?.scripts.orEmpty(), economy, style)
                 else -> specimenSubtitle(font, projectStatusText())
             },
@@ -180,16 +183,16 @@ fun HomeScreen(
             when {
                 font == null -> DeckRight.NONE
                 glyphsView -> DeckRight.PLUS
-                trial.available -> DeckRight.DOWNLOAD
+                trial.available && !blank -> DeckRight.DOWNLOAD
                 else -> DeckRight.NONE
             },
-        rightLabel = if (glyphsView) "Add characters" else "Save a font to try",
+        rightLabel = if (glyphsView) "Add letters" else "Save the font",
         rightDimmed = !glyphsView && trial.building,
-        rightExplanation = "Building a font to try…",
+        rightExplanation = "Building the font…",
         onRight = { if (glyphsView) show(HomeView.CHARACTERS) else trial.save() },
         menuItems =
             listOfNotNull(
-                openBrief?.let { open -> PageMenuItem("Brief", "Find the visual language") { open(null, DeckSection.HOME) } },
+                openBrief?.let { open -> PageMenuItem("Brief", "What the font is for, and like") { open(null, DeckSection.HOME) } },
             ),
     ) {
         when {
@@ -199,10 +202,36 @@ fun HomeScreen(
 
             font == null -> {
                 BasicText(
-                    text = "This project has no master font, so there is nothing to show yet.",
+                    text = "This project has no drawings in it, so there is nothing to show yet.",
                     style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, lineHeight = 18.sp, color = texture.fg.toColor()),
                     modifier = Modifier.padding(horizontal = 18.dp),
                 )
+            }
+
+            blank && glyphsView -> {
+                StartDrawingPage(texture, "No letters yet", "Each letter you draw or photograph is kept here.")
+            }
+
+            blank -> {
+                StartDrawingPage(
+                    texture,
+                    "Draw your first letter",
+                    "A few letters already make a font you can save and type with. Add the rest in any order.",
+                ) {
+                    LinkText("Be taken through it in twelve steps", texture, onOpenWorkbook, Modifier.fingerHigh())
+                    startedEmpty(project.session.openReport.unreadable)?.let {
+                        BasicText(
+                            text = it,
+                            style =
+                                TextStyle(
+                                    fontFamily = FontFamily.Default,
+                                    fontSize = 12.5.sp,
+                                    lineHeight = 17.sp,
+                                    color = texture.fg.toColor(),
+                                ),
+                        )
+                    }
+                }
             }
 
             glyphsView -> {
@@ -216,7 +245,7 @@ fun HomeScreen(
                     font,
                     economy,
                     style,
-                    if (trial.building) "Building a font to try…" else trial.said,
+                    if (trial.building) "Building the font…" else trial.said,
                     onOpenGlyph,
                     onOpenWorkbook,
                 ) { show(HomeView.CHARACTERS) }
@@ -254,7 +283,7 @@ enum class HomeView {
 
 /** The upper band's views, in the order they sit on it. */
 private val VIEWS =
-    listOf("Overview" to HomeView.SPECIMEN, "Glyphs" to HomeView.GLYPHS, "Weights" to HomeView.WEIGHTS, "Info" to HomeView.FONT_INFO)
+    listOf("Overview" to HomeView.SPECIMEN, "Letters" to HomeView.GLYPHS, "Weights" to HomeView.WEIGHTS, "Info" to HomeView.FONT_INFO)
 
 /** The header line under the project's name on the Specimen view: style, version when it has one, then the save state. */
 internal fun specimenSubtitle(
@@ -378,7 +407,7 @@ private fun SpecimenView(
             }
         } else {
             BasicText(
-                text = "No letters drawn yet. Draw one, or capture a sheet.",
+                text = "The letters drawn so far do not make a word yet. They are all under Letters.",
                 style = TextStyle(fontFamily = FontFamily.Default, fontSize = 13.sp, lineHeight = 18.sp, color = fg),
             )
         }
@@ -418,6 +447,9 @@ private fun LettersToTidy(
                 Count(texture, "✓ ", economy.inRange.toString(), "as they should be")
             }
             BasicText(text = comparedWith(economy), style = note)
+            if (economy.outliers + economy.above > 0) {
+                BasicText(text = "They work as they are. Fewer points only make a letter easier to change.", style = note)
+            }
         } else {
             BasicText(text = "Points not compared yet: ${notJudgedReason(ProjectDataPacks.corpus != null, style)}.", style = note)
         }
@@ -540,7 +572,7 @@ internal fun standing(
             when (statusOf(DeckSection.CAPTURE)) {
                 StationStatus.DONE -> "every sheet is in"
                 StationStatus.TO_REFIT -> "more sheets to photograph"
-                StationStatus.NOT_STARTED, null -> "nothing captured yet"
+                StationStatus.NOT_STARTED, null -> "no photos of letters"
             },
         DeckSection.TRACE to
             when {
@@ -709,7 +741,7 @@ private fun GlyphsView(
                         if (shown.isEmpty()) {
                             "No letter matches. Clear the search or choose All."
                         } else {
-                            "Tap a letter to draw it · hold it to see how many points it has and how many it needs"
+                            "Press a letter to draw it · hold it to see how many points it has and how many it needs"
                         },
                     style = Typography.mono(sizeSp = 9.5).copy(color = texture.muted.toColor(), letterSpacing = 0.sp),
                     modifier = Modifier.padding(top = 10.dp),

@@ -79,7 +79,7 @@ sealed interface EditOutcome {
     data class Locked(
         val glyph: String,
     ) : EditOutcome {
-        val message: String get() = "$glyph is approved and locked. Unlock it to edit; the change is kept as a diff."
+        val message: String get() = "$glyph is marked as done. Unlock it to change it."
     }
 
     /** Nothing was changed, and [reason] says why in a sentence. */
@@ -324,7 +324,7 @@ class DrawEditor(
         label: String,
         merge: Boolean,
     ): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         if (selection.points.isEmpty()) return EditPlan.Blocked("Select a node or a handle to move.")
         // The same plan a drag of this selection makes, so a typed value, an arrow key and a drag cannot disagree.
         val contours = DragPlan.apply(current, dragOpFor(selection), dx.toDouble(), dy.toDouble())
@@ -404,7 +404,7 @@ class DrawEditor(
     fun planToggleSmooth(selection: DrawSelection): EditPlan = planning { computeToggleSmooth(selection) }
 
     private fun computeToggleSmooth(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val nodes = selection.nodes(current)
         if (nodes.isEmpty()) return EditPlan.Blocked("Select a node first.")
         val makeSmooth = !nodes.all { current.contours[it.contour].points[it.point].smooth }
@@ -417,7 +417,7 @@ class DrawEditor(
     fun planBreakHandles(selection: DrawSelection): EditPlan = planning { computeBreakHandles(selection) }
 
     private fun computeBreakHandles(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val nodes = selection.nodes(current).filter { current.contours[it.contour].points[it.point].smooth }
         if (nodes.isEmpty()) return EditPlan.Blocked("The handles are already independent.")
         return smoothPlan(current, selection, nodes, false, "Break handles")
@@ -467,7 +467,7 @@ class DrawEditor(
     fun planDelete(selection: DrawSelection): EditPlan = planning { computeDelete(selection) }
 
     private fun computeDelete(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val nodes = selection.nodes(current)
         if (nodes.isNotEmpty()) return deleteNodesPlan(current, nodes)
         val handles = selection.handles(current)
@@ -556,7 +556,7 @@ class DrawEditor(
         t: Double,
     ): EditPlan =
         planning {
-            val current = glyph ?: return@planning EditPlan.Blocked("There is no glyph to edit.")
+            val current = glyph ?: return@planning EditPlan.Blocked("There is no letter to edit.")
             val contour = current.contours.getOrNull(key.contour) ?: return@planning EditPlan.Blocked(SEGMENT_GONE)
             // A segment picked before an undo or an edit elsewhere may no longer exist: say so, never ask the geometry for it.
             if (key.segment !in contour.segmentLayout().indices) return@planning EditPlan.Blocked(SEGMENT_GONE)
@@ -583,7 +583,7 @@ class DrawEditor(
         format: CurveFormat,
     ): EditPlan =
         planning {
-            val current = glyph ?: return@planning EditPlan.Blocked("There is no glyph to edit.")
+            val current = glyph ?: return@planning EditPlan.Blocked("There is no letter to edit.")
             when (val closed = path.closed(closingPull, format)) {
                 is PenClosed.Refused -> {
                     EditPlan.Blocked(closed.why.reason)
@@ -613,7 +613,7 @@ class DrawEditor(
         b: CutPlace,
     ): EditPlan =
         planning {
-            val current = glyph ?: return@planning EditPlan.Blocked("There is no glyph to edit.")
+            val current = glyph ?: return@planning EditPlan.Blocked("There is no letter to edit.")
             val target = current.contours.getOrNull(contour) ?: return@planning EditPlan.Blocked(SEGMENT_GONE)
             val others = current.contours.filterIndexed { i, _ -> i != contour }
             when (val result = target.cutBetween(a, b, others)) {
@@ -690,7 +690,7 @@ class DrawEditor(
         selection: DrawSelection,
         metrics: DrawMetrics?,
     ): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val handles = selection.handles(current)
         if (handles.isEmpty()) {
             return EditPlan.Blocked(
@@ -749,7 +749,7 @@ class DrawEditor(
     fun planHobby(selection: DrawSelection): EditPlan = planning { hobbyPlan(selection) }
 
     private fun hobbyPlan(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val nodes = selection.nodes(current)
         if (nodes.size < 3) return EditPlan.Blocked("Select three or more nodes in a row to draw a Hobby curve through.")
         val contours = current.contours.toMutableList()
@@ -791,7 +791,7 @@ class DrawEditor(
         format: CurveFormat,
     ): EditPlan =
         planning {
-            val current = glyph ?: return@planning EditPlan.Blocked("There is no glyph to edit.")
+            val current = glyph ?: return@planning EditPlan.Blocked("There is no letter to edit.")
             if (format != CurveFormat.CUBIC) {
                 return@planning EditPlan.Blocked(
                     "Shapes need curves to draw with, and this font has TrueType ones. Home can turn them all over in one step.",
@@ -817,22 +817,22 @@ class DrawEditor(
     ): EditPlan =
         planning {
             glyph?.let { OutlineReuse.paste(it, selection, held, format) }
-                ?: EditPlan.Blocked("There is no glyph to edit.")
+                ?: EditPlan.Blocked("There is no letter to edit.")
         }
 
     /** Takes the contours [selection] touches out of the glyph (all of them when it touches none). */
     fun planCutOut(selection: DrawSelection): EditPlan =
-        planning { glyph?.let { OutlineReuse.cut(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+        planning { glyph?.let { OutlineReuse.cut(it, selection) } ?: EditPlan.Blocked("There is no letter to edit.") }
 
     /** Puts the contours [selection] touches in once more, beside themselves (all of them when it touches none). */
     fun planDuplicate(selection: DrawSelection): EditPlan =
-        planning { glyph?.let { OutlineReuse.duplicate(it, selection) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+        planning { glyph?.let { OutlineReuse.duplicate(it, selection) } ?: EditPlan.Blocked("There is no letter to edit.") }
 
     /** Flips or turns the contours [selection] touches about their own middle (all of them when it touches none). */
     fun planReshape(
         selection: DrawSelection,
         how: Reshape,
-    ): EditPlan = planning { glyph?.let { OutlineReuse.reshape(it, selection, how) } ?: EditPlan.Blocked("There is no glyph to edit.") }
+    ): EditPlan = planning { glyph?.let { OutlineReuse.reshape(it, selection, how) } ?: EditPlan.Blocked("There is no letter to edit.") }
 
     // ---- contours and the glyph --------------------------------------------------------------
 
@@ -840,7 +840,7 @@ class DrawEditor(
     fun planReverse(selection: DrawSelection): EditPlan = planning { computeReverse(selection) }
 
     private fun computeReverse(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         if (current.contours.isEmpty()) return EditPlan.Blocked("There is no contour to reverse.")
         val which = contoursFor(current, selection)
         val contours = current.contours.mapIndexed { i, c -> if (i in which) c.reverse() else c }
@@ -863,7 +863,7 @@ class DrawEditor(
     fun planCorrectDirection(selection: DrawSelection): EditPlan = planning { computeCorrectDirection(selection) }
 
     private fun computeCorrectDirection(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         if (current.contours.isEmpty()) return EditPlan.Blocked("There is no contour to correct.")
         val contours = enforceContourDirections(current.contours)
         if (contours == current.contours) return EditPlan.Blocked("Every contour already winds the right way.")
@@ -876,10 +876,10 @@ class DrawEditor(
     fun planAddExtremes(selection: DrawSelection): EditPlan = planning { computeAddExtremes(selection) }
 
     private fun computeAddExtremes(selection: DrawSelection): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         if (current.contours.isEmpty()) return EditPlan.Blocked("There is no contour to work on.")
         val which = contoursFor(current, selection).filter { current.contours[it].format == CurveFormat.CUBIC }
-        if (which.isEmpty()) return EditPlan.Blocked("Adding extremes needs a cubic outline; this glyph's contours are quadratic.")
+        if (which.isEmpty()) return EditPlan.Blocked("Adding extremes needs a cubic outline; this letter's contours are quadratic.")
         val contours = current.contours.mapIndexed { i, c -> if (i in which) c.withExtremesAdded() else c }
         if (contours == current.contours) return EditPlan.Blocked("Already has its extremes.")
         return EditPlan.Change("Add extremes", contours, DrawSelection.EMPTY)
@@ -934,15 +934,15 @@ class DrawEditor(
 
     /** Why a tidy cannot be asked for at all (no outline, or none that is cubic), worked out without tidying anything; null when it can. */
     fun tidyBlockedReason(selection: DrawSelection): String? {
-        val current = glyph ?: return "There is no glyph to edit."
+        val current = glyph ?: return "There is no letter to edit."
         if (current.contours.isEmpty()) return "There is no contour to work on."
-        if (tidyTargets(current, selection).isEmpty()) return "Tidying needs a cubic outline; this glyph's contours are quadratic."
+        if (tidyTargets(current, selection).isEmpty()) return "Tidying needs a cubic outline; this letter's contours are quadratic."
         return null
     }
 
     private fun computeTidy(selection: DrawSelection): EditPlan {
         tidyBlockedReason(selection)?.let { return EditPlan.Blocked(it) }
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val report = tidyReportOf(current, tidyTargets(current, selection).toSet())
         if (report.contours == current.contours) return EditPlan.Blocked("Nothing to tidy: every node is needed.")
         val counts = "${report.before.onCurveEquivalent} → ${report.after.onCurveEquivalent}"
@@ -969,7 +969,7 @@ class DrawEditor(
         metrics: DrawMetrics,
         withinUnits: Double,
     ): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val nodes = selection.nodes(current)
         if (nodes.isEmpty()) return EditPlan.Blocked("Select a node first.")
         val contours = current.contours.toMutableList()
@@ -994,9 +994,9 @@ class DrawEditor(
     fun planClear(): EditPlan = planning { computeClear() }
 
     private fun computeClear(): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
-        if (current.contours.isEmpty()) return EditPlan.Blocked("The glyph is already empty.")
-        return EditPlan.Change("Clear glyph", emptyList(), DrawSelection.EMPTY)
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
+        if (current.contours.isEmpty()) return EditPlan.Blocked("The letter is already empty.")
+        return EditPlan.Change("Clear letter", emptyList(), DrawSelection.EMPTY)
     }
 
     fun clearGlyph(): EditOutcome = perform(planClear())
@@ -1053,7 +1053,7 @@ class DrawEditor(
         selection: DrawSelection,
         order: List<Int>,
     ): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         val picked = selection.contours.filter { it in current.contours.indices }.sorted()
         if (picked.size < 2) return EditPlan.Blocked(BOOLEAN_NEEDS_TWO)
         val ordered = order.filter { it in picked }.distinct().let { first -> first + picked.filter { it !in first } }
@@ -1126,7 +1126,7 @@ class DrawEditor(
         style: PenStyle,
         format: CurveFormat,
     ): EditPlan {
-        val current = glyph ?: return EditPlan.Blocked("There is no glyph to edit.")
+        val current = glyph ?: return EditPlan.Blocked("There is no letter to edit.")
         if (format !=
             CurveFormat.CUBIC
         ) {
@@ -1294,7 +1294,7 @@ class DrawEditor(
     ): String? {
         val upm = fontInfo()?.unitsPerEm ?: DEFAULT_UPM
         return when {
-            kind == MetricKind.BASELINE -> "The baseline is where every glyph's y is 0, so it is fixed: a UFO has no field to move it."
+            kind == MetricKind.BASELINE -> "The baseline is where every letter's y is 0, so it is fixed: a UFO has no field to move it."
             abs(value) > METRIC_LIMIT_EMS * upm -> "A metric line at $value is more than $METRIC_LIMIT_EMS ems from the baseline."
             kind == MetricKind.DESCENDER && value >= 0 -> "The descender sits below the baseline, so it is a negative number."
             kind != MetricKind.DESCENDER && value <= 0 -> "The ${kind.label} sits above the baseline, so it is a positive number."
@@ -1385,11 +1385,11 @@ class DrawEditor(
 
     /** Approves and locks the glyph as it is; what is [selected] stays selected. */
     fun approve(selected: DrawSelection = DrawSelection.EMPTY): EditOutcome =
-        lockCommand(Approve(ref, ApprovalOrigin.DRAW), "${ref.glyph} is locked as approved.", selected)
+        lockCommand(Approve(ref, ApprovalOrigin.DRAW), "${ref.glyph} is done, and locked against slips.", selected)
 
     /** Unlocks the glyph for editing, the session recording the unlock and keeping the diff; what is [selected] stays selected. */
     fun unlock(selected: DrawSelection = DrawSelection.EMPTY): EditOutcome =
-        lockCommand(Unlock(ref), "${ref.glyph} is unlocked. Edits are kept as a diff against the approved outline.", selected)
+        lockCommand(Unlock(ref), "${ref.glyph} is unlocked.", selected)
 
     private fun lockCommand(
         command: FontCommand,
@@ -1480,7 +1480,7 @@ class DrawEditor(
             EditPlan.Blocked(NOT_AVAILABLE)
         }
 
-    private fun missing(): EditOutcome = EditOutcome.Refused("There is no glyph named ${ref.glyph} to edit.")
+    private fun missing(): EditOutcome = EditOutcome.Refused("There is no letter named ${ref.glyph} to edit.")
 
     private fun contoursFor(
         glyph: Glyph,
@@ -1515,7 +1515,7 @@ class DrawEditor(
         private const val STROKE_NEEDS_A_LINE =
             "Lay a centreline first: tap for a corner, drag for a curve, then Stroke. Or select a closed contour to turn into a ring."
         private const val METRIC_EFFECT =
-            "This changes every glyph's alignment: it is the font's line, not this glyph's, so snapping, align and the checks " +
+            "This changes every letter's alignment: it is the font's line, not this letter's, so snapping, align and the checks " +
                 "that read it all follow it. No outline moves."
         private val BOOLEAN_LABELS =
             mapOf(

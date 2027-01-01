@@ -181,7 +181,7 @@ class DrawEditorSessionTest {
 
         val refused = editor.beginDrag(DragOp.MoveSelection(setOf(PointRef(0, 0))))
         assertIs<EditOutcome.Locked>(refused)
-        assertTrue(refused.message.contains("approved and locked"))
+        assertTrue(refused.message.contains("marked as done"))
         assertTrue(refused.message.contains("Unlock"))
         assertFalse(editor.isDragging)
         assertIs<EditOutcome.Locked>(editor.moveBy(DrawSelection(setOf(PointRef(0, 0))), 5, 0))
@@ -629,7 +629,7 @@ class DrawEditorSessionTest {
                     DrawCommandContext(editor, DrawSelection(setOf(PointRef(0, 1))), metrics, hooks),
                 ).associateBy { it.id }
         assertEquals("locked: unlock to edit", locked.getValue("delete").reason)
-        assertEquals("Unlock glyph", locked.getValue("lock").label)
+        assertEquals("Unlock this letter", locked.getValue("lock").label)
         assertTrue(locked.getValue("lock").enabled)
     }
 

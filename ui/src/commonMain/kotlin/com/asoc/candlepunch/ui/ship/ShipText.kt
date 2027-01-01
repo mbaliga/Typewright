@@ -13,13 +13,16 @@ object ShipText {
     /** The page's one line about GitHub, which V1 does not push to. */
     const val GITHUB_NOTE: String = "Candlepunch does not send the folder to GitHub. You push it yourself."
 
-    /** The title of a page for [family]: `Ship · Hyle Deco`. */
-    fun title(family: String): String = "Ship · $family"
+    /** The title of a page for [family]: `Export · Hyle Deco`. */
+    fun title(family: String): String = "Export · $family"
 
     /** The title while building. */
     fun buildingTitle(family: String): String = "Building $family"
 
-    /** The mono line under the page's title: what the folder is and how it leaves the app here. */
+    /** The mono line under the page's title: the two things the page is for. */
+    const val PAGE_LINE: String = "Save the font to use it, or get it ready to publish"
+
+    /** The line over the checklist: what the folder is and how it leaves the app here. */
     fun subtitle(
         mode: ShipMode,
         exit: ShipExit,
@@ -33,8 +36,12 @@ object ShipText {
         }
     }
 
-    /** Under "Save a font to try". */
-    const val TRIAL_NOTE = "The font as it stands, to install and type with. It is not the release."
+    /** Under "Save the font file". */
+    const val TRIAL_NOTE = "Your letters as they are now, in a file you can install and type with."
+
+    /** Under it once a file has been saved: what to do with it. */
+    const val TRIAL_NEXT =
+        "Open the file to install it, then pick the font by its name in any program. Save it again when you have changed a letter."
 
     /** The building page's line: where the work happens, and that nothing leaves. */
     fun buildingSubtitle(
@@ -121,11 +128,11 @@ object ShipText {
         return "${seconds / SECONDS_PER_MINUTE} min ${seconds % SECONDS_PER_MINUTE} s"
     }
 
-    /** The heading of a build that stopped: `Ship stopped while compiling the project with fontmake`. */
+    /** The heading of a build that stopped: `The build stopped while compiling the project with fontmake`. */
     fun failureHeading(
         step: ShipStep,
         compiler: String = DEFAULT_COMPILER,
-    ): String = "Ship stopped while ${step.activity(compiler)}"
+    ): String = "The build stopped while ${step.activity(compiler)}"
 
     /** The link that shows and hides what the compiler printed. */
     fun outputLink(

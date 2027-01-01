@@ -401,7 +401,7 @@ internal fun describeRow(
             cell?.let {
                 ". Selected ${it.glyph.name}: left ${it.lsb ?: "none"}, right ${it.rsb ?: "none"}, advance ${it.glyph.advanceWidth}"
             }
-        return "Control string $letters, sidebearings under each letter" + selection.orEmpty()
+        return "Test word $letters, sidebearings under each letter" + selection.orEmpty()
     }
     val junction = selected.takeIf { it in cells.indices }?.let(shown::junctionAt)?.takeIf { it + 1 in cells.indices }
     val pair =
@@ -410,7 +410,7 @@ internal fun describeRow(
             val kern = second.kern?.value?.let(::formatUnits) ?: "0"
             ". Selected pair ${cells[it].glyph.name} ${second.glyph.name}: kern $kern, ${second.kern?.sourceWord()}"
         }
-    return "Control string $letters, pair values between letters" + pair.orEmpty()
+    return "Test word $letters, pair values between letters" + pair.orEmpty()
 }
 
 private const val ADVANCE_LINE_ALPHA = 0.35f

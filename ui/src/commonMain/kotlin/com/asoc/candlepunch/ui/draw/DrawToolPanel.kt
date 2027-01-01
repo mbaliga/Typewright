@@ -68,7 +68,7 @@ object DrawToolPanel {
             }
 
             Tool.METRICS -> {
-                "Drag a line or type its number. This changes every glyph's alignment, not this glyph's outline. " +
+                "Drag a line or type its number. This changes every letter's alignment, not this letter's outline. " +
                     "Overshoot zones are read-only here."
             }
 

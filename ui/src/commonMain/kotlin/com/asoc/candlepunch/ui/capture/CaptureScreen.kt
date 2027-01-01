@@ -121,7 +121,6 @@ class CaptureActions(
 fun CaptureScreen(
     texture: CanvasTexture,
     modifier: Modifier = Modifier,
-    startOnTemplates: Boolean = false,
     /** A view that was asked for by name, from another page; null keeps the one that was open last. */
     initialView: CaptureView? = null,
 ) {
@@ -133,7 +132,7 @@ fun CaptureScreen(
     var kept by rememberSaveable { mutableStateOf(0) }
     val page = remember { CapturePageState(initialView ?: CaptureView.entries.getOrElse(kept) { CaptureView.SHEETS }) }
     LaunchedEffect(page.view) { kept = page.view.ordinal }
-    var templates by remember { mutableStateOf(startOnTemplates) }
+    var templates by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
 
@@ -259,7 +258,7 @@ fun CaptureFrame(
     val total = CaptureLibrary.sheetsIn(script)
     val have = CaptureLibrary.sheetsHeld(items, script)
     val scriptsHeld = sheets.map { it.record.script }.distinct().size
-    val title = if (cells) "Sheet ${readyState!!.sheet.identity.index + 1} · cells" else "Capture"
+    val title = if (cells) "Sheet ${readyState!!.sheet.identity.index + 1} · boxes" else "Capture"
     val subtitle =
         when {
             cells -> readyState!!.summary.replace(" · ", " · ")
@@ -270,10 +269,10 @@ fun CaptureFrame(
         listOf(
             DeckToggle("Sheets", on = page.view == CaptureView.SHEETS),
             DeckToggle(
-                "Cells",
+                "Boxes",
                 on = page.view == CaptureView.CELLS,
                 enabled = ready.isNotEmpty(),
-                why = "Capture a sheet first, then its cells are here.",
+                why = "Add a photo of a sheet first, and its boxes are here.",
             ),
         )
     SectionScaffold(
@@ -285,7 +284,7 @@ fun CaptureFrame(
         views = views,
         onView = { page.view = if (it == 0) CaptureView.SHEETS else CaptureView.CELLS },
         right = DeckRight.PLUS,
-        rightLabel = "Add a sheet",
+        rightLabel = "Add photos",
         onRight = { page.menuOpen = !page.menuOpen },
         rightDimmed = false,
         rightExplanation = null,
@@ -324,7 +323,7 @@ fun CaptureFrame(
                     (if (hasProject) sources else emptyList()).map { source ->
                         PageMenuItem(source.label, source.note) { actions.pick(source) }
                     } +
-                        PageMenuItem("Templates", "print the sheets or export the SVG pack") {
+                        PageMenuItem("Sheets to draw on", "to print, or as SVG files") {
                             page.menuOpen = false
                             actions.openTemplates()
                         },
@@ -336,7 +335,7 @@ fun CaptureFrame(
                 texture = texture,
                 message =
                     when (item) {
-                        is CaptureItem.Sheet -> "Remove ${rowTitle(item)}? Its picture and cells are deleted from the project."
+                        is CaptureItem.Sheet -> "Remove ${rowTitle(item)}? Its picture and its boxes are deleted from the project."
                         is CaptureItem.SvgBatch -> "Remove these ${item.cells.size} SVG drawings from the project?"
                     },
                 confirmLabel = "Remove",
@@ -419,15 +418,19 @@ private fun SheetsView(
                 BasicText(headline, style = sentence(fg, 14.0, FontWeight.SemiBold))
                 BasicText(
                     text =
-                        (if (items.isEmpty()) "Print the sheets and draw on them, then " else "") +
-                            (if (items.isEmpty()) "photograph" else "Photograph") +
-                            " them, pick them from the gallery, or " +
-                            (if (acceptsDrops) "drop scans and SVG drawings in" else "choose scans and SVG drawings") +
-                            ". Nothing is traced until you open Trace.",
+                        if (items.isEmpty()) {
+                            "Print the sheets, draw a letter in each box, then add photos or scans of them" +
+                                (if (acceptsDrops) ", or drop the files here" else "") +
+                                ". Letters already in a sketchbook have to be copied onto a sheet first: its corner marks are what is read."
+                        } else {
+                            "Add photos or scans of the sheets as you fill them" +
+                                (if (acceptsDrops) ", or drop the files here" else "") + ". Trace then turns them into letters."
+                        },
                     style = sentence(muted),
                 )
                 if (cameraOffered) BasicText(CAMERA_UNVERIFIED, style = sentence(muted, 11.5))
                 LinkText("Print the sheets", texture, actions.openTemplates, Modifier.padding(top = 4.dp))
+                LinkText("Add photos or scans", texture, { page.menuOpen = true })
             }
         },
         sideFirst = items.isEmpty(),
@@ -860,7 +863,7 @@ private fun RelabelList(
                     ) {
                         "It will be called ${meant.name}."
                     } else {
-                        "No key brings up a glyph called ${meant.name}; a font feature can."
+                        "No key brings up a letter called ${meant.name}; a font feature can."
                     }
                 BasicText(said, style = sentence(muted, 11.5))
             }
@@ -884,7 +887,7 @@ private fun CellStatus.reasonLine(): String =
     when (this) {
         is CellStatus.Uncertain -> reason.sentence
         CellStatus.Empty -> "Nothing is drawn in this box."
-        CellStatus.Read -> "This box was read as the template says. Rename it if you drew a different glyph here."
+        CellStatus.Read -> "This box was read as the template says. Rename it if you drew a different letter here."
     }
 
 private const val MAX_CANDIDATES = 5

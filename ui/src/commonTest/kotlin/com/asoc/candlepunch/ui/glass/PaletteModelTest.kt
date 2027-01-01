@@ -22,7 +22,7 @@ class PaletteModelTest {
         listOf(
             entry("add-extremes", "Add extremes"),
             entry("reverse", "Reverse direction"),
-            entry("go-to", "Go to glyph…"),
+            entry("go-to", "Go to letter…"),
         )
 
     private fun entry(

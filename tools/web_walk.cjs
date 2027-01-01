@@ -4,6 +4,7 @@
 //   NODE_PATH=<folder with playwright> node tools/web_walk.cjs <built site> <folder for the pictures> [device …]
 // Touch devices are tapped and never clicked. Each step's picture has beside it a .txt with what the page says to a screen
 // reader, which is also how the walk finds what to press. A step that cannot be done fails the walk, after its picture.
+// With WALK_AS=newcomer it goes the way of somebody who has no font yet and makes their first one, instead of opening one.
 const { chromium, webkit } = require('playwright')
 const { createServer } = require('node:http')
 const { mkdirSync, readFileSync, writeFileSync, existsSync } = require('node:fs')
@@ -102,6 +103,16 @@ class Walk {
     await this.page.waitForTimeout(400)
   }
 
+  /** Pictures the page as long as it is, for the eyes only: the window is made taller for a moment. */
+  async whole(label) {
+    const size = this.page.viewportSize()
+    await this.page.setViewportSize({ width: size.width, height: Math.max(size.height * 2.4, 1700) | 0 })
+    await this.settled(5000)
+    await this.page.screenshot({ path: join(out, `${this.name}-${String(this.count).padStart(2, '0')}-${label}-whole.png`) })
+    await this.page.setViewportSize(size)
+    await this.settled(5000)
+  }
+
   /** Fails when the drawing page, which stays alive behind every other page, is still read out or can still be reached from here. */
   async withoutTheDrawing() {
     await this.settled()
@@ -124,7 +135,7 @@ class Walk {
 }
 
 /** Every room, and what is pressed to get there from the one before it: a place, a view of it, or an entry of the menu. */
-const SECTIONS = { Capture: ['Capture'], Trace: ['Trace'], Draw: ['Draw'], Space: ['Space'], Check: ['Finish'], Ship: ['Ship'], Learn: ['Menu', /^Learn /], Workbook: ['Menu', /^Workbook /] }
+const SECTIONS = { Capture: ['Capture'], Trace: ['Trace'], Draw: ['Draw'], Space: ['Space'], Check: ['Finish'], Export: ['Export'], Learn: ['Menu', /^Learn /], Workbook: ['Menu', /^Workbook /] }
 
 /** What only the drawing page says. */
 const BEHIND = /^(Drawing\. .*|ADVANCE|HANDLES)$/
@@ -167,7 +178,7 @@ async function walkThrough(walk) {
     await walk.press('See it in words')
     if (!(await walk.find(/Latin Core: /, 30000))) throw new Error('leaving the words did not go back to the overview')
   })
-  await walk.step('glyphs', () => walk.press('Glyphs'))
+  await walk.step('glyphs', () => walk.press('Letters'))
   await walk.step('menu', () => walk.press('Menu'))
   // A tap beside the menu closes it.
   await walk.pressAt(24, 330)
@@ -179,7 +190,7 @@ async function walkThrough(walk) {
     if (!['Draw', 'Space'].includes(section)) await walk.step(`${section.toLowerCase()}-alone`, () => walk.withoutTheDrawing())
     // The new weight's letters are nobody's yet, while the opened font's are approved: this is how Draw shows which of the two it is on.
     if (section === 'Draw') await walk.step('draws-the-open-weight', async () => {
-      if (!(await walk.find(/not approved yet/, 15000))) throw new Error('Draw is not on the weight the header names')
+      if (!(await walk.find(/not marked as done/, 15000))) throw new Error('Draw is not on the weight the header names')
     })
     if (section === 'Draw' && ['desktop', 'phone'].includes(walk.name)) {
       await walk.step('draw-menu', () => walk.press('Menu'))
@@ -200,7 +211,7 @@ async function walkThrough(walk) {
     })
     if (walk.short) continue
     if (section === 'Check') await walk.step('checked-by-google', () => runGooglesChecks(walk))
-    if (section === 'Ship') await walk.step('built-font', () => buildFont(walk))
+    if (section === 'Export') await walk.step('built-font', () => buildFont(walk))
   }
   // A point fewer in the bold's n, and the two no longer match: Draw shows the regular behind it, and Weights says which letter and why.
   // On a phone on its side the menu is longer than the page, and this does not scroll it.
@@ -214,7 +225,7 @@ async function walkThrough(walk) {
     await walk.press('Draw')
     if (!(await walk.find(SAYS.Draw, 30000))) throw new Error('Draw did not come up')
     await walk.press('Menu')
-    await walk.press(/^Tidy with live count/)
+    await walk.press(/^Tidy its points/)
     await walk.press('Apply', 30000)
   })
   await walk.step('save-failed', async () => {
@@ -236,7 +247,7 @@ async function walkThrough(walk) {
   await walk.step('projects', async () => {
     await walk.press('Menu')
     await walk.press(/^Projects/)
-    for (const words of [/^Start from drawings/, /^Open a font/, /^Open a UFO/, /^Open a Candlepunch project/, /^Try the sample/, /^Save a copy of/]) {
+    for (const words of [/^Make a new font/, /^Open a font/, /^Open a font from another editor/, /^Open a Candlepunch project/, /^Try the sample/, /^Save a copy of/]) {
       if (!(await walk.find(words, 15000))) throw new Error(`nothing here says ${words}`)
     }
   })
@@ -283,15 +294,85 @@ async function openWhatTheFormerNameKept(walk, address) {
     }
   })
   await walk.page.goto(address)
-  // The app opens where it was left, in the Workbook of the same project; Ship says which one that is.
+  // The app opens where it was left, in the Workbook of the same project; Export says which one that is.
   // The page says its words a moment before it takes a press.
   if (!(await walk.find('Finish', 90000))) throw new Error('the app did not open again')
   await walk.settled()
   await walk.press('Finish')
   // The Workbook's list has a task called Ship too, so Check has to be up first.
   if (!(await walk.find(SAYS.Check, 30000))) throw new Error('Check did not come up')
-  await walk.press('Ship', 30000)
+  await walk.press('Export', 30000)
   if (!(await walk.find(/Hyle Deco/, 30000))) throw new Error('the project kept under the former name did not open')
+}
+
+/**
+ * The way of somebody who has never seen the app and wants to make a font: from the empty list to a first letter, its words, its check and a
+ * font file to try. Every page on it is pictured twice, as the screen shows it and as long as it is.
+ */
+async function newcomer(walk) {
+  const look = async (label, step) => (await walk.step(label, step)) && walk.whole(label)
+  await look('opened', async () => {
+    if (!(await walk.find(/Projects|Try the sample|New project/, 90000))) throw new Error('the app did not open')
+  })
+  await look('new-font', async () => {
+    await walk.press(/^Make a new font/)
+    if (!(await walk.find(/^NAME$/, 30000))) throw new Error('nothing asks for a name')
+  })
+  await look('made', async () => {
+    await walk.press('Create')
+    if (!(await walk.find(/^Draw your first letter$/, 30000))) throw new Error('the new font does not say what comes first')
+  })
+  // Every page of a font with no letters says where to begin.
+  for (const page of ['Letters', 'Weights', 'Info', 'Draw', 'Space', 'Finish', 'Export']) {
+    await walk.step(`no-letters-${page.toLowerCase()}`, async () => {
+      await walk.press(page)
+      if (page !== 'Info' && !(await walk.find(/^Pick a letter and draw it here/, 30000))) throw new Error(`${page} leads nowhere`)
+    })
+  }
+  await look('pick', () => walk.press(/^Pick a letter and draw it here/))
+  await walk.step('picked', async () => {
+    await walk.press(/^Draw n(,|$)/)
+    if (!(await walk.find(/^Draw your n$/, 30000))) throw new Error('the letter did not open to be drawn')
+  })
+  const { width, height } = walk.page.viewportSize()
+  const [x, y] = [width / 2, height * 0.42]
+  const [w, h] = [Math.min(width, 400) * 0.16, Math.min(height, 700) * 0.14]
+  const corners = [[x - w, y + h], [x - w, y - h], [x + w, y - h], [x + w, y + h]]
+  await walk.step('pen-begun', async () => { for (const at of corners) await walk.pressAt(...at) })
+  await walk.step('pen-closed', () => walk.pressAt(...corners[0]))
+  await walk.step('undone', () => walk.press('Undo'))
+  await walk.step('closed-again', () => walk.pressAt(...corners[0]))
+  await walk.step('filled', () => walk.press('Filled'))
+  if (walk.touch) await walk.step('tools', async () => {
+    await walk.press(/^Tool: /)
+    await walk.picture('tools-open')
+    await walk.press(/^SELECT/)
+  })
+  await walk.step('approved', () => walk.press('Mark as done'))
+  await walk.step('draw-menu', () => walk.press('Menu'))
+  await walk.pressAt(24, 330)
+  await walk.step('words', () => walk.press('See it in words'))
+  await walk.step('words-left', () => walk.press('See it in words'))
+  await look('space', () => walk.press('Space'))
+  await look('capture', () => walk.press('Capture'))
+  await look('sheets', () => walk.press(/^Print the sheets/))
+  await walk.step('sheets-left', () => walk.press('Back'))
+  await look('trace', () => walk.press('Trace'))
+  await look('check', () => walk.press('Finish'))
+  await look('ship', () => walk.press('Export'))
+  await look('tried', () => walk.press(/^Save the font file/))
+  await look('font-after', () => walk.press('Font'))
+  await look('overview-after', () => walk.press('Overview'))
+  await walk.step('menu', () => walk.press('Menu'))
+  await look('brief', () => walk.press(/^Brief/))
+  await walk.step('brief-left', () => walk.press('Back'))
+  for (const [label, entry] of [['learn', /^Learn /], ['workbook', /^Workbook /], ['settings', /^Settings /], ['projects', /^Projects /]]) {
+    await look(label, async () => {
+      await walk.press('Menu')
+      await walk.press(entry)
+    })
+    if (label === 'settings') await walk.step('settings-left', () => walk.press('Back'))
+  }
 }
 
 /** What each section says once it is up, in words no other section has. */
@@ -299,9 +380,9 @@ const SAYS = {
   Capture: /^No sheets yet$/,
   Trace: /Trace/,
   Draw: /^Drawing\. /,
-  Space: /^Control string /,
+  Space: /^Test word /,
   Check: /^(Report|What these checks do not measure)$/,
-  Ship: /^Save a font to try/,
+  Export: /^Save the font file/,
   Learn: /Learn/,
   Workbook: /Workbook/,
 }
@@ -311,10 +392,10 @@ async function runGooglesChecks(walk) {
   if (!(await walk.find(/Google Fonts' with Fontspector/, 180000))) throw new Error("Google's checks did not finish")
 }
 
-/** Ship's "Save a font to try": a real font file has to come down. */
+/** Export's "Save the font file": a real font file has to come down. */
 async function buildFont(walk) {
   const coming = walk.page.waitForEvent('download', { timeout: 180000 }).catch((error) => error)
-  await walk.press(/^Save a font to try/)
+  await walk.press(/^Save the font file/)
   const download = await coming
   if (download instanceof Error) throw download
   const path = join(out, `${walk.name}-${download.suggestedFilename().replace(/[[\]]/g, '-')}`)
@@ -354,8 +435,9 @@ async function openFont(walk) {
         try {
           const began = Date.now()
           await page.goto(address)
-          await walkThrough(walk)
-          if (['desktop', 'phone'].includes(name)) await walk.step('kept-under-the-former-name', () => openWhatTheFormerNameKept(walk, address))
+          if (process.env.WALK_AS === 'newcomer') await newcomer(walk)
+          else await walkThrough(walk)
+          if (process.env.WALK_AS !== 'newcomer' && ['desktop', 'phone'].includes(name)) await walk.step('kept-under-the-former-name', () => openWhatTheFormerNameKept(walk, address))
           log.push(`walked in ${Date.now() - began} ms`)
         } catch (error) {
           walk.problems.push(error.message)

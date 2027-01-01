@@ -66,12 +66,6 @@ class UnavailableCaptureFilePicker(
     override suspend fun pick(source: CaptureSource): FilePickOutcome = FilePickOutcome.Failed(reason)
 }
 
-/**
- * Takes the person to Templates (the sheets to print and the SVG pack) from a screen that has no other way there, such as New
- * project's "draw on paper". Null where nothing provided it, and the screens that read it then leave the link out.
- */
-val LocalOpenTemplates: ProvidableCompositionLocal<(() -> Unit)?> = staticCompositionLocalOf { null }
-
 /** What saving a file for the person came to. */
 sealed interface ExportOutcome {
     /** Written; [where] says where in words ("candlepunch-latin-sheets-a4.pdf in Downloads"). */

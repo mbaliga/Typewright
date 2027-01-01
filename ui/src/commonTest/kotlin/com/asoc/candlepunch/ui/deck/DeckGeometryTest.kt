@@ -114,4 +114,20 @@ class DeckGeometryTest {
         assertTrue(tight < 1.0 && tight >= 0.6)
         assertEquals(1, DeckGeometry.nearest(seats, seats[1].centre + 0.001))
     }
+
+    @Test
+    fun theWordsOverTheButtonsStayOnTheScreenAndOffTheButtons() {
+        for (width in listOf(320.0, 360.0, 393.0, 507.0, 820.0, 1440.0)) {
+            val frame = DeckGeometry.frame(width, 800.0)
+            for (angle in listOf(frame.leftAngle, frame.rightAngle)) {
+                for (words in listOf(20.0, 48.0, 84.0)) {
+                    val (x, y) = frame.caption(angle, words)
+                    assertTrue(x - words / 2 >= 0 && x + words / 2 <= width, "$words wide at $x on $width")
+                    val (_, button) = frame.point(frame.buttonRing, angle)
+                    assertTrue(y + 6 < button - frame.buttonRadius, "the words touch the button on $width")
+                    assertTrue(y - 6 >= -1, "the words stand above the navbar's own room on $width: $y")
+                }
+            }
+        }
+    }
 }

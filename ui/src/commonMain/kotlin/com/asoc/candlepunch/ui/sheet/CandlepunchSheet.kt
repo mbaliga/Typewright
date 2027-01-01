@@ -226,6 +226,12 @@ fun CandlepunchSheet(
             ?.value
     val glyph = controller?.let { c -> projectState?.font?.glyph(c.editor.ref) }
 
+    // A letter with nothing in it was opened to be drawn, so the pen is in hand.
+    val empty = section == DeckSection.DRAW && glyph != null && glyph.contours.isEmpty() && glyph.components.isEmpty()
+    LaunchedEffect(glyph?.name, empty) {
+        if (empty && puckState.currentTool == Tool.SELECT) puckState.selectTool(Tool.PEN)
+    }
+
     // Whatever the old tool had open (a pen path, the armed knife, a measure) is put down when the tool changes, by any route.
     LaunchedEffect(controller, puckState.currentTool) { controller?.toolChanged(puckState.currentTool) }
 
@@ -419,7 +425,7 @@ fun CandlepunchSheet(
             }
         }
 
-        if (layout.wide && section == DeckSection.DRAW) {
+        if (layout.wide && section == DeckSection.DRAW && controller != null) {
             ToolRail(
                 puck = puckState,
                 texture = texture,
@@ -464,10 +470,16 @@ fun CandlepunchSheet(
         }
 
         if (section == DeckSection.DRAW) {
-            DrawEmptyState(room = drawRoom, texture = texture, modifier = Modifier.align(Alignment.Center))
+            DrawEmptyState(
+                room = drawRoom,
+                texture = texture,
+                modifier = Modifier.align(Alignment.Center),
+                penInHand = puckState.currentTool == Tool.PEN,
+            )
         }
 
-        if (!layout.wide) {
+        // With no letter open there is nothing for a tool to do.
+        if (!layout.wide && controller != null) {
             Puck(
                 state = puckState,
                 pin = pin,
@@ -628,8 +640,8 @@ fun CandlepunchSheet(
                         controller.editor.isLocked -> DeckRight.UNLOCK
                         else -> DeckRight.APPROVE
                     },
-                rightLabel = if (controller?.editor?.isLocked == true) "Unlock the glyph" else "Approve the glyph",
-                views = listOf(DeckToggle("Outline", on = !fill), DeckToggle("Fill", on = fill)),
+                rightLabel = if (controller?.editor?.isLocked == true) "Unlock" else "Mark as done",
+                views = if (controller == null) emptyList() else listOf(DeckToggle("Outline", on = !fill), DeckToggle("Filled", on = fill)),
                 sectionStatus = nav?.statusOf ?: { null },
                 onLeft = { if (closeable) closeAll() else nav?.toggleWords?.invoke() },
                 onRight = { controller?.let(DrawPageMenuItems::approveOrUnlock) },

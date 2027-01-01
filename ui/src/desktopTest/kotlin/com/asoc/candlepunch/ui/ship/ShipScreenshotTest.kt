@@ -233,7 +233,7 @@ class ShipScreenshotTest {
                 listOf(CompileLogLine(CompileLogLine.Level.ERROR, "ModuleNotFoundError: No module named 'fontmake'")),
             )
         val page = shot("ship-failed-phone", run = failed)
-        assertTrue(page.has("Ship stopped while compiling the project with fontmake"))
+        assertTrue(page.has("The build stopped while compiling the project with fontmake"))
         assertTrue(page.has("pip install fontmake"))
         assertTrue(page.has("Nothing was written. Your project and the folder are as they were."))
         assertTrue(page.has("Try again"))

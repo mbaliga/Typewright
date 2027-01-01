@@ -76,8 +76,8 @@ internal fun CharacterSetScreen(
     SectionScaffold(
         texture = texture,
         section = DeckSection.HOME,
-        title = "Character set",
-        subtitle = "What Google Fonts asks for, against your font",
+        title = "Add letters",
+        subtitle = "Press one to draw it",
         modifier = modifier,
         onBack = onBack,
     ) {
@@ -136,7 +136,7 @@ internal fun CharacterSetScreen(
                 whole {
                     Column(modifier = Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Words(texture, "${coverage.toDraw.size} to draw", bold = true)
-                        Words(texture, "The ones that let most others be built come first. Tap one to draw it.", quiet = true)
+                        Words(texture, "Press one to draw it. The ones that other letters are built from come first.", quiet = true)
                     }
                 }
                 items(coverage.toDraw, key = { "draw ${it.entry.name}" }) { missing ->
@@ -163,7 +163,10 @@ internal fun CharacterSetLine(
     val coverage = rememberCoverage(project, GoogleGlyphSet.LATIN_CORE) ?: return
     Column(modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(vertical = 6.dp)) {
         Words(texture, characterSetSummary(coverage), bold = true)
-        Bar(texture, coverage, Modifier.padding(top = 6.dp))
+        Bar(texture, coverage, Modifier.padding(vertical = 6.dp))
+        if (coverage.toDraw.isNotEmpty()) {
+            Words(texture, "These are the characters Google Fonts asks for. A font for your own use can have fewer.", quiet = true)
+        }
     }
 }
 

@@ -164,15 +164,15 @@ class DrawGlassModelTest {
             command("toggle-smooth", DrawScope.NODE, label = "Make corner"),
             command("add-node", DrawScope.SEGMENT, reason = "select a segment first"),
             command("reverse", DrawScope.CONTOUR),
-            command("lock", DrawScope.GLYPH, label = "Lock as approved"),
+            command("lock", DrawScope.GLYPH, label = "Mark as done"),
             command("undo", DrawScope.EDIT, reason = "nothing to undo"),
-            command("clear", DrawScope.GLYPH, destructive = true, label = "Clear glyph"),
+            command("clear", DrawScope.GLYPH, destructive = true, label = "Clear this letter"),
         )
 
     @Test
     fun theMenuListsOnlyTheScopesThatApplyAndTheDestructiveRowsLast() {
         val sections = RichMenuModel.sections(commands, recent = emptyList(), query = "", hasPoints = true, hasSegment = false)
-        assertEquals(listOf("This node", "This contour", "This glyph", "Edit", ""), sections.map { it.title })
+        assertEquals(listOf("This node", "This contour", "This letter", "Edit", ""), sections.map { it.title })
         assertEquals(listOf("clear"), sections.last().commands.map { it.id })
         assertTrue(sections.none { it.title == "This segment" }, "no segment is selected")
     }

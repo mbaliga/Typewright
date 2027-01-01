@@ -196,15 +196,15 @@ class DrawPageMenuLayersTest {
     @Test
     fun withAPanelToShowTheMenuOffersLayersAndHideLayers() {
         val shown = DrawPageMenuItems.build(roomWithoutAGlyph(), layersShown = false, onCommand = {}, onGoTo = {}, onLayers = {})
-        assertEquals(listOf("Command…", "Layers"), shown.map { it.title })
+        assertEquals(listOf("Find a command", "Layers"), shown.map { it.title })
         val hide = DrawPageMenuItems.build(roomWithoutAGlyph(), layersShown = true, onCommand = {}, onGoTo = {}, onLayers = {})
-        assertEquals(listOf("Command…", "Hide layers"), hide.map { it.title })
+        assertEquals(listOf("Find a command", "Hide layers"), hide.map { it.title })
     }
 
     @Test
     fun withNoPanelToShowTheMenuHasNoLayersRowAtAll() {
         val items = DrawPageMenuItems.build(roomWithoutAGlyph(), layersShown = false, onCommand = {}, onGoTo = {}, onLayers = null)
-        assertEquals(listOf("Command…"), items.map { it.title }, "a row that does nothing would be a lie")
+        assertEquals(listOf("Find a command"), items.map { it.title }, "a row that does nothing would be a lie")
     }
 
     @Test

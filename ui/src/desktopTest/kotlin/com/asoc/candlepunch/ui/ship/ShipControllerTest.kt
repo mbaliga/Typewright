@@ -207,7 +207,7 @@ class ShipControllerTest {
                     }
                 }
             assertTrue(realReport.items.any { it.severity == Severity.FAIL }, "this font has fails, and is still for trying")
-            assertEquals("Saved Fake.ttf.", saveTrialFont(subject, FakeCompiler.succeeding(binary), exporter))
+            assertEquals("Saved Fake.ttf. ${ShipText.TRIAL_NEXT}", saveTrialFont(subject, FakeCompiler.succeeding(binary), exporter))
             assertContentEquals(binary, saved.getValue("Fake.ttf"))
 
             val refusing = FakeCompiler { _, _ -> CompileResult.Failure("A feature could not be read.", emptyList()) }
